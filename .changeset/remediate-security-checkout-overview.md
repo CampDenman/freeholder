@@ -1,0 +1,5 @@
+---
+"freeholder": patch
+---
+
+Hardened owner setup, API key security boundaries, checkout rate limiting, and storefront telemetry, and improved checkout and admin usability. First-time owner setup now checks for an existing owner account rather than any user row so pre-seeded staff accounts no longer block claiming the site, personal API keys can no longer bypass step-up checks, the public shell now reads the sign-in session cookie so owners see the Site Builder shortcut and popups target signed-in visitors properly, storefront checkout rate limits now bind to the visitor connection rather than only the cart ID, and CSP reports now redact compact tokens and sensitive-route parameters. On the storefront and in admin, checkout delivery pricing now formats with each currency's ISO-4217 minor units without float math, updates as you type, renders selectable delivery cards with a localized country list, the admin overview now shows permission-gated quick actions and a live storefront snapshot, Core Web Vitals collection ignores non-CWV Next.js internal metrics, and the dependency audit script supports standalone pnpm binaries.

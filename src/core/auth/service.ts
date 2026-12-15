@@ -96,7 +96,10 @@ export const registerOwner = defineService({
     // data-backed permission catalogue before the owner row refers to it.
     await seedDefaultRoles(ctx.tx);
     await seedCoreGuidanceFlows(ctx.tx);
-    const [row] = await ctx.tx.select({ n: count() }).from(users);
+    const [row] = await ctx.tx
+      .select({ n: count() })
+      .from(users)
+      .where(eq(users.role, "owner"));
     if ((row?.n ?? 0) > 0) {
       throw new ServiceError(
         "conflict",

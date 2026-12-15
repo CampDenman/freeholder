@@ -41,7 +41,8 @@ import { env } from "@/core/env";
 import { isFictionalEmail, PLAYGROUND_FICTIONAL_EMAIL } from "@/core/demo/playground-policy";
 import { resolveContact } from "@/core/contacts/service";
 import { contacts } from "@/core/contacts/schema";
-import { permits, defineService, ServiceError, type Tx } from "@/core/service";
+import { actorString, permits, defineService, ServiceError, type Tx } from "@/core/service";
+import { anonymousClientKey } from "@/core/security/rate-limit";
 import { getBusiness } from "@/core/settings/service";
 import {
   customerInvoicePath,
@@ -315,7 +316,12 @@ export const shopperCheckout = defineService({
   rateLimit: {
     limit: 10,
     windowSeconds: 60,
-    subject: (input) => `shopper-checkout:${input.cartId}`,
+    subject: (input, actor) =>
+      actor.kind === "anonymous"
+        ? actor.request?.trustedIp || actor.request?.ip
+          ? `shopper-checkout:${anonymousClientKey(actor)}`
+          : `shopper-checkout:${input.cartId}`
+        : `shopper-checkout:${actorString(actor)}`,
     message: "Please wait a moment before trying checkout again.",
   },
   input: z.object({

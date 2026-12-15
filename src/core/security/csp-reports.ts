@@ -14,6 +14,38 @@ const MAX_REPORTS_PER_REQUEST = 20;
 const MAX_UNIQUE_VIOLATIONS = 10_000;
 const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i;
 const OPAQUE_SEGMENT = /^[A-Za-z0-9_-]{24,}$/;
+const COMPACT_HEX_TOKEN = /^[0-9a-f]{16,}$/i;
+const COMPACT_MIXED_TOKEN = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9_]{16,}$/;
+const SENSITIVE_PARENTS = new Set([
+  "token",
+  "tokens",
+  "invite",
+  "invitations",
+  "reset",
+  "verify",
+  "share",
+  "shared",
+  "preview",
+  "unsubscribe",
+  "magic",
+  "claim",
+  "download",
+  "artifacts",
+  "appointments",
+]);
+const STATIC_SUBROUTES = new Set([
+  "new",
+  "edit",
+  "list",
+  "complete",
+  "sent",
+  "error",
+  "expired",
+  "required",
+  "status",
+  "settings",
+  "access",
+]);
 const DIRECTIVE = /^[a-z][a-z0-9-]{0,79}$/;
 
 type Raw = Record<string, unknown>;
@@ -54,10 +86,27 @@ function boundedInteger(value: unknown, max: number): number | null {
 
 /** Redact entity ids and opaque tokens while keeping the route that needs repair. */
 export function redactCspPath(pathname: string): string {
-  const segments = pathname.split("/").map((segment) => {
+  const rawSegments = pathname.split("/");
+  const segments = rawSegments.map((segment, index) => {
     if (UUID_SEGMENT.test(segment)) return ":id";
     if (/^\d+$/.test(segment)) return ":number";
-    if (OPAQUE_SEGMENT.test(segment)) return ":value";
+    if (
+      OPAQUE_SEGMENT.test(segment) ||
+      COMPACT_HEX_TOKEN.test(segment) ||
+      COMPACT_MIXED_TOKEN.test(segment)
+    ) {
+      return ":value";
+    }
+    const prev = index > 0 ? rawSegments[index - 1]?.toLowerCase() : "";
+    if (
+      prev &&
+      SENSITIVE_PARENTS.has(prev) &&
+      segment.length >= 8 &&
+      !STATIC_SUBROUTES.has(segment.toLowerCase()) &&
+      /^[A-Za-z0-9_.-]+$/.test(segment)
+    ) {
+      return ":value";
+    }
     return segment.slice(0, 80);
   });
   const path = segments.join("/").slice(0, 500);
