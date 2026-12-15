@@ -529,7 +529,7 @@ function authorizeInput<In extends z.ZodType, Out>(
       "Sign in as a person to perform this human-review action.",
     );
   }
-  if (def.stepUp && (actor.kind === "agent" || actor.kind === "plugin" || currentPluginExecution())) {
+  if (def.stepUp && (actsByKey(actor) || actor.kind === "plugin" || currentPluginExecution())) {
     throw new ServiceError(
       "permission",
       "Sign in as a person to perform this security-sensitive action.",

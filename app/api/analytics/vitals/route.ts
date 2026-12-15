@@ -16,6 +16,7 @@ import { readBoundedText, RequestBodyError } from "@/core/http/body";
 import { env } from "@/core/env";
 
 const ANONYMOUS = { kind: "anonymous" } as const;
+const CORE_WEB_VITALS = new Set(["CLS", "FCP", "INP", "LCP", "TTFB"]);
 
 export async function POST(request: NextRequest): Promise<Response> {
   // C1.38: the shared demo collects no visitor analytics. Accept and discard,
@@ -48,7 +49,9 @@ export async function POST(request: NextRequest): Promise<Response> {
     !analyticsCollectionAllowed(settings.consentPolicy, consent) ||
     !anonId ||
     !sessionId ||
-    !body
+    !body ||
+    typeof body.metric !== "string" ||
+    !CORE_WEB_VITALS.has(body.metric)
   ) {
     return new Response(null, { status: 204 });
   }

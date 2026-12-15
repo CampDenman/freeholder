@@ -27,11 +27,32 @@ export interface DeliveryMethodsLabels {
 
 const ADDRESS_IDS = ["checkout-country", "checkout-region", "checkout-postal"];
 
+/**
+ * Format integer minor units with the currency's own ISO-4217 exponent and no
+ * float math (MASTER.md §15.4), keeping the client bundle free of the full
+ * server locale catalog.
+ */
+export function formatDeliveryPrice(
+  amountMinor: number,
+  currency: string,
+  locale?: string,
+): string {
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency });
+  const exponent = format.resolvedOptions().maximumFractionDigits ?? 2;
+  const sign = amountMinor < 0 ? "-" : "";
+  const digits = String(Math.abs(Math.trunc(amountMinor))).padStart(exponent + 1, "0");
+  const whole = digits.slice(0, digits.length - exponent);
+  const fraction = digits.slice(digits.length - exponent);
+  const decimal = `${sign}${whole}${fraction ? `.${fraction}` : ""}`;
+  return format.format(decimal as Intl.StringNumericLiteral);
+}
+
 export function DeliveryMethods({
   labels,
   initial = null,
   chosen,
   invalid,
+  locale,
 }: {
   labels: DeliveryMethodsLabels;
   /** Methods quoted on the server for a returned address. */
@@ -40,11 +61,14 @@ export function DeliveryMethods({
   chosen?: string;
   /** The refusal was about the method: mark the group and name the error. */
   invalid?: { message: string };
+  /** Active display locale for currency formatting. */
+  locale?: string;
 }) {
   const rootRef = useRef<HTMLFieldSetElement>(null);
   const [quotes, setQuotes] = useState<DeliveryQuotes | null>(initial);
   const [busy, setBusy] = useState(false);
   const seq = useRef(0);
+  const hadInitial = useRef(initial !== null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -58,6 +82,7 @@ export function DeliveryMethods({
       const country = valueOf("checkout-country");
       if (!country || country.length !== 2) {
         setQuotes(null);
+        setBusy(false);
         return;
       }
       const run = ++seq.current;
@@ -80,13 +105,19 @@ export function DeliveryMethods({
       timer = setTimeout(refresh, 250);
     };
     for (const id of ADDRESS_IDS) {
-      form.querySelector(`#${id}`)?.addEventListener("change", schedule);
+      const field = form.querySelector(`#${id}`);
+      field?.addEventListener("input", schedule);
+      field?.addEventListener("change", schedule);
     }
-    refresh();
+    if (!hadInitial.current) {
+      refresh();
+    }
     return () => {
       clearTimeout(timer);
       for (const id of ADDRESS_IDS) {
-        form.querySelector(`#${id}`)?.removeEventListener("change", schedule);
+        const field = form.querySelector(`#${id}`);
+        field?.removeEventListener("input", schedule);
+        field?.removeEventListener("change", schedule);
       }
     };
   }, []);
@@ -114,7 +145,10 @@ export function DeliveryMethods({
       ) : (
         <div className="grid gap-2" role="radiogroup">
           {quotes.quotes.map((quote) => (
-            <label key={quote.methodId} className="flex items-center gap-2 text-sm text-ink">
+            <label
+              key={quote.methodId}
+              className="flex cursor-pointer items-center gap-3 rounded-md border border-rule bg-surface px-3 py-2.5 text-sm text-ink transition-colors hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-paper"
+            >
               <input
                 type="radio"
                 name="shippingMethodId"
@@ -122,12 +156,9 @@ export function DeliveryMethods({
                 required
                 defaultChecked={quote.methodId === (chosen || only)}
               />
-              {quote.name}
-              <span className="text-ink-muted">
-                {(quote.amountMinor / 100).toLocaleString(undefined, {
-                  style: "currency",
-                  currency: quote.currency,
-                })}
+              <span className="font-medium text-ink">{quote.name}</span>
+              <span className="ms-auto tabular-nums text-ink-muted">
+                {formatDeliveryPrice(quote.amountMinor, quote.currency, locale)}
               </span>
             </label>
           ))}

@@ -16,3 +16,9 @@ export function evaluateDependencyAudit(
   ledger: unknown,
   now?: Date,
 ): DependencyAuditResult;
+
+export function resolvePnpmInvocation(
+  execPath?: string,
+  nodePath?: string,
+  platform?: string,
+): { command: string; args: string[] };
