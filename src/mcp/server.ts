@@ -295,14 +295,21 @@ export async function handleMcp(
   }
 
   // Batches were part of the protocol before the 2025-06-18 revision removed
-  // them. Answering one is a few lines and lets an older client work.
+  // them. Answering small batches lets an older client work while preventing
+  // unbounded JSON-RPC amplification against the database connection pool.
   if (Array.isArray(body)) {
     if (body.length === 0) return Response.json(failure(null, INVALID_REQUEST, "An empty batch is not a request."));
-    const responses = (
-      await Promise.all(
-        body.map((entry) => handleOne(entry, actor, info)),
-      )
-    ).filter((entry) => entry !== undefined);
+    if (body.length > 10) {
+      return Response.json(
+        failure(null, INVALID_REQUEST, "Batch size exceeds the maximum of 10 requests."),
+        { status: 400 },
+      );
+    }
+    const responses: unknown[] = [];
+    for (const entry of body) {
+      const response = await handleOne(entry, actor, info);
+      if (response !== undefined) responses.push(response);
+    }
     // A batch of nothing but notifications gets no body, per JSON-RPC.
     return responses.length === 0
       ? new Response(null, { status: 202 })

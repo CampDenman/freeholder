@@ -17,7 +17,7 @@
 // same capability list an MCP client would see. An owner watching the screen
 // cannot tell which kind of agent is working, which is §40's stated goal.
 import { randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/core/db";
 import { redact, ServiceError, type Actor } from "@/core/service";
 import { apiKeys } from "@/core/apikeys/schema";
@@ -76,6 +76,7 @@ async function managedWorkers(): Promise<ManagedWorker[]> {
     .select({
       agentId: agents.id,
       agentName: agents.name,
+      apiKeyId: apiKeys.id,
       keyName: apiKeys.name,
       scopes: apiKeys.scopes,
       budgetCents: agents.budgetCents,
@@ -95,12 +96,14 @@ async function managedWorkers(): Promise<ManagedWorker[]> {
         eq(agents.status, "active"),
         eq(agentConnections.status, "active"),
         eq(agentConnections.kind, "managed"),
+        isNull(apiKeys.revokedAt),
+        or(isNull(apiKeys.expiresAt), gt(apiKeys.expiresAt, sql`now()`)),
       ),
     );
   return rows.map((row) => ({
     agentId: row.agentId,
     agentName: row.agentName,
-    actor: { kind: "agent", keyName: row.keyName, scopes: row.scopes ?? [] },
+    actor: { kind: "agent", keyId: row.apiKeyId, keyName: row.keyName, scopes: row.scopes ?? [] },
     budgetCents: row.budgetCents,
     budgetPeriod: row.budgetPeriod,
     connection: {

@@ -2,134 +2,164 @@
 
 **The open-source operating system for a one-person business.**
 
-Stop renting your business. Creators and small businesses today duct-tape
-together a website builder, a booking tool, a gallery host, a CRM, an
-invoicing app, an email platform, and a social scheduler — each one a
-subscription, each one owning a silo of the same customer. Freeholder
-replaces the stack with one self-hosted platform where a contact is **one
-record**: their bookings, orders, quotes, gallery access, messages, and email
-history all hang off one CRM timeline.
+Stop renting your business. Creators, freelancers, and small businesses today
+duct-tape together a website builder, a storefront, a booking tool, a gallery
+host, a CRM, an invoicing app, an email platform, and a social scheduler — each
+one a monthly subscription, each one owning a silo of the same customer.
 
-> **Status: 0.2.0-beta.6, in active development; no stable release is published.**
-> This is not a release candidate. The implemented platform is undergoing
-> final release acceptance. Independent
-> security review, real provider settlement, specification reconciliation and
-> the owner-signed completion gate remain open. The public playground is available
-> for exploration. Verified scope and remaining work live in
-> [`MASTER.md` §43](MASTER.md#43-product-completion-plan--the-live-checklist).
+Freeholder replaces the rented stack with **one self-hosted, single-tenant
+application** (Next.js + PostgreSQL + object storage) where every customer is
+**one Contact record**: their bookings, orders, quotes, invoices, galleries,
+portal messages, emails, and first-party analytics all live on one unified
+timeline that you own outright.
 
-## Try Freeholder
+- **Live site:** [freeholder.ai](https://freeholder.ai)
+- **Live interactive demo:** [demo.freeholder.ai](https://demo.freeholder.ai/) *(shared hourly-resetting playground — use fictional data)*
+- **Releases & container images:** [GitHub Releases](https://github.com/CampDenman/freeholder/releases) · `ghcr.io/campdenman/freeholder`
+- **License:** [Apache-2.0](LICENSE)
 
-- [Explore the live demo](https://demo.freeholder.ai/) and its shared, hourly
-  resetting playground. Use fictional data.
-- [Get started from the source](GETTING_STARTED.md) with a maintained Docker or
-  cloud deployment recipe. Beta packages are published to npm under the `next`
-  tag (`npx create-freeholder@next my-business`) and recorded in
-  [GitHub releases](https://github.com/CampDenman/freeholder/releases). No
-  stable release is available yet.
-- [Read the contributor guide](CONTRIBUTING.md) to help improve the project.
-- [Build a member site with an AI builder](deploy/members-vibe-coding.md):
-  demo community, the member services, and prompts for Replit, Lovable and
-  coding agents.
-- [Launch on Replit](deploy/replit/README.md): import the repository, run
-  `git reset --hard origin/main` to drop Replit's importer scaffold, then
-  provision PostgreSQL and Object Storage and press Run. The repository
-  carries its own `.replit`; nothing needs porting.
-- [Launch with a coding agent](deploy/agent-launch.md): prepare private
-  configuration for Replit, complete owner setup with a passkey, then connect
-  your assistant at `/admin/connect`. Lovable connects to a hosted Freeholder
-  backend; fresh launches on both platforms still await account acceptance.
+---
 
-## Product-complete target
+## Quickstart
 
-This is the intended finished surface, not a claim that every item below is
-already implemented. `MASTER.md` §43 is authoritative about current status.
+Pick the path that fits how you run servers. Every path runs the exact same
+application and ends with a one-time owner claim link (`/setup#claim=…`).
 
-- **Website + CMS** — pages, blog, portfolio, SEO-as-architecture (schema.org,
-  sitemaps, OG images) baked in
-- **Link in bio** — the one link for every social profile as a page on your
-  own site: ordered buttons that can be hidden or scheduled, smart links to
-  your own products, bookings, events, galleries, pages and newsletter, social
-  icons, and per-link clicks from first-party analytics
-- **Unified CRM spine** — contacts, organizations, canonical tags, typed custom
-  fields, relationships, lifecycle history, explainable duplicate review with
-  conflict-safe merge undo, consent/privacy-rights workflows, and one shared
-  timeline that every module writes to
-- **Commerce** — products, digital downloads, services, coupons, gift cards;
-  Stripe by default, PayPal as an option
-- **Quotes → contracts → invoices** — negotiate line items with logged-in
-  prospects, e-sign, deposits, payment plans
-- **Booking & scheduling** — availability, buffers, deposits, reschedule
-  policies, 2-way Google/Outlook calendar sync
-- **Client galleries** — password/PIN galleries, proofing and selects,
-  download tiers, watermarks, print sales
-- **Client portal** — one login for a customer's quotes, invoices, bookings,
-  galleries, files, and messages
-- **International customer surfaces** — the default locale stays unprefixed,
-  other locales use stable path prefixes, and a signed-in customer's Contact
-  preference drives portal chrome, transactional templates, notification
-  wrappers, digests, dates, and internal links. Header/footer variants remain
-  editable CMS data rather than hardcoded layout markup. English, French and
-  Spanish catalogs are exhaustively ICU-checked; an internal expanded
-  pseudo-locale and script-derived document direction keep layouts ready for
-  longer translations and RTL catalogs.
-- **Email** — transactional via the owner's Google/Outlook account, bulk via
-  a provider adapter; broadcasts and simple automations
-- **Notification inbox** — a personal in-app attention queue with immediate
-  email or scheduled digests, preference controls, replay-safe deduplication,
-  and one-time escalation for unread critical work. SMS and push remain
-  explicit disabled adapters until their carrier/compliance checkpoints.
-- **First-party analytics** — configurable privacy-first, explicit-opt-in or
-  disabled collection; bounded retention, reversible traffic-quality review,
-  Core Web Vitals, campaign attribution and anonymized aggregate export, plus
-  the full funnel (visit → lead → quote → paid) joined to the CRM
-- **Full admin** — CRUD everything, toggle modules, seed/demo mode
-- **Operational control** — retained background-work history, sanitized run
-  detail, dead-letter recovery, lease-overdue warnings, and audited controls
-- **MCP server** — the owner's AI assistant connects with a named, scoped
-  key and can do only what that key allows. The `/admin/connect` presets
-  cover the website (read content, edit and publish pages, inspect health
-  and updates) and always expire. Broader scopes, such as the CRM, invoicing
-  or design, are granted per area under API keys in Settings
-- **Auth** — email + password, TOTP, passkeys/security keys, recovery codes,
-  mandatory 2FA for privileged roles, and fresh verification for critical
-  work; personal session/device controls and privacy-limited suspicious-login
-  notices are included. Customers use 15-minute one-use magic links that prove
-  and link the existing Contact instead of creating a second identity
+### 1. Any Ubuntu/Debian server (no Docker, no Node required)
 
-Deployment recipes currently cover Replit, DigitalOcean App Platform,
-DigitalOcean Droplets, Railway, Render and Docker Compose. The architecture is
-single-tenant by design (one deploy = one business): one toggleable monolith,
-Postgres and durable object storage.
+Installs the self-contained Linux release tarball, PostgreSQL, Caddy with
+automatic HTTPS, systemd units, and nightly checksummed backups:
 
-## Licensing
+```sh
+curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.0.0/install.sh
+sudo sh install.sh                 # enter your domain, or press Enter for https://<ip>.sslip.io
+sudo freeholder claim-link         # open once to create your owner account
+sudo freeholder status             # verify health, HTTPS, storage, and backups
+```
 
-Freeholder-authored code and packages are licensed under **Apache-2.0**. See
-[`LICENSING.md`](LICENSING.md) for the plain-English policy and [`LICENSE`](LICENSE)
-for the authoritative terms. Bundled third-party assets retain their own
-license notices.
+See [`deploy/linux/README.md`](deploy/linux/README.md) for S3 storage, offsite
+backups, updates, and rollback.
 
-## Ownership and authorship
+### 2. Docker Compose (automatic HTTPS or localhost)
+
+```sh
+git clone --depth 1 --branch v1.0.0 https://github.com/CampDenman/freeholder.git
+cd freeholder
+deploy/docker-selfhost/selfhost.sh prepare --domain example.com   # or --localhost
+deploy/docker-selfhost/selfhost.sh start
+```
+
+See [`deploy/docker-selfhost/README.md`](deploy/docker-selfhost/README.md) for
+volumes, Spaces/S3 storage, backups, and upgrades.
+
+### 3. DigitalOcean in one command
+
+```sh
+doctl auth init
+npx @freeholder/cli launch --provider digitalocean --domain example.com --dry-run
+npx @freeholder/cli launch --provider digitalocean --domain example.com
+```
+
+See [`deploy/digitalocean-droplet/README.md`](deploy/digitalocean-droplet/README.md)
+and [`packages/cli/README.md`](packages/cli/README.md).
+
+### 4. Scaffold a source project locally
+
+```sh
+npx create-freeholder my-business
+```
+
+Full walkthrough, hardware sizing, Replit/Railway/Render/App Platform recipes,
+and AI coding-agent setup: [`GETTING_STARTED.md`](GETTING_STARTED.md) and
+[`deploy/README.md`](deploy/README.md).
+
+---
+
+## What's inside
+
+- **Website, Blog & Drag-and-Drop CMS** — pages, blog with WordPress WXR
+  import, portfolio, design tokens, SEO-as-architecture (JSON-LD schema.org,
+  canonical sitemaps, OG cards, 301 redirect tracking), and a built-in
+  link-in-bio page on your own domain.
+- **Unified CRM Spine** — contacts, organizations, canonical tags, typed custom
+  fields, relationships, lifecycle stages, conflict-safe duplicate merge + undo,
+  privacy export/erasure receipts, and a shared activity timeline written by
+  every module.
+- **Storefront & Commerce** — physical products, digital downloads, services,
+  collections, coupons, gift cards, promotions, shipping/delivery quoting, and
+  multi-provider payments (Stripe, PayPal, Square, Mollie, Razorpay, Paystack,
+  Flutterwave) with integer minor-unit money handling across ISO-4217 currencies.
+- **Quotes, Contracts & Invoicing** — negotiable proposals, e-signatures,
+  deposits, payment plans, recurring invoices, refunds, and accounting exports.
+- **Bookings, Rentals & Events** — availability rules, buffers, deposits,
+  rescheduling, two-way Google/Outlook calendar sync, and ticketed events.
+- **Client Galleries & Portal** — password/PIN galleries, proofing/selects,
+  download tiers, watermarks, print sales, and a single passwordless client
+  portal for every customer's quotes, invoices, bookings, galleries, and files.
+- **Email, Broadcasts & Automations** — transactional email via your own
+  Google/Outlook account or SMTP/provider adapter, newsletters, segmentation,
+  drip automations, and an in-app notification inbox.
+- **First-Party Privacy-First Analytics** — configurable consent modes, Core Web
+  Vitals, UTM attribution, A/B experiments, reversible traffic-quality review,
+  and visit → lead → quote → paid funnels joined directly to your CRM.
+- **Internationalization** — default unprefixed locale plus prefixed locales,
+  exhaustively ICU-checked English, French, Spanish, and Arabic (RTL) catalogs,
+  and contact-preferred portal/email localization.
+- **Community, Members & Federation** — member profiles, posts, encrypted
+  direct/group messaging (OpenMLS), voice/video rooms, seller payouts, and
+  signed ActivityPub federation.
+- **AI Assistant & Scoped MCP Server** — connect Claude, Codex, Cursor, or your
+  own automation over Model Context Protocol (`/api/mcp`) with named, expiring,
+  least-privilege API keys issued at `/admin/connect`.
+- **Security & Ownership Built In** — scrypt passwords, mandatory 2FA for
+  privileged roles (TOTP, WebAuthn passkeys, recovery codes), fresh step-up
+  verification for critical actions, per-request CSP nonces, SSRF-hardened
+  egress, fail-closed payment webhooks, encrypted credential storage, and
+  verified database + media export/restore runbooks.
+
+---
+
+## Architecture
+
+Freeholder is a **single-tenant toggleable monolith** (one deploy = one
+business). Every feature module plugs into one service boundary (`defineService`)
+so the admin UI, versioned HTTP API (`/api/v1/*`), generated TypeScript SDK
+(`@freeholder/sdk`), OpenAPI spec, and MCP server enforce the exact same
+authentication, scopes, rate limits, transactions, and audit log.
+
+```
+app/            Next.js App Router — public site, portal, admin, HTTP/MCP API
+src/            Core spine, toggleable modules, adapters, MCP server
+db/             PostgreSQL schema and reviewed SQL migrations
+deploy/         Maintained deployment recipes and operational runbooks
+packages/       Distributable npm packages (create-freeholder, @freeholder/cli, @freeholder/sdk, …)
+plugins/        First-party portable plugins
+native/openmls/ Reproducible Rust/WASM MLS messaging core
+MASTER.md       Authoritative product specification and §43 completion checklist
+```
+
+## Status & specification
+
+[`MASTER.md` §43](MASTER.md#43-product-completion-plan--the-live-checklist) is
+the authoritative record of verified capabilities, operational runbooks, and any
+remaining acceptance items (such as store-submitted mobile binaries or
+provider-specific settlement drills). See [`SECURITY.md`](SECURITY.md) for the
+vulnerability disclosure policy and supported versions, and
+[`CHANGELOG.md`](CHANGELOG.md) for release notes.
+
+## Contributing
+
+Contributions are welcome under Apache-2.0 — including well-tested human and
+AI-agent pull requests. Read [`CONTRIBUTING.md`](CONTRIBUTING.md),
+[`AGENTS.md`](AGENTS.md), and [`CLAUDE.md`](CLAUDE.md) before opening a PR.
+
+## Licensing & authorship
+
+Freeholder-authored code and packages are licensed under **Apache-2.0** (see
+[`LICENSE`](LICENSE) and [`LICENSING.md`](LICENSING.md)). Bundled third-party
+assets retain their own license notices.
 
 Freeholder was created, originally authored, and is owned and maintained by
-**Tony Aly** ([tonyaly.com](https://tonyaly.com),
-`tony@paradisemodern.com`), who makes it available to the world as open-source
-software. The repository is hosted under the `CampDenman` GitHub organization;
-that is where the code lives, not a separate author or rights holder.
-
-Contributors retain their own copyright and submit changes under Apache-2.0.
-See the repository's contribution and review process.
-[`CONTRIBUTING.md`](CONTRIBUTING.md)
-
-## Repository layout
-
-```
-app/            Next.js App Router — public site, portal, admin, API (Apache-2.0)
-src/            core spine, feature modules, adapters, MCP server (Apache-2.0)
-packages/       pre-release distributable packages (@freeholder/sdk, …)
-MASTER.md       sole product specification, status, and completion plan
-```
-
-The core application lives at the repository root — one monolith, not a
-monorepo. `packages/` exists only for artifacts people install outside this
-repo. The full layout is specified in `MASTER.md` §10.
+**Tony Aly** ([tonyaly.com](https://tonyaly.com), `tony@paradisemodern.com`).
+The canonical repository is hosted under `CampDenman/freeholder`. Contributors
+retain their own copyright and contribute under Apache-2.0.

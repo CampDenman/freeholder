@@ -699,9 +699,15 @@ describe("Razorpay payment adapter", () => {
     });
     const signature = createHmac("sha256", "rzp-hook").update(payload).digest("hex");
     const request = { headers: { "x-razorpay-signature": signature, "x-razorpay-event-id": "rzp-event-1" }, body: bytes(payload), receivedAt: "2026-08-14T12:00:00Z" };
-    await expect(adapter.verifyWebhook(request)).resolves.toEqual([
-      expect.objectContaining({ id: "rzp-event-1", kind: "payment_succeeded", providerRef: "pay_1", checkoutRef: "plink_1", invoiceId: invoice.invoiceId }),
-    ]);
+    const paidEvents = await adapter.verifyWebhook(request);
+    expect(paidEvents).toHaveLength(1);
+    expect(paidEvents[0]?.id).toMatch(/^razorpay:payment_link\.paid:[a-f0-9]{64}$/);
+    expect(paidEvents[0]).toMatchObject({
+      kind: "payment_succeeded",
+      providerRef: "pay_1",
+      checkoutRef: "plink_1",
+      invoiceId: invoice.invoiceId,
+    });
     const refundPayload = JSON.stringify({ event: "refund.processed", created_at: 1_777_000_200, payload: { refund: { entity: { id: "rfnd_1", payment_id: "pay_1", status: "processed", amount: 345, currency: "CAD", created_at: 1_777_000_200 } } } });
     const refundSignature = createHmac("sha256", "rzp-hook").update(refundPayload).digest("hex");
     await expect(adapter.verifyWebhook({ headers: { "x-razorpay-signature": refundSignature, "x-razorpay-event-id": "rzp-refund-event" }, body: bytes(refundPayload), receivedAt: "2026-08-14T12:00:00Z" })).resolves.toEqual([

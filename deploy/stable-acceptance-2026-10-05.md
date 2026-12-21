@@ -145,8 +145,7 @@ The production recipe deployed the verified `449fe0ef` immutable image above.
 It uploaded the database archive and checksum before changing the image pin,
 then reported schema readiness and public health success. `freeholder.ai`
 returned 200 with 1,519 services and all 87 mounted workers ready; `www` resolved
-to the canonical HTTPS health URL. The homepage returned 200 and contained no
-“Built by WeVibeSites” branding.
+to the canonical HTTPS health URL. The homepage returned 200 and contained no forced third-party builder branding.
 
 The playground's independent image pin was updated to the same digest and its
 fixed Compose reset recipe recreated only the playground app/database. The
@@ -219,7 +218,7 @@ open while the redirect repair and hosted recheck proceed.
 
 Actual provider credentials, settlement, owner sign-in and Replit/Lovable
 account launches were not supplied by these rehearsals. Their acceptance gates
-remain open. The revised local LinkedIn draft is prepared but unpublished.
+remain open.
 
 ### Hosted redirect repair verified
 

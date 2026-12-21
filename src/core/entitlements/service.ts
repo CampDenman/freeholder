@@ -9,7 +9,7 @@ import { listed, okResult, row, timestamp, uuid as uuidSchema } from "@/core/con
 import { contacts } from "@/core/contacts/schema";
 import { registerContactReference } from "@/core/contacts/service";
 import { registerContactPrivacySource } from "@/core/privacy/service";
-import { defineService, ServiceError, type Tx } from "@/core/service";
+import { actsByKey, defineService, hasModuleAccess, ServiceError, type Tx } from "@/core/service";
 import {
   contactHasAccess,
   ensureEntitlement,
@@ -289,13 +289,8 @@ export const hasAccess = defineService({
     const contactId = input.contactId ?? (await actorContactId(ctx));
     if (input.contactId) {
       const staff =
-        ctx.actor.kind === "user" &&
-        "grants" in ctx.actor &&
-        ctx.actor.grants.some(
-          (grant) =>
-            (grant.module === "*" || grant.module === "entitlements") &&
-            grant.access === "manage",
-        );
+        !actsByKey(ctx.actor) &&
+        hasModuleAccess(ctx.actor, "entitlements", "manage");
       if (!staff) {
         const mine = await actorContactId(ctx);
         if (mine !== input.contactId) {

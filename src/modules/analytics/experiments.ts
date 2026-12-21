@@ -26,6 +26,7 @@ export const recordExperimentImpressions = defineService({
   summary: "Record one impression per experiment for this visitor today.",
   kind: "mutation",
   permission: "public",
+  external: false,
   input: z.object({
     anonId: z.string().min(1).max(64),
     sessionId: z.string().min(1).max(64),
@@ -59,6 +60,7 @@ export const recordExperimentConversion = defineService({
   summary: "Attribute a conversion to this visitor's current experiments.",
   kind: "mutation",
   permission: "public",
+  external: false,
   input: z.object({
     anonId: z.string().min(1).max(64),
     sessionId: z.string().min(1).max(64),

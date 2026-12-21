@@ -327,8 +327,12 @@ globalThis.fetch = async (input, init = {}) => {
       /ENOENT/,
       "the scaffold must not package Next's generated next-env.d.ts",
     );
+    // Use --prefer-offline rather than --offline so cold CI runners (whose
+    // pnpm store does not yet cache every optional/transitive tarball in the
+    // scaffolded lockfile) remain hermetic via --frozen-lockfile integrity
+    // checks instead of failing with ERR_PNPM_NO_OFFLINE_TARBALL.
     await runPnpm(
-      ["install", "--offline", "--frozen-lockfile", "--ignore-scripts"],
+      ["install", "--prefer-offline", "--frozen-lockfile", "--ignore-scripts"],
       generatedRoot,
     );
     await runPnpm(["typecheck"], generatedRoot);

@@ -2,7 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The overview. Real numbers from the spine and the real audit trail — a
 // dashboard of invented figures teaches an owner to distrust the screen.
-import { Users, WarningCircle } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowSquareOut,
+  GearSix,
+  MagicWand,
+  Plus,
+  ShoppingBag,
+  Storefront,
+  Users,
+  WarningCircle,
+} from "@phosphor-icons/react/dist/ssr";
+import { storefrontStats } from "@/modules/catalog/service";
 import { contactStats } from "@/core/contacts/service";
 import { recentActivity } from "@/core/events/service";
 import { formatDateTime } from "@/core/i18n";
@@ -43,13 +53,17 @@ export default async function AdminOverviewPage({
   const canViewPlatform = hasModuleAccess(actor, "platform", "view");
   const canViewContacts = hasModuleAccess(actor, "contacts", "view");
   const canViewEvents = hasModuleAccess(actor, "events", "view");
-  const [business, stats, rawActivity, t, jobSummary, guidance] = await Promise.all([
+  const canViewCatalog = hasModuleAccess(actor, "catalog", "view");
+  const canManageCatalog = hasModuleAccess(actor, "catalog", "manage");
+  const canViewSettings = hasModuleAccess(actor, "settings", "view");
+  const [business, stats, rawActivity, t, jobSummary, guidance, store] = await Promise.all([
     currentBusiness(),
     canViewContacts ? contactStats.call({}, actor) : Promise.resolve(null),
     canViewEvents ? recentActivity.call({ limit: includeSystem ? 12 : OWNER_FEED_READ, include: includeSystem ? "all" : "people" }, actor) : Promise.resolve(null),
     getT(),
     canViewPlatform ? getJobSummary.call({}, actor) : Promise.resolve(null),
     listGuidance.call({}, actor),
+    canViewCatalog ? storefrontStats.call({}, actor) : Promise.resolve(null),
   ]);
   const jobsBriefing = jobSummary
     ? await backgroundJobsBriefingContribution(jobSummary)
@@ -85,6 +99,55 @@ export default async function AdminOverviewPage({
         </p>
       </div>
 
+      <nav
+        aria-label={t("admin.overview.quickActions")}
+        className="flex flex-wrap gap-2"
+      >
+        {canManageCatalog ? (
+          <a
+            href="/admin/products/new"
+            className="inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent shadow-press hover:opacity-95"
+          >
+            <Plus size={15} weight="bold" aria-hidden="true" />
+            {t("admin.overview.quickNewProduct")}
+          </a>
+        ) : null}
+        {canViewCatalog ? (
+          <a
+            href="/admin/orders"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-muted"
+          >
+            <ShoppingBag size={15} weight="bold" aria-hidden="true" />
+            {t("admin.overview.quickOrders")}
+          </a>
+        ) : null}
+        {actor.kind === "user" && actor.role === "owner" ? (
+          <a
+            href="/admin/builder"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-muted"
+          >
+            <MagicWand size={15} weight="bold" aria-hidden="true" />
+            {t("admin.overview.quickBuilder")}
+          </a>
+        ) : null}
+        {canViewSettings ? (
+          <a
+            href="/admin/settings"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-muted"
+          >
+            <GearSix size={15} weight="bold" aria-hidden="true" />
+            {t("admin.overview.quickSettings")}
+          </a>
+        ) : null}
+        <a
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-muted"
+        >
+          <ArrowSquareOut size={15} weight="bold" aria-hidden="true" />
+          {t("admin.overview.quickViewSite")}
+        </a>
+      </nav>
+
       {preferredGuidance ? (
         <GuidancePanel
           flows={[preferredGuidance]}
@@ -109,6 +172,60 @@ export default async function AdminOverviewPage({
             <a href={jobsBriefing.href} className="font-semibold">{t("jobs.briefing.link")}</a>
           </div>
         </Callout>
+      ) : null}
+
+      {store ? (
+        <Card>
+          <CardHeader
+            icon={<Storefront size={17} weight="bold" />}
+            title={t("admin.overview.store")}
+            status={
+              <Pill tone={store.openOrders > 0 ? "warning" : "neutral"}>
+                {t("admin.overview.storeOrdersTotal", { count: store.totalOrders })}
+              </Pill>
+            }
+          />
+          <CardBody>
+            {store.activeProducts === 0 && store.totalOrders === 0 ? (
+              <p className="text-sm text-ink-muted">
+                {t("admin.overview.storeEmpty")}
+              </p>
+            ) : (
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid gap-1">
+                  <dt className="font-mono text-xs text-ink-muted">
+                    {t("admin.overview.storeActiveProducts")}
+                  </dt>
+                  <dd className="text-2xl font-bold tabular-nums">
+                    <a href="/admin/products" className="text-ink hover:text-accent">
+                      {store.activeProducts}
+                    </a>
+                  </dd>
+                </div>
+                <div className="grid gap-1">
+                  <dt className="font-mono text-xs text-ink-muted">
+                    {t("admin.overview.storeOpenOrders")}
+                  </dt>
+                  <dd className="text-2xl font-bold tabular-nums">
+                    <a href="/admin/orders" className="text-ink hover:text-accent">
+                      {store.openOrders}
+                    </a>
+                  </dd>
+                </div>
+                <div className="grid gap-1">
+                  <dt className="font-mono text-xs text-ink-muted">
+                    {t("admin.overview.storeFulfilledOrders")}
+                  </dt>
+                  <dd className="text-2xl font-bold tabular-nums">
+                    <a href="/admin/orders" className="text-ink hover:text-accent">
+                      {store.fulfilledOrders}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </CardBody>
+        </Card>
       ) : null}
 
       {stats ? <Card>

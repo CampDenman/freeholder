@@ -35,6 +35,7 @@ import { env } from "@/core/env";
 import { sendMail } from "@/core/mail/service";
 import { currentBusiness } from "@/core/settings/read";
 import { defineService, getService, ServiceError } from "@/core/service";
+import { minorToDecimal } from "@/adapters/payments/currency";
 import { invoices } from "./schema";
 import {
   REMINDER_STATUSES,
@@ -498,7 +499,7 @@ export async function sendDueInvoiceReminders(): Promise<{
     const lines = [
       `${overdue ? "A reminder about" : "A note about"} invoice ${reminder.number ?? ""}`.trim(),
       "",
-      `Outstanding: ${(outstanding / 100).toString()} ${reminder.currency}`,
+      `Outstanding: ${minorToDecimal(outstanding, reminder.currency)} ${reminder.currency}`,
       reminder.dueAt ? `Due: ${reminder.dueAt.toISOString().slice(0, 10)}` : "",
       "",
       `${env().APP_URL.replace(/\/+$/, "")}/portal`,

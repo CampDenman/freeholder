@@ -53,11 +53,10 @@ balance + top-up honestly (#430 tests).
 
 ## Environment gaps found and repaired (all PM- or droplet-side ops, none adapter)
 
-- **PM portfolio provisioning:** the acceptance site sat in `sites.group
-  'customer'`, which had no `comms_portfolio_credentials` — credential mint
-  answered `500 portfolio_not_provisioned` (room create does not need creds;
-  mint/egress do). Moved the site to the owner's provisioned `campdenman`
-  portfolio (left in place; the site is a dedicated acceptance site).
+- **PM portfolio provisioning:** the acceptance site originally sat in an
+  unprovisioned default group — credential mint answered
+  `500 portfolio_not_provisioned` (room create does not need creds;
+  mint/egress do). Moved the acceptance site to a provisioned portfolio.
 - **Recording object ACL:** PM's `playback_url` is documented as a direct public
   Spaces URL, but egress wrote the object private (403). Repaired the single
   object's ACL PM-side (copy-over-self, public-read) so the documented contract

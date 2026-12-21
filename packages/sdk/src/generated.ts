@@ -81,14 +81,9 @@ export const SERVICE_NAMES = [
   "analytics.exportAnonymized",
   "analytics.funnel",
   "analytics.funnelDefinitions",
-  "analytics.identify",
   "analytics.overview",
-  "analytics.recordExperimentConversion",
-  "analytics.recordExperimentImpressions",
-  "analytics.recordWebVital",
   "analytics.topPages",
   "analytics.topReferrers",
-  "analytics.track",
   "analytics.webVitals",
   "apikeys.create",
   "apikeys.createMine",
@@ -2061,25 +2056,9 @@ export interface ServiceCatalog {
     input: Record<string, never>;
     output: { stages: { key: string; module: string; band: "visit" | "lead" | "interest" | "committed" | "paid" | "returned"; labelKey: string; definitionKey: string; [key: string]: unknown }[]; attribution: { model: "first_touch" | "last_touch"; labelKey: string; definitionKey: string; [key: string]: unknown }[]; [key: string]: unknown };
   };
-  "analytics.identify": {
-    input: { anonId: string; contactId: string };
-    output: { linked: number };
-  };
   "analytics.overview": {
     input: { days?: number; includeBots?: boolean };
     output: { days: number; includeBots: boolean; automated: number; views: number; visitors: number; sessions: number; conversions: number; identified: number };
-  };
-  "analytics.recordExperimentConversion": {
-    input: { anonId: string; sessionId: string; contactId?: string; kind: string; amountMinor?: number; currency?: string; path?: string };
-    output: { recorded: number; experiments: number };
-  };
-  "analytics.recordExperimentImpressions": {
-    input: { anonId: string; sessionId: string; path?: string; locale?: string; assignments: { [key: string]: string } };
-    output: { recorded: number };
-  };
-  "analytics.recordWebVital": {
-    input: { anonId: string; sessionId: string; id: string; metric: "CLS" | "FCP" | "INP" | "LCP" | "TTFB"; value: number; delta: number; rating: "good" | "needs-improvement" | "poor"; navigationType: string };
-    output: { recorded: boolean };
   };
   "analytics.topPages": {
     input: { days?: number; includeBots?: boolean; limit?: number };
@@ -2088,10 +2067,6 @@ export interface ServiceCatalog {
   "analytics.topReferrers": {
     input: { days?: number; includeBots?: boolean; limit?: number };
     output: { referrer: string | null; visitors: number; [key: string]: unknown }[];
-  };
-  "analytics.track": {
-    input: { anonId: string; sessionId: string; name: string; eventKey?: string | null; path?: string; referrer?: string | null; locale?: string | null; props?: { [key: string]: unknown }; contactId?: string | null; visitorKind?: "human" | "bot" | "suspected"; botReasons?: string[]; campaign?: { source: string; medium: string | null; campaign: string | null; term: string | null; content: string | null } | null };
-    output: { ok: true };
   };
   "analytics.webVitals": {
     input: { days?: number; includeBots?: boolean };
@@ -8826,14 +8801,9 @@ export interface FreeholderApi {
     exportAnonymized: (input?: ServiceCatalog["analytics.exportAnonymized"]["input"]) => Promise<ServiceCatalog["analytics.exportAnonymized"]["output"]>;
     funnel: (input?: ServiceCatalog["analytics.funnel"]["input"]) => Promise<ServiceCatalog["analytics.funnel"]["output"]>;
     funnelDefinitions: (input?: ServiceCatalog["analytics.funnelDefinitions"]["input"]) => Promise<ServiceCatalog["analytics.funnelDefinitions"]["output"]>;
-    identify: (input: ServiceCatalog["analytics.identify"]["input"]) => Promise<ServiceCatalog["analytics.identify"]["output"]>;
     overview: (input?: ServiceCatalog["analytics.overview"]["input"]) => Promise<ServiceCatalog["analytics.overview"]["output"]>;
-    recordExperimentConversion: (input: ServiceCatalog["analytics.recordExperimentConversion"]["input"]) => Promise<ServiceCatalog["analytics.recordExperimentConversion"]["output"]>;
-    recordExperimentImpressions: (input: ServiceCatalog["analytics.recordExperimentImpressions"]["input"]) => Promise<ServiceCatalog["analytics.recordExperimentImpressions"]["output"]>;
-    recordWebVital: (input: ServiceCatalog["analytics.recordWebVital"]["input"]) => Promise<ServiceCatalog["analytics.recordWebVital"]["output"]>;
     topPages: (input?: ServiceCatalog["analytics.topPages"]["input"]) => Promise<ServiceCatalog["analytics.topPages"]["output"]>;
     topReferrers: (input?: ServiceCatalog["analytics.topReferrers"]["input"]) => Promise<ServiceCatalog["analytics.topReferrers"]["output"]>;
-    track: (input: ServiceCatalog["analytics.track"]["input"]) => Promise<ServiceCatalog["analytics.track"]["output"]>;
     webVitals: (input?: ServiceCatalog["analytics.webVitals"]["input"]) => Promise<ServiceCatalog["analytics.webVitals"]["output"]>;
   };
   apikeys: {

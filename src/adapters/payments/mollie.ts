@@ -208,7 +208,12 @@ export function createMolliePayments(options: MolliePaymentOptions = {}): Paymen
     cancelRecurringSchedule: refuseRecurringSchedule("mollie"),
     async verifyWebhook(request) {
       const signature = request.headers["x-mollie-signature"];
+      const contentType = (request.headers["content-type"] ?? "").toLowerCase();
+      const isClassicForm = contentType.includes("application/x-www-form-urlencoded");
       let paymentId: string | undefined;
+      if (webhookSecrets.length > 0 && !signature && !isClassicForm) {
+        throw new AdapterError("payments", "mollie", "authentication", "Mollie webhook signature is missing.");
+      }
       if (signature) {
         if (webhookSecrets.length === 0) throw new AdapterError("payments", "mollie", "unavailable", "Mollie next-generation webhook verification is not configured.");
         verifyProviderHmac({

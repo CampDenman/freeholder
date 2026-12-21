@@ -35,6 +35,9 @@ function assertPersonalScopes(scopes: string[]): void {
     if (def && (def.permission === "scoped" || def.permission === "system")) {
       throw new ServiceError("validation", `${scope} is for the site's staff and cannot be given to a personal key.`);
     }
+    if (def && def.stepUp) {
+      throw new ServiceError("validation", `${scope} requires an interactive signed-in person and cannot be given to a personal key.`);
+    }
   }
 }
 
@@ -80,7 +83,15 @@ export const createMyKey = defineService({
         createdBy: userId,
         expiresAt: sql`now() + ${`${input.expiresInDays} days`}::interval`,
       })
-      .returning()
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        prefix: apiKeys.prefix,
+        scopes: apiKeys.scopes,
+        lastUsedAt: apiKeys.lastUsedAt,
+        expiresAt: apiKeys.expiresAt,
+        createdAt: apiKeys.createdAt,
+      })
       .catch((error: unknown) => {
         const text = error instanceof Error ? `${error.message} ${error.cause instanceof Error ? error.cause.message : ""}` : "";
         if (text.includes("api_keys_live_name_idx")) {

@@ -19,6 +19,7 @@
 // pure-JS HMAC (synchronous, which the proxy needs) and the Web platform.
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { safeLocalPath } from "@/core/http/local-path";
 
 export const PREVIEW_COOKIE = "fh_preview";
 export const PREVIEW_ACCESS_PATH = "/preview-access";
@@ -118,8 +119,7 @@ export function previewGated(path: string, hasAuthorization: boolean, request: P
 
 /** Only a same-site path is a safe place to land after the link exchange. */
 export function previewLandingPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/";
-  return next;
+  return safeLocalPath(next, "/");
 }
 
 /** The page a visitor without a preview link sees. It names nothing about the business. */

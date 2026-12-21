@@ -29,9 +29,14 @@ overrides:
   # lockfile disagree with package.json and fails --frozen-lockfile in CI.
   # GHSA-wq5f-xc86-pv6w: patched bundled librsvg in sharp 0.35.5.
   sharp: "^0.35.5"
-  # GHSA-g3hv-75wg-m249: globparts amplification DoS. Reached only through
-  # eslint's config array (development tooling); no 10.x fix exists.
-  minimatch: ">=11.0.1 <12"
+  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4,
+  # GHSA-hqmv-qgp3-jx75: ReDoS, escape, and pattern-cache advisories.
+  minimatch: ">=11.0.8 <12"
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: Windows
+  # command/argument injection in cross-spawn 7.x (reached via eslint).
+  cross-spawn@7: ">=7.1.2 <8"
+  # GHSA-rfgr-cjwv-66j6: semver 7.x floor (reached via sharp and changesets).
+  semver@7: ">=7.8.6 <8"
   # GHSA-pqg4-j6r4-53mv: quote() command injection through launch-editor.
   shell-quote: ">=1.11.0 <2"
   # GHSA-r28c-9q8g-f849 and GHSA-fxqj-rqcc-2cmp: sourceMappingURL path
@@ -89,7 +94,7 @@ overrides:
   # devDependency at the patched floor: as vitest's auto-installed peer it was
   # not re-resolved by an override.
   launch-editor: ">=2.14.2 <3"
-  # GHSA-474x-hrwr-fgx4: quadratic unterminated stop-node scanning. The
+  # GHSA-474x-hrwr-fgx4, GHSA-7cfw-w2rf-f3jc: quadratic XML scanning. The
   # application parser is pinned directly; Replit's Google Cloud storage
   # dependency also needs the patched 5.x floor.
-  "@google-cloud/storage>fast-xml-parser": ">=5.12.0 <6"
+  "@google-cloud/storage>fast-xml-parser": ">=5.12.1 <6"

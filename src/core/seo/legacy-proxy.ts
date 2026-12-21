@@ -47,9 +47,12 @@ export async function legacyRedirect(request: Request): Promise<Response | null>
     // detect a degraded redirect rather than declaring this path verified.
   }
   if (pathname.length > 1 && pathname.endsWith("/")) {
-    const target = new URL(requestUrl.href);
-    target.pathname = pathname.replace(/\/+$/, "");
-    return Response.redirect(target, 301);
+    const trimmed = pathname.replace(/\/+$/, "") || "/";
+    const base = new URL(siteOrigin());
+    const target = new URL(`${trimmed}${requestUrl.search}`, base);
+    if (target.origin === base.origin) {
+      return Response.redirect(target, 301);
+    }
   }
   return null;
 }

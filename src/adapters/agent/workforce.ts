@@ -5,6 +5,7 @@
 // key (§17 — secrets live in the environment; the database stores the
 // indirection so the admin and doctor can talk about it).
 import { env } from "@/core/env";
+import { isSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
 import { paradiseBaseUrl } from "@/adapters/paradise/config";
 import { anthropicWorkforceAdapter, ANTHROPIC_DEFAULT_MODEL } from "./workforce-anthropic";
 import { openAiCompatibleWorkforceAdapter } from "./workforce-openai";
@@ -35,6 +36,7 @@ export function isWorkforceAdapterId(value: string): value is WorkforceAdapterId
  * cannot be a member of the typed env schema.
  */
 function credential(ref: string): string | undefined {
+  if (!isSafeModelCredentialRef(ref)) return undefined;
   const value = process.env[ref]?.trim();
   if (value) return value;
   // The typed schema normalizes some known names; prefer its view when the
@@ -121,6 +123,12 @@ export function workforceAdapter(
       missingCredential: PARADISE_OWN_CREDENTIAL,
       ownHost: true,
     });
+  }
+  if ((id === "openai" || id === "anthropic") && !connection.credentialRef && !sharesOfficialProviderOrigin(id, connection.baseUrl)) {
+    const missing = `a credential of its own (its base URL differs from ${id}'s official origin, so ${DEFAULT_CREDENTIAL_REF[id]} is not sent there)`;
+    return id === "anthropic"
+      ? anthropicWorkforceAdapter({ apiKey: undefined, credentialRef: null, baseUrl: connection.baseUrl, model: connection.model ?? ANTHROPIC_DEFAULT_MODEL })
+      : openAiCompatibleWorkforceAdapter({ id, apiKey: undefined, credentialRef: null, baseUrl: connection.baseUrl, model: connection.model, missingCredential: missing });
   }
   const ref = connection.credentialRef ?? DEFAULT_CREDENTIAL_REF[id];
   const apiKey = credential(ref);

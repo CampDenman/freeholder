@@ -23,8 +23,11 @@ repository.
 
 ## Supported versions
 
-Pre-alpha: only the `main` branch is supported. A versioned support policy
-will land with the first release.
+| Version | Supported |
+|---|---|
+| `1.0.x` | Yes — active security and bug fixes |
+| `main` | Yes — active development |
+| `< 1.0.0` (prereleases / betas) | No — upgrade to `1.0.x` |
 
 ## Dependency vulnerability policy
 
@@ -78,11 +81,12 @@ runs TruffleHog against the relevant history, dependency review on pull
 requests, and CodeQL analysis. These layers are complementary: a passing local
 scan does not replace the repository controls.
 
-Every external GitHub Action is pinned to a full commit SHA. Run
-`pnpm workflow:check` after changing `.github` workflows or composite actions;
-the gate rejects floating action references, floating action-managed tool
-versions, and `pull_request_target`. The complete release boundary and response
-time objective are documented in `deploy/ci-release-gate.md`.
+Every external CI action is pinned to a full 40-character commit SHA. Run
+`pnpm workflow:check` after changing `.github` or `.forgejo` workflows or
+composite actions; the gate rejects floating action references, floating
+action-managed tool versions, and `pull_request_target`. The complete release
+boundary and response time objective are documented in
+`deploy/ci-release-gate.md`.
 
 ## Account recovery and two-factor keys
 

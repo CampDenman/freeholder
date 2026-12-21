@@ -14,9 +14,7 @@ the code under review, and which has committed to this repository, so it is
 subject to that same rule. Its value is to shrink the independent reviewer's
 job to confirmation rather than exploration.
 
-Reviewer: Claude Opus 5, session `freeholder`, working tree
-`/home/tony/code/freeholder-v1` at branch `claude/v1-integration-20261117`
-(base `a2f8aaea`).
+Reviewer: automated pre-review pass against commit `a2f8aaea`.
 
 ---
 

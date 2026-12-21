@@ -34,13 +34,9 @@ GitHub. The job carries an SSH key and a host address, and this repository
 is public, so those values are Forgejo secrets. They are not in the file
 and they must not be copied into `.github/workflows`.
 
-The forge does not yet have a `freeholder` repository. Push-to-create is
-disabled for the organization, and creating it needs a token this repository
-does not have. Create `freeholder` in the same Forgejo organization as
-paradisemodern, on the operator's private forge, and push this
-repository's `main` there. Register the release runner with the label
-`freeholder-release` (the machine that already runs paradisemodern's
-`pm-release` label can carry both).
+Mirror this repository to your self-hosted Forgejo instance and push `main`
+there. Register a standard runner carrying the `ubuntu-latest` label (which
+`deploy-production.yml` targets).
 
 Secrets on that repository:
 

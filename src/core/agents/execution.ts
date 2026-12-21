@@ -36,7 +36,7 @@
 // let it do unsupervised**, and use autonomy to shape how it behaves within
 // that. MASTER.md §40 says the same thing.
 import { z } from "zod";
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { row, timestamp, uuid } from "@/core/contract";
 import { agentConnections, agents, agentTasks } from "@/core/agents/schema";
 import { runSpend, runSteps, runs } from "@/core/runs/schema";
@@ -97,7 +97,13 @@ export async function agentForActor(tx: Tx, actor: Actor): Promise<ResolvedAgent
     .from(agents)
     .innerJoin(apiKeys, eq(apiKeys.id, agents.apiKeyId))
     .innerJoin(agentConnections, eq(agentConnections.id, agents.connectionId))
-    .where(eq(apiKeys.name, actor.keyName))
+    .where(
+      and(
+        actor.keyId ? eq(apiKeys.id, actor.keyId) : eq(apiKeys.name, actor.keyName),
+        isNull(apiKeys.revokedAt),
+        or(isNull(apiKeys.expiresAt), gt(apiKeys.expiresAt, sql`now()`)),
+      ),
+    )
     .limit(1);
 
   if (!row) {

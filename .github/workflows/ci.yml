@@ -199,7 +199,8 @@ jobs:
   codeql:
     name: CodeQL
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Allow both analysis upload and post-upload processing to complete cleanly.
+    timeout-minutes: 20
     permissions:
       contents: read
       security-events: write

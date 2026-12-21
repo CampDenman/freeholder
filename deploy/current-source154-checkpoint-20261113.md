@@ -61,4 +61,4 @@ production build/browser/full protected CI, real provider/platform/cross-host
 recovery acceptance, the rest of the unchecked full specification, Tony's C11.10
 review report and exact final C11.17 signature remain OPEN. Earlier production
 build/browser/native checkpoints remain historical. Version remains 0.2.0-beta.6;
-no stable tag, owner signature, LinkedIn publication or release claim follows.
+no stable tag, owner signature or release claim follows.

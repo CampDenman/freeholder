@@ -1,14 +1,21 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // Keep executable CI dependencies immutable after the initial hardening pass.
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const githubRoot = join(root, ".github");
-const ACTION = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.\/-]+)?@([a-f0-9]{40})$/;
+const WORKFLOW_ROOTS = [".github", ".forgejo"];
+// Both owner/repo@<40-hex> and full-URL Forgejo action references are allowed,
+// provided the revision is pinned to an immutable 40-character commit SHA.
+const ACTION = /^(?:https:\/\/[A-Za-z0-9_.-]+\/)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.\/-]+)?@([a-f0-9]{40})$/;
+const CHECKOUT = /(?:^|\/)actions\/checkout@/;
+const PROTECTED_FAN_IN_GROUPS = [
+  { tree: ".github", candidates: [".github/workflows/ci.yml"] },
+  { tree: ".forgejo", candidates: [".forgejo/workflows/source-checks.yml", ".forgejo/workflows/ci.yml"] },
+];
 const CONTAINER = /^\S+@sha256:[a-f0-9]{64}$/;
 const SECRET_SCAN = "trufflesecurity/trufflehog@";
 
@@ -81,7 +88,7 @@ export function inspectWorkflowDocument(source, path = "workflow") {
       const step = record(stepValue);
       if (
         typeof step?.uses === "string" &&
-        step.uses.startsWith("actions/checkout@") &&
+        CHECKOUT.test(step.uses) &&
         record(step.with)?.["persist-credentials"] !== false
       ) {
         errors.push(
@@ -170,20 +177,42 @@ export function inspectProtectedFanIn(source, path = "workflow") {
 
 async function main() {
   const errors = [];
-  for (const path of await yamlFiles(githubRoot)) {
-    const label = relative(root, path).replaceAll("\\", "/");
-    const source = await readFile(path, "utf8");
-    errors.push(...inspectWorkflowSource(source, label));
-    errors.push(...inspectWorkflowDocument(source, label));
-    if (label === ".github/workflows/ci.yml") {
-      errors.push(...inspectProtectedFanIn(source, label));
+  const scanned = [];
+  const protectedLabels = new Set(PROTECTED_FAN_IN_GROUPS.flatMap((group) => group.candidates));
+  for (const treeName of WORKFLOW_ROOTS) {
+    const tree = join(root, treeName);
+    try {
+      if (!(await stat(tree)).isDirectory()) continue;
+    } catch {
+      continue;
+    }
+    for (const path of await yamlFiles(tree)) {
+      const label = relative(root, path).replaceAll("\\", "/");
+      const source = await readFile(path, "utf8");
+      scanned.push(label);
+      errors.push(...inspectWorkflowSource(source, label));
+      errors.push(...inspectWorkflowDocument(source, label));
+      if (protectedLabels.has(label)) {
+        errors.push(...inspectProtectedFanIn(source, label));
+      }
+    }
+  }
+  for (const { tree, candidates } of PROTECTED_FAN_IN_GROUPS) {
+    try {
+      if (!(await stat(join(root, tree, "workflows"))).isDirectory()) continue;
+    } catch {
+      continue;
+    }
+    if (!candidates.some((label) => scanned.includes(label))) {
+      errors.push(`${candidates.join(" or ")}: protected fan-in workflow is missing from ${tree}/workflows`);
     }
   }
   if (errors.length > 0) {
     throw new Error(`Workflow integrity failed:\n${errors.map((error) => `  - ${error}`).join("\n")}`);
   }
   console.log(
-    "Workflow integrity: actions and containers are immutable; checkout credentials are ephemeral.",
+    `Workflow integrity: ${scanned.length} workflow files across ${WORKFLOW_ROOTS.join(" and ")};`
+    + " actions and containers are immutable; checkout credentials are ephemeral.",
   );
 }
 

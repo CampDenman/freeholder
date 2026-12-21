@@ -31,7 +31,7 @@ export function createParadiseAssistantAi(): AiAdapter {
       }
       return { text: reply.text, provider: "paradise", model: reply.model,
         usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-        meteredCents: Math.ceil(reply.metered_list_usd * 100) };
+        meteredCents: Math.max(0, Math.ceil(reply.metered_list_usd * 100 - 1e-9)) };
     },
   };
 }

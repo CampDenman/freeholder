@@ -15,35 +15,40 @@ import {
 } from "@/core/http/cookies";
 import { csrfCookie, issueCsrfToken } from "@/core/http/csrf";
 import { errorResponse, json } from "@/core/http/respond";
+import { requestMetadata } from "@/core/http/request-metadata";
 import { ServiceError, type Actor } from "@/core/service";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
 
 const ANONYMOUS: Actor = { kind: "anonymous" };
 
 export async function POST(request: Request): Promise<Response> {
+  const reqActor: Actor = { ...ANONYMOUS, request: requestMetadata(request) };
   const challengeToken = readCookie(request, LOGIN_CHALLENGE_COOKIE);
   if (!challengeToken) {
     return errorResponse(
       new ServiceError("permission", "That sign-in attempt expired. Start again."),
-      ANONYMOUS,
+      reqActor,
     );
   }
   let body: Record<string, unknown> = {};
   try {
-    body = JSON.parse(await readBoundedText(request, 64 * 1_024)) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(await readBoundedText(request, 64 * 1_024));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      body = parsed as Record<string, unknown>;
+    }
   } catch (error) {
-    if (error instanceof RequestBodyError) return errorResponse(error, ANONYMOUS);
+    if (error instanceof RequestBodyError) return errorResponse(error, reqActor);
     // The service validator supplies the ordinary validation response.
   }
   try {
     const result = body.credentialResponse
       ? await completeWebAuthnLogin.call(
           { challengeToken, credentialResponse: body.credentialResponse },
-          ANONYMOUS,
+          reqActor,
         )
       : await completeTwoFactorLogin.call(
           { challengeToken, code: body.code },
-          ANONYMOUS,
+          reqActor,
         );
     return json(
       { userId: result.userId, method: result.method },

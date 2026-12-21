@@ -43,6 +43,7 @@ import {
 import { listed, okResult, row, timestamp, uuid } from "@/core/contract";
 import { env } from "@/core/env";
 import { defineService, ServiceError, type Actor, type Tx, type ServiceContext } from "@/core/service";
+import { consume, rateLimitKey, reset as resetRateLimit } from "@/core/security/rate-limit";
 import { recordSuccessfulLogin } from "@/core/auth/session-management/service";
 
 export const LOGIN_CHALLENGE_COOKIE = "freeholder_login_challenge";
@@ -132,6 +133,20 @@ async function challenge(
   } = {},
 ) {
   const token = generateChallengeToken();
+  if (purpose === "login") {
+    // Only one active password-verified login challenge may exist per user at a
+    // time so repeated auth.login calls cannot mint parallel TOTP guess buckets.
+    await tx
+      .update(twoFactorChallenges)
+      .set({ usedAt: new Date() })
+      .where(
+        and(
+          eq(twoFactorChallenges.userId, userId),
+          eq(twoFactorChallenges.purpose, "login"),
+          isNull(twoFactorChallenges.usedAt),
+        ),
+      );
+  }
   await tx.insert(twoFactorChallenges).values({
     userId,
     purpose,
@@ -362,8 +377,24 @@ export const completeTwoFactorLogin = defineService({
   }).and(sessionIssued),
   handler: async (input, ctx) => {
     const row = await activeChallenge(ctx.tx, input.challengeToken, "login");
+    const userLimit = await consume(rateLimitKey("auth.completeTwoFactorLogin.user", row.userId), {
+      limit: 10,
+      windowSeconds: 15 * 60,
+    });
+    if (!userLimit.allowed) {
+      throw new ServiceError("rate_limited", "Too many verification attempts. Start sign-in again.");
+    }
     const method = await consumeCode(ctx.tx, row.userId, input.code);
     await spendChallenge(ctx.tx, row.id);
+    const [account] = await ctx.tx
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, row.userId))
+      .limit(1);
+    if (account?.email) {
+      await resetRateLimit(rateLimitKey("auth.login", account.email));
+    }
+    await resetRateLimit(rateLimitKey("auth.completeTwoFactorLogin.user", row.userId));
     await ctx.tx.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, row.userId));
     const metadata = {
       ipHint: row.ipHint ?? undefined,
@@ -684,6 +715,12 @@ export const verifyStepUpCode = defineService({
   summary: "Refresh sensitive-action authorization with TOTP or recovery code.",
   kind: "mutation",
   permission: "authenticated",
+  rateLimit: {
+    limit: 10,
+    windowSeconds: 15 * 60,
+    subject: (_input, actor) => (actor.kind === "user" ? `user:${actor.userId}` : undefined),
+    message: "Too many verification attempts. Wait a few minutes and try again.",
+  },
   input: z.object({ code: z.string().trim().min(6).max(40) }),
   output: okResult.extend({ method: z.enum(["totp", "recovery"]) }),
   handler: async (input, ctx) => {

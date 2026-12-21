@@ -27,6 +27,7 @@ import {
 } from "drizzle-orm";
 import { listed, okResult, row, timestamp, uuid } from "@/core/contract";
 import { defineService, ServiceError, type Tx } from "@/core/service";
+import { anonymousClientKey } from "@/core/security/rate-limit";
 import { db } from "@/core/db";
 import { bucketKey, inBuckets } from "@/core/db/buckets";
 import { isTimezone, localBuckets } from "@/core/i18n/zoned";
@@ -303,6 +304,7 @@ export const track = defineService({
   summary: "Record one first-party event.",
   kind: "mutation",
   permission: "public",
+  external: false,
   input: z.object({
     ...visitor,
     name: z.string().min(1).max(60),
@@ -355,6 +357,17 @@ export const recordWebVital = defineService({
   summary: "Record one consented Core Web Vital for a rendered public page.",
   kind: "mutation",
   permission: "public",
+  external: false,
+  rateLimit: {
+    limit: 60,
+    windowSeconds: 60,
+    subject: (input, actor) =>
+      actor.kind === "anonymous" && (actor.request?.trustedIp || actor.request?.ip)
+        ? anonymousClientKey(actor)
+        : `vitals:${input.anonId}`,
+    untrustedBackstop: { limit: 600, windowSeconds: 60 },
+    message: "Too many web vital measurements. Slow down and try again.",
+  },
   input: z.object({
     ...visitor,
     id: z.string().min(1).max(120),
@@ -428,6 +441,7 @@ export const identify = defineService({
   summary: "Attach a visitor's history to the contact they turned out to be.",
   kind: "mutation",
   permission: "public",
+  external: false,
   input: z.object({
     anonId: z.string().min(1).max(64),
     contactId: z.string().uuid(),

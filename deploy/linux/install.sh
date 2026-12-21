@@ -29,7 +29,7 @@ set -eu
 
 # Bumped with every release (tests/core/linux-install.test.ts checks it
 # matches package.json), so a downloaded install.sh installs its own release.
-FREEHOLDER_VERSION_DEFAULT="1.0.0-rc.1"
+FREEHOLDER_VERSION_DEFAULT="1.0.0"
 REPOSITORY="CampDenman/freeholder"
 
 say() { printf 'freeholder: %s\n' "$*"; }

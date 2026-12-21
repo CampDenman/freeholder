@@ -23,6 +23,7 @@
 // The admin screen therefore says exactly which variable it is looking for and
 // whether it found it, rather than failing at the first visitor question.
 import { env } from "@/core/env";
+import { isSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
 import { createAnthropicAi, createOpenAiAi, type AiAdapter } from "@/adapters/ai";
 import type { AssistantProvider } from "./contract";
 import type { AssistantSettings } from "./schema";
@@ -38,9 +39,18 @@ const DEFAULT_CREDENTIAL_REF: Record<Exclude<AssistantProvider, "none">, string>
 export function credentialRefFor(settings: {
   provider: AssistantProvider;
   credentialRef: string | null;
+  baseUrl?: string | null;
 }): string | null {
   if (settings.provider === "none") return null;
-  return settings.credentialRef?.trim() || DEFAULT_CREDENTIAL_REF[settings.provider];
+  const explicit = settings.credentialRef?.trim();
+  if (explicit) return explicit;
+  if (
+    (settings.provider === "openai" || settings.provider === "anthropic") &&
+    !sharesOfficialProviderOrigin(settings.provider, settings.baseUrl)
+  ) {
+    return null;
+  }
+  return DEFAULT_CREDENTIAL_REF[settings.provider];
 }
 
 /**
@@ -48,10 +58,10 @@ export function credentialRefFor(settings: {
  *
  * `process.env` directly, because the ref is owner data and so cannot be a
  * member of the typed env schema; the typed view is consulted second for the
- * names it does normalize.
+ * names it does normalize. Only model-safe variable names are ever read.
  */
 export function credentialValue(ref: string | null): string | undefined {
-  if (!ref) return undefined;
+  if (!ref || !isSafeModelCredentialRef(ref)) return undefined;
   const raw = process.env[ref]?.trim();
   if (raw) return raw;
   const typed = env() as Record<string, unknown>;
@@ -63,6 +73,7 @@ export function credentialValue(ref: string | null): string | undefined {
 export function credentialPresent(settings: {
   provider: AssistantProvider;
   credentialRef: string | null;
+  baseUrl?: string | null;
 }): boolean {
   return credentialValue(credentialRefFor(settings)) !== undefined;
 }

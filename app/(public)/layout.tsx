@@ -85,14 +85,12 @@ export default async function PublicLayout({
     path: requestHeaders.get(PATH_HEADER) ?? "/",
     scriptSources: () => measurement?.scriptSources() ?? [],
   });
-  const publicActor = await actorFromToken(
-    cookieJar.get(SESSION_COOKIE_NAME)?.value,
-  );
+  // Resolve the signed-in user once from the authentication session cookie
+  // (never the analytics visitor session cookie) for owner controls, popups,
+  // and §44.7 incoming member calls.
+  const publicActor = await actorFromToken(cookieJar.get(SESSION_COOKIE)?.value);
   const showBuilder = publicActor.kind === "user" && publicActor.role === "owner";
-  // §44.7: an active member hears a ringing call on any public page. This
-  // reads the sign-in session; `publicActor` above reads the analytics cookie.
-  const signedIn = await actorFromToken(cookieJar.get(SESSION_COOKIE)?.value);
-  const member = signedIn.kind === "user" ? await myMembership.call({}, signedIn).catch(() => null) : null;
+  const member = publicActor.kind === "user" ? await myMembership.call({}, publicActor).catch(() => null) : null;
 
   const [announcement, header, navigation, footer] = await Promise.all([
     publishedSection(ANNOUNCEMENT_KEY, locale),

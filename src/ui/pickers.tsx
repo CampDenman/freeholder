@@ -13,6 +13,8 @@ import type { SelectHTMLAttributes } from "react";
 import {
   ALL_CURRENCIES,
   ALL_TIMEZONES,
+  COUNTRY_DEFAULTS,
+  countryName,
   currencyName,
   withCurrent,
 } from "@/core/settings/defaults";
@@ -21,6 +23,15 @@ import { Select } from "@/ui/primitives";
 export interface PickerOption {
   value: string;
   label: string;
+}
+
+/** "CA — Canada", in the reader's language. */
+export function countryOptions(displayLocale: string, current?: string): PickerOption[] {
+  const codes = COUNTRY_DEFAULTS.map((entry) => entry.code);
+  return withCurrent(codes, current?.toUpperCase()).map((code) => ({
+    value: code,
+    label: `${code} — ${countryName(code, displayLocale)}`,
+  }));
 }
 
 /** "CAD — Canadian Dollar", in the reader's language. */

@@ -59,8 +59,7 @@ This does not prove multipart issuance/consumption, capture/session/quota/cutove
 the controlled positive ordering/application path, current production build or
 browser journeys, provider/platform acceptance, cross-host byte recovery, Tony's
 independent security review or final signature. Earlier4349 production build and
-four owner browser journeys remain historical evidence only. Stable publication
-and the LinkedIn announcement remain pending.
+four owner browser journeys remain historical evidence only. Stable publication remains pending.
 
 The next source checkpoint is `aa941edcd3b6f3cfbc54c72dda99e76097f3b655`,
 including genuine first CREATE baseline source `b8f9480b`. Source v37 passes751

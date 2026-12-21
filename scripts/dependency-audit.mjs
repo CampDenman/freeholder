@@ -175,14 +175,25 @@ export function evaluateDependencyAudit(report, ledger, now = new Date()) {
   };
 }
 
+export function resolvePnpmInvocation(
+  execPath = process.env.npm_execpath,
+  nodePath = process.execPath,
+  platform = process.platform,
+) {
+  if (execPath) {
+    if (/\.(?:c|m)?js$/i.test(execPath)) {
+      return { command: nodePath, args: [execPath, "audit", "--json"] };
+    }
+    return { command: execPath, args: ["audit", "--json"] };
+  }
+  return {
+    command: platform === "win32" ? "pnpm.cmd" : "pnpm",
+    args: ["audit", "--json"],
+  };
+}
+
 function runPnpmAudit() {
-  const pnpmScript = process.env.npm_execpath;
-  const command = pnpmScript
-    ? process.execPath
-    : process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-  const args = pnpmScript
-    ? [pnpmScript, "audit", "--json"]
-    : ["audit", "--json"];
+  const { command, args } = resolvePnpmInvocation();
   const result = spawnSync(command, args, {
     encoding: "utf8",
     maxBuffer: 16 * 1_024 * 1_024,

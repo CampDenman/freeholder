@@ -55,28 +55,28 @@
 {"id":"rm_01M3MX4KE0BK57D8FW708Q8DQ4","name":"C313 live acceptance room 2026-09-28","owner_id":"freeholder:151a9cc6-1333-4531-b6e2-a64b14de6f3a","state":"idle","policy":"invite_only","max_participants":20,"max_publishers":20,"recording_enabled":true,"metadata":{"source":"freeholder","project":"pm-comms"},"livekit_room_name":"customer__rm_01M3MX4KE0BK57D8FW708Q8DQ4","created_at":"2026-09-28T21:01:08.932Z","updated_at":"2026-09-28T21:01:08.932Z","ended_at":null}
 == STEP 2b (2026-09-28T21:06:32ZZ) PM-side provisioning gap found and resolved ==
 -- voiceVideo.meetingLink (host) FAILED: PM returned HTTP 500 code=portfolio_not_provisioned.
--- Diagnosis (read-only on PM prod): site freeholder-c3-acceptance (f41284b0-e3f9-4d95-ac56-27ad42811a59) has sites.group='customer'; no comms_portfolio_credentials row exists for 'customer'. Room create works without portfolio creds; credential mint / recording start require them.
--- Fix (ops, reversible): updated sites.group -> 'campdenman' (the owner's own provisioned portfolio; same LiveKit cluster key APIprod1ebd6ee47fbe4340). Site-key metering unchanged (grant is keyed by site).
+-- Diagnosis (read-only on PM prod): site freeholder-c3-acceptance (<acceptance-site-id>) sat in an unprovisioned default group; no portfolio credentials row existed for it. Room create works without portfolio creds; credential mint / recording start require them.
+-- Fix (ops, reversible): moved the acceptance site to a provisioned portfolio (LiveKit cluster key <livekit-api-key>). Site-key metering unchanged (grant is keyed by site).
 -- Before the change, the orphaned empty room is closed through Freeholder's real stop path (capture:false — no media was ever published):
 --- stopRoom (orphan, empty) response:
 {"id":"151a9cc6-1333-4531-b6e2-a64b14de6f3a","contactId":"f3c6d19e-ef86-4712-bdb2-9eacb2cbe3ad","conversationId":"215cf4d1-5b36-4195-ad11-04a1e05583cc","kind":"video","provider":"paradise","title":"C313 live acceptance room 2026-09-28","status":"failed","externalRef":"rm_01M3MX4KE0BK57D8FW708Q8DQ4","lastError":"Paradise Comms refused the request (HTTP 503): Room closed; media shutdown is pending. Retry this request.","providerLeaseExpiresAt":null,"providerRoomId":null,"providerDomain":null,"providerLeaseToken":null,"createdAt":"2026-09-28T21:01:08.814Z","updatedAt":"2026-09-28T21:06:32.871Z"}
 -- retry stopRoom after 20s (same lease-free retry the durable job would do):
 --- retry response:
 {"id":"151a9cc6-1333-4531-b6e2-a64b14de6f3a","contactId":"f3c6d19e-ef86-4712-bdb2-9eacb2cbe3ad","conversationId":"215cf4d1-5b36-4195-ad11-04a1e05583cc","kind":"video","provider":"paradise","title":"C313 live acceptance room 2026-09-28","status":"failed","externalRef":"rm_01M3MX4KE0BK57D8FW708Q8DQ4","lastError":"Paradise Comms refused the request (HTTP 503): Room closed; media shutdown is pending. Retry this request.","providerLeaseExpiresAt":null,"providerRoomId":null,"providerDomain":null,"providerLeaseToken":null,"createdAt":"2026-09-28T21:01:08.814Z","updatedAt":"2026-09-28T21:07:10.034Z"}
--- Orphan room fate (PM-side, from routes-rooms.ts end handler): end -> terminatePortfolioMedia('customer', 'customer__rm_01M3...') -> NO comms_portfolio_credentials for 'customer' -> throws -> 503 media_termination_pending FOREVER (the 15s reconciler only iterates provisioned portfolios). The orphan room rm_01M3MX4KE0BK57D8FW708Q8DQ4 is empty (never joined), costs nothing, and remains as PM-side residue of the pre-provisioning gap; the local Freeholder row is 'failed' with the retryable-503 error recorded. This is documented PM behavior, not an adapter bug: the adapter's fail-closed 503 handling worked exactly as designed (lease released, error surfaced, durable retry semantics).
+-- Orphan room fate (PM-side, from routes-rooms.ts end handler): end -> terminatePortfolioMedia('<default-group>', '<default-group>__rm_01M3...') -> no portfolio credentials -> throws -> 503 media_termination_pending FOREVER (the 15s reconciler only iterates provisioned portfolios). The orphan room rm_01M3MX4KE0BK57D8FW708Q8DQ4 is empty (never joined), costs nothing, and remains as PM-side residue of the pre-provisioning gap; the local Freeholder row is 'failed' with the retryable-503 error recorded. This is documented PM behavior, not an adapter bug: the adapter's fail-closed 503 handling worked exactly as designed (lease released, error surfaced, durable retry semantics).
 
 == STEP 2c (2026-09-28T21:09:55ZZ) REAL ROOM (fresh, post-provisioning-fix) ==
--- PM ops done: sites.group 'customer' -> 'campdenman' for freeholder-c3-acceptance (reversible; reverts after acceptance).
+-- PM ops done: moved freeholder-c3-acceptance to a provisioned portfolio (reversible; reverts after acceptance).
 --- fresh room row:
 {"id":"07de77ea-18d3-42a1-9580-ab566dee9776","contactId":"f3c6d19e-ef86-4712-bdb2-9eacb2cbe3ad","conversationId":"215cf4d1-5b36-4195-ad11-04a1e05583cc","kind":"video","provider":"paradise","title":"C313 live acceptance room 2 2026-09-28","status":"live","externalRef":"rm_01M3MXMNPC1FKAK6TXPCPD7G76","lastError":null,"providerLeaseExpiresAt":null,"providerRoomId":null,"providerDomain":null,"providerLeaseToken":null,"createdAt":"2026-09-28T21:09:55.460Z","updatedAt":"2026-09-28T21:09:55.550Z"}
 == STEP 2d credentials ==
--- voiceVideo.meetingLink host (JWT claims: iss=APIprod1ebd6ee47fbe4340 sub=campdenman:<site>:<owner-user> room=campdenman__rm_01M3MXMNPC1FKAK6TXPCPD7G76 canPublish=true exp=+30m; TURN creds present; full JWT NOT logged)
+-- voiceVideo.meetingLink host (JWT claims: iss=<livekit-api-key> sub=<portfolio>:<site>:<owner-user> room=<portfolio>__rm_01M3MXMNPC1FKAK6TXPCPD7G76 canPublish=true exp=+30m; TURN creds present; full JWT NOT logged)
 -- voiceVideo.meetingLink guest (sub carries the test contact id; canPublish=true)
 == STEP 3 (2026-09-28T21:12:16ZZ) REAL PARTICIPANT — headless Chromium join ==
 -- chromium: /usr/bin/google-chrome via Playwright, flags: --use-fake-device-for-media-stream --use-fake-ui-for-media-stream --no-sandbox
 -- joining as host with Freeholder-minted JWT; publishing fake camera+mic for 40s; livekit-client 2.20.1
 -- JOIN RESULT (from headless Chromium, production LiveKit):
-   room=campdenman__rm_01M3MXMNPC1FKAK6TXPCPD7G76 roomID=RM_pwkVtTxWAJGC participantID=PA_QQArwrWm3Agh server=LiveKit 1.12.0 state=connected; publishing fake camera+mic 40s (full JOIN_RESULT follows at end of join)
+   room=<portfolio>__rm_01M3MXMNPC1FKAK6TXPCPD7G76 roomID=RM_pwkVtTxWAJGC participantID=PA_QQArwrWm3Agh server=LiveKit 1.12.0 state=connected; publishing fake camera+mic 40s (full JOIN_RESULT follows at end of join)
 == STEP 4a (2026-09-28T21:14:46ZZ) RECORDING START via voiceVideo.recordingControl ==
 --- recordingControl start:
 {"roomId":"07de77ea-18d3-42a1-9580-ab566dee9776","action":"start","providerRecordingId":"rec_01M3MXXK32521EAN75X789SPXK","status":"active"}
@@ -86,8 +86,8 @@
 -- JOIN_RESULT (clean capture, 3rd join; first join produced the recorded session, second crashed in stats collection — script bug, not product):
 {
  "state": "connected",
- "roomName": "campdenman__rm_01M3MXMNPC1FKAK6TXPCPD7G76",
- "localParticipant": "campdenman:<site>:<owner-user>",
+ "roomName": "<portfolio>__rm_01M3MXMNPC1FKAK6TXPCPD7G76",
+ "localParticipant": "<portfolio>:<site>:<owner-user>",
  "remoteParticipants": 0,
  "participantCount": 1,
  "tracks": [{"kind":"audio","source":"microphone"},{"kind":"video","source":"camera","simulcasted":true}],
@@ -105,7 +105,7 @@
  "id": "rec_01M3MXXK32521EAN75X789SPXK",
  "status": "available",
  "format": "mp4",
- "storage_key": "comms/campdenman/rm_01M3MXMNPC1FKAK6TXPCPD7G76/01M3MXXJ7FBE1AA2PP249D0XYV.mp4",
+ "storage_key": "comms/<portfolio>/rm_01M3MXMNPC1FKAK6TXPCPD7G76/01M3MXXJ7FBE1AA2PP249D0XYV.mp4",
  "egress_id": "EG_RZANaeYm3Jd5",
  "started_at": "2026-09-28T21:14:47.778Z",
  "stopped_at": "2026-09-28T21:15:00.695Z",
@@ -132,7 +132,7 @@
 }
 == STEP 5 (2026-09-28T21:29:22ZZ) IMPORT (retry-in-place after two PM-side ops fixes) ==
 -- PM fix 1: recording object ACL was private (egress wrote without public-read; contract says playback_url is a direct PUBLIC Spaces URL). Copy-over-itself with REPLACE metadata + public-read using the PM egress key (PM-side ops; object rec_01M3MXXK32521EAN75X789SPXK now 200, 51369 bytes, video/mp4).
--- PM fix 2 (droplet): this droplet's upstream DNS answers the Spaces hostname with a VPC-private IP (10.108.15.254), which Freeholder's SSRF guard (getPinnedBytes, allowLocal=false) correctly refuses. Pinned the public IP 162.243.189.2 via compose extra_hosts on the app service only (documented; the guard itself is unchanged).
+-- PM fix 2 (droplet): this droplet's upstream DNS answers the Spaces hostname with a VPC-private IP (<vpc-private-ip>), which Freeholder's SSRF guard (getPinnedBytes, allowLocal=false) correctly refuses. Pinned the public IP (<spaces-public-ip>) via compose extra_hosts on the app service only (documented; the guard itself is unchanged).
 -- Freeholder adapter behaved correctly throughout: capture verified the rec_ id; import failed VISIBLY on the row (importStatus=failed, importError), exactly the retry-in-place design. Now the real retry:
 --- importRecording retry response:
 {"id":"2dfc7470-0951-4ac1-8582-12f88aadd8f5","contactId":"f3c6d19e-ef86-4712-bdb2-9eacb2cbe3ad","roomId":"07de77ea-18d3-42a1-9580-ab566dee9776","kind":"video","provider":"paradise","title":"C313 live acceptance room 2 2026-09-28","status":"recorded","externalRef":"rec_01M3MXXK32521EAN75X789SPXK","conversationId":"215cf4d1-5b36-4195-ad11-04a1e05583cc","transcript":null,"durationSeconds":0,"lastError":null,"providerLeaseExpiresAt":null,"importStatus":"failed","storageKey":null,"storageContentType":null,"storageChecksumSha256":null,"transcriptStorageKey":null,"importedAt":null,"importError":"Storage is set to \"local\", which is for development only: media on a server's own disk is not backed up and does not survive a rebuild (MASTER.md §18).\nSet adapters.storage to \"s3\" in freeholder.config.ts and configure S3_* in the environment — DigitalOcean Spaces, Cloudflare R2, MinIO and AWS all work.\nIf you truly intend to keep media on this machine's disk, set FREEHOLDER_UNSAFE_LOCAL_STORAGE=1.","providerLeaseToken":null,"createdAt":"2026-09-28T21:18:23.436Z","updatedAt":"2026-09-28T21:29:25.692Z"}
@@ -204,10 +204,7 @@ fulfilledAt: 2026-09-28T21:34:21.313Z
    Receipt outcomes for this plugin: plugins.voice-video.rooms erased=2 (both rooms),
    plugins.voice-video erased=1 (the recording artifact).
 -- Disposition of ops changes made during the run (all reversible, all left in place deliberately):
-   PM: sites.group for freeholder-c3-acceptance remains 'campdenman' (owner's provisioned portfolio;
-   reverting re-breaks the provisioning the acceptance depends on; the site is a dedicated .invalid
-   acceptance site). The room1 orphan (rm_01M3MX4KE0BK57D8FW708Q8DQ4, never joined, $0) remains an
-   empty 'ended' PM row under 'customer' tenancy — PM residue of the pre-provisioning gap.
+   PM: freeholder-c3-acceptance remains in the provisioned acceptance portfolio (the site is a dedicated .invalid acceptance site). The room1 orphan (rm_01M3MX4KE0BK57D8FW708Q8DQ4, never joined, $0) remains an empty 'ended' PM row — PM residue of the pre-provisioning gap.
    Droplet (.env / compose.yml): CREDENTIAL_KEY generated (§41 secret encryption — was unset);
    FREEHOLDER_UNSAFE_LOCAL_STORAGE=1 (acknowledged local-disk media for this test instance);
    app service extra_hosts pins paradise-uploads-nyc3.nyc3.digitaloceanspaces.com to its public IP

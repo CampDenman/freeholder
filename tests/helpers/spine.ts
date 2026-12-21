@@ -81,8 +81,16 @@ export async function truncateSpine(): Promise<void> {
     // duplicate-key failures. Keep the reset and its required defaults atomic
     // so another connection can observe either the old fixture or the new one,
     // never the empty interval between them.
-    await tx.execute(sql.raw("set local lock_timeout = '10s'"));
-    await tx.execute(sql.raw("set local statement_timeout = '25s'"));
+    const statementTimeoutMs = Math.max(
+      10_000,
+      Number.parseInt(process.env.FREEHOLDER_TEST_STATEMENT_TIMEOUT_MS ?? "25000", 10) || 25_000,
+    );
+    const lockTimeoutMs = Math.max(
+      5_000,
+      Number.parseInt(process.env.FREEHOLDER_TEST_LOCK_TIMEOUT_MS ?? "10000", 10) || 10_000,
+    );
+    await tx.execute(sql.raw(`set local lock_timeout = '${lockTimeoutMs}ms'`));
+    await tx.execute(sql.raw(`set local statement_timeout = '${statementTimeoutMs}ms'`));
     await tx.execute(
       sql.raw(`truncate table ${names.join(", ")} restart identity cascade`),
     );

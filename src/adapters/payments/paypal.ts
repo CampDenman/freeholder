@@ -502,6 +502,12 @@ export function createPayPalPayments(options: PayPalPaymentOptions = {}): Paymen
         transmission_time: request.headers["paypal-transmission-time"],
       };
       if (Object.values(required).some((value) => !value)) throw new AdapterError("payments", "paypal", "authentication", "PayPal signature headers are incomplete.");
+      const transmittedAt = Date.parse(required.transmission_time!);
+      const receivedAt = Date.parse(request.receivedAt);
+      const referenceNow = Number.isFinite(receivedAt) ? receivedAt : Date.now();
+      if (Number.isNaN(transmittedAt) || Math.abs(referenceNow - transmittedAt) > 5 * 60 * 1000) {
+        throw new AdapterError("payments", "paypal", "authentication", "PayPal webhook timestamp is outside the allowed 5-minute window.");
+      }
       let event: unknown;
       try { event = JSON.parse(Buffer.from(request.body).toString("utf8")); } catch { throw new AdapterError("payments", "paypal", "invalid_request", "PayPal sent invalid JSON."); }
       const payload = object(event);

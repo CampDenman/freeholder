@@ -106,6 +106,7 @@ export function createAnthropicAi(options: AnthropicAiOptions = {}): AiAdapter {
         const base = (options.baseUrl?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
         response = await (options.fetchImpl ?? fetch)(`${base}/v1/messages`, {
           method: "POST",
+          redirect: "error",
           headers: {
             "content-type": "application/json",
             "x-api-key": apiKey,

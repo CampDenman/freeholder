@@ -8,8 +8,10 @@ import { listed, row, timestamp, uuid } from "@/core/contract";
 import { isUniqueViolation } from "@/core/db";
 import {
   defineService,
+  hasModuleAccess,
   listServices,
   ServiceError,
+  type Actor,
   type GrantAccess,
 } from "@/core/service";
 
@@ -146,12 +148,29 @@ export const listRoles = defineService({
   },
 });
 
+function assertCallerHoldsGrants(
+  actor: Actor,
+  requested: ReadonlyArray<{ module: string; access: "view" | "manage" }>,
+): void {
+  if (actor.kind === "system") return;
+  if (actor.kind === "user" && actor.role === "owner") return;
+  for (const entry of requested) {
+    if (!hasModuleAccess(actor, entry.module, entry.access)) {
+      throw new ServiceError(
+        "permission",
+        `You cannot grant ${entry.module}:${entry.access} because your own role does not hold that access.`,
+      );
+    }
+  }
+}
+
 export const createRole = defineService({
   name: "roles.create",
   summary: "Create an owner-defined named role with per-module grants.",
   kind: "mutation",
   permission: "scoped",
   stepUp: true,
+  agentCallable: false,
   input: z.object({
     name: z.string().trim().min(2).max(80),
     key: roleKey.optional(),
@@ -161,6 +180,7 @@ export const createRole = defineService({
   output: roleKeyResult,
   handler: async (input, ctx) => {
     assertGrants(input.grants);
+    assertCallerHoldsGrants(ctx.actor, input.grants);
     const key = input.key ?? keyFromName(input.name);
     if (!roleKey.safeParse(key).success) {
       throw new ServiceError(
@@ -200,6 +220,7 @@ export const updateRole = defineService({
   kind: "mutation",
   permission: "scoped",
   stepUp: true,
+  agentCallable: false,
   input: z.object({
     key: roleKey,
     name: z.string().trim().min(2).max(80),
@@ -209,6 +230,10 @@ export const updateRole = defineService({
   output: roleKeyResult,
   handler: async (input, ctx) => {
     assertGrants(input.grants);
+    if (input.key === "owner" && ctx.actor.kind === "user" && ctx.actor.role !== "owner") {
+      throw new ServiceError("permission", "Only the site owner can modify the owner role.");
+    }
+    assertCallerHoldsGrants(ctx.actor, input.grants);
     const [existing] = await ctx.tx
       .select({ key: roles.key })
       .from(roles)
@@ -255,6 +280,7 @@ export const deleteRole = defineService({
   kind: "mutation",
   permission: "scoped",
   stepUp: true,
+  agentCallable: false,
   input: z.object({ key: roleKey }),
   output: roleKeyResult,
   handler: async (input, ctx) => {
@@ -319,9 +345,13 @@ export const assignRole = defineService({
   kind: "mutation",
   permission: "scoped",
   stepUp: true,
+  agentCallable: false,
   input: z.object({ userId: z.string().uuid(), roleKey }),
   output: z.object({ userId: uuid, role: z.string() }),
   handler: async (input, ctx) => {
+    if (ctx.actor.kind === "user" && ctx.actor.role !== "owner" && ctx.actor.userId === input.userId) {
+      throw new ServiceError("permission", "You cannot reassign your own role.");
+    }
     const [targetRole] = await ctx.tx
       .select({ assignable: roles.assignable })
       .from(roles)
@@ -331,6 +361,11 @@ export const assignRole = defineService({
     if (!targetRole.assignable) {
       throw new ServiceError("validation", "That role cannot be assigned.");
     }
+    const targetGrants = await ctx.tx
+      .select({ module: roleGrants.module, access: roleGrants.access })
+      .from(roleGrants)
+      .where(eq(roleGrants.roleKey, input.roleKey));
+    assertCallerHoldsGrants(ctx.actor, targetGrants);
     const [account] = await ctx.tx
       .select({ role: users.role })
       .from(users)
