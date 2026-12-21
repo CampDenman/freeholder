@@ -1,7 +1,6 @@
 # @freeholder/templates (Apache-2.0)
 
-Install the beta explicitly with `npm install @freeholder/templates@next`. No stable release
-is available yet.
+Install with `npm install @freeholder/templates`.
 
 Business presets for Freeholder: Bench token overrides plus full page, entity
 and email trees. `seed.installPreset` installs them through CMS, catalog, forms

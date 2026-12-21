@@ -15,9 +15,14 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) return new Response(null, { status: 404 });
-  const width = Number(new URL(request.url).searchParams.get("w")) || undefined;
+  const rawW = new URL(request.url).searchParams.get("w");
+  const parsedW = rawW !== null ? Number(rawW) : Number.NaN;
+  const width =
+    Number.isInteger(parsedW) && parsedW >= 1 && parsedW <= 4096
+      ? parsedW
+      : undefined;
   const actor = await actorFromToken((await cookies()).get(SESSION_COOKIE)?.value);
-  const file = await fileAccess.call({ id, width: width && width <= 4096 ? width : undefined }, actor);
+  const file = await fileAccess.call({ id, width }, actor).catch(() => null);
   if (!file) return new Response(null, { status: 404 });
   const body = await storage().get(file.key);
   if (!body) return new Response(null, { status: 404 });

@@ -45,8 +45,7 @@ reset or subsequent native runs there. A finite two-edit fixture correction
 prepares the genuine producer before measuring rollback. All four case bodies,
 the injected inverse and the all595-table oracle remain unchanged, with no
 runtime mocks or table exclusions. Fresh source/database qualification and the
-complete rollback rerun remain required. No checklist row, stable release or
-LinkedIn publication is closed. The original checkpoint follows unchanged.
+complete rollback rerun remain required. No checklist row or stable release is closed. The original checkpoint follows unchanged.
 
 
 C12.38/C9.33/C1.08/C1.12/C11.08. `MASTER.md` §43 remains the sole status
@@ -90,8 +89,7 @@ Current principal/refund residual handling, paid/access native acceptance,
 tracked CREATE/terminal/legacy/session/quota/cutover recovery, current production
 build/browser/protected CI, actual provider/platform/recovery proof, all other
 unchecked full-spec acceptance and Tony's independent review/final signature
-remain open. Version remains0.2.0-beta.6. No stable tag or LinkedIn post is made.
-The LinkedIn copy exists locally; no LinkedIn account draft is verified.
+remain open. Version remains 0.2.0-beta.6. No stable tag is made.
 
 Exact artifact paths and hashes are in
 `deploy/current-source159-payment-checkpoint-20261113.json`. Earlier failed

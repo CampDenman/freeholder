@@ -13,9 +13,11 @@ import {
   parseAnalyticsConsentState,
 } from "@/modules/analytics/visitor";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { requestMetadata } from "@/core/http/request-metadata";
 import { env } from "@/core/env";
 
 const ANONYMOUS = { kind: "anonymous" } as const;
+const CORE_WEB_VITALS = new Set(["CLS", "FCP", "INP", "LCP", "TTFB"]);
 
 export async function POST(request: NextRequest): Promise<Response> {
   // C1.38: the shared demo collects no visitor analytics. Accept and discard,
@@ -48,20 +50,23 @@ export async function POST(request: NextRequest): Promise<Response> {
     !analyticsCollectionAllowed(settings.consentPolicy, consent) ||
     !anonId ||
     !sessionId ||
-    !body
+    !body ||
+    typeof body.metric !== "string" ||
+    !CORE_WEB_VITALS.has(body.metric)
   ) {
     return new Response(null, { status: 204 });
   }
 
+  const reqActor = { ...ANONYMOUS, request: requestMetadata(request) };
   try {
     const result = await recordWebVital.call(
       { ...body, anonId, sessionId },
-      ANONYMOUS,
+      reqActor,
     );
     return Response.json(result, {
       headers: { "cache-control": "no-store" },
     });
   } catch (error) {
-    return errorResponse(error, ANONYMOUS);
+    return errorResponse(error, reqActor);
   }
 }

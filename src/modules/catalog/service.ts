@@ -174,6 +174,7 @@ import orderServices, {
   listOrders,
   payOrder,
   releaseOrderPaymentMilestone,
+  storefrontStats,
 } from "./orders";
 import storefrontServices, {
   purchaseOptions,
@@ -243,6 +244,7 @@ export {
   getOrder,
   listCarts,
   listOrders,
+  storefrontStats,
   listSavedCarts,
   listSellableVariants,
   listWishlist,

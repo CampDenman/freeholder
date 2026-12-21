@@ -32,7 +32,7 @@ export interface LaunchDeps {
   canOpen?: boolean;
   prompt?: (question: string) => Promise<string>;
   configRoot?: string;
-  /** How to name this CLI in printed next steps: `freeholder`, or `npx @freeholder/cli@next` when run through npx. */
+  /** How to name this CLI in printed next steps: `freeholder`, or `npx @freeholder/cli` when run through npx. */
   invocation?: string;
   out?: { log: (line: string) => void; error: (line: string) => void };
 }

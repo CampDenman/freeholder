@@ -1,7 +1,6 @@
 # @freeholder/plugin-kit
 
-Install the beta explicitly with `npm install @freeholder/plugin-kit@next`. No stable release
-is available yet.
+Install with `npm install @freeholder/plugin-kit`.
 
 The compiled authoring contract for portable Freeholder plugins. It exports
 manifest validation, compatibility checks, permissions, scaffolding, importer

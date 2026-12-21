@@ -251,10 +251,10 @@ describe("generic launch orchestration over retained fictional legacy storage (C
   });
 
   it("names the next commands the way it was run, so an npx launch prints runnable ones", async () => {
-    expect(await runLaunch(args(), { ...setup(w, root), invocation: "npx @freeholder/cli@next" })).toBe(0);
+    expect(await runLaunch(args(), { ...setup(w, root), invocation: "npx @freeholder/cli" })).toBe(0);
     const printed = w.out.join("\n");
-    expect(printed).toContain("npx @freeholder/cli@next launch --cutover --name example-com --domain example.com");
-    expect(printed).toContain(`npx @freeholder/cli@next update --check --url https://${HOST}`);
+    expect(printed).toContain("npx @freeholder/cli launch --cutover --name example-com --domain example.com");
+    expect(printed).toContain(`npx @freeholder/cli update --check --url https://${HOST}`);
   });
 
   it("emits JSON with the claim link and no other secret", async () => {

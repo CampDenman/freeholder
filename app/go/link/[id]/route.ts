@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { env } from "@/core/env";
+import { requestMetadata } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
 import { follow } from "@/modules/linkinbio/service";
 import { classify, shapeOf } from "@/modules/analytics/classify";
@@ -83,7 +84,7 @@ export async function GET(
         visitorKind: verdict.kind,
         botReasons: verdict.reasons,
       },
-      ANONYMOUS,
+      { ...ANONYMOUS, request: requestMetadata(request) },
     );
     // 302, not 301: an owner may change or hide the link tomorrow, and a
     // cached permanent redirect would also stop the click being counted.

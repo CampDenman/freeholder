@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc.1",
-  "channel": "edge",
+  "version": "1.0.0",
+  "channel": "stable",
   "minFromVersion": "0.1.0",
   "schemaRisk": "breaking",
   "cvss": null,

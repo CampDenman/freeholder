@@ -65,6 +65,7 @@ export function createOpenAiAi(options: OpenAiCompatibleOptions = {}): AiAdapter
         const base = (options.baseUrl?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
         response = await (options.fetchImpl ?? fetch)(`${base}/v1/chat/completions`, {
           method: "POST",
+          redirect: "error",
           headers: {
             "content-type": "application/json",
             authorization: `Bearer ${apiKey}`,

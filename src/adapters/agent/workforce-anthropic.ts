@@ -116,6 +116,7 @@ export function anthropicWorkforceAdapter(options: {
         const base = (options.baseUrl ?? "https://api.anthropic.com").replace(/\/+$/, "");
         response = await (fetchImpl ?? fetch)(`${base}/v1/messages`, {
           method: "POST",
+          redirect: "error",
           headers: {
             "content-type": "application/json",
             "x-api-key": options.apiKey,

@@ -1,4 +1,4 @@
-# packages/ — pre-release distributable packages
+# packages/ — distributable packages
 
 Freeholder-authored packages use Apache-2.0 and each packed artifact carries
 the same `LICENSE` as the repository root. The packages build, pack, install and execute outside the workspace. A

@@ -48,7 +48,7 @@ const sessionUser = row({
   sessionId: uuid,
   expiresAt: timestamp,
 });
-import { rateLimitKey, reset as resetRateLimit } from "@/core/security/rate-limit";
+import { anonymousClientKey, rateLimitKey, reset as resetRateLimit } from "@/core/security/rate-limit";
 import { seedDefaultRoles } from "@/core/roles/defaults";
 import { seedCoreGuidanceFlows } from "@/core/guidance/definitions";
 import { createLoginChallenge } from "@/core/auth/two-factor";
@@ -85,7 +85,11 @@ export const registerOwner = defineService({
   rateLimit: {
     limit: 20,
     windowSeconds: 15 * 60,
-    subject: (input) => bootstrapAttemptKey(input.bootstrapSecret),
+    subject: (input, actor) =>
+      actor.kind === "anonymous" && (actor.request?.trustedIp || actor.request?.ip)
+        ? anonymousClientKey(actor)
+        : bootstrapAttemptKey(input.bootstrapSecret),
+    untrustedBackstop: { limit: 40, windowSeconds: 15 * 60 },
     message: "Too many setup attempts. Wait a few minutes and try again.",
   },
   output: row({ userId: uuid }).and(sessionIssued),
@@ -96,7 +100,10 @@ export const registerOwner = defineService({
     // data-backed permission catalogue before the owner row refers to it.
     await seedDefaultRoles(ctx.tx);
     await seedCoreGuidanceFlows(ctx.tx);
-    const [row] = await ctx.tx.select({ n: count() }).from(users);
+    const [row] = await ctx.tx
+      .select({ n: count() })
+      .from(users)
+      .where(eq(users.role, "owner"));
     if ((row?.n ?? 0) > 0) {
       throw new ServiceError(
         "conflict",
@@ -177,10 +184,6 @@ export const login = defineService({
       throw invalid;
     }
     ctx.setSubject("user", user.id);
-    // Clear the budget on success, so four fumbled attempts followed by the
-    // right password do not leave someone one mistake from being throttled for
-    // the rest of the window. Only a run of *failures* is suspicious.
-    await resetRateLimit(rateLimitKey("auth.login", input.email));
     const metadata = protectSessionMetadata(ctx.actor.request);
     const twoFactor = await createLoginChallenge(ctx.tx, user.id, metadata);
     if (twoFactor) {
@@ -196,6 +199,9 @@ export const login = defineService({
         ...twoFactor,
       };
     }
+    // Clear the budget only once sign-in actually succeeds (not before 2FA),
+    // so an attacker with the password cannot mint unlimited 2FA challenges.
+    await resetRateLimit(rateLimitKey("auth.login", input.email));
     await ctx.tx
       .update(users)
       .set({ lastLoginAt: sql`now()` })

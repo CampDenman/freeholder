@@ -847,6 +847,14 @@ const CALLER_AUTHORIZED_PHASES = [
   "popups.purgeExpired",
   "segments.purgeExpired",
   "views.purgeExpired",
+  // First-party analytics mutations and admin storefront overview aggregates are
+  // invoked only by server routes and admin RSC pages, not over /api/v1 or MCP.
+  "analytics.identify",
+  "analytics.recordExperimentConversion",
+  "analytics.recordExperimentImpressions",
+  "analytics.recordWebVital",
+  "analytics.track",
+  "catalog.storefrontStats",
   // The membership recompute is a job phase: it runs from
   // catalog.recomputeSegmentCollections on nobody's behalf and claims nothing
   // on an external protocol.

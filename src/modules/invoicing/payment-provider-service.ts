@@ -668,6 +668,36 @@ export const processPaymentProviderEvents = defineService({
         receivedAt: new Date(input.receivedAt),
       }).onConflictDoNothing().returning({ id: paymentProviderEvents.id });
       if (!receipt) {
+        const expectedRef = "providerRef" in event ? event.providerRef : event.method.providerRef;
+        const [existing] = await ctx.tx
+          .select({
+            bodySha256: paymentProviderEvents.bodySha256,
+            kind: paymentProviderEvents.kind,
+            providerObjectRef: paymentProviderEvents.providerObjectRef,
+          })
+          .from(paymentProviderEvents)
+          .where(
+            and(
+              eq(paymentProviderEvents.provider, input.provider),
+              eq(paymentProviderEvents.providerEventId, event.id),
+            ),
+          )
+          .limit(1);
+        const bodyMismatch =
+          input.provider !== "mollie" &&
+          existing !== undefined &&
+          existing.bodySha256 !== input.bodySha256;
+        if (
+          !existing ||
+          bodyMismatch ||
+          existing.kind !== event.kind ||
+          existing.providerObjectRef !== expectedRef
+        ) {
+          throw new ServiceError(
+            "conflict",
+            "A duplicate payment provider event ID carried different payload evidence.",
+          );
+        }
         duplicates += 1;
         continue;
       }

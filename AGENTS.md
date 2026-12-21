@@ -31,7 +31,7 @@ storage. Pick the path for where the owner wants to host:
 - **DigitalOcean, from a terminal agent** (Claude Code, Cursor, Codex). The
   owner signs in with `doctl auth init` (or sets `DIGITALOCEAN_TOKEN`) in their
   own shell and has an SSH key on the account. Run
-  `npx @freeholder/cli@next launch --provider digitalocean --domain THEIR-DOMAIN --dry-run`
+  `npx @freeholder/cli launch --provider digitalocean --domain THEIR-DOMAIN --dry-run`
   and show the owner the plan and the monthly cost it prints. Do not run the
   launch without `--dry-run` yourself: hand the owner that exact command
   without `--dry-run` to run in their own terminal, because it prints the

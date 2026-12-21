@@ -84,6 +84,7 @@ import {
   parseReply,
   type TranscriptLine,
 } from "./prompt";
+import { assertSafeModelBaseUrl, assertSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
 import { assistantAdapter, credentialPresent, credentialRefFor } from "./provider";
 import {
   ASSISTANT_PROVIDERS,
@@ -325,6 +326,8 @@ export const updateSettings = defineService({
   summary: "Choose the assistant's provider, model, key variable, limits and off switch.",
   kind: "mutation",
   permission: "scoped",
+  stepUp: true,
+  agentCallable: false,
   writeClass: "write",
   input: z.object({
     enabled: z.boolean(),
@@ -374,12 +377,36 @@ export const updateSettings = defineService({
         "The contact form has to be a path on this site (/contact) or an https address.",
       );
     }
+    const safeCredentialRef = assertSafeModelCredentialRef(input.credentialRef);
+    const safeBaseUrl = assertSafeModelBaseUrl(input.baseUrl);
+    if (
+      (input.provider === "openai" || input.provider === "anthropic") &&
+      safeBaseUrl &&
+      !safeCredentialRef &&
+      !sharesOfficialProviderOrigin(input.provider, safeBaseUrl)
+    ) {
+      throw new ServiceError(
+        "validation",
+        "A custom base URL must name its own model credential variable rather than sending the default provider key to another host.",
+      );
+    }
+    const existing = await readSettings(ctx.tx);
+    const changingConnection =
+      input.provider !== existing.provider ||
+      safeBaseUrl !== existing.baseUrl ||
+      safeCredentialRef !== existing.credentialRef;
+    if (changingConnection && ctx.actor.kind === "user" && ctx.actor.role !== "owner") {
+      throw new ServiceError(
+        "permission",
+        "Only the site owner can change the assistant's model provider, endpoint, or credential reference.",
+      );
+    }
     const values = {
       enabled: input.enabled,
       provider: input.provider,
       model: input.provider === "none" ? null : model,
-      baseUrl: input.baseUrl ?? null,
-      credentialRef: input.credentialRef ?? null,
+      baseUrl: safeBaseUrl,
+      credentialRef: safeCredentialRef,
       inputCentsPerMillion: input.inputCentsPerMillion ?? null,
       outputCentsPerMillion: input.outputCentsPerMillion ?? null,
       maxOutputTokens: input.maxOutputTokens,

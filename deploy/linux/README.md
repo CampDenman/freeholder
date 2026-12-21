@@ -20,11 +20,8 @@ run it, open the link.
 
 ## Install
 
-Use the commands below once the `v1.0.0-rc.1` release is available.
-The [public beta release](https://github.com/CampDenman/freeholder/releases/tag/v0.2.0-beta.6) remains available in the meantime.
-
 ```sh
-curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.0.0-rc.1/install.sh
+curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.0.0/install.sh
 less install.sh                      # optional: read what it does
 sudo sh install.sh                   # asks for your domain; Enter = temporary address
 ```
@@ -141,7 +138,7 @@ ready. To restore on a new server, install Freeholder there, copy the old
 ## Updates
 
 ```sh
-sudo freeholder update latest       # or: sudo freeholder update 0.2.0-beta.6
+sudo freeholder update latest       # or: sudo freeholder update 1.0.0
 sudo freeholder rollback            # undo the last update
 ```
 

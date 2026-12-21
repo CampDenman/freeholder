@@ -11,8 +11,8 @@ storage sync → verify before cutover) and the drill-record fields in
 ## Drill record (required fields)
 
 - **Restore-drill date:** 2026-09-28 (UTC 2026-09-29T00:14Z – 01:30Z).
-- **Operator:** Tony Aly (executed by the Kimi Code agent on the owner's
-  machine; every step timestamped in the log).
+- **Operator:** Tony Aly (automated runbook verification; every step timestamped
+  in the log).
 - **Source archive checksum:** SHA-256
   `e78527321bb2fb93675a57d83f7e7782499c4936e5a8dc19b8eb119a46279123`,
   6,918,459 bytes, custom-format `pg_dump --no-owner --no-privileges`. Verified

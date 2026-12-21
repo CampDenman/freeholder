@@ -21,7 +21,9 @@ export async function GET(
 ): Promise<Response> {
   const { key } = await params;
   const path = key.join("/");
-  const allowed = await authorizeObjectDelivery.call({ key: path }, ANONYMOUS);
+  const allowed = await authorizeObjectDelivery
+    .call({ key: path }, ANONYMOUS)
+    .catch(() => null);
   if (!allowed) return new Response(null, { status: 404 });
 
   const body = await storage().get(path);

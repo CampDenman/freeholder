@@ -6,9 +6,9 @@
 // (C1.19), and only `fh_tc=granted` opens the CSP origin allowlist. Implicit
 // first-party analytics consent never implies this.
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/core/env";
 import { THIRD_PARTY_CREATIVE_CONSENT_COOKIE } from "@/core/http/csp";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { env } from "@/core/env";
 import { originFor } from "@/core/seo/origin";
 
 const MAX_AGE = 60 * 60 * 24 * 365;
@@ -54,10 +54,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const returnTo = safeReturnTo(form.get("returnTo"));
   const response = NextResponse.redirect(new URL(returnTo, originFor(request)), 303);
+  const secure =
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https" ||
+    env().APP_URL.startsWith("https://");
   response.cookies.set(THIRD_PARTY_CREATIVE_CONSENT_COOKIE, state, {
     httpOnly: true,
     sameSite: "lax",
-    secure: request.nextUrl.protocol === "https:",
+    secure,
     path: "/",
     maxAge: MAX_AGE,
   });

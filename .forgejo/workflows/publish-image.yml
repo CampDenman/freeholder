@@ -11,19 +11,9 @@
 #
 # This is NOT the upstream promotion workflow. .github/workflows/publish-image.yml
 # promotes an already-built, CI-attested candidate and signs it keylessly with
-# a GitHub OIDC identity. There is no such identity here by design: a private
-# forge attests its own images, so the trust root is one keypair held by us.
-#
-# Three fleet facts shape this file (/home/tony/CLAUDE.md, site-registry
-# docs/forgejo-ci-runners.md):
-#   - The runner fleet is SHARED by every repo on forge.paradisemodern.com.
-#     An image build is expensive, so this never runs automatically. It is
-#     dispatched deliberately, like deploy-production.yml.
-#   - A runner runs a job only if it carries EVERY label in runs-on, and a
-#     label nothing carries waits forever instead of failing. ubuntu-latest is
-#     carried by 11 of 12 runners; do not add to it.
-#   - Runners build images with plain docker commands. No docker/* actions are
-#     used here, which keeps this workflow at the two actions the twins allow.
+# a GitHub OIDC identity. On a self-hosted Forgejo mirror, the trust root is a
+# repository-held cosign keypair, and image builds are dispatched explicitly
+# with plain docker commands rather than third-party build actions.
 name: Publish image (Forgejo)
 
 on:

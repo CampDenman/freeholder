@@ -20,6 +20,7 @@ import { z } from "zod";
 import { and, asc, desc, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { listed, row, uuid as uuidSchema } from "@/core/contract";
 import { actorString, defineService, ServiceError, type Tx } from "@/core/service";
+import { currencyExponent } from "@/adapters/payments/currency";
 import { registerContactReference, resolveContact } from "@/core/contacts/service";
 import { registerContactPrivacySource } from "@/core/privacy/service";
 import { contacts } from "@/core/contacts/schema";
@@ -592,9 +593,11 @@ export function pointsFor(
   formula: "fixed" | "per_currency_unit" | "multiplier",
   rulePoints: number,
   amountMinor: number,
+  currency?: string | null,
 ): number {
   if (formula === "fixed") return rulePoints;
-  const majorUnits = Math.floor(Math.abs(amountMinor) / 100);
+  const divisor = 10 ** currencyExponent(currency ?? "USD");
+  const majorUnits = Math.floor(Math.abs(amountMinor) / divisor);
   return rulePoints * majorUnits;
 }
 
@@ -687,7 +690,7 @@ export async function onSpineEvent(payload: unknown, eventName?: string): Promis
       }
 
       for (const rule of rules) {
-        let points = pointsFor(rule.formula, rule.points, fact.amountMinor);
+        let points = pointsFor(rule.formula, rule.points, fact.amountMinor, fact.currency);
         if (points <= 0) continue;
 
         if (rule.capPerPeriod !== null) {

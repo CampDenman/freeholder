@@ -24,8 +24,8 @@ MEASUREMENT PATH (method adaptation — remote target, stated per the brief)
   - Queue/migration/cold-boot are timed ON the droplet via
     `docker compose -f /opt/freeholder/compose.yml exec`.
   - Tunnels in place before the run:
-      ssh -i ~/.ssh/freeholder_do -N -L 55433:172.18.0.2:5432 \
-          -L 3001:172.18.0.3:3000 root@<source-droplet-ip> &
+      ssh -i <ssh-key> -N -L 55433:<db-container-ip>:5432 \
+          -L 3001:<app-container-ip>:3000 root@<source-droplet-ip> &
   - Local psql client: /tmp/pg-bin/postgresql-16.6.0-x86_64-unknown-linux-gnu/bin/psql
 
 OWNER SESSION (throwaway box; no real secret reused)

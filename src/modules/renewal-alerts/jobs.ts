@@ -20,9 +20,10 @@
 // is a side effect is one nobody can tell has stopped working.
 //
 // **Suppression is a row, not arithmetic.** See `schema.ts`.
-import { and, eq, lte, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { defineJob } from "@/core/jobs";
 import { contacts } from "@/core/contacts/schema";
+import { formatMoney } from "@/core/i18n";
 import { sendMail } from "@/core/mail/service";
 import { renewalAlerts, trackedSubscriptions } from "./schema";
 import { renewalAlertMessage } from "./mail";
@@ -74,11 +75,9 @@ export async function runRenewalLookAhead(now: Date = new Date()): Promise<Renew
       and(
         eq(trackedSubscriptions.status, "active"),
         // Due when the renewal is within its own lead time, or already past —
-        // a past renewal is rolled forward below rather than ignored.
-        lte(
-          sql`${trackedSubscriptions.nextRenewalAt} - make_interval(days => ${trackedSubscriptions.alertDays})`,
-          now,
-        ),
+        // a past renewal is rolled forward below rather than ignored. Cast the
+        // cutoff explicitly so postgres.js never sends an untyped JS Date.
+        sql`${trackedSubscriptions.nextRenewalAt} - make_interval(days => ${trackedSubscriptions.alertDays}) <= ${now.toISOString()}::timestamptz`,
       ),
     );
 
@@ -105,10 +104,7 @@ export async function runRenewalLookAhead(now: Date = new Date()): Promise<Renew
     if (!row.email) continue;
 
     const eventRef = `renewal-alert:${row.id}:${renewalAt.toISOString()}`;
-    const amount = new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: row.currency,
-    }).format(row.costMinor / 100);
+    const amount = formatMoney(row.costMinor, row.currency, "en");
     const renewsOn = renewalAt.toISOString().slice(0, 10);
 
     try {

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Reconcile one browser with the instance analytics policy (MASTER C1.18).
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/core/env";
 import { currentAnalyticsSettings } from "@/modules/analytics/read";
 import {
   ANALYTICS_BOOTSTRAP_COOKIE,
@@ -18,6 +17,7 @@ import {
   type AnalyticsConsentState,
 } from "@/modules/analytics/visitor";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { env } from "@/core/env";
 import { originFor } from "@/core/seo/origin";
 
 type Decision = "sync" | "grant" | "deny";
@@ -128,7 +128,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const response = redirect
     ? NextResponse.redirect(new URL(returnTo, originFor(request)), 303)
     : NextResponse.json({ state, enabled: analyticsIdentifiersAllowed(state) });
-  const secure = request.nextUrl.protocol === "https:";
+  const secure =
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https" ||
+    env().APP_URL.startsWith("https://");
 
   response.cookies.set(ANALYTICS_CONSENT_COOKIE, state, {
     httpOnly: true,

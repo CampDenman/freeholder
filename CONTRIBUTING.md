@@ -84,8 +84,8 @@ review is about the code rather than the checks.
 
 ### On an ordinary laptop
 
-The full suite is large (about 4,300 tests, most of them database-backed). CI
-spreads it across 28 parallel jobs, each with its own database. Run end to end
+The full suite is large (thousands of tests, most of them database-backed). CI
+spreads it across 40 parallel shards, each with its own database. Run end to end
 on one machine it takes hours, so you do not need to. Before pushing:
 
 ```bash

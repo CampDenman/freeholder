@@ -5,20 +5,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # Get started with Freeholder
 
-Freeholder is in active development. The public demo is the fastest way to
-explore it; a self-hosted instance is a single business on infrastructure you
-control.
+The public demo is the fastest way to explore Freeholder; a self-hosted
+instance is a single business running on infrastructure you own and control.
 
 ## Install on your own server (no AI, no Docker needed)
 
 On a fresh Ubuntu 22.04+ or Debian 12+ server (2 GB of memory or more, ports
 80 and 443 open), as a user who can `sudo`:
 
-Use the commands below once the `v1.0.0-rc.1` release is available.
-The [public beta release](https://github.com/CampDenman/freeholder/releases/tag/v0.2.0-beta.6) remains available in the meantime.
-
 ```sh
-curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.0.0-rc.1/install.sh
+curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.0.0/install.sh
 sudo sh install.sh                 # type your domain, or press Enter for a temporary https://<ip>.sslip.io address
 sudo freeholder claim-link         # open this link yourself and create your owner account
 sudo freeholder status             # health, HTTPS certificate, storage and backups
@@ -45,7 +41,7 @@ playground is shared and resets every hour. Use fictional information only.
 
 ## Launch with your coding agent
 
-For Replit, [import Freeholder](https://replit.com/github.com/CampDenman/freeholder)
+For Replit, [import Freeholder](https://replit.com/github/CampDenman/freeholder)
 and follow the [agent launch guide](deploy/agent-launch.md). It includes a prompt
 for provisioning PostgreSQL and private Object Storage, one-command credential
 preparation, owner passkey setup, and connecting Replit Agent through MCP.
@@ -60,10 +56,14 @@ Keep the owner password, passkeys and recovery codes with the owner.
 
 ## Run your own instance
 
-Beta packages are published to npm under the `next` tag:
-`npx create-freeholder@next my-business`. The
-[release record](https://github.com/CampDenman/freeholder/releases) lists each
-beta. There is no stable release yet. Every recipe is in
+Scaffold a source installation with:
+
+```sh
+npx create-freeholder my-business
+```
+
+See the [release record](https://github.com/CampDenman/freeholder/releases) for
+published builds, checksums, and container images. Every deployment recipe is in
 [`deploy/README.md`](deploy/README.md).
 
 **What it needs.** Freeholder is one application plus one PostgreSQL database.
@@ -84,6 +84,6 @@ size of your laptop does not matter for running a site.
   [Droplet recipe](deploy/digitalocean-droplet/README.md) includes server setup,
   object storage, backups and a restore rehearsal.
 
-There is no stable tagged release yet. Review the [current project
-status](MASTER.md#43-product-completion-plan--the-live-checklist) before
-trusting an instance with business data.
+Review [`MASTER.md` §43](MASTER.md#43-product-completion-plan--the-live-checklist)
+and [`SECURITY.md`](SECURITY.md) for verified operational boundaries and backup
+guidance before going live.

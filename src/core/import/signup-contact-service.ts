@@ -674,7 +674,8 @@ export const beginSignupContactsOAuth = defineService({
   rateLimit: {
     limit: 10,
     windowSeconds: 15 * 60,
-    subject: (input) => input.provider,
+    subject: (input, actor) =>
+      `${actor.kind === "user" ? actor.userId : "anon"}:${input.provider}`,
     message: "Too many contact connection attempts. Wait a few minutes and try again.",
   },
   handler: async (input, ctx) => {

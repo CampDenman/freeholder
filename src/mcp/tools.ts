@@ -125,7 +125,7 @@ export function toolsFor(actor: Actor): McpTool[] {
   for (const service of listServices().values()) {
     const { name, kind, permission, summary } = service.def;
     if (hiddenFromMcp(service)) continue;
-    if (service.def.stepUp && actor.kind !== "user") continue;
+    if (service.def.stepUp && (actor.kind !== "user" || actsByKey(actor))) continue;
     if (service.def.agentCallable === false && actsByKey(actor)) continue;
     if (!permits(actor, permission, name, kind)) continue;
 
@@ -161,7 +161,7 @@ export function serviceForTool(
   for (const service of listServices().values()) {
     if (toolName(service.def.name) !== tool) continue;
     if (hiddenFromMcp(service)) return undefined;
-    if (service.def.stepUp && actor.kind !== "user") return undefined;
+    if (service.def.stepUp && (actor.kind !== "user" || actsByKey(actor))) return undefined;
     if (service.def.agentCallable === false && actsByKey(actor)) {
       return undefined;
     }

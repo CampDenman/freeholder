@@ -14,11 +14,11 @@
 // shown; charging it against the visitor's three-a-week would mean the popup
 // that did not appear is the reason the next one does not either.
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/core/env";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { requestMetadata } from "@/core/http/request-metadata";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { env } from "@/core/env";
 import { ServiceError } from "@/core/service";
 import { ANON_COOKIE } from "@/modules/analytics/visitor";
 import {
@@ -130,10 +130,14 @@ function withTally(
   request: NextRequest,
   value: string,
 ): NextResponse {
+  const secure =
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https" ||
+    env().APP_URL.startsWith("https://");
   response.cookies.set(POPUP_TALLY_COOKIE, value, {
     httpOnly: true,
     sameSite: "lax",
-    secure: request.nextUrl.protocol === "https:",
+    secure,
     path: "/",
     maxAge: POPUP_TALLY_MAX_AGE,
   });

@@ -201,10 +201,7 @@
     "stableSigned": false,
     "mainMerged": false,
     "deployed": false,
-    "linkedinPosted": false,
-    "linkedinDraftLocalOnly": "/home/tony/studio-artifacts/freeholder-linkedin/post.txt",
-    "lastConfirmedRemoteBackup": "7322c43f13ff17468217bcd46aab6c5869ece8ab",
-    "backupPushApproval": "PENDING; auto-review rejected sending potentially private source/audit artifacts to GitHub without explicit destination authorization; no retry or bypass."
+    "lastConfirmedRemoteBackup": "7322c43f13ff17468217bcd46aab6c5869ece8ab"
   },
   "fullSpecificationAcceptance": false,
   "anyCGateClosed": false,

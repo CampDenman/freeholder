@@ -6,7 +6,7 @@
 // settlement stays on the invoicing module; paying extends stock holds.
 // Physical stock is consumed when C5.19 fulfillment shipments leave.
 
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { clipSnippet, matchesIlike, registerSearchSource } from "@/core/search/registry";
 import { listed, row, timestamp, uuid } from "@/core/contract";
@@ -747,6 +747,54 @@ export const listOrders = defineService({
   },
 });
 
+export const storefrontStats = defineService({
+  name: "catalog.storefrontStats",
+  summary: "Exact SQL counts of active products and order lifecycle totals for the admin overview.",
+  kind: "query",
+  permission: "scoped",
+  external: false,
+  input: z.object({}),
+  output: row({
+    activeProducts: z.number().int().nonnegative(),
+    totalOrders: z.number().int().nonnegative(),
+    openOrders: z.number().int().nonnegative(),
+    fulfilledOrders: z.number().int().nonnegative(),
+  }),
+  handler: async (_input, ctx) => {
+    const [productCount] = await ctx.tx
+      .select({ n: count() })
+      .from(products)
+      .where(eq(products.status, "active"));
+    const orderBuckets = await ctx.tx
+      .select({ status: orders.status, n: count() })
+      .from(orders)
+      .groupBy(orders.status);
+    let totalOrders = 0;
+    let openOrders = 0;
+    let fulfilledOrders = 0;
+    for (const bucket of orderBuckets) {
+      const n = Number(bucket.n ?? 0);
+      totalOrders += n;
+      if (
+        bucket.status === "pending_payment" ||
+        bucket.status === "partially_paid" ||
+        bucket.status === "paid" ||
+        bucket.status === "fulfilling"
+      ) {
+        openOrders += n;
+      } else if (bucket.status === "fulfilled") {
+        fulfilledOrders += n;
+      }
+    }
+    return {
+      activeProducts: Number(productCount?.n ?? 0),
+      totalOrders,
+      openOrders,
+      fulfilledOrders,
+    };
+  },
+});
+
 registerSearchSource({
   kind: "order", module: "catalog", readService: "catalog.getOrder", tables: ["orders", "order_items"],
   search: async ({ tx, pattern, limit }) => {
@@ -761,4 +809,4 @@ registerSearchSource({
   },
 });
 
-export default [checkoutCart, payOrder, cancelOrder, releaseOrderPaymentMilestone, getOrder, listOrders];
+export default [checkoutCart, payOrder, cancelOrder, releaseOrderPaymentMilestone, getOrder, listOrders, storefrontStats];

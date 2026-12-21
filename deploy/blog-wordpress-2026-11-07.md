@@ -135,8 +135,8 @@ URL serves the Freeholder member feed under this disposition.
 - Source subdirectory roots, plugin-specific archive bases, multilingual-plugin
   URL routing and custom post types require source-crawl comparison. No blanket
   WordPress parity claim is made for data an export does not carry.
-- No production deployment, release, DNS cutover or LinkedIn publication is
-  authorized by a local passing test. The LinkedIn draft remains on hold.
+- No production deployment, release or DNS cutover is authorized by a local
+  passing test.
 
 ## Validation record
 

@@ -20,6 +20,7 @@ import { createApiKey } from "@/core/apikeys/service";
 import { violates } from "@/core/db/errors";
 import { WORKFORCE_ADAPTER_IDS, normalizeWorkforceAdapterId } from "@/adapters/agent/workforce-types";
 import { sharesInstanceGateway } from "@/adapters/agent/workforce";
+import { assertSafeModelBaseUrl, assertSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
 import { modelPrice } from "@/core/agents/pricing";
 import {
   actorString,
@@ -264,6 +265,7 @@ export const connectAgentRuntime = defineService({
   kind: "mutation",
   permission: "scoped",
   stepUp: true,
+  agentCallable: false,
   input: z
     .object({
       name: z.string().min(1).max(80),
@@ -342,12 +344,39 @@ export const connectAgentRuntime = defineService({
   output: connectionRow,
   handler: async (input, ctx) => {
     refuseAgents(ctx.actor, "add a runtime");
+    const safeCredentialRef = assertSafeModelCredentialRef(input.credentialRef);
+    const safeBaseUrl = assertSafeModelBaseUrl(input.baseUrl);
+    const normalizedAdapter = input.adapter ? normalizeWorkforceAdapterId(input.adapter) : input.adapter;
+    if (
+      input.kind === "managed" &&
+      (normalizedAdapter === "openai" || normalizedAdapter === "anthropic") &&
+      safeBaseUrl &&
+      !safeCredentialRef &&
+      !sharesOfficialProviderOrigin(normalizedAdapter, safeBaseUrl)
+    ) {
+      throw new ServiceError(
+        "validation",
+        "A custom base URL must name its own model credential variable rather than sending the default provider key to another host.",
+      );
+    }
+    if (
+      (safeCredentialRef || safeBaseUrl) &&
+      ctx.actor.kind === "user" &&
+      ctx.actor.role !== "owner"
+    ) {
+      throw new ServiceError(
+        "permission",
+        "Only the site owner can configure custom runtime endpoints or credential variables.",
+      );
+    }
     const [row] = await ctx.tx
       .insert(agentConnections)
       .values({
         ...input,
+        baseUrl: safeBaseUrl,
+        credentialRef: safeCredentialRef,
         // The deprecated `pm_brain` name is stored as `paradise`.
-        adapter: input.adapter ? normalizeWorkforceAdapterId(input.adapter) : input.adapter,
+        adapter: normalizedAdapter,
         createdBy: ctx.actor.kind === "user" ? ctx.actor.userId : null,
       })
       .returning()

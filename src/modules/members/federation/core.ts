@@ -220,6 +220,14 @@ export const federationInbox = defineService({
 /** Fetch a remote actor document (and so its key) through the pinned transport. */
 export async function fetchRemoteActor(uri: string): Promise<(z.infer<typeof remoteActor> & { publicKeyPem: string }) | null> {
   const url = uri.split("#")[0]!;
+  let requested: URL;
+  try {
+    requested = new URL(url);
+  } catch {
+    return null;
+  }
+  const allowHttp = env().NODE_ENV === "test";
+  if (requested.protocol !== "https:" && !(allowHttp && requested.protocol === "http:")) return null;
   const response = await requestPinned("GET", url, null, { accept: `${ACTIVITY_JSON}, application/ld+json` }, { timeoutMs: 8_000, maxResponseBytes: 200_000 });
   if (response.status !== 200) return null;
   let doc: unknown;
@@ -230,8 +238,27 @@ export async function fetchRemoteActor(uri: string): Promise<(z.infer<typeof rem
   }
   const parsed = remoteActor.extend({ publicKey: z.object({ id: z.string(), owner: z.string(), publicKeyPem: z.string().max(10_000) }) }).safeParse(doc);
   if (!parsed.success) return null;
-  // The key must belong to the actor that serves it.
+  // Bind the claimed actor and its endpoints to the exact origin and document
+  // that was fetched; otherwise any host could mint an actor JSON claiming
+  // another server's actor URI and sign activities as that victim.
+  let claimed: URL;
+  let inbox: URL;
+  let sharedInbox: URL | null = null;
+  try {
+    claimed = new URL(parsed.data.id);
+    inbox = new URL(parsed.data.inbox);
+    if (parsed.data.endpoints?.sharedInbox) {
+      sharedInbox = new URL(parsed.data.endpoints.sharedInbox);
+    }
+  } catch {
+    return null;
+  }
+  if (claimed.protocol !== requested.protocol || claimed.origin !== requested.origin) return null;
+  if (claimed.href !== requested.href) return null;
   if (parsed.data.publicKey.owner !== parsed.data.id) return null;
+  if (uri.includes("#") && parsed.data.publicKey.id !== uri) return null;
+  if (inbox.protocol !== claimed.protocol || inbox.origin !== claimed.origin) return null;
+  if (sharedInbox && (sharedInbox.protocol !== claimed.protocol || sharedInbox.origin !== claimed.origin)) return null;
   return { ...parsed.data, publicKeyPem: parsed.data.publicKey.publicKeyPem };
 }
 

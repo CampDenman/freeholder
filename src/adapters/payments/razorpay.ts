@@ -49,9 +49,12 @@ function notes(value: unknown): { invoiceId?: string; contactId?: string } {
   };
 }
 
-function razorpayEvents(payload: Record<string, unknown>, requestBody: Uint8Array, headerId?: string): PaymentProviderEvent[] {
+function razorpayEvents(payload: Record<string, unknown>, requestBody: Uint8Array): PaymentProviderEvent[] {
   const type = text(payload.event);
-  const eventId = headerId ?? bodyEventId("razorpay", requestBody, type ?? "event");
+  // Always derive the event ID from the signed request body rather than the
+  // unsigned x-razorpay-event-id header so header spoofing cannot replay or
+  // shadow an authenticated event.
+  const eventId = bodyEventId("razorpay", requestBody, type ?? "event");
   const created = providerTime("Razorpay", payload.created_at);
   if (!type) throw new AdapterError("payments", "razorpay", "invalid_request", "Razorpay sent a malformed event.");
 
@@ -240,7 +243,7 @@ export function createRazorpayPayments(options: RazorpayPaymentOptions = {}): Pa
         signature: request.headers["x-razorpay-signature"],
         encoding: "hex",
       });
-      return razorpayEvents(parseProviderJson("Razorpay", request.body), request.body, request.headers["x-razorpay-event-id"]);
+      return razorpayEvents(parseProviderJson("Razorpay", request.body), request.body);
     },
   };
 }

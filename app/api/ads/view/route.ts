@@ -13,12 +13,14 @@ import {
   parseAnalyticsConsentState,
 } from "@/modules/analytics/visitor";
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { requestMetadata } from "@/core/http/request-metadata";
+import { errorResponse } from "@/core/http/respond";
 
 export const dynamic = "force-dynamic";
 
 const ANONYMOUS = { kind: "anonymous" } as const;
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+export async function POST(request: NextRequest): Promise<Response> {
   let body: unknown;
   try {
     body = JSON.parse(await readBoundedText(request, 16_384)) as unknown;
@@ -50,9 +52,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const path = typeof bag.path === "string" ? bag.path : "/";
-  const result = await recordBeacon.call(
-    { kind, creativeId, slotId, anonId: anonId ?? null, sessionId: sessionId ?? null, path },
-    ANONYMOUS,
-  );
-  return NextResponse.json(result);
+  const reqActor = { ...ANONYMOUS, request: requestMetadata(request) };
+  try {
+    const result = await recordBeacon.call(
+      { kind, creativeId, slotId, anonId: anonId ?? null, sessionId: sessionId ?? null, path },
+      reqActor,
+    );
+    return NextResponse.json(result);
+  } catch (error) {
+    return errorResponse(error, reqActor);
+  }
 }

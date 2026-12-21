@@ -9,7 +9,7 @@ Check, preflight, apply and roll back a [Freeholder](https://github.com/CampDenm
 instance from a terminal or a cron job.
 
 ```sh
-npm install -g @freeholder/cli@next   # or prefix each command with npx @freeholder/cli@next
+npm install -g @freeholder/cli        # or prefix each command with npx @freeholder/cli
 
 freeholder update --check
 freeholder update --preflight
@@ -68,13 +68,12 @@ with media and nightly backups in Spaces. New launches record the explicit
 
 ```sh
 doctl auth init                    # or export DIGITALOCEAN_TOKEN in your own shell
-npx @freeholder/cli@next launch --provider digitalocean --domain example.com --dry-run
-npx @freeholder/cli@next launch --provider digitalocean --domain example.com
+npx @freeholder/cli launch --provider digitalocean --domain example.com --dry-run
+npx @freeholder/cli launch --provider digitalocean --domain example.com
 ```
 
-`npx` runs it without installing anything; `npm install -g @freeholder/cli@next`
-gives you a `freeholder` command instead. Use `@next`: the package is in
-beta, so npm's `latest` tag does not carry it. The dry run reads your account
+`npx` runs it without installing anything; `npm install -g @freeholder/cli`
+gives you a `freeholder` command instead. The dry run reads your account
 and prints every step it would take and what it would cost each month, at
 DigitalOcean's own list price; it creates nothing.
 

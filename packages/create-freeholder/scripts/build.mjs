@@ -26,6 +26,7 @@ const rootFiles = [
   "LICENSING.md",
   "LICENSE",
   "MASTER.md",
+  "NOTICE",
   "README.md",
   "SECURITY.md",
   "drizzle.config.ts",
@@ -144,7 +145,15 @@ try {
     });
   }
   await writeIntegrityManifest(templateRoot);
-  await rename(templateRoot, templateOutputRoot);
+  try {
+    await rename(templateRoot, templateOutputRoot);
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "EXDEV") {
+      await cp(templateRoot, templateOutputRoot, { recursive: true });
+    } else {
+      throw error;
+    }
+  }
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

@@ -1,15 +1,15 @@
-PM duplex browser codec distribution
+Freeholder managed assistant duplex browser codec distribution
 
 The encoder and decoder files originate from opus-recorder 8.0.5 and the
 Kyutai Unmute frontend. The encoder embeds libopus and speexdsp. Keep these
 licenses and notices with all redistributed source and binary assets.
 
-PM modified audio-output-processor.js on 13 October 2026 to report non-silent
-output and correct its sample predicate. It is not byte-identical to upstream.
-The decoder and encoder files remain unchanged from the inspected TRLD copy.
+`audio-output-processor.js` was modified on 13 October 2026 to report
+non-silent output and correct its sample predicate. It is not byte-identical
+to upstream. The decoder and encoder files remain unmodified from upstream.
 
 Current asset SHA-256 digests:
-963d72b0ed123783f3ee66da8281f53436ec587f7dbbc94da2efd394c675a0b2  audio-output-processor.js
+7e8f5ace2c2b6239924819ea985d543dc033389a00d14bd2fdc9393581c86d53  audio-output-processor.js
 4967ed1f2c7f702d16e83b54c79ce3b6e9b3e3fd686ba73cfe55d59f61b96aee  decoderWorker.min.js
 cd1d29c43b3fa05719c3d024ed9b9f1528be92415bd6d39d413b262a61d1891f  decoderWorker.min.wasm
 c3a64a87b2868e37c0387da45262900820ec85ab448869011247cbd351858a95  encoderWorker.min.js

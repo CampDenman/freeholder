@@ -23,11 +23,8 @@ moving from one to the other keeps your data.
 
 On a server with Docker and ports 80 and 443 open:
 
-Use the commands below once the `v1.0.0-rc.1` release is available.
-The [public beta release](https://github.com/CampDenman/freeholder/releases/tag/v0.2.0-beta.6) remains available in the meantime.
-
 ```sh
-git clone --depth 1 --branch v1.0.0-rc.1 https://github.com/CampDenman/freeholder.git
+git clone --depth 1 --branch v1.0.0 https://github.com/CampDenman/freeholder.git
 cd freeholder
 deploy/docker-selfhost/selfhost.sh prepare        # or: prepare --domain example.com
 deploy/docker-selfhost/selfhost.sh start          # prints your private claim link
@@ -91,7 +88,7 @@ copy of `.env` too: `CREDENTIAL_KEY` is not in the backup.
 
 ```sh
 deploy/docker-selfhost/selfhost.sh check           # containers healthy, /api/health over HTTPS, latest backup
-# Replace VERSION with a published release, for example 0.2.0-beta.6.
+# Replace VERSION with a published release, for example 1.0.0.
 deploy/docker-selfhost/selfhost.sh update VERSION   # back up, switch image, roll back if unhealthy
 deploy/docker-selfhost/selfhost.sh logs
 ```

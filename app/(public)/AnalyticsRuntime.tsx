@@ -23,8 +23,20 @@ type WebVitalMetric = {
   navigationType: string;
 };
 
+const CORE_WEB_VITALS = new Set(["CLS", "FCP", "INP", "LCP", "TTFB"]);
+const WEB_VITAL_RATINGS = new Set(["good", "needs-improvement", "poor"]);
+
 function WebVitalsReporter() {
   useReportWebVitals((metric: WebVitalMetric) => {
+    if (
+      !CORE_WEB_VITALS.has(metric.name) ||
+      !WEB_VITAL_RATINGS.has(metric.rating) ||
+      !Number.isFinite(metric.value) ||
+      metric.value < 0 ||
+      !Number.isFinite(metric.delta)
+    ) {
+      return;
+    }
     void fetch("/api/analytics/vitals", {
       method: "POST",
       credentials: "same-origin",
@@ -34,11 +46,11 @@ function WebVitalsReporter() {
         id: metric.id,
         metric: metric.name,
         value: metric.value,
-        delta: metric.delta,
+        delta: Math.max(0, metric.delta),
         rating: metric.rating,
-        navigationType: metric.navigationType,
+        navigationType: metric.navigationType || "navigate",
       }),
-    });
+    }).catch(() => undefined);
   });
   return null;
 }

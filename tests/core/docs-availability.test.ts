@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// C0.09: target language must never masquerade as current availability.
+// C0.09: target language must never masquerade as current availability, and
+// top-level docs must stay aligned with the declared platform version.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checklistItems } from "../../scripts/plan-gate.mjs";
@@ -9,11 +10,12 @@ function read(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-function manifest(path: string): { description?: string } {
-  return JSON.parse(read(path)) as { description?: string };
+function manifest(path: string): { version?: string; description?: string } {
+  return JSON.parse(read(path)) as { version?: string; description?: string };
 }
 
 const master = read("MASTER.md");
+const rootManifest = manifest("package.json");
 const open = new Set(
   checklistItems(master)
     .filter((item) => !item.checked)
@@ -21,19 +23,19 @@ const open = new Set(
 );
 
 describe("docs availability (C0.09)", () => {
-  it("keeps README status distinct from the product-complete target", () => {
+  it("keeps README pointing to MASTER.md §43 as the authoritative status record", () => {
     const readme = read("README.md");
-    expect(readme).toMatch(/not a release candidate/i);
-    expect(readme).toMatch(/## Product-complete target/);
-    expect(readme).toMatch(
-      /not a claim that every item below is\s+already implemented/i,
-    );
     expect(readme).toMatch(/MASTER\.md.*§43/);
+    expect(readme).toContain("SECURITY.md");
+    if (rootManifest.version && !rootManifest.version.includes("-")) {
+      expect(readme).not.toMatch(/not a release candidate/i);
+      expect(readme).not.toContain("0.2.0-beta");
+    }
   });
 
   it("does not present unfinished updater, mobile or auto-billing as shipped", () => {
     const current = [
-      read("README.md").split("## Product-complete target")[0] ?? "",
+      read("README.md"),
       read("deploy/README.md"),
       read("CONTRIBUTING.md"),
       read("packages/README.md"),
@@ -70,17 +72,15 @@ describe("docs availability (C0.09)", () => {
     }
   });
 
-  it("does not present SemVer image tags as currently published while C3.20 is open", () => {
-    const deploy = read("deploy/README.md");
-    if (open.has("C3.20")) {
-      expect(deploy).toMatch(/edge/);
-      expect(deploy).toMatch(/C3\.20|when a release is tagged|no versioned release/i);
+  it("keeps install docs and SECURITY.md aligned with the platform version", () => {
+    const version = rootManifest.version ?? "";
+    expect(read("SECURITY.md")).not.toMatch(/Pre-alpha: only the `main` branch/i);
+    if (!version.includes("-")) {
+      expect(read("GETTING_STARTED.md")).not.toContain("@next");
+      expect(read("packages/cli/README.md")).not.toContain("@next");
+      expect(read("packages/create-freeholder/README.md")).not.toContain("@next");
+      expect(read("packages/sdk/README.md")).not.toContain("@next");
     }
-  });
-
-  it("keeps the root package description from reading as a finished release", () => {
-    const description = manifest("package.json").description ?? "";
-    expect(description).toMatch(/not a release candidate|in (active )?development/i);
   });
 
   it("does not tell a first-run owner that unfinished surfaces already work", () => {

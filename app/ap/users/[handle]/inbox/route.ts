@@ -4,6 +4,8 @@
 // signature from a key its own actor publishes; the actor is fetched through
 // the pinned transport, outside any transaction, before anything is applied.
 import { readBoundedText, RequestBodyError } from "@/core/http/body";
+import { requestMetadata } from "@/core/http/request-metadata";
+import { anonymousClientKey, consume, rateLimitKey } from "@/core/security/rate-limit";
 import { ServiceError } from "@/core/service";
 import { federationDocument, federationInbox, fetchRemoteActor } from "@/modules/members/federation/core";
 import { verifyRequest } from "@/modules/members/federation/signatures";
@@ -14,6 +16,19 @@ const MAX_BODY = 256 * 1024;
 
 export async function POST(request: Request, { params }: { params: Promise<{ handle: string }> }): Promise<Response> {
   const { handle } = await params;
+  const reqActor = { kind: "anonymous" as const, request: requestMetadata(request) };
+  const limited = await consume(rateLimitKey("federation.inbox", anonymousClientKey(reqActor)), {
+    limit: 60,
+    windowSeconds: 60,
+  });
+  if (!limited.allowed) return new Response(null, { status: 429 });
+  if (!reqActor.request.trustedIp) {
+    const backstop = await consume(rateLimitKey("federation.inbox.backstop", "all"), {
+      limit: 300,
+      windowSeconds: 60,
+    });
+    if (!backstop.allowed) return new Response(null, { status: 429 });
+  }
   if (!(await federationDocument.call({ kind: "webfinger", handle }, ANONYMOUS))) return new Response(null, { status: 404 });
   let body: string;
   try {

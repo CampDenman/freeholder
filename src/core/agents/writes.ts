@@ -178,7 +178,10 @@ const proposeWriteGate = defineService({
       task.autonomyCeiling,
       task.inputTrust,
     );
-    const mustApprove = autonomy !== "autonomous" || alwaysRequiresApproval(classification);
+    const mustApprove =
+      autonomy !== "autonomous" ||
+      alwaysRequiresApproval(classification) ||
+      Boolean(service.def.stepUp);
 
     if (!mustApprove) return executeOrDefer(ctx, service, input.input);
 

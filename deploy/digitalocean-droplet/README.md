@@ -12,8 +12,8 @@ the app are sharing that RAM.
 ## One command
 
 ```bash
-npx @freeholder/cli@next launch --provider digitalocean --domain yourdomain.com --dry-run
-npx @freeholder/cli@next launch --provider digitalocean --domain yourdomain.com
+npx @freeholder/cli launch --provider digitalocean --domain yourdomain.com --dry-run
+npx @freeholder/cli launch --provider digitalocean --domain yourdomain.com
 ```
 
 The dry run prints the plan and the monthly cost at DigitalOcean's list price

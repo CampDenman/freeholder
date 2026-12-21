@@ -115,7 +115,7 @@ describe.runIf(hasDatabase)("platform.describeRelease (C10.02)", { timeout: 60_0
   it("returns this build's declared metadata and refuses anonymous callers", async () => {
     const report = await describeRelease.call({}, OWNER);
     expect(report.version).toBe(THIS_RELEASE.version);
-    expect(report.channel).toBe("edge");
+    expect(report.channel).toBe(THIS_RELEASE.channel);
     expect(report.schemaRisk).toBe("breaking");
     expect(report.cvss).toBeNull();
     expect(report.channels.map((channel) => channel.id)).toEqual(["stable", "security", "edge"]);

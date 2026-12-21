@@ -392,10 +392,14 @@ function withAnalyticsIdentity(
       request.cookies.get(ANALYTICS_BOOTSTRAP_COOKIE)?.value ?? newVisitorId();
     headers.set(ANALYTICS_BOOTSTRAP_HEADER, bootstrap);
     const response = respond(headers);
+    const isHttps =
+      request.nextUrl.protocol === "https:" ||
+      request.headers.get("x-forwarded-proto") === "https" ||
+      env().APP_URL.startsWith("https://");
     response.cookies.set(ANALYTICS_BOOTSTRAP_COOKIE, bootstrap, {
       httpOnly: true,
       sameSite: "lax",
-      secure: request.nextUrl.protocol === "https:",
+      secure: isHttps,
       path: "/",
       maxAge: ANALYTICS_BOOTSTRAP_MAX_AGE,
     });
@@ -415,7 +419,10 @@ function withAnalyticsIdentity(
   //
   // httpOnly because nothing in the browser needs to read these, and a value
   // scripts cannot reach is a value an injected script cannot exfiltrate.
-  const secure = request.nextUrl.protocol === "https:";
+  const secure =
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https" ||
+    env().APP_URL.startsWith("https://");
   response.cookies.set(SESSION_COOKIE_NAME, session, {
     httpOnly: true,
     sameSite: "lax",

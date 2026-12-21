@@ -27,6 +27,7 @@ import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { paymentAdapter } from "@/adapters/payments";
 import { Button, Callout } from "@/ui/primitives";
+import { countryOptions } from "@/ui/pickers";
 import { myProfile } from "@/core/portal/service";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
@@ -157,6 +158,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       ? ("manual" as const)
       : ("hosted" as const);
 
+  const countries = countryOptions(
+    locale,
+    valueOf("country", business?.country ?? "") || valueOf("billingCountry") || undefined,
+  );
   const inputClass =
     "rounded-md border border-rule bg-paper px-3 py-2 text-ink w-full";
 
@@ -177,6 +182,13 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_18rem]">
         <form action={shopperCheckoutAction} className="grid gap-5">
           <input type="hidden" name="idempotencyKey" value={randomUUID()} />
+          <datalist id="checkout-country-list">
+            {countries.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </datalist>
 
           <fieldset className="grid gap-3">
             <legend className="text-sm font-semibold text-ink">
@@ -220,7 +232,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             <p className="text-sm text-ink-muted">{t("store.checkout.billingTaxHint")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-sm text-ink-muted">{t("store.checkout.country")}
-                <input id="checkout-billing-country" name="billingCountry" autoComplete="billing country" minLength={2} maxLength={2} pattern="[A-Za-z]{2}" required defaultValue={valueOf("billingCountry")} className={inputClass} {...fieldState("billingCountry", "checkout-billing-country")} />
+                <input id="checkout-billing-country" name="billingCountry" list="checkout-country-list" autoComplete="billing country" minLength={2} maxLength={2} pattern="[A-Za-z]{2}" required defaultValue={valueOf("billingCountry")} className={inputClass} {...fieldState("billingCountry", "checkout-billing-country")} />
                 {fieldError("billingCountry", "checkout-billing-country")}
               </label>
               <label className="grid gap-1 text-sm text-ink-muted">{t("store.checkout.region")}
@@ -302,6 +314,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   id="checkout-country"
                   name="country"
                   type="text"
+                  list="checkout-country-list"
                   inputMode="text"
                   autoComplete="country"
                   minLength={2}
@@ -331,6 +344,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
               initial={returnedQuotes}
               chosen={valueOf("shippingMethodId") || undefined}
               invalid={invalid.has("shippingMethodId") ? { message: t("store.checkout.error.chooseMethod") } : undefined}
+              locale={locale}
             />
           ) : null}
 

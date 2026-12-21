@@ -509,6 +509,7 @@ function authorizeInput<In extends z.ZodType, Out>(
     def.selfService !== undefined &&
     def.kind === "query" &&
     actor.kind === "user" &&
+    !actsByKey(actor) &&
     !permits(actor, def.permission, def.name, def.kind);
 
   const pluginBridge = actor.kind === "plugin" && def.permission === "system" && def.pluginAccess !== undefined && hasModuleAccess(actor, def.name.split(".")[0]!, def.pluginAccess);
@@ -529,7 +530,7 @@ function authorizeInput<In extends z.ZodType, Out>(
       "Sign in as a person to perform this human-review action.",
     );
   }
-  if (def.stepUp && (actor.kind === "agent" || actor.kind === "plugin" || currentPluginExecution())) {
+  if (def.stepUp && (actsByKey(actor) || actor.kind === "plugin" || actor.kind === "anonymous" || currentPluginExecution())) {
     throw new ServiceError(
       "permission",
       "Sign in as a person to perform this security-sensitive action.",

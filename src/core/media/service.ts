@@ -25,7 +25,9 @@ import {
 } from "@/core/media/schema";
 import {
   actorString,
+  actsByKey,
   defineOrchestratedService,
+  hasModuleAccess,
   permits,
   ServiceError,
   type Actor,
@@ -189,9 +191,10 @@ function serviceValidation(error: unknown): never {
 }
 
 function userOwnsUpload(actor: Actor, uploadedBy: string | null): boolean {
-  return actor.kind === "system" ||
-    (actor.kind === "user" &&
-      (actor.role === "owner" || actorString(actor) === uploadedBy));
+  if (actor.kind === "system") return true;
+  if (actor.kind !== "user") return false;
+  if (actorString(actor) === uploadedBy) return true;
+  return !actsByKey(actor) && actor.role === "owner" && hasModuleAccess(actor, "media", "manage");
 }
 
 function requireUploadAccess(actor: Actor, uploadedBy: string | null): void {

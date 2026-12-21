@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { ServiceError } from "@/core/service";
+import { decimalToMinor } from "@/adapters/payments/currency";
 import {
   createQuote,
   postQuoteMessage,
@@ -41,19 +42,21 @@ function refused(error: unknown, path: string, fallback: string): never {
  * A Server Action rather than a client component, so the workspace works with
  * no JavaScript — the same bet the setup wizard and the public form make.
  */
-function itemsFrom(form: FormData) {
+function itemsFrom(form: FormData, currency = "USD") {
   const descriptions = form.getAll("description");
   const prices = form.getAll("unitPrice");
   const optionals = form.getAll("optional");
   return descriptions
-    .map((description, index) => ({
-      description: typeof description === "string" ? description.trim() : "",
-      // Pounds and pence in, integer minor units out. Money never becomes a
-      // float on the way through (§15.4).
-      unitPriceMinor: Math.round(Number(prices[index] ?? 0) * 100),
-      optional: optionals[index] === "on",
-      selected: true,
-    }))
+    .map((description, index) => {
+      const rawPrice = typeof prices[index] === "string" ? prices[index].trim() : "";
+      const unitPriceMinor = rawPrice ? decimalToMinor(rawPrice, currency) : 0;
+      return {
+        description: typeof description === "string" ? description.trim() : "",
+        unitPriceMinor,
+        optional: optionals[index] === "on",
+        selected: true,
+      };
+    })
     .filter((item) => item.description.length > 0);
 }
 
@@ -83,7 +86,7 @@ export async function createQuoteAction(form: FormData): Promise<void> {
 export async function setQuoteItemsAction(form: FormData): Promise<void> {
   const id = text(form, "id");
   try {
-    const items = itemsFrom(form);
+    const items = itemsFrom(form, text(form, "currency") || "USD");
     if (items.length === 0) {
       throw new ServiceError("validation", "Add at least one line.");
     }
@@ -109,7 +112,7 @@ export async function sendQuoteAction(form: FormData): Promise<void> {
 export async function reviseQuoteAction(form: FormData): Promise<void> {
   const id = text(form, "id");
   try {
-    const items = itemsFrom(form);
+    const items = itemsFrom(form, text(form, "currency") || "USD");
     if (items.length === 0) {
       throw new ServiceError("validation", "A revision needs at least one line.");
     }
