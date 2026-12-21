@@ -1,0 +1,6 @@
+.next/
+dist/
+node_modules/
+public/
+locales/
+packages/sdk/src/generated.ts

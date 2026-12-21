@@ -17,10 +17,7 @@ import { conversations } from "@/core/messaging/schema";
 import { recordMessage } from "@/core/messaging/service";
 import { notes } from "@/core/notes/schema";
 import { writeNote } from "@/core/notes/service";
-import {
-  addRetentionException,
-  createDataRequest,
-} from "@/core/privacy/service";
+import { addRetentionException, createDataRequest } from "@/core/privacy/service";
 import { ready } from "@/core/runtime";
 import { getService } from "@/core/service";
 import { tasks } from "@/core/tasks/schema";
@@ -105,9 +102,7 @@ describe.runIf(hasDatabase)("retention policies (C11.14)", { timeout: 90_000 }, 
     await truncateSpine();
     await db()
       .insert(users)
-      .values([
-        { id: OWNER.userId, email: "owner@example.test", role: "owner" },
-      ])
+      .values([{ id: OWNER.userId, email: "owner@example.test", role: "owner" }])
       .onConflictDoNothing();
   }, 60_000);
 
@@ -144,9 +139,7 @@ describe.runIf(hasDatabase)("retention policies (C11.14)", { timeout: 90_000 }, 
     expect(saved.ttlDays).toBe(30);
     const listed = await listRetentionPolicies.call({}, OWNER);
     expect(listed.kinds.some((row) => row.kind === "notes")).toBe(true);
-    expect(listed.policies.some((row) => row.kind === "notes" && row.ttlDays === 30)).toBe(
-      true,
-    );
+    expect(listed.policies.some((row) => row.kind === "notes" && row.ttlDays === 30)).toBe(true);
   });
 
   it("refuses an unregistered kind", async () => {
@@ -173,14 +166,8 @@ describe.runIf(hasDatabase)("retention policies (C11.14)", { timeout: 90_000 }, 
       OWNER,
     );
     const cutoff = new Date(Date.now() - 40 * DAY_MS);
-    await db()
-      .update(notes)
-      .set({ createdAt: cutoff })
-      .where(eq(notes.id, old.id));
-    await db()
-      .update(notes)
-      .set({ createdAt: cutoff })
-      .where(eq(notes.id, held.id));
+    await db().update(notes).set({ createdAt: cutoff }).where(eq(notes.id, old.id));
+    await db().update(notes).set({ createdAt: cutoff }).where(eq(notes.id, held.id));
 
     const request = await createDataRequest.call(
       { contactId: exceptedContact, request: { kind: "erasure" } },
@@ -201,9 +188,7 @@ describe.runIf(hasDatabase)("retention policies (C11.14)", { timeout: 90_000 }, 
     expect(job).toBeDefined();
     await job!.handler({});
 
-    const remaining = await db()
-      .select({ id: notes.id, body: notes.body })
-      .from(notes);
+    const remaining = await db().select({ id: notes.id, body: notes.body }).from(notes);
     const bodies = remaining.map((row) => row.body);
     expect(bodies).toContain(recent.body);
     expect(bodies).toContain(held.body);
@@ -287,16 +272,12 @@ describe.runIf(hasDatabase)("retention policies (C11.14)", { timeout: 90_000 }, 
     await upsertRetentionPolicy.call({ kind: "tasks", ttlDays: 30 }, OWNER);
     await listJobs().get("core.applyRetention")!.handler({});
 
-    const remainingThreads = await db()
-      .select({ id: conversations.id })
-      .from(conversations);
+    const remainingThreads = await db().select({ id: conversations.id }).from(conversations);
     const threadIds = remainingThreads.map((row) => row.id);
     expect(threadIds).toContain(live.conversation.id);
     expect(threadIds).not.toContain(idle.conversation.id);
 
-    const remainingTasks = await db()
-      .select({ id: tasks.id, title: tasks.title })
-      .from(tasks);
+    const remainingTasks = await db().select({ id: tasks.id, title: tasks.title }).from(tasks);
     const titles = remainingTasks.map((row) => row.title);
     expect(titles).toContain(open.title);
     expect(titles).not.toContain(finished.title);

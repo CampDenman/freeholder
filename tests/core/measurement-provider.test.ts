@@ -59,7 +59,11 @@ describe("the measurement category", () => {
     expect(measurement()).toBeNull();
     environment({ MEASUREMENT_PROVIDER: "none" });
     expect(measurement()).toBeNull();
-    environment({ MEASUREMENT_PROVIDER: "paradise", PARADISEMODERN_API_KEY: "k", PARADISEMODERN_EDGE_URL: undefined });
+    environment({
+      MEASUREMENT_PROVIDER: "paradise",
+      PARADISEMODERN_API_KEY: "k",
+      PARADISEMODERN_EDGE_URL: undefined,
+    });
     expect(measurement()).toBeNull();
     configured();
     expect(measurementConfig(env())).toEqual({
@@ -127,11 +131,48 @@ describe("which pages render the provider's scripts", () => {
 
   it("never renders them on the playground, admin, member, account or portal pages", () => {
     configured();
-    for (const path of ["/admin", "/admin/traffic", "/messages", "/messages/1", "/call/group/x", "/m/ada", "/feed", "/community", "/join", "/orders/confirm", "/portal", "/fr/messages", "/es/m/ada", "/checkout", "/fr/checkout/pay", "/cart", "/es/cart", "/buy/print-1", "/ar/buy/x", "/book", "/book/session", "/fr/book/session", "/gifts", "/gifts/registry", "/es/gifts", "/memberships", "/fr/memberships/gold"]) {
+    for (const path of [
+      "/admin",
+      "/admin/traffic",
+      "/messages",
+      "/messages/1",
+      "/call/group/x",
+      "/m/ada",
+      "/feed",
+      "/community",
+      "/join",
+      "/orders/confirm",
+      "/portal",
+      "/fr/messages",
+      "/es/m/ada",
+      "/checkout",
+      "/fr/checkout/pay",
+      "/cart",
+      "/es/cart",
+      "/buy/print-1",
+      "/ar/buy/x",
+      "/book",
+      "/book/session",
+      "/fr/book/session",
+      "/gifts",
+      "/gifts/registry",
+      "/es/gifts",
+      "/memberships",
+      "/fr/memberships/gold",
+    ]) {
       expect(measurementPathAllowed(path), path).toBe(false);
       expect(scripts("granted", path), path).toEqual([]);
     }
-    for (const path of ["/", "/contact", "/fr/contact", "/market", "/mentors", "/booking-tips", "/cartography", "/gift-guide"]) {
+    for (const path of [
+      "/",
+      "/contact",
+      "/fr/contact",
+      "/market",
+      "/mentors",
+      "/booking-tips",
+      "/cartography",
+      "/gift-guide",
+    ]) {
       expect(measurementPathAllowed(path), path).toBe(true);
     }
     environment({ FREEHOLDER_PLAYGROUND: "1" });
@@ -162,10 +203,12 @@ describe("content security policy", () => {
 
 describe("lead conversions", () => {
   it("reads only recognised click IDs from the provider's cookie", () => {
-    const cookie = encodeURIComponent(JSON.stringify({
-      ids: { gclid: "abc", fbclid: "def", evil: "x", msclkid: "a b<script>" },
-      ts: 1,
-    }));
+    const cookie = encodeURIComponent(
+      JSON.stringify({
+        ids: { gclid: "abc", fbclid: "def", evil: "x", msclkid: "a b<script>" },
+        ts: 1,
+      }),
+    );
     expect(paradiseClickIds(cookie)).toEqual({ gclid: "abc", fbclid: "def" });
     expect(paradiseClickIds("not json")).toEqual({});
     expect(paradiseClickIds(undefined)).toEqual({});
@@ -212,7 +255,10 @@ describe("lead conversions", () => {
     });
     const sha = (value: string) => createHash("sha256").update(value).digest("hex");
     const parsed = JSON.parse(body) as { custom: { identifierHashes: Record<string, string> } };
-    expect(parsed.custom.identifierHashes).toEqual({ em: sha("ada@example.test"), ph: sha("16045550100") });
+    expect(parsed.custom.identifierHashes).toEqual({
+      em: sha("ada@example.test"),
+      ph: sha("16045550100"),
+    });
     expect(body).not.toMatch(/ada@example|example\.test|604|555/i);
   });
 

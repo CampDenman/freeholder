@@ -20,7 +20,14 @@ import { demoStudioTime } from "@/modules/seed/business";
 import { demoSeedBusy, demoSeedMode } from "@/modules/seed/boot";
 import { getSection, searchPublishedPages } from "@/modules/cms/service";
 import { HEADER_KEY, NAV_KEY } from "@/modules/cms/defaults";
-import { addCartItem, browseProducts, getOrCreateCart, purchaseOptions, quoteShipping, shopperCheckout } from "@/modules/catalog/service";
+import {
+  addCartItem,
+  browseProducts,
+  getOrCreateCart,
+  purchaseOptions,
+  quoteShipping,
+  shopperCheckout,
+} from "@/modules/catalog/service";
 import { bookableServices } from "@/modules/catalog/public-booking";
 import { availableSlots } from "@/core/scheduling/resolver-service";
 import { listPublicEvents } from "@/modules/events/service";
@@ -54,15 +61,18 @@ async function rows<T>(query: ReturnType<typeof sql>): Promise<T[]> {
 describe("the plain demo's event times", () => {
   it("lands on the zone's wall clock and its own date, summer and winter", () => {
     // Summer in Vancouver is UTC-7 under every tz data version.
-    expect(demoStudioTime(new Date("2026-07-14T20:00:00Z"), 0, 9, "America/Vancouver").toISOString())
-      .toBe("2026-07-14T16:00:00.000Z");
+    expect(
+      demoStudioTime(new Date("2026-07-14T20:00:00Z"), 0, 9, "America/Vancouver").toISOString(),
+    ).toBe("2026-07-14T16:00:00.000Z");
     // Winter in a zone whose rules did not change in 2026: UTC-8.
-    expect(demoStudioTime(new Date("2026-12-01T20:00:00Z"), 9, 9, "America/Los_Angeles").toISOString())
-      .toBe("2026-12-10T17:00:00.000Z");
+    expect(
+      demoStudioTime(new Date("2026-12-01T20:00:00Z"), 9, 9, "America/Los_Angeles").toISOString(),
+    ).toBe("2026-12-10T17:00:00.000Z");
     // A Los Angeles evening is already tomorrow in UTC; the date is the
     // zone's own, where the seed used to take the UTC one.
-    expect(demoStudioTime(new Date("2026-12-02T05:30:00Z"), 0, 9, "America/Los_Angeles").toISOString())
-      .toBe("2026-12-01T17:00:00.000Z");
+    expect(
+      demoStudioTime(new Date("2026-12-02T05:30:00Z"), 0, 9, "America/Los_Angeles").toISOString(),
+    ).toBe("2026-12-01T17:00:00.000Z");
   });
 });
 
@@ -94,11 +104,17 @@ describe("the busy world, before anything installs it", () => {
   it("puts studio hours on the studio's clock, summer and winter", () => {
     // 9 am in Vancouver in July is 16:00 UTC under every tz data version:
     // British Columbia's 2026 rule kept the summer offset, UTC-7.
-    expect(studioTime(new Date("2026-07-14T20:00:00Z"), 9).toISOString()).toBe("2026-07-14T16:00:00.000Z");
+    expect(studioTime(new Date("2026-07-14T20:00:00Z"), 9).toISOString()).toBe(
+      "2026-07-14T16:00:00.000Z",
+    );
     // Its winter offset is what the 2026 rule changed (UTC-8 before tzdb
     // 2026b, UTC-7 after), so winter is checked on the studio's own clock;
     // the winter UTC arithmetic is pinned in a stable zone below.
-    expect(studioParts(studioTime(new Date("2027-01-12T20:00:00Z"), 9))).toMatchObject({ day: 12, hour: 9, minute: 0 });
+    expect(studioParts(studioTime(new Date("2027-01-12T20:00:00Z"), 9))).toMatchObject({
+      day: 12,
+      hour: 9,
+      minute: 0,
+    });
     // A Pacific evening is already tomorrow in UTC; the studio's date is not.
     const evening = new Date("2026-07-15T04:30:00Z");
     expect(studioParts(evening)).toMatchObject({ day: 14, hour: 21 });
@@ -110,11 +126,19 @@ describe("the busy world, before anything installs it", () => {
 
   it("is on for the playground and for an explicit request only", () => {
     expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "1", FREEHOLDER_PLAYGROUND: "1" })).toBe(true);
-    expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "busy", FREEHOLDER_PLAYGROUND: undefined })).toBe(true);
-    expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "1", FREEHOLDER_PLAYGROUND: undefined })).toBe(false);
-    expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: undefined, FREEHOLDER_PLAYGROUND: undefined })).toBe(false);
+    expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "busy", FREEHOLDER_PLAYGROUND: undefined })).toBe(
+      true,
+    );
+    expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "1", FREEHOLDER_PLAYGROUND: undefined })).toBe(
+      false,
+    );
+    expect(
+      demoSeedBusy({ FREEHOLDER_SEED_DEMO: undefined, FREEHOLDER_PLAYGROUND: undefined }),
+    ).toBe(false);
     expect(demoSeedBusy({ FREEHOLDER_SEED_DEMO: "0", FREEHOLDER_PLAYGROUND: "1" })).toBe(false);
-    expect(demoSeedMode({ NODE_ENV: "production", FREEHOLDER_SEED_DEMO: "busy" })).toBe("requested");
+    expect(demoSeedMode({ NODE_ENV: "production", FREEHOLDER_SEED_DEMO: "busy" })).toBe(
+      "requested",
+    );
   });
 });
 
@@ -129,7 +153,9 @@ const PINNED_CLOCKS: Array<[string, () => Date]> = [
   ["a winter evening", () => studioTime(new Date(Date.now() + 20 * 86_400_000), 21, 30)],
 ];
 
-async function seedAtPinnedClock(pinned: Date): Promise<Array<{ source: string; n: number; detail?: string | null }>> {
+async function seedAtPinnedClock(
+  pinned: Date,
+): Promise<Array<{ source: string; n: number; detail?: string | null }>> {
   class Rollback extends Error {}
   let findings: Array<{ source: string; n: number; detail?: string | null }> = [];
   await db()
@@ -138,7 +164,12 @@ async function seedAtPinnedClock(pinned: Date): Promise<Array<{ source: string; 
         .insert(users)
         .values({ email: "pinned.clock@demo.freeholder.test", role: "staff" })
         .returning({ id: users.id });
-      const w = { ...world(pinned), ownerUserId: null, staffUserId: staff!.id, liveReminders: false };
+      const w = {
+        ...world(pinned),
+        ownerUserId: null,
+        staffUserId: staff!.id,
+        liveReminders: false,
+      };
       for (const [, seeder] of AREAS) await seeder(tx, w);
       const at = pinned.toISOString();
       // Only rows this transaction wrote: other test files share the
@@ -168,7 +199,13 @@ async function seedAtPinnedClock(pinned: Date): Promise<Array<{ source: string; 
         ends_at: string | Date;
       }>;
       const open: Record<number, [number, number] | null> = {
-        0: null, 1: [9, 17], 2: [9, 17], 3: [9, 17], 4: [9, 17], 5: [9, 16], 6: [10, 14],
+        0: null,
+        1: [9, 17],
+        2: [9, 17],
+        3: [9, 17],
+        4: [9, 17],
+        5: [9, 16],
+        6: [10, 14],
       };
       const offHours = sittings.filter((sitting) => {
         const start = studioParts(new Date(sitting.starts_at));
@@ -185,7 +222,10 @@ async function seedAtPinnedClock(pinned: Date): Promise<Array<{ source: string; 
         source: "off-hours",
         n: offHours.length,
         detail: `${pinned.toISOString()}: ${offHours
-          .map((sitting) => `${sitting.status} ${new Date(sitting.starts_at).toISOString()} to ${new Date(sitting.ends_at).toISOString()}`)
+          .map(
+            (sitting) =>
+              `${sitting.status} ${new Date(sitting.starts_at).toISOString()} to ${new Date(sitting.ends_at).toISOString()}`,
+          )
           .join("; ")}`,
       });
       throw new Rollback();
@@ -202,7 +242,10 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   let plainMs = 0;
   let busyMs = 0;
   let counts: Record<string, Record<string, number>> = {};
-  const pinnedFindings = new Map<string, Array<{ source: string; n: number; detail?: string | null }>>();
+  const pinnedFindings = new Map<
+    string,
+    Array<{ source: string; n: number; detail?: string | null }>
+  >();
 
   beforeAll(async () => {
     // The boot the process runs before seeding: module blocks (the
@@ -214,7 +257,8 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const started = Date.now();
     await installDemo.call({ publish: true }, OWNER);
     const plain = Date.now() - started;
-    for (const [label, clock] of PINNED_CLOCKS) pinnedFindings.set(label, await seedAtPinnedClock(clock()));
+    for (const [label, clock] of PINNED_CLOCKS)
+      pinnedFindings.set(label, await seedAtPinnedClock(clock()));
     now = new Date();
     const busyStarted = Date.now();
     // The busy layer installs only as the system, on a deploy that asked for it.
@@ -241,14 +285,18 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     expect(busyMs).toBeLessThan(BUSY_BUDGET_MS);
     expect(plainMs).toBeLessThan(PLAIN_BUDGET_MS);
     expect(elapsed).toBe(plainMs + busyMs);
-    const [size] = await rows<{ bytes: string }>(sql`select pg_database_size(current_database()) as bytes`);
+    const [size] = await rows<{ bytes: string }>(
+      sql`select pg_database_size(current_database()) as bytes`,
+    );
     console.log(`[busy demo] database size ${(Number(size!.bytes) / 1_048_576).toFixed(1)} MB`);
     expect(Number(size!.bytes)).toBeLessThan(150 * 1_048_576);
   });
 
   it("puts the site's menu in the navigation section, not just Locations", async () => {
     const navigation = await getSection.call({ key: NAV_KEY }, ANONYMOUS);
-    const links = ((navigation!.blocks as BlockNode[])[0]!.props as { links: Array<{ href: string }> }).links;
+    const links = (
+      (navigation!.blocks as BlockNode[])[0]!.props as { links: Array<{ href: string }> }
+    ).links;
     const hrefs = links.map((link) => link.href);
     for (const link of NAV_LINKS) expect(hrefs).toContain(link.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
@@ -257,16 +305,27 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   });
 
   it("sells every catalog product with a price, a picture and stock", async () => {
-    const options = await purchaseOptions.call({ slugs: CATALOG.map((product) => product.slug) }, ANONYMOUS);
-    expect(options.map((entry) => entry.slug).sort()).toEqual(CATALOG.map((product) => product.slug).sort());
+    const options = await purchaseOptions.call(
+      { slugs: CATALOG.map((product) => product.slug) },
+      ANONYMOUS,
+    );
+    expect(options.map((entry) => entry.slug).sort()).toEqual(
+      CATALOG.map((product) => product.slug).sort(),
+    );
     for (const entry of options) {
       expect(JSON.stringify(entry)).toMatch(/"amountMinor":\d+|"priceMinor":\d+/);
     }
-    const found = await browseProducts.call({ term: "print", limit: 24, offset: 0, sort: "featured", filters: {} }, ANONYMOUS);
+    const found = await browseProducts.call(
+      { term: "print", limit: 24, offset: 0, sort: "featured", filters: {} },
+      ANONYMOUS,
+    );
     expect(found.total).toBeGreaterThanOrEqual(3);
     const media = await rows<{ n: number }>(sql`
       select count(distinct p.id)::int as n from products p join product_media m on m.product_id = p.id
-      where p.slug in (${sql.join(CATALOG.map((product) => sql`${product.slug}`), sql`, `)})`);
+      where p.slug in (${sql.join(
+        CATALOG.map((product) => sql`${product.slug}`),
+        sql`, `,
+      )})`);
     expect(media[0]!.n).toBe(CATALOG.length);
   });
 
@@ -277,9 +336,17 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     );
     // /book offers real times: the next fortnight has open slots.
     const portrait = services.services.find((service) => service.name === SERVICES[0]!.name)!;
-    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
     const slots = await availableSlots.call(
-      { productId: portrait.productId, serviceOfferingId: portrait.offeringId, from: day(2), to: day(14), seats: 1, limit: 20 },
+      {
+        productId: portrait.productId,
+        serviceOfferingId: portrait.offeringId,
+        from: day(2),
+        to: day(14),
+        seats: 1,
+        limit: 20,
+      },
       ANONYMOUS,
     );
     expect(slots.length).toBeGreaterThan(0);
@@ -301,17 +368,26 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const hits = await searchPublishedPages.call({ term: "wedding", limit: 20 }, ANONYMOUS);
     expect(hits.length).toBeGreaterThanOrEqual(3);
     expect(hits.some((hit) => hit.slug.startsWith("blog/"))).toBe(true);
-    expect(hits.every((hit) => hit.slug !== "products" && !hit.slug.startsWith("products/"))).toBe(true);
+    expect(hits.every((hit) => hit.slug !== "products" && !hit.slug.startsWith("products/"))).toBe(
+      true,
+    );
   });
 
   it("keeps the share bar to content pages", async () => {
-    expect((await targetFor.call({ path: "/contact", locale: "en" }, ANONYMOUS)).shareable).toBe(false);
+    expect((await targetFor.call({ path: "/contact", locale: "en" }, ANONYMOUS)).shareable).toBe(
+      false,
+    );
     expect(
-      (await targetFor.call({ path: `/products/${CATALOG[0]!.slug}`, locale: "en" }, ANONYMOUS)).shareable,
+      (await targetFor.call({ path: `/products/${CATALOG[0]!.slug}`, locale: "en" }, ANONYMOUS))
+        .shareable,
     ).toBe(true);
     // Products and events keep a small share option, not all ten channels
     // (2026-10-23 pre-launch check).
-    for (const path of [`/products/${CATALOG[0]!.slug}`, `/products/${SERVICES[0]!.slug}`, `/events/${EVENTS[0]!.slug}`]) {
+    for (const path of [
+      `/products/${CATALOG[0]!.slug}`,
+      `/products/${SERVICES[0]!.slug}`,
+      `/events/${EVENTS[0]!.slug}`,
+    ]) {
       const target = await targetFor.call({ path, locale: "en" }, ANONYMOUS);
       expect(target.shareable, path).toBe(true);
       expect(target.channels, path).toEqual(["link", "native", "email"]);
@@ -319,7 +395,12 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   });
 
   it("has one contact per email and the promised volume", async () => {
-    const [stats] = await rows<{ total: number; distinct_emails: number; sample: number; lower_ok: boolean }>(sql`
+    const [stats] = await rows<{
+      total: number;
+      distinct_emails: number;
+      sample: number;
+      lower_ok: boolean;
+    }>(sql`
       select count(*)::int as total,
              count(distinct email)::int as distinct_emails,
              count(*) filter (where email like '%@example.com')::int as sample,
@@ -351,7 +432,9 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const [numbers] = await rows<{ total: number; distinct_numbers: number }>(sql`
       select count(number)::int as total, count(distinct number)::int as distinct_numbers from invoices`);
     expect(numbers!.distinct_numbers).toBe(numbers!.total);
-    const [statuses] = await rows<{ n: number }>(sql`select count(distinct status)::int as n from invoices`);
+    const [statuses] = await rows<{ n: number }>(
+      sql`select count(distinct status)::int as n from invoices`,
+    );
     expect(statuses!.n).toBeGreaterThanOrEqual(4);
   });
 
@@ -367,7 +450,9 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
        where (ends_at < ${now.toISOString()}::timestamptz and status in ('requested', 'confirmed'))
           or (starts_at > ${now.toISOString()}::timestamptz and status in ('completed', 'no_show'))`);
     expect(confused).toEqual([]);
-    const [{ n } = { n: 0 }] = await rows<{ n: number }>(sql`select count(*)::int as n from bookings`);
+    const [{ n } = { n: 0 }] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from bookings`,
+    );
     expect(n).toBeGreaterThanOrEqual(60);
   });
 
@@ -425,10 +510,17 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const [candidate] = await rows<{ id: string; a: string; b: string }>(sql`
       select id, contact_a_id as a, contact_b_id as b from merge_candidates where status = 'open' order by score desc limit 1`);
     expect(candidate).toBeDefined();
-    await mergeContacts.call({ survivingId: candidate!.a, duplicateId: candidate!.b, candidateId: candidate!.id }, OWNER);
-    const [left] = await rows<{ n: number }>(sql`select count(*)::int as n from contacts where id = ${candidate!.b}`);
+    await mergeContacts.call(
+      { survivingId: candidate!.a, duplicateId: candidate!.b, candidateId: candidate!.id },
+      OWNER,
+    );
+    const [left] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from contacts where id = ${candidate!.b}`,
+    );
     expect(left!.n).toBe(0);
-    const [state] = await rows<{ status: string }>(sql`select status from merge_candidates where id = ${candidate!.id}`);
+    const [state] = await rows<{ status: string }>(
+      sql`select status from merge_candidates where id = ${candidate!.id}`,
+    );
     expect(state!.status).toBe("merged");
   });
 
@@ -458,14 +550,24 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     // The 2026-10-23 audit's blocker: the demo had no shipping zone, so the
     // calendar stopped at "No delivery method reaches that address", and the
     // voucher's variant asked for a country it would never be posted to.
-    const options = await purchaseOptions.call({ slugs: ["coastal-calendar-2027", "portrait-session-voucher"] }, ANONYMOUS);
+    const options = await purchaseOptions.call(
+      { slugs: ["coastal-calendar-2027", "portrait-session-voucher"] },
+      ANONYMOUS,
+    );
     const calendar = options.find((entry) => entry.slug === "coastal-calendar-2027")!.variants[0]!;
-    const voucher = options.find((entry) => entry.slug === "portrait-session-voucher")!.variants[0]!;
+    const voucher = options.find((entry) => entry.slug === "portrait-session-voucher")!
+      .variants[0]!;
     expect(calendar.requiresShipping).toBe(true);
     expect(voucher.requiresShipping).toBe(false);
 
     const quoted = await quoteShipping.call(
-      { country: "CA", region: "BC", postal: "V9N1A1", currency: "CAD", items: [{ quantity: 1, weightG: 0, priceMinor: 2_800 }] },
+      {
+        country: "CA",
+        region: "BC",
+        postal: "V9N1A1",
+        currency: "CAD",
+        items: [{ quantity: 1, weightG: 0, priceMinor: 2_800 }],
+      },
       ANONYMOUS,
     );
     // Cheapest first: pickup, then the parcel rate.
@@ -480,7 +582,10 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     try {
       const buy = async (variantId: string, key: string, address?: Record<string, string>) => {
         const basket = await getOrCreateCart.call({ currency: "CAD" }, ANONYMOUS);
-        await addCartItem.call({ cartId: basket.cart.id, cartToken: basket.cart.token!, variantId }, ANONYMOUS);
+        await addCartItem.call(
+          { cartId: basket.cart.id, cartToken: basket.cart.token!, variantId },
+          ANONYMOUS,
+        );
         return shopperCheckout.call(
           {
             cartId: basket.cart.id,
@@ -489,13 +594,22 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
             name: "Ada Example",
             acceptedTerms: true,
             idempotencyKey: key,
-            ...(address ? { shippingAddress: address as { country: string }, shippingMethodId: parcel.methodId } : {}),
+            ...(address
+              ? {
+                  shippingAddress: address as { country: string },
+                  shippingMethodId: parcel.methodId,
+                }
+              : {}),
           },
           ANONYMOUS,
         );
       };
       const posted = await buy(calendar.variantId, "demo-calendar-1", {
-        street1: "210 Example Street", city: "Courtenay", region: "BC", postalCode: "V9N 1A1", country: "CA",
+        street1: "210 Example Street",
+        city: "Courtenay",
+        region: "BC",
+        postalCode: "V9N 1A1",
+        country: "CA",
       });
       expect(posted.status).toBe("placed");
       const voucherOrder = await buy(voucher.variantId, "demo-voucher-1");
@@ -526,20 +640,32 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     vi.stubEnv("FREEHOLDER_SEED_DEMO", "busy");
     resetEnvForTests();
     try {
-      for (const caller of [OWNER, STAFF, { kind: "agent" as const, keyName: "agent:helper", scopes: ["demo.installBusy"] }]) {
-        await expect(installBusyDemo.call({}, caller)).rejects.toMatchObject({ code: "permission" });
+      for (const caller of [
+        OWNER,
+        STAFF,
+        { kind: "agent" as const, keyName: "agent:helper", scopes: ["demo.installBusy"] },
+      ]) {
+        await expect(installBusyDemo.call({}, caller)).rejects.toMatchObject({
+          code: "permission",
+        });
       }
     } finally {
       vi.unstubAllEnvs();
       resetEnvForTests();
     }
     // A deploy that did not ask for the busy demo refuses even the system.
-    const notDemo: Array<Record<string, string>> = [{ FREEHOLDER_SEED_DEMO: "1" }, { FREEHOLDER_SEED_DEMO: "0", FREEHOLDER_PLAYGROUND: "1" }, {}];
+    const notDemo: Array<Record<string, string>> = [
+      { FREEHOLDER_SEED_DEMO: "1" },
+      { FREEHOLDER_SEED_DEMO: "0", FREEHOLDER_PLAYGROUND: "1" },
+      {},
+    ];
     for (const environment of notDemo) {
       for (const [key, value] of Object.entries(environment)) vi.stubEnv(key, value);
       resetEnvForTests();
       try {
-        await expect(installBusyDemo.call({}, SYSTEM)).rejects.toMatchObject({ code: "permission" });
+        await expect(installBusyDemo.call({}, SYSTEM)).rejects.toMatchObject({
+          code: "permission",
+        });
       } finally {
         vi.unstubAllEnvs();
         resetEnvForTests();
@@ -550,7 +676,11 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   it("tags every synthetic audit row as sample history (2026-10-23 review)", async () => {
     // The 360 backdated rows the busy layer writes directly are all tagged,
     // and every backdated row carrying one of its actions is one of them.
-    const [tagged] = await rows<{ sample: number; sample_after: number; backdated_untagged: number }>(sql`
+    const [tagged] = await rows<{
+      sample: number;
+      sample_after: number;
+      backdated_untagged: number;
+    }>(sql`
       select count(*) filter (where (diff->'seeded' = 'true'::jsonb))::int as sample,
              count(*) filter (where (diff->'seeded' = 'true'::jsonb) and at >= ${now.toISOString()}::timestamptz)::int as sample_after,
              count(*) filter (where at < ${now.toISOString()}::timestamptz and action in ('forms.submit', 'catalog.shopperCheckout', 'catalog.bookService', 'events.register', 'newsletters.subscribe', 'reviews.submit', 'conversations.record', 'invoicing.settlePayment', 'conversations.reply', 'invoicing.issue', 'invoicing.send', 'bookings.reschedule', 'catalog.shipFulfillment', 'contacts.update') and coalesce((diff->'seeded' = 'true'::jsonb), false) = false)::int as backdated_untagged
@@ -559,6 +689,8 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     // The read side carries the tag, so the full log can say "(sample)".
     const all = await recentActivity.call({ limit: 100, include: "all" }, OWNER);
     expect(all.every((row) => typeof row.sample === "boolean")).toBe(true);
-    expect(all.filter((row) => row.action === "demo.installBusy").every((row) => !row.sample)).toBe(true);
+    expect(all.filter((row) => row.action === "demo.installBusy").every((row) => !row.sample)).toBe(
+      true,
+    );
   });
 });

@@ -2,11 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Provider feedback authentication and normalization (MASTER.md §12, C1.14).
 // Every provider call is mocked: this suite cannot send mail or incur cost.
-import {
-  createHmac,
-  createPrivateKey,
-  sign as rsaSign,
-} from "node:crypto";
+import { createHmac, createPrivateKey, sign as rsaSign } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const serviceMocks = vi.hoisted(() => ({
@@ -52,14 +48,28 @@ const TEST_PRIVATE_KEY = createPrivateKey({
   format: "jwk",
   key: {
     kty: "RSA",
-    n: base64url("ycZLOMDugqiBV2GkqHwD2QZ+F77sSYU9mk/YqmMLI5PJfPW6jbp0Wh+HYptQfbe/NUE+s6VqTfRW4M74lJa8vuC0vtCHwvg9PQ8UtDg6jpyutEH7b53Me2zbfqxMM+Yfz0iZ/fRV0VTMrtCdkFY3ylkOmiNdAeQK3B3LvqHEQ+ezkzJYbDtRwbdsi55xGrbEu7A8RIvaBIX8UoLGhmAlo2vr2zw6its9W6phbwHi+FhwiSkMJ516FWsPawb5emE7kzx5cXBOwSGmT1SzfhnD3Ez6qz6VYrpxjiIHGG4vjvjDl6QNsHdJBeSEYQ/k5GoZ8oH/r3I8Wt3sF27ihGJY/Q=="),
+    n: base64url(
+      "ycZLOMDugqiBV2GkqHwD2QZ+F77sSYU9mk/YqmMLI5PJfPW6jbp0Wh+HYptQfbe/NUE+s6VqTfRW4M74lJa8vuC0vtCHwvg9PQ8UtDg6jpyutEH7b53Me2zbfqxMM+Yfz0iZ/fRV0VTMrtCdkFY3ylkOmiNdAeQK3B3LvqHEQ+ezkzJYbDtRwbdsi55xGrbEu7A8RIvaBIX8UoLGhmAlo2vr2zw6its9W6phbwHi+FhwiSkMJ516FWsPawb5emE7kzx5cXBOwSGmT1SzfhnD3Ez6qz6VYrpxjiIHGG4vjvjDl6QNsHdJBeSEYQ/k5GoZ8oH/r3I8Wt3sF27ihGJY/Q==",
+    ),
     e: base64url("AQAB"),
-    d: base64url("KYkzZOx6bNUpQwarsa9Nz3hBrruzwnK2OrTjIjgfS+SZXqrrC0/tsbu5z/eu+yI/L0ROFwcfOgrpc3/HtjbNhfGV443j1KPrX01icrL8gu0IHb1TeCegt2uyR4JKcYiW1cHZSWjp3Zy6QeZZ+SN2eqYYlmxfMgtynNtZXNXKJDwJrZw4BrJq3gsoE8z6PDuweUoNj0mLCHA2psCZtrtA7V4ppxRhVYXEijBhPb6M3RgqyOY/msT+SNi5TeVGmEj7SuBSGRORYVj+oQy+z6Jj7ZN7eefO578PiiFNTw2PFEspCyXYmeWMRhIMcwdjltutKW7HruBIujrrfuFQHEv4NQ=="),
-    p: base64url("5Gmoh+gSvYhl2GeJW03dE4PnS8UevYFZ6VJXS8X7IZwom7G4Gj370NdXRGXKm7xbiffESVBwHyL4SgDYiT8jPg6uvOd9vuEV/iwlw6ERTAxSP36aFIaz/IXl3VwE0Sd01XqGEhBKCiqgAcs/Mg/rBfQMz9kMqyZCA9gLHwDvgcM="),
-    q: base64url("4iUBT5QbzDZR79nUamO1OghRIVp/arE4p0H90LlHg9/PmXXauRgBN+Ed74Lag5CGDwXO8GaQhVKY/DRf4SnjMzPWt5kAYvYlH1xBQEZc5hltHXrMORBvv1ZI4yiwX30fwGBs+6//4/1Snjsw1hUCKUhUt6cIw9d25BiDJkn4Tj8="),
-    dp: base64url("TIdyJgcFsGcw6G7YQLU36z/4kRR8ljXusBQcl5C/8aTmnjPPYUt/QZvE62/HkKJtcS6In5/J0UTgN7tM0b9LyZEVzskpAnlb6wtTo9Yle3ttW0TJzzLKv0MFn0MjgghcRuKEZSz8AagCcFdu1xEqR5ZbbJBmhDmPSMZsA3lGxg0="),
-    dq: base64url("FQ8rIxUAzbCVSse3Pz0PyFqz6245BV+BjhnYIBLQ9RfnhjvyZWA15NVC62X9IVlZEpcQ4VQ7yx6Y/ouGDjrPXJpMOYa3AYA4jsYRkYG77vWZMrCXygycy22mlfjZC9tkFI8mNv35z2pswi1y68zDCcMhmISmjU5IVQ9vTyZ+SBM="),
-    qi: base64url("nCEJRuYuUaekJ8SVXGNJh3peQi5+SpqYeE5EHYYMVZNSaHM8tP54pJuuDpPCpz9WwsBduLAuWZUzo35oROhpJG7fQlGBWXYpUZUVvsjPMziYsA7gVNUOIqA2mL4B6djxYZvbABHZvcxjXkMr0sTTydKoqIm8ZpJPPg6vVSunrws="),
+    d: base64url(
+      "KYkzZOx6bNUpQwarsa9Nz3hBrruzwnK2OrTjIjgfS+SZXqrrC0/tsbu5z/eu+yI/L0ROFwcfOgrpc3/HtjbNhfGV443j1KPrX01icrL8gu0IHb1TeCegt2uyR4JKcYiW1cHZSWjp3Zy6QeZZ+SN2eqYYlmxfMgtynNtZXNXKJDwJrZw4BrJq3gsoE8z6PDuweUoNj0mLCHA2psCZtrtA7V4ppxRhVYXEijBhPb6M3RgqyOY/msT+SNi5TeVGmEj7SuBSGRORYVj+oQy+z6Jj7ZN7eefO578PiiFNTw2PFEspCyXYmeWMRhIMcwdjltutKW7HruBIujrrfuFQHEv4NQ==",
+    ),
+    p: base64url(
+      "5Gmoh+gSvYhl2GeJW03dE4PnS8UevYFZ6VJXS8X7IZwom7G4Gj370NdXRGXKm7xbiffESVBwHyL4SgDYiT8jPg6uvOd9vuEV/iwlw6ERTAxSP36aFIaz/IXl3VwE0Sd01XqGEhBKCiqgAcs/Mg/rBfQMz9kMqyZCA9gLHwDvgcM=",
+    ),
+    q: base64url(
+      "4iUBT5QbzDZR79nUamO1OghRIVp/arE4p0H90LlHg9/PmXXauRgBN+Ed74Lag5CGDwXO8GaQhVKY/DRf4SnjMzPWt5kAYvYlH1xBQEZc5hltHXrMORBvv1ZI4yiwX30fwGBs+6//4/1Snjsw1hUCKUhUt6cIw9d25BiDJkn4Tj8=",
+    ),
+    dp: base64url(
+      "TIdyJgcFsGcw6G7YQLU36z/4kRR8ljXusBQcl5C/8aTmnjPPYUt/QZvE62/HkKJtcS6In5/J0UTgN7tM0b9LyZEVzskpAnlb6wtTo9Yle3ttW0TJzzLKv0MFn0MjgghcRuKEZSz8AagCcFdu1xEqR5ZbbJBmhDmPSMZsA3lGxg0=",
+    ),
+    dq: base64url(
+      "FQ8rIxUAzbCVSse3Pz0PyFqz6245BV+BjhnYIBLQ9RfnhjvyZWA15NVC62X9IVlZEpcQ4VQ7yx6Y/ouGDjrPXJpMOYa3AYA4jsYRkYG77vWZMrCXygycy22mlfjZC9tkFI8mNv35z2pswi1y68zDCcMhmISmjU5IVQ9vTyZ+SBM=",
+    ),
+    qi: base64url(
+      "nCEJRuYuUaekJ8SVXGNJh3peQi5+SpqYeE5EHYYMVZNSaHM8tP54pJuuDpPCpz9WwsBduLAuWZUzo35oROhpJG7fQlGBWXYpUZUVvsjPMziYsA7gVNUOIqA2mL4B6djxYZvbABHZvcxjXkMr0sTTydKoqIm8ZpJPPg6vVSunrws=",
+    ),
   },
 });
 
@@ -80,15 +90,7 @@ function canonicalSnsString(payload: SnsPayload): string {
   const fields =
     payload.Type === "Notification"
       ? ["Message", "MessageId", "Subject", "Timestamp", "TopicArn", "Type"]
-      : [
-          "Message",
-          "MessageId",
-          "SubscribeURL",
-          "Timestamp",
-          "Token",
-          "TopicArn",
-          "Type",
-        ];
+      : ["Message", "MessageId", "SubscribeURL", "Timestamp", "Token", "TopicArn", "Type"];
   return fields
     .filter((field) => payload[field] !== undefined)
     .map((field) => `${field}\n${String(payload[field])}\n`)
@@ -231,28 +233,18 @@ describe("Resend Svix authentication", () => {
       recipient: "person@example.test",
       eventType: "delivered",
     });
-    expect(serviceMocks.record.mock.calls[1]![0]).toEqual(
-      serviceMocks.record.mock.calls[0]![0],
-    );
+    expect(serviceMocks.record.mock.calls[1]![0]).toEqual(serviceMocks.record.mock.calls[0]![0]);
   });
 });
 
 describe("Postmark authentication and normalization", () => {
   it("accepts only the configured Basic credential", () => {
     expect(() =>
-      verifyPostmarkAuthorization(
-        postmarkAuthorization(),
-        "hook-user",
-        "hook-password",
-      ),
+      verifyPostmarkAuthorization(postmarkAuthorization(), "hook-user", "hook-password"),
     ).not.toThrow();
     for (const authorization of [null, "Basic", "Basic Zm9yZ2Vk", "x".repeat(5000)]) {
       expect(() =>
-        verifyPostmarkAuthorization(
-          authorization,
-          "hook-user",
-          "hook-password",
-        ),
+        verifyPostmarkAuthorization(authorization, "hook-user", "hook-password"),
       ).toThrow(MailWebhookError);
     }
   });
@@ -306,12 +298,14 @@ describe("Amazon SNS and SES authentication", () => {
   it("refuses SHA-1, untrusted certificate URLs, wrong topics, and header disagreement", async () => {
     const fetcher = vi.fn(async () => certificateResponse());
     const sha1 = signedSns({ SignatureVersion: "1" }, "RSA-SHA1");
-    await expect(
-      verifySnsMessage(sha1, { topicArn: TOPIC, fetch: fetcher }),
-    ).rejects.toMatchObject({ status: 403 });
+    await expect(verifySnsMessage(sha1, { topicArn: TOPIC, fetch: fetcher })).rejects.toMatchObject(
+      { status: 403 },
+    );
 
     for (const payload of [
-      signedSns({ SigningCertURL: "https://example.test/SimpleNotificationService-aaaaaaaaaaaaaaaaaaaa.pem" }),
+      signedSns({
+        SigningCertURL: "https://example.test/SimpleNotificationService-aaaaaaaaaaaaaaaaaaaa.pem",
+      }),
       signedSns({ SigningCertURL: `${CERT_URL}?redirect=1` }),
     ]) {
       await expect(
@@ -371,12 +365,9 @@ describe("Amazon SNS and SES authentication", () => {
       Message: "You have chosen to subscribe.",
     });
     const fetcher = vi.fn(async (input: RequestInfo | URL) =>
-      (typeof input === "string"
-        ? input
-        : input instanceof URL
-          ? input.href
-          : input.url
-      ).endsWith(".pem")
+      (typeof input === "string" ? input : input instanceof URL ? input.href : input.url).endsWith(
+        ".pem",
+      )
         ? certificateResponse()
         : new Response("confirmed", { status: 200 }),
     );

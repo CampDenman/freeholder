@@ -16,25 +16,29 @@ import { createTwilioSms } from "@/adapters/sms/twilio";
 import { createStripePayments } from "@/adapters/payments/stripe";
 import { AdapterError } from "@/adapters/types";
 import { resetMailForTests } from "@/adapters/mail";
-import {
-  generateTotpSecret,
-  matchingTotpStep,
-  totpCode,
-} from "@/core/auth/two-factor-crypto";
+import { generateTotpSecret, matchingTotpStep, totpCode } from "@/core/auth/two-factor-crypto";
 import { users } from "@/core/auth/schema";
-import {
-  CredentialKeyError,
-  decryptSecret,
-  encryptSecret,
-} from "@/core/connections/crypto";
+import { CredentialKeyError, decryptSecret, encryptSecret } from "@/core/connections/crypto";
 import { recordConnection, rotateCredentials } from "@/core/connections/service";
 import { createContact } from "@/core/contacts/service";
 import { db, closeDb as closePool } from "@/core/db";
 import { resetEnvForTests } from "@/core/env";
-import { defineJob, enqueueJob, prepareServiceJobRuntime, registerJob, stopJobs } from "@/core/jobs";
+import {
+  defineJob,
+  enqueueJob,
+  prepareServiceJobRuntime,
+  registerJob,
+  stopJobs,
+} from "@/core/jobs";
 import { deliverMail } from "@/core/jobs/core-jobs";
 import { beginMailOAuth, completeMailOAuth } from "@/core/mail/oauth";
-import { mailOauthStates, mailSenders, mailDeliveries, mailDispatches, mailOutbox } from "@/core/mail/schema";
+import {
+  mailOauthStates,
+  mailSenders,
+  mailDeliveries,
+  mailDispatches,
+  mailOutbox,
+} from "@/core/mail/schema";
 import { deliverQueuedMail, sendMail } from "@/core/mail/service";
 import { reconcileMailDispatch, retryReconciledMail } from "@/core/mail/dispatch-services";
 import { ready } from "@/core/runtime";
@@ -155,7 +159,9 @@ describe("C11.13 adapter, clock, disk and process drills", () => {
   it("refuses SMS when unconfigured, then sends after a provider outage clears", async () => {
     const none = createNoSms();
     expect(none.available).toBe(false);
-    await expect(none.send({ to: "+15005550006", title: "", body: "hi", deliveryId: "n" })).resolves.toMatchObject({
+    await expect(
+      none.send({ to: "+15005550006", title: "", body: "hi", deliveryId: "n" }),
+    ).resolves.toMatchObject({
       delivers: false,
     });
 
@@ -189,7 +195,11 @@ describe("C11.13 adapter, clock, disk and process drills", () => {
         calls += 1;
         if (calls === 1) return new Response("down", { status: 500 });
         return new Response(
-          JSON.stringify({ id: "cs_1", url: "https://checkout.stripe.com/c", payment_intent: "pi_1" }),
+          JSON.stringify({
+            id: "cs_1",
+            url: "https://checkout.stripe.com/c",
+            payment_intent: "pi_1",
+          }),
           { status: 200, headers: { "content-type": "application/json" } },
         );
       },
@@ -211,7 +221,12 @@ describe("C11.13 adapter, clock, disk and process drills", () => {
   it("drains once on process death and does not restart the drain", async () => {
     const drain = vi.fn(async () => undefined);
     const exit = vi.fn();
-    const shutdown = createGracefulShutdown({ drain, exit, timeoutMs: 1_000, log: () => undefined });
+    const shutdown = createGracefulShutdown({
+      drain,
+      exit,
+      timeoutMs: 1_000,
+      log: () => undefined,
+    });
     await Promise.all([shutdown.handle("SIGTERM"), shutdown.handle("SIGINT")]);
     expect(drain).toHaveBeenCalledTimes(1);
     expect(exit).toHaveBeenCalledOnce();
@@ -292,7 +307,8 @@ describe.runIf(hasDatabase)("C11.13 recovery drills", { timeout: 90_000 }, () =>
         createdBy: OWNER.userId,
       })
       .returning();
-    const provider = vi.spyOn(globalThis, "fetch")
+    const provider = vi
+      .spyOn(globalThis, "fetch")
       .mockRejectedValueOnce(new Error("temporary network failure"))
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ id: "provider-message-1" }), {
@@ -301,12 +317,19 @@ describe.runIf(hasDatabase)("C11.13 recovery drills", { timeout: 90_000 }, () =>
         }),
       );
     const queued = await db().transaction((tx) =>
-      sendMail(tx, { to: "person@example.test", subject: "Campaign", text: "Body" }, {
-        purpose: "bulk",
-        senderId: sender!.id,
-      }),
+      sendMail(
+        tx,
+        { to: "person@example.test", subject: "Campaign", text: "Body" },
+        {
+          purpose: "bulk",
+          senderId: sender!.id,
+        },
+      ),
     );
-    const [original] = await db().select().from(mailOutbox).where(eq(mailOutbox.deliveryId, queued.id));
+    const [original] = await db()
+      .select()
+      .from(mailOutbox)
+      .where(eq(mailOutbox.deliveryId, queued.id));
     await expect(deliverQueuedMail(queued.id)).resolves.toEqual({ status: "unknown" });
     expect(
       (await db().select().from(mailDeliveries).where(eq(mailDeliveries.id, queued.id)))[0],
@@ -314,15 +337,53 @@ describe.runIf(hasDatabase)("C11.13 recovery drills", { timeout: 90_000 }, () =>
     expect(await db().select().from(mailOutbox)).toEqual([original]);
     await deliverQueuedMail(queued.id);
     expect(provider).toHaveBeenCalledTimes(1);
-    const [dispatch] = await db().select().from(mailDispatches).where(eq(mailDispatches.deliveryId, queued.id));
-    const person = { ...OWNER, security: { twoFactorRequired: false, twoFactorEnrolled: true, twoFactorVerified: true, stepUpValid: true } };
-    await reconcileMailDispatch.call({ deliveryId: queued.id, dispatchId: dispatch!.id, expectedAttempts: 1, expectedRecipient: "person@example.test", expectedProviderRef: null, outcome: "not_submitted", providerOperationRef: "fictional-final-server-audit", originalRouteEvidence: "Fictional original carrier and account match this exact request.", finalProviderEvidence: "Fictional independent carrier audit guarantees the original request did not submit a message.", stoppedCallerEvidence: "Fictional original caller is positively stopped and its remote operation is final.", confirmation: "ORIGINAL PROVIDER OUTCOME VERIFIED" }, person);
-    await retryReconciledMail.call({ deliveryId: queued.id, confirmation: "RETRY THE ORIGINAL MESSAGE" }, person);
+    const [dispatch] = await db()
+      .select()
+      .from(mailDispatches)
+      .where(eq(mailDispatches.deliveryId, queued.id));
+    const person = {
+      ...OWNER,
+      security: {
+        twoFactorRequired: false,
+        twoFactorEnrolled: true,
+        twoFactorVerified: true,
+        stepUpValid: true,
+      },
+    };
+    await reconcileMailDispatch.call(
+      {
+        deliveryId: queued.id,
+        dispatchId: dispatch!.id,
+        expectedAttempts: 1,
+        expectedRecipient: "person@example.test",
+        expectedProviderRef: null,
+        outcome: "not_submitted",
+        providerOperationRef: "fictional-final-server-audit",
+        originalRouteEvidence: "Fictional original carrier and account match this exact request.",
+        finalProviderEvidence:
+          "Fictional independent carrier audit guarantees the original request did not submit a message.",
+        stoppedCallerEvidence:
+          "Fictional original caller is positively stopped and its remote operation is final.",
+        confirmation: "ORIGINAL PROVIDER OUTCOME VERIFIED",
+      },
+      person,
+    );
+    await retryReconciledMail.call(
+      { deliveryId: queued.id, confirmation: "RETRY THE ORIGINAL MESSAGE" },
+      person,
+    );
     await expect(deliverQueuedMail(queued.id)).resolves.toEqual({ status: "submitted" });
     expect(await db().select().from(mailOutbox)).toEqual([]);
     expect(provider).toHaveBeenCalledTimes(2);
-    expect((await db().select().from(mailDispatches).orderBy(mailDispatches.attempt)).map(item => item.state)).toEqual(["not_submitted", "submitted"]);
-    const [submitted] = await db().select().from(mailDeliveries).where(eq(mailDeliveries.id, queued.id));
+    expect(
+      (await db().select().from(mailDispatches).orderBy(mailDispatches.attempt)).map(
+        (item) => item.state,
+      ),
+    ).toEqual(["not_submitted", "submitted"]);
+    const [submitted] = await db()
+      .select()
+      .from(mailDeliveries)
+      .where(eq(mailDeliveries.id, queued.id));
     expect(submitted?.attempts).toBe(2);
     expect(submitted?.status).toBe("submitted");
     expect(submitted?.providerRef).toBe("provider-message-1");
@@ -365,7 +426,10 @@ describe.runIf(hasDatabase)("C11.13 recovery drills", { timeout: 90_000 }, () =>
       },
       OWNER,
     );
-    await startPayment.call({ id: payment.id, providerRef: "pi_drill", providerCheckoutRef: "cs_drill" }, OWNER);
+    await startPayment.call(
+      { id: payment.id, providerRef: "pi_drill", providerCheckoutRef: "cs_drill" },
+      OWNER,
+    );
     const event = {
       id: "evt_drill_1",
       kind: "payment_succeeded" as const,

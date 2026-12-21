@@ -29,14 +29,56 @@ export const dynamic = "force-dynamic";
 
 /** Modules with a readable name; a plugin's module shows its own key. */
 const MODULE_NAMES = new Set([
-  "core", "cms", "forms", "analytics", "invoicing", "catalog", "seed", "builder", "events", "newsletters", "proof", "contracts", "rentals", "quotes", "projects", "galleries", "reviews", "crm", "ads", "share", "linkinbio", "popups", "documents", "automations", "reporting", "subscriptions", "assistant", "social", "loyalty", "referrals", "gift-registry", "print-on-demand", "assessments", "calculators", "community", "voice-video", "marketplace", "members",
+  "core",
+  "cms",
+  "forms",
+  "analytics",
+  "invoicing",
+  "catalog",
+  "seed",
+  "builder",
+  "events",
+  "newsletters",
+  "proof",
+  "contracts",
+  "rentals",
+  "quotes",
+  "projects",
+  "galleries",
+  "reviews",
+  "crm",
+  "ads",
+  "share",
+  "linkinbio",
+  "popups",
+  "documents",
+  "automations",
+  "reporting",
+  "subscriptions",
+  "assistant",
+  "social",
+  "loyalty",
+  "referrals",
+  "gift-registry",
+  "print-on-demand",
+  "assessments",
+  "calculators",
+  "community",
+  "voice-video",
+  "marketplace",
+  "members",
 ]);
-
 
 export default async function AdminSettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mail?: string; delivery?: string; webhook?: string; saved?: string; error?: string }>;
+  searchParams: Promise<{
+    mail?: string;
+    delivery?: string;
+    webhook?: string;
+    saved?: string;
+    error?: string;
+  }>;
 }) {
   const actor = await requireStaffActor("settings");
   const business = await currentBusiness();
@@ -74,14 +116,14 @@ export default async function AdminSettingsPage({
 
   return (
     <div className="grid gap-6">
-      {access.keys ? <a className="text-sm font-medium text-accent underline" href="/admin/connect">{t("connect.title")}</a> : null}
+      {access.keys ? (
+        <a className="text-sm font-medium text-accent underline" href="/admin/connect">
+          {t("connect.title")}
+        </a>
+      ) : null}
       <div>
-        <h1 className="text-xl font-bold tracking-tight">
-          {t("admin.settings.title")}
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          {t("admin.settings.intro")}
-        </p>
+        <h1 className="text-xl font-bold tracking-tight">{t("admin.settings.title")}</h1>
+        <p className="mt-1 text-sm text-ink-muted">{t("admin.settings.intro")}</p>
       </div>
       {query.saved === "module" ? (
         <p className="rounded-md border border-success bg-success-soft px-3 py-2 text-sm text-success">
@@ -111,9 +153,14 @@ export default async function AdminSettingsPage({
           ) : (
             <ul className="mt-3 grid list-none gap-2 p-0">
               {moduleRows.map((row) => (
-                <li key={row.module} className="flex flex-wrap items-center gap-3 rounded-md border border-rule p-3 text-sm">
+                <li
+                  key={row.module}
+                  className="flex flex-wrap items-center gap-3 rounded-md border border-rule p-3 text-sm"
+                >
                   <span className="font-medium">
-                    {MODULE_NAMES.has(row.module) ? t(`settings.modules.name.${row.module}`) : row.module}
+                    {MODULE_NAMES.has(row.module)
+                      ? t(`settings.modules.name.${row.module}`)
+                      : row.module}
                   </span>
                   <Pill tone={row.enabled ? "success" : "neutral"}>
                     {row.enabled ? t("settings.modules.on") : t("settings.modules.off")}
@@ -124,7 +171,11 @@ export default async function AdminSettingsPage({
                   */}
                   {row.enabled && !row.alwaysOn && !hasModuleAccess(actor, row.module, "view") ? (
                     <span className="text-sm text-ink-muted">
-                      {t(playground ? "settings.modules.playgroundHidden" : "settings.modules.noAccess")}
+                      {t(
+                        playground
+                          ? "settings.modules.playgroundHidden"
+                          : "settings.modules.noAccess",
+                      )}
                     </span>
                   ) : null}
                   {row.alwaysOn ? (
@@ -142,7 +193,9 @@ export default async function AdminSettingsPage({
               ))}
             </ul>
           )}
-          <p className="mt-3 max-w-prose text-sm text-ink-muted">{t("settings.modules.coreHint")}</p>
+          <p className="mt-3 max-w-prose text-sm text-ink-muted">
+            {t("settings.modules.coreHint")}
+          </p>
         </CardBody>
       </Card>
 
@@ -151,11 +204,10 @@ export default async function AdminSettingsPage({
           <CardHeader title={t("webhooks.inspect")} />
           <CardBody>
             <p className="text-sm">
-              {inspected.eventName} · {inspected.status} · {inspected.attempts} {t("webhooks.attempts")}
+              {inspected.eventName} · {inspected.status} · {inspected.attempts}{" "}
+              {t("webhooks.attempts")}
             </p>
-            {inspected.error ? (
-              <p className="mt-2 text-sm text-danger">{inspected.error}</p>
-            ) : null}
+            {inspected.error ? <p className="mt-2 text-sm text-danger">{inspected.error}</p> : null}
             <pre className="mt-3 overflow-x-auto rounded-md border border-rule bg-surface-muted p-3 text-xs">
               {JSON.stringify(inspected.payload, null, 2)}
             </pre>
@@ -197,9 +249,18 @@ export default async function AdminSettingsPage({
       />
 
       {mailAccess && previewMailActive() ? (
-        <a className="text-sm font-medium text-accent underline" href="/admin/mail">{t("mail.preview.link")}</a>
+        <a className="text-sm font-medium text-accent underline" href="/admin/mail">
+          {t("mail.preview.link")}
+        </a>
       ) : null}
-      {mailAccess && hasModuleAccess(actor, "mail", "manage") ? <a className="text-sm font-medium text-accent underline" href="/admin/retention/mail/recovery">{t("mail.recovery.link")}</a> : null}
+      {mailAccess && hasModuleAccess(actor, "mail", "manage") ? (
+        <a
+          className="text-sm font-medium text-accent underline"
+          href="/admin/retention/mail/recovery"
+        >
+          {t("mail.recovery.link")}
+        </a>
+      ) : null}
       {mailAccess ? (
         <MailSettingsCard
           {...mailAccess}
@@ -417,9 +478,7 @@ async function loadMailAccess(actor: Actor, locale: string, t: Awaited<ReturnTyp
     configuration: status.configuration,
     senders: status.senders.map((sender) => ({
       ...sender,
-      lastVerified: sender.lastVerifiedAt
-        ? exact.format(sender.lastVerifiedAt)
-        : null,
+      lastVerified: sender.lastVerifiedAt ? exact.format(sender.lastVerifiedAt) : null,
       lastVerifiedAt: undefined,
       createdAt: undefined,
       verificationDetail:
@@ -434,7 +493,14 @@ async function loadMailAccess(actor: Actor, locale: string, t: Awaited<ReturnTyp
       subject: delivery.subject,
       status: delivery.status,
       attempts: delivery.attempts,
-      detail: delivery.status === "unknown" ? t("mail.recovery.pending") : delivery.lastError === MAIL_ROUTE_CHANGED ? t("mail.recovery.routeChanged") : delivery.lastError === MAIL_RECIPIENT_RETIRED ? t("mail.recovery.recipientRetired") : delivery.lastError,
+      detail:
+        delivery.status === "unknown"
+          ? t("mail.recovery.pending")
+          : delivery.lastError === MAIL_ROUTE_CHANGED
+            ? t("mail.recovery.routeChanged")
+            : delivery.lastError === MAIL_RECIPIENT_RETIRED
+              ? t("mail.recovery.recipientRetired")
+              : delivery.lastError,
       when: exact.format(delivery.createdAt),
     })),
     suppressions: status.suppressions.map((suppression) => ({
@@ -464,10 +530,7 @@ async function loadAccess(
     ? await Promise.all([listScopes.call({}, actor), listApiKeys.call({}, actor)])
     : [null, null];
   const [hooks, deliveries] = include.webhooks
-    ? await Promise.all([
-        listWebhooks.call({}, actor),
-        listDeliveries.call({ limit: 10 }, actor),
-      ])
+    ? await Promise.all([listWebhooks.call({}, actor), listDeliveries.call({ limit: 10 }, actor)])
     : [null, null];
   const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const exact = new Intl.DateTimeFormat(locale, {
@@ -506,9 +569,7 @@ async function loadAccess(
               events: hook.events,
               status: hook.status,
               pausedReason: hook.pausedReason,
-              lastDelivery: hook.lastDeliveryAt
-                ? exact.format(hook.lastDeliveryAt)
-                : null,
+              lastDelivery: hook.lastDeliveryAt ? exact.format(hook.lastDeliveryAt) : null,
             })),
             deliveries: deliveries.map((delivery) => ({
               id: delivery.id,
@@ -516,10 +577,7 @@ async function loadAccess(
               status: delivery.status,
               attempts: delivery.attempts,
               detail:
-                delivery.error ??
-                (delivery.responseStatus
-                  ? String(delivery.responseStatus)
-                  : ""),
+                delivery.error ?? (delivery.responseStatus ? String(delivery.responseStatus) : ""),
               when: exact.format(delivery.createdAt),
             })),
           }

@@ -22,7 +22,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { readdir } from "node:fs/promises";
 import { env } from "@/core/env";
 import { db } from "@/core/db";
-import type {Actor} from "@/core/service";
+import type { Actor } from "@/core/service";
 import { isTimezone } from "@/core/i18n/zoned";
 import { PLATFORM_VERSION } from "@/core/platform";
 import { updateCheckEnabled, updateFeedUrl } from "@/core/update/check";
@@ -93,7 +93,7 @@ async function checkEnvironment(): Promise<Check[]> {
             "env.sessionSecret",
             "Session secret",
             "SESSION_SECRET is not set, so nobody can stay signed in.",
-            'Generate one: node -e "console.log(crypto.randomBytes(32).toString(\'hex\'))"',
+            "Generate one: node -e \"console.log(crypto.randomBytes(32).toString('hex'))\"",
           )
         : warn(
             "env.sessionSecret",
@@ -112,9 +112,7 @@ async function checkEnvironment(): Promise<Check[]> {
       ),
     );
   } else {
-    checks.push(
-      ok("env.sessionSecret", "Session secret", "Set, and long enough."),
-    );
+    checks.push(ok("env.sessionSecret", "Session secret", "Set, and long enough."));
   }
 
   // §5's canonical URLs, §9's cookies and every emailed link are built from
@@ -188,20 +186,14 @@ async function checkDatabase(): Promise<Check[]> {
   // build expects? A missing migration is invisible until the first request
   // touches the table it added.
   try {
-    const files = (await readdir("db/migrations"))
-      .filter((name) => name.endsWith(".sql"))
-      .sort();
+    const files = (await readdir("db/migrations")).filter((name) => name.endsWith(".sql")).sort();
     const applied = await db().execute<{ count: number }>(
       sql`select count(*)::int as count from drizzle.__drizzle_migrations`,
     );
     const run = Number(applied[0]?.count ?? 0);
     checks.push(
       run >= files.length
-        ? ok(
-            "db.migrations",
-            "Schema",
-            `All ${files.length} migrations have been applied.`,
-          )
+        ? ok("db.migrations", "Schema", `All ${files.length} migrations have been applied.`)
         : fail(
             "db.migrations",
             "Schema",
@@ -225,7 +217,7 @@ async function checkDatabase(): Promise<Check[]> {
   return checks;
 }
 
-async function checkStorage(actor:Actor={kind:"system"}): Promise<Check> {
+async function checkStorage(actor: Actor = { kind: "system" }): Promise<Check> {
   // A real round trip. Credentials that parse and a bucket that refuses writes
   // look identical from the outside until an owner uploads a photograph.
   const probe = `doctor/${Date.now()}-${Math.random().toString(36).slice(2)}.txt`;
@@ -233,11 +225,14 @@ async function checkStorage(actor:Actor={kind:"system"}): Promise<Check> {
     const { storage } = await import("@/adapters/storage");
     const store = storage();
     const body = new TextEncoder().encode("freeholder doctor");
-    const{putWithReceipt}=await import("@/core/media/write-ledger");
-    const{deleteWithReceipt}=await import("@/core/media/delete-with-receipt");
-    await putWithReceipt({key:probe,body,contentType:"text/plain",role:"staged"},actor);
+    const { putWithReceipt } = await import("@/core/media/write-ledger");
+    const { deleteWithReceipt } = await import("@/core/media/delete-with-receipt");
+    await putWithReceipt({ key: probe, body, contentType: "text/plain", role: "staged" }, actor);
     const read = await store.get(probe);
-    if(!await deleteWithReceipt(probe))throw new Error("The diagnostic file still needs original storage recovery; no absence was inferred.");
+    if (!(await deleteWithReceipt(probe)))
+      throw new Error(
+        "The diagnostic file still needs original storage recovery; no absence was inferred.",
+      );
     if (!read || new TextDecoder().decode(read) !== "freeholder doctor") {
       return fail(
         "storage.roundTrip",
@@ -263,9 +258,7 @@ async function checkStorage(actor:Actor={kind:"system"}): Promise<Check> {
 
 async function checkMail(): Promise<Check[]> {
   const { mailConfigurationStatus } = await import("@/adapters/mail");
-  const { connectedAccounts, connectionCapabilities } = await import(
-    "@/core/connections/schema"
-  );
+  const { connectedAccounts, connectionCapabilities } = await import("@/core/connections/schema");
   const { mailSenders } = await import("@/core/mail/schema");
   const configuration = mailConfigurationStatus();
   let senders: Array<{
@@ -293,17 +286,11 @@ async function checkMail(): Promise<Check[]> {
         capabilityEnabled: connectionCapabilities.enabled,
       })
       .from(mailSenders)
-      .leftJoin(
-        connectedAccounts,
-        eq(connectedAccounts.id, mailSenders.connectedAccountId),
-      )
+      .leftJoin(connectedAccounts, eq(connectedAccounts.id, mailSenders.connectedAccountId))
       .leftJoin(
         connectionCapabilities,
         and(
-          eq(
-            connectionCapabilities.connectedAccountId,
-            connectedAccounts.id,
-          ),
+          eq(connectionCapabilities.connectedAccountId, connectedAccounts.id),
           eq(connectionCapabilities.capability, "mail_send"),
         ),
       );
@@ -318,9 +305,7 @@ async function checkMail(): Promise<Check[]> {
     ];
   }
 
-  const transactional = senders.filter(
-    (sender) => sender.purpose === "transactional",
-  );
+  const transactional = senders.filter((sender) => sender.purpose === "transactional");
   const readyTransactional = transactional.find(
     (sender) =>
       sender.isDefault &&
@@ -411,9 +396,7 @@ async function checkMail(): Promise<Check[]> {
       ),
     );
   } else if (!readyBulk) {
-    const pending = bulkSenders.find(
-      (sender) => sender.verificationStatus === "pending",
-    );
+    const pending = bulkSenders.find((sender) => sender.verificationStatus === "pending");
     checks.push(
       warn(
         "mail.bulk",
@@ -500,7 +483,8 @@ async function checkPayments(): Promise<Check> {
       "payments.provider",
       "Payments",
       adapter.status.message,
-      remedies[adapter.id] ?? "Configure the selected payment provider credentials and authenticated webhook endpoint, then restart Freeholder.",
+      remedies[adapter.id] ??
+        "Configure the selected payment provider credentials and authenticated webhook endpoint, then restart Freeholder.",
     );
   }
   return ok(
@@ -548,11 +532,7 @@ async function checkJobs(): Promise<Check> {
       "Inspect the background-work admin view and payload-free [jobs] alert codes; redrive or resolve dead letters after fixing their cause.",
     );
   }
-  return ok(
-    "jobs.worker",
-    "Background work",
-    detail,
-  );
+  return ok("jobs.worker", "Background work", detail);
 }
 
 /** The command that makes a key, quoted once so two remedies cannot drift. */
@@ -570,9 +550,7 @@ const GENERATE_KEY = [
  * letting the first sync be where an owner finds out.
  */
 async function checkCredentialKey(): Promise<Check[]> {
-  const { credentialKeyConfigured, credentialKeyWorks } = await import(
-    "@/core/connections/crypto"
-  );
+  const { credentialKeyConfigured, credentialKeyWorks } = await import("@/core/connections/crypto");
   const configured = credentialKeyConfigured();
 
   let connected = false;
@@ -646,9 +624,7 @@ async function checkSecurity(): Promise<Check[]> {
   if (configuredStorage === "local" && localStorageMode(e) === "persistent") {
     // C3.44: a supported single-server mode, so it is information, not a
     // warning. The owner still needs to know the backup must include it.
-    checks.push(
-      ok("security.localStorage", "Media on this server", describeLocalStorage(e)),
-    );
+    checks.push(ok("security.localStorage", "Media on this server", describeLocalStorage(e)));
   } else if (e.NODE_ENV === "production" && e.FREEHOLDER_UNSAFE_LOCAL_STORAGE === "1") {
     checks.push(
       warn(
@@ -701,7 +677,14 @@ async function checkProviderGrants(): Promise<Check[]> {
   if (waiting === 0) return [];
   const title = "Marketing grants awaiting withdrawal";
   const detail = `${waiting} Paradise Modern marketing grant${waiting === 1 ? "" : "s"} of deleted or erased contacts ${waiting === 1 ? "has" : "have"} not been withdrawn there yet; any erasure waiting on ${waiting === 1 ? "it" : "them"} stays pending.`;
-  return [warn("mail.providerGrants", title, detail, "Review /admin/retention/mail/carriers. Restore the original PARADISEMODERN_API_KEY and provider account or verify its exact final withdrawal and stopped callers; configured credentials alone do not prove completion.")];
+  return [
+    warn(
+      "mail.providerGrants",
+      title,
+      detail,
+      "Review /admin/retention/mail/carriers. Restore the original PARADISEMODERN_API_KEY and provider account or verify its exact final withdrawal and stopped callers; configured credentials alone do not prove completion.",
+    ),
+  ];
 }
 
 async function checkMalwareScanner(): Promise<Check> {
@@ -717,9 +700,7 @@ async function checkMalwareScanner(): Promise<Check> {
   try {
     const { malwareScanner } = await import("@/adapters/malware");
     const test = new Uint8Array(
-      Buffer.from(
-        "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*",
-      ),
+      Buffer.from("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"),
     );
     const result = await malwareScanner().scan({
       filename: "freeholder-doctor-eicar.txt",
@@ -814,7 +795,9 @@ async function checkManagedAgentConnections(): Promise<Check[]> {
       if (!adapter.configured) {
         // Name every missing setting at once — a gateway can lack both its
         // URL and its key — so one restart fixes it.
-        const needed = adapter.missing?.length ? adapter.missing : [adapter.credentialRef ?? "its API key"];
+        const needed = adapter.missing?.length
+          ? adapter.missing
+          : [adapter.credentialRef ?? "its API key"];
         const missing = needed.join(" and ");
         return fail(
           "agents.managedConnections",
@@ -843,44 +826,98 @@ async function checkManagedAgentConnections(): Promise<Check[]> {
 
 export async function checkPlugins(): Promise<Check[]> {
   try {
-    const { installedPlugins, pluginPermissionConsents, pluginPublisherKeys, pluginRegistries } = await import("@/core/plugins/schema");
-    const { pluginScopeHash, validConsentOrigin } = await import("@/core/plugins/permission-policy");
+    const { installedPlugins, pluginPermissionConsents, pluginPublisherKeys, pluginRegistries } =
+      await import("@/core/plugins/schema");
+    const { pluginScopeHash, validConsentOrigin } = await import(
+      "@/core/plugins/permission-policy"
+    );
     const { listPluginExecutions } = await import("@/core/plugins/context");
-    const { hashDirectory, signatureKeyId, verifySignature } = await import("@/core/plugins/integrity");
+    const { hashDirectory, signatureKeyId, verifySignature } = await import(
+      "@/core/plugins/integrity"
+    );
     const { registryIndexSchema, verifyRegistryIndex } = await import("@/core/plugins/registry");
     const rows = await db().select().from(installedPlugins);
     const keys = await db().select().from(pluginPublisherKeys);
     const registries = await db().select().from(pluginRegistries);
     const consents = await db().select().from(pluginPermissionConsents);
-    const activeKey = (id: string | null) => keys.find(key => key.keyId === id && !key.revokedAt);
+    const activeKey = (id: string | null) => keys.find((key) => key.keyId === id && !key.revokedAt);
     let invalidArtifacts = 0;
-    for (const plugin of rows.filter(row => row.status === "enabled")) {
+    for (const plugin of rows.filter((row) => row.status === "enabled")) {
       const key = activeKey(plugin.signature ? signatureKeyId(plugin.signature) : null);
       try {
-        if (!key || !plugin.signature || !verifySignature(plugin.integrity, plugin.signature, key.publicKey)
-          || await hashDirectory(plugin.source) !== plugin.integrity) invalidArtifacts++;
-      } catch { invalidArtifacts++; }
+        if (
+          !key ||
+          !plugin.signature ||
+          !verifySignature(plugin.integrity, plugin.signature, key.publicKey) ||
+          (await hashDirectory(plugin.source)) !== plugin.integrity
+        )
+          invalidArtifacts++;
+      } catch {
+        invalidArtifacts++;
+      }
     }
     let invalidCatalogs = 0;
-    for (const registry of registries.filter(row => row.fetchedAt !== null)) {
+    for (const registry of registries.filter((row) => row.fetchedAt !== null)) {
       const key = activeKey(registry.publisherKeyId);
       const index = registryIndexSchema.safeParse(registry.cachedIndex);
-      if (!key || !registry.signature || !index.success || !verifyRegistryIndex(index.data, registry.url, registry.signature, key.publicKey)) invalidCatalogs++;
+      if (
+        !key ||
+        !registry.signature ||
+        !index.success ||
+        !verifyRegistryIndex(index.data, registry.url, registry.signature, key.publicKey)
+      )
+        invalidCatalogs++;
     }
     if (invalidArtifacts || invalidCatalogs) {
-      return [{ ...fail("plugins.trust", "Plugin publisher trust",
-        `${invalidArtifacts} enabled artifact(s) and ${invalidCatalogs} cached catalog(s) failed current publisher verification.`,
-        "Disable affected plugins. In Admin → Plugins, verify publisher fingerprints, replace altered artifacts and refresh catalogs with trusted signatures. Revoked keys cannot be restored."),
-        message: { key: "doctor.pluginTrust.failed", params: { artifacts: String(invalidArtifacts), catalogs: String(invalidCatalogs) } } }];
+      return [
+        {
+          ...fail(
+            "plugins.trust",
+            "Plugin publisher trust",
+            `${invalidArtifacts} enabled artifact(s) and ${invalidCatalogs} cached catalog(s) failed current publisher verification.`,
+            "Disable affected plugins. In Admin → Plugins, verify publisher fingerprints, replace altered artifacts and refresh catalogs with trusted signatures. Revoked keys cannot be restored.",
+          ),
+          message: {
+            key: "doctor.pluginTrust.failed",
+            params: { artifacts: String(invalidArtifacts), catalogs: String(invalidCatalogs) },
+          },
+        },
+      ];
     }
-    const unreviewed = rows.filter(plugin => plugin.status === "enabled" && !consents.some(consent => consent.name === plugin.name && validConsentOrigin(consent.approvedBy) && !consent.revokedAt && !consent.runtimeDisabledAt && consent.scopeHash === pluginScopeHash(plugin.name, plugin.permissions)));
-    const known = new Set([...rows.map(plugin => plugin.name), ...listPluginExecutions().map(plugin => plugin.name)]);
-    const stopped = consents.filter(consent => consent.runtimeDisabledAt && !consent.revokedAt && known.has(consent.name));
+    const unreviewed = rows.filter(
+      (plugin) =>
+        plugin.status === "enabled" &&
+        !consents.some(
+          (consent) =>
+            consent.name === plugin.name &&
+            validConsentOrigin(consent.approvedBy) &&
+            !consent.revokedAt &&
+            !consent.runtimeDisabledAt &&
+            consent.scopeHash === pluginScopeHash(plugin.name, plugin.permissions),
+        ),
+    );
+    const known = new Set([
+      ...rows.map((plugin) => plugin.name),
+      ...listPluginExecutions().map((plugin) => plugin.name),
+    ]);
+    const stopped = consents.filter(
+      (consent) => consent.runtimeDisabledAt && !consent.revokedAt && known.has(consent.name),
+    );
     if (unreviewed.length || stopped.length) {
-      return [{ ...warn("plugins.permissions", "Plugin permission review",
-        `${unreviewed.length} enabled installation(s) need permission review; ${stopped.length} plugin(s) stopped after a runtime failure.`,
-        "Open Admin → Plugins. Repair affected plugins, review their current permission list, approve it as the verified owner and enable installed artifacts again."),
-        message: { key: "doctor.pluginPermissions.review", params: { unreviewed: String(unreviewed.length), stopped: String(stopped.length) } } }];
+      return [
+        {
+          ...warn(
+            "plugins.permissions",
+            "Plugin permission review",
+            `${unreviewed.length} enabled installation(s) need permission review; ${stopped.length} plugin(s) stopped after a runtime failure.`,
+            "Open Admin → Plugins. Repair affected plugins, review their current permission list, approve it as the verified owner and enable installed artifacts again.",
+          ),
+          message: {
+            key: "doctor.pluginPermissions.review",
+            params: { unreviewed: String(unreviewed.length), stopped: String(stopped.length) },
+          },
+        },
+      ];
     }
     const disabled = rows.filter((row) => row.status === "disabled");
     if (disabled.length === 0) {
@@ -923,11 +960,7 @@ function checkPlatformVersion(): Check {
       "Redeploy from a build whose package.json version is the real semver, then confirm GET /api/health returns that version.",
     );
   }
-  return ok(
-    "platform.version",
-    "Freeholder version",
-    `This instance is ${PLATFORM_VERSION}.`,
-  );
+  return ok("platform.version", "Freeholder version", `This instance is ${PLATFORM_VERSION}.`);
 }
 
 function checkUpdateRelease(): Check[] {
@@ -982,7 +1015,9 @@ async function checkUpdatePreflight(): Promise<Check> {
     const report = await runPreflight({});
     // Doctor has no candidate feed. Keep the unsigned-candidate refusal in
     // preflight, but report it as an unavailable update rather than a broken site.
-    const failed = report.steps.filter((item) => item.verdict === "fail" && item.id !== "signature");
+    const failed = report.steps.filter(
+      (item) => item.verdict === "fail" && item.id !== "signature",
+    );
     if (failed.length) {
       return fail(
         "update.preflight",
@@ -1071,7 +1106,7 @@ function checkSchemaN1(): Check {
         "update.n1",
         "Schema N-1",
         "This release declares schemaRisk breaking. Rollback is a restore, not an image swap.",
-        "Expand then contract, or keep schemaRisk: \"breaking\" and do not apply unattended.",
+        'Expand then contract, or keep schemaRisk: "breaking" and do not apply unattended.',
       );
 }
 
@@ -1146,7 +1181,9 @@ async function checkUpdateSeams(): Promise<Check[]> {
       ok(
         "update.seams.uploads",
         "Uploads seam",
-        mode ? describeLocalStorage(e) : `Uploads use ${storage} object storage, not instance disk.`,
+        mode
+          ? describeLocalStorage(e)
+          : `Uploads use ${storage} object storage, not instance disk.`,
       ),
     );
   }
@@ -1236,7 +1273,7 @@ async function checkZoneData(): Promise<Check[]> {
   }
 }
 
-export async function runDoctor(actor:Actor={kind:"system"}): Promise<DoctorReport> {
+export async function runDoctor(actor: Actor = { kind: "system" }): Promise<DoctorReport> {
   const checks: Check[] = [
     ...(await checkEnvironment()),
     ...(await checkDatabase()),
@@ -1276,9 +1313,30 @@ export async function runDoctor(actor:Actor={kind:"system"}): Promise<DoctorRepo
 
 /** Passive HTTP/SSR/status reads never dispatch adapter or physical probes.
  * A warning is explicit: configuration checks cannot prove writable storage. */
-export async function readDoctorStatus():Promise<DoctorReport>{
- const checks:Check[]=[...(await checkEnvironment()),...(await checkDatabase()),...(await checkZoneData()),await checkPayments(),...(await checkNotificationChannels()),...(await checkProviderGrants()),checkPlatformVersion(),{id:"storage.roundTrip",title:"File storage",verdict:"warn",detail:"No storage or provider probe is performed by this read-only status request.",remedy:"Run the authorized diagnostic probe to create, verify and retire its original test file.",message:{key:"doctor.probe.required",params:{}}}];
- return{verdict:checks.some(check=>check.verdict==="fail")?"fail":"warn",checks,ranAt:new Date().toISOString()};
+export async function readDoctorStatus(): Promise<DoctorReport> {
+  const checks: Check[] = [
+    ...(await checkEnvironment()),
+    ...(await checkDatabase()),
+    ...(await checkZoneData()),
+    await checkPayments(),
+    ...(await checkNotificationChannels()),
+    ...(await checkProviderGrants()),
+    checkPlatformVersion(),
+    {
+      id: "storage.roundTrip",
+      title: "File storage",
+      verdict: "warn",
+      detail: "No storage or provider probe is performed by this read-only status request.",
+      remedy:
+        "Run the authorized diagnostic probe to create, verify and retire its original test file.",
+      message: { key: "doctor.probe.required", params: {} },
+    },
+  ];
+  return {
+    verdict: checks.some((check) => check.verdict === "fail") ? "fail" : "warn",
+    checks,
+    ranAt: new Date().toISOString(),
+  };
 }
 
 /** The report as somebody would want to read it in a terminal. */

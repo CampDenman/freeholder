@@ -7,7 +7,7 @@
 // through the spine. Per-asset flags are a ceiling: a guest overlay cannot
 // grant more than the item allows.
 import { z } from "zod";
-import { createHash,randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, exists, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { contactForActor } from "@/core/portal/service";
 import { registerPortalSection } from "@/core/portal/sections";
@@ -17,19 +17,15 @@ import { users } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
 import { registerContactReference, resolveContact } from "@/core/contacts/service";
 import { registerContactPrivacySource } from "@/core/privacy/service";
-import {
-  clipSnippet,
-  matchesIlike,
-  registerSearchSource,
-} from "@/core/search/registry";
+import { clipSnippet, matchesIlike, registerSearchSource } from "@/core/search/registry";
 import { sendMail } from "@/core/mail/service";
 import { businessProfile } from "@/core/settings/schema";
 import { env } from "@/core/env";
-import { assets,mediaObjects } from "@/core/media/schema";
-import {putWithReceipt} from "@/core/media/write-ledger";
-import {reservePendingMediaObject,registerPendingObjectOwner} from "@/core/media/object-ledger";
-import {lockContactIdentityForRead} from "@/core/contacts/identity-lock";
-import {requireManagedOriginalObject} from "@/core/media/managed-object-proof";
+import { assets, mediaObjects } from "@/core/media/schema";
+import { putWithReceipt } from "@/core/media/write-ledger";
+import { reservePendingMediaObject, registerPendingObjectOwner } from "@/core/media/object-ledger";
+import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
+import { requireManagedOriginalObject } from "@/core/media/managed-object-proof";
 import {
   isRasterImage,
   pickRendition,
@@ -269,7 +265,13 @@ const archiveRow = row({
 
 /** The stored object is never named to the client; the route serves it. */
 function publicArchive(archive: typeof galleryArchives.$inferSelect) {
-  const { storageKey: _storageKey, deliveryHash: _deliveryHash, createdAt: _c, updatedAt: _u, ...rest } = archive;
+  const {
+    storageKey: _storageKey,
+    deliveryHash: _deliveryHash,
+    createdAt: _c,
+    updatedAt: _u,
+    ...rest
+  } = archive;
   return rest;
 }
 
@@ -289,9 +291,7 @@ const logRow = row({
   at: timestamp,
 });
 
-function publicGallery(
-  gallery: typeof galleries.$inferSelect,
-): z.infer<typeof galleryRow> {
+function publicGallery(gallery: typeof galleries.$inferSelect): z.infer<typeof galleryRow> {
   const { secretHash, ...rest } = gallery;
   return {
     ...rest,
@@ -462,33 +462,68 @@ function deliverableFor(
 
 /** Bind a bundle to the files and policy that are currently deliverable. */
 async function archiveContents(ctx: ServiceContext, gallery: typeof galleries.$inferSelect) {
-  const rows = await ctx.tx.select({ item: galleryItems, asset: assets })
-    .from(galleryItems).innerJoin(assets, eq(assets.id, galleryItems.assetId))
-    .where(eq(galleryItems.galleryId, gallery.id)).orderBy(asc(galleryItems.position), asc(galleryItems.id));
-  const blocked = await consentBlockedAssetIds(ctx.tx, rows.map(({ asset }) => asset.id));
+  const rows = await ctx.tx
+    .select({ item: galleryItems, asset: assets })
+    .from(galleryItems)
+    .innerJoin(assets, eq(assets.id, galleryItems.assetId))
+    .where(eq(galleryItems.galleryId, gallery.id))
+    .orderBy(asc(galleryItems.position), asc(galleryItems.id));
+  const blocked = await consentBlockedAssetIds(
+    ctx.tx,
+    rows.map(({ asset }) => asset.id),
+  );
   const deliverable = rows
-    .filter(({ item, asset }) => gallery.downloadPolicy !== "none" && asset.status === "ready" &&
-      item.canView && item.canDownload && !blocked.has(asset.id))
+    .filter(
+      ({ item, asset }) =>
+        gallery.downloadPolicy !== "none" &&
+        asset.status === "ready" &&
+        item.canView &&
+        item.canDownload &&
+        !blocked.has(asset.id),
+    )
     .map((row) => ({ row, delivery: deliverableFor(row.asset, gallery, "download") }))
     .filter((entry): entry is typeof entry & { delivery: Delivery } => entry.delivery !== null);
-  const deliveryHash = createHash("sha256").update(JSON.stringify({
-    policy: [gallery.downloadPolicy, gallery.downloadLimit, gallery.watermark],
-    // Include excluded/removed items and asset state too: a restriction must
-    // invalidate a ZIP containing bytes that are no longer in the live list.
-    items: rows.map(({ item, asset }) => [item.id, item.assetId, item.position,
-      item.canView, item.canDownload, asset.status, asset.updatedAt, asset.storageKey,
-      asset.filename, asset.mime, asset.bytes, asset.checksumSha256, asset.variants]),
-    blocked: [...blocked].sort(),
-  })).digest("hex");
+  const deliveryHash = createHash("sha256")
+    .update(
+      JSON.stringify({
+        policy: [gallery.downloadPolicy, gallery.downloadLimit, gallery.watermark],
+        // Include excluded/removed items and asset state too: a restriction must
+        // invalidate a ZIP containing bytes that are no longer in the live list.
+        items: rows.map(({ item, asset }) => [
+          item.id,
+          item.assetId,
+          item.position,
+          item.canView,
+          item.canDownload,
+          asset.status,
+          asset.updatedAt,
+          asset.storageKey,
+          asset.filename,
+          asset.mime,
+          asset.bytes,
+          asset.checksumSha256,
+          asset.variants,
+        ]),
+        blocked: [...blocked].sort(),
+      }),
+    )
+    .digest("hex");
   return { deliverable, deliveryHash };
 }
 
 /** Called only with the gallery row locked, across every download session. */
-async function hasDownloadAllowance(ctx: ServiceContext, gallery: typeof galleries.$inferSelect, count: number) {
+async function hasDownloadAllowance(
+  ctx: ServiceContext,
+  gallery: typeof galleries.$inferSelect,
+  count: number,
+) {
   if (gallery.downloadPolicy !== "limit_n") return true;
-  const [taken] = await ctx.tx.select({ count: sql<number>`count(*)::int` })
-    .from(galleryAccessLogs).where(and(eq(galleryAccessLogs.galleryId, gallery.id),
-      eq(galleryAccessLogs.action, "download")));
+  const [taken] = await ctx.tx
+    .select({ count: sql<number>`count(*)::int` })
+    .from(galleryAccessLogs)
+    .where(
+      and(eq(galleryAccessLogs.galleryId, gallery.id), eq(galleryAccessLogs.action, "download")),
+    );
   return (taken?.count ?? 0) + count <= (gallery.downloadLimit ?? 0);
 }
 
@@ -525,7 +560,8 @@ async function liveItems(
   return rows
     .filter((row) => row.asset.status === "ready" && itemAllowed(row.item, guest, "view"))
     .map((row) => {
-      const canDownload = gallery.downloadPolicy !== "none" &&
+      const canDownload =
+        gallery.downloadPolicy !== "none" &&
         itemAllowed(row.item, guest, "download") &&
         deliverableFor(row.asset, gallery, "download") !== null;
       const path = `/g/${encodeURIComponent(gallery.slug)}`;
@@ -553,20 +589,13 @@ async function liveItems(
  * proofing alongside the client sees their own marks, not the client's, so
  * neither is nudged by the other's opinion before giving one.
  */
-async function selectionsFor(
-  ctx: ServiceContext,
-  galleryId: string,
-  contactId: string | null,
-) {
+async function selectionsFor(ctx: ServiceContext, galleryId: string, contactId: string | null) {
   if (!contactId) return [];
   return ctx.tx
     .select()
     .from(gallerySelections)
     .where(
-      and(
-        eq(gallerySelections.galleryId, galleryId),
-        eq(gallerySelections.contactId, contactId),
-      ),
+      and(eq(gallerySelections.galleryId, galleryId), eq(gallerySelections.contactId, contactId)),
     )
     .orderBy(asc(gallerySelections.createdAt));
 }
@@ -667,21 +696,24 @@ async function loadSession(ctx: ServiceContext, token: string, lockGallery = fal
   if (lockGallery) {
     // Secret rotation may have invalidated the session while this request
     // waited for the shared gallery allowance/policy lock.
-    [session] = await ctx.tx.select().from(gallerySessions)
-      .where(eq(gallerySessions.id, session.id)).limit(1);
+    [session] = await ctx.tx
+      .select()
+      .from(gallerySessions)
+      .where(eq(gallerySessions.id, session.id))
+      .limit(1);
     if (!session || isExpired(session.expiresAt)) {
       throw new ServiceError("permission", "That did not work. Nothing has changed.");
     }
   }
   assertLive(gallery);
   const guest = session.guestId
-    ? (
+    ? ((
         await ctx.tx
           .select()
           .from(galleryGuests)
           .where(eq(galleryGuests.id, session.guestId))
           .limit(1)
-      )[0] ?? null
+      )[0] ?? null)
     : null;
   if (guest && (guest.revokedAt || isExpired(guest.expiresAt))) {
     throw new ServiceError("permission", "That did not work. Nothing has changed.");
@@ -703,11 +735,7 @@ function isClientSpeaker(
   return contactId === gallery.contactId || guest?.role === "client";
 }
 
-async function partnersInvitedBy(
-  ctx: ServiceContext,
-  galleryId: string,
-  contactId: string,
-) {
+async function partnersInvitedBy(ctx: ServiceContext, galleryId: string, contactId: string) {
   const rows = await ctx.tx
     .select({
       guest: galleryGuests,
@@ -755,16 +783,15 @@ async function openedSessionPayload(
     sessionToken,
     gallery: publicGallery(gallery),
     items: visibleItems,
-    archiveUrl: visibleItems.some(item => item.canDownload)
-      ? `/g/${encodeURIComponent(gallery.slug)}/archive` : null,
+    archiveUrl: visibleItems.some((item) => item.canDownload)
+      ? `/g/${encodeURIComponent(gallery.slug)}/archive`
+      : null,
     selections: await selectionsFor(ctx, gallery.id, contactId),
     round: await currentRound(ctx, gallery.id),
     lastDecided: await lastDecidedRound(ctx, gallery.id),
     canInvitePartner: Boolean(gallery.clientCanInvitePartner && speakerIsClient),
     invitedPartners:
-      speakerIsClient && contactId
-        ? await partnersInvitedBy(ctx, gallery.id, contactId)
-        : [],
+      speakerIsClient && contactId ? await partnersInvitedBy(ctx, gallery.id, contactId) : [],
   };
 }
 
@@ -880,9 +907,7 @@ export const updateGallery = defineService({
     }
     const downloadPolicy = input.downloadPolicy ?? gallery.downloadPolicy;
     const downloadLimit =
-      downloadPolicy === "limit_n"
-        ? (input.downloadLimit ?? gallery.downloadLimit)
-        : null;
+      downloadPolicy === "limit_n" ? (input.downloadLimit ?? gallery.downloadLimit) : null;
     if (downloadPolicy === "limit_n" && !downloadLimit) {
       throw new ServiceError("validation", "A limited gallery needs a download count.");
     }
@@ -901,10 +926,8 @@ export const updateGallery = defineService({
         downloadPolicy,
         downloadLimit,
         watermark: input.watermark ?? gallery.watermark,
-        clientCanInvitePartner:
-          input.clientCanInvitePartner ?? gallery.clientCanInvitePartner,
-        coverAssetId:
-          input.coverAssetId === undefined ? gallery.coverAssetId : input.coverAssetId,
+        clientCanInvitePartner: input.clientCanInvitePartner ?? gallery.clientCanInvitePartner,
+        coverAssetId: input.coverAssetId === undefined ? gallery.coverAssetId : input.coverAssetId,
       })
       .where(eq(galleries.id, gallery.id))
       .returning();
@@ -943,22 +966,47 @@ export const myGalleries = defineService({
   kind: "query",
   permission: "authenticated",
   input: z.object({ limit: z.number().int().min(1).max(200).default(100) }).strict(),
-  output: listed(row({ id: uuid, title: z.string(), slug: z.string(), expiresAt: timestamp.nullable(), updatedAt: timestamp })),
+  output: listed(
+    row({
+      id: uuid,
+      title: z.string(),
+      slug: z.string(),
+      expiresAt: timestamp.nullable(),
+      updatedAt: timestamp,
+    }),
+  ),
   handler: async (input, ctx) => {
     const contact = await contactForActor(ctx);
     const now = new Date();
-    const invited = ctx.tx.select({ id: galleryGuests.id }).from(galleryGuests).where(and(
-      eq(galleryGuests.galleryId, galleries.id),
-      eq(galleryGuests.contactId, contact.id),
-      isNull(galleryGuests.revokedAt),
-      or(isNull(galleryGuests.expiresAt), gt(galleryGuests.expiresAt, now)),
-    ));
-    return ctx.tx.select({ id: galleries.id, title: galleries.title, slug: galleries.slug,
-      expiresAt: galleries.expiresAt, updatedAt: galleries.updatedAt }).from(galleries).where(and(
-      eq(galleries.kind, "client_delivery"),
-      or(isNull(galleries.expiresAt), gt(galleries.expiresAt, now)),
-      or(eq(galleries.contactId, contact.id), exists(invited)),
-    )).orderBy(desc(galleries.updatedAt), desc(galleries.id)).limit(input.limit);
+    const invited = ctx.tx
+      .select({ id: galleryGuests.id })
+      .from(galleryGuests)
+      .where(
+        and(
+          eq(galleryGuests.galleryId, galleries.id),
+          eq(galleryGuests.contactId, contact.id),
+          isNull(galleryGuests.revokedAt),
+          or(isNull(galleryGuests.expiresAt), gt(galleryGuests.expiresAt, now)),
+        ),
+      );
+    return ctx.tx
+      .select({
+        id: galleries.id,
+        title: galleries.title,
+        slug: galleries.slug,
+        expiresAt: galleries.expiresAt,
+        updatedAt: galleries.updatedAt,
+      })
+      .from(galleries)
+      .where(
+        and(
+          eq(galleries.kind, "client_delivery"),
+          or(isNull(galleries.expiresAt), gt(galleries.expiresAt, now)),
+          or(eq(galleries.contactId, contact.id), exists(invited)),
+        ),
+      )
+      .orderBy(desc(galleries.updatedAt), desc(galleries.id))
+      .limit(input.limit);
   },
 });
 
@@ -967,8 +1015,13 @@ registerPortalSection({
   order: 65,
   load: async (ctx, _contactId, limit) => {
     const rows = await ctx.call(myGalleries, { limit });
-    return rows.map((gallery) => ({ id: gallery.id, title: gallery.title, status: null,
-      at: gallery.updatedAt, href: `/g/${encodeURIComponent(gallery.slug)}` }));
+    return rows.map((gallery) => ({
+      id: gallery.id,
+      title: gallery.title,
+      status: null,
+      at: gallery.updatedAt,
+      href: `/g/${encodeURIComponent(gallery.slug)}`,
+    }));
   },
 });
 
@@ -1056,7 +1109,11 @@ export const updateGalleryItem = defineService({
   output: itemRow,
   handler: async (input, ctx) => {
     requirePerson(ctx.actor);
-    const [item] = await ctx.tx.select().from(galleryItems).where(eq(galleryItems.id, input.id)).limit(1);
+    const [item] = await ctx.tx
+      .select()
+      .from(galleryItems)
+      .where(eq(galleryItems.id, input.id))
+      .limit(1);
     if (!item) throw new ServiceError("not_found", "That file is not in this gallery.");
     const [updated] = await ctx.tx
       .update(galleryItems)
@@ -1268,10 +1325,7 @@ export const inviteGalleryPartner = defineService({
       name: input.name,
       source: "gallery-guest",
     });
-    if (
-      resolved.contact.id === session.contactId ||
-      resolved.contact.id === gallery.contactId
-    ) {
+    if (resolved.contact.id === session.contactId || resolved.contact.id === gallery.contactId) {
       throw new ServiceError("validation", "Invite someone else. This gallery is already yours.");
     }
     const token = newGalleryToken();
@@ -1288,10 +1342,7 @@ export const inviteGalleryPartner = defineService({
       .limit(1);
     let guest: typeof galleryGuests.$inferSelect;
     if (existing[0]) {
-      if (
-        existing[0].role !== "partner" ||
-        existing[0].invitedByContactId !== session.contactId
-      ) {
+      if (existing[0].role !== "partner" || existing[0].invitedByContactId !== session.contactId) {
         throw new ServiceError("conflict", "That person already has access to this gallery.");
       }
       const [updated] = await ctx.tx
@@ -1633,13 +1684,7 @@ export const viewGallerySession = defineService({
   output: unlocked,
   handler: async (input, ctx) => {
     const { session, gallery, guest } = await loadSession(ctx, input.sessionToken);
-    return openedSessionPayload(
-      ctx,
-      gallery,
-      input.sessionToken,
-      session.contactId,
-      guest ?? null,
-    );
+    return openedSessionPayload(ctx, gallery, input.sessionToken, session.contactId, guest ?? null);
   },
 });
 
@@ -1702,7 +1747,7 @@ export const downloadGalleryItem = defineService({
       throw new ServiceError("permission", "That file cannot be downloaded.");
     }
     if (gallery.downloadPolicy === "limit_n") {
-      if (!await hasDownloadAllowance(ctx, gallery, 1)) {
+      if (!(await hasDownloadAllowance(ctx, gallery, 1))) {
         await logAccess(ctx, {
           galleryId: gallery.id,
           contactId: session.contactId,
@@ -1761,9 +1806,7 @@ export const viewGalleryItem = defineService({
     // C8.16: a blocked asset is not in this gallery for rendering purposes,
     // however the session got here. The list above already hid it; this is
     // the same rule for a direct item id.
-    if (
-      (await consentBlockedAssetIds(ctx.tx, [found.asset.id])).has(found.asset.id)
-    ) {
+    if ((await consentBlockedAssetIds(ctx.tx, [found.asset.id])).has(found.asset.id)) {
       return null;
     }
     // Null when a watermarked gallery has nothing marked to show: the page
@@ -2027,10 +2070,7 @@ export const approveGalleryRound = defineService({
     const gallery = await loadGallery(ctx, input.galleryId);
     const round = await currentRound(ctx, gallery.id);
     if (round?.state !== "submitted") {
-      throw new ServiceError(
-        "conflict",
-        "There is nothing submitted to approve.",
-      );
+      throw new ServiceError("conflict", "There is nothing submitted to approve.");
     }
     const [saved] = await ctx.tx
       .update(galleryRounds)
@@ -2092,10 +2132,7 @@ export const reopenGalleryRound = defineService({
     const gallery = await loadGallery(ctx, input.galleryId);
     const round = await currentRound(ctx, gallery.id);
     if (round?.state !== "submitted") {
-      throw new ServiceError(
-        "conflict",
-        "There is nothing submitted to send back.",
-      );
+      throw new ServiceError("conflict", "There is nothing submitted to send back.");
     }
     await ctx.tx
       .update(galleryRounds)
@@ -2248,7 +2285,11 @@ const buildArchiveSource = defineService({
     if (deliverable.length === 0) {
       return {
         outcome: "failed" as const,
-        archive: await failArchive(ctx, gallery.id, "There is nothing in this gallery that can be downloaded."),
+        archive: await failArchive(
+          ctx,
+          gallery.id,
+          "There is nothing in this gallery that can be downloaded.",
+        ),
       };
     }
     const names = uniqueNames(deliverable.map((entry) => entry.delivery.filename));
@@ -2268,22 +2309,81 @@ const buildArchiveSource = defineService({
 
 // Business delivery work remains business-owned under the existing galleries
 // privacy policy. Do not adopt its bytes as the current customer's resource.
-registerPendingObjectOwner("gallery-archives/",async(key,_now,tx)=>{
- const galleryId=key.split("/")[1];if(!galleryId||!/^[a-f0-9-]{36}$/.test(galleryId))return false;
- const executor=tx??db(),[archive]=await executor.select().from(galleryArchives).where(eq(galleryArchives.galleryId,galleryId)).limit(1);
- return Boolean(archive&&(archive.state==="building"||archive.storageKey===key));
+registerPendingObjectOwner("gallery-archives/", async (key, _now, tx) => {
+  const galleryId = key.split("/")[1];
+  if (!galleryId || !/^[a-f0-9-]{36}$/.test(galleryId)) return false;
+  const executor = tx ?? db(),
+    [archive] = await executor
+      .select()
+      .from(galleryArchives)
+      .where(eq(galleryArchives.galleryId, galleryId))
+      .limit(1);
+  return Boolean(archive && (archive.state === "building" || archive.storageKey === key));
 });
-const claimArchiveObject=defineService({
- name:"galleries.claimArchiveObject",summary:"Reserve the exact immutable physical generation for this authorized gallery package.",kind:"mutation",permission:"system",external:false,writeClass:"write",
- input:z.object({galleryId:id,deliveryHash:z.string().regex(/^[a-f0-9]{64}$/),sha256:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().nonnegative()}),output:z.object({key:z.string(),reservationId:uuid}),
- handler:async(input,ctx)=>{
-  requireSystem(ctx.actor);await lockContactIdentityForRead(ctx.tx);const gallery=await loadGallery(ctx,input.galleryId,true),current=await archiveContents(ctx,gallery);
-  if(current.deliveryHash!==input.deliveryHash||!current.deliverable.length)throw new ServiceError("conflict","The gallery changed before its original file reservation. Request a new archive.");
-  const prefix=`gallery-archives/${gallery.id}/${input.deliveryHash}/${input.sha256}/`,prior=await ctx.tx.select().from(mediaObjects).where(sql`${mediaObjects.key} like ${prefix+"%"}`).limit(2).for("update");
-  if(prior.length>1)throw new ServiceError("conflict","Recover the conflicting original archive reservations before rebuilding this package.");
-  if(prior[0]){const original=prior[0];if(!original.reservationId||original.ownerContactId!==null||original.state!=="pending"||original.bytes!==input.bytes||original.contentType!=="application/zip")throw new ServiceError("conflict","Restore the original archive reservation; a current key cannot supply missing birth or byte evidence.");return{key:original.key,reservationId:original.reservationId};}
-  const key=`${prefix}${randomUUID()}.zip`,birth=await reservePendingMediaObject(ctx,{key,role:"staged",contentType:"application/zip",bytes:input.bytes,requireNewBirth:true});if(!birth.reservationId)throw new ServiceError("conflict","The new archive reservation is missing.");ctx.setSubject("gallery",gallery.id);return{key,reservationId:birth.reservationId};
- },
+const claimArchiveObject = defineService({
+  name: "galleries.claimArchiveObject",
+  summary: "Reserve the exact immutable physical generation for this authorized gallery package.",
+  kind: "mutation",
+  permission: "system",
+  external: false,
+  writeClass: "write",
+  input: z.object({
+    galleryId: id,
+    deliveryHash: z.string().regex(/^[a-f0-9]{64}$/),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    bytes: z.number().int().nonnegative(),
+  }),
+  output: z.object({ key: z.string(), reservationId: uuid }),
+  handler: async (input, ctx) => {
+    requireSystem(ctx.actor);
+    await lockContactIdentityForRead(ctx.tx);
+    const gallery = await loadGallery(ctx, input.galleryId, true),
+      current = await archiveContents(ctx, gallery);
+    if (current.deliveryHash !== input.deliveryHash || !current.deliverable.length)
+      throw new ServiceError(
+        "conflict",
+        "The gallery changed before its original file reservation. Request a new archive.",
+      );
+    const prefix = `gallery-archives/${gallery.id}/${input.deliveryHash}/${input.sha256}/`,
+      prior = await ctx.tx
+        .select()
+        .from(mediaObjects)
+        .where(sql`${mediaObjects.key} like ${prefix + "%"}`)
+        .limit(2)
+        .for("update");
+    if (prior.length > 1)
+      throw new ServiceError(
+        "conflict",
+        "Recover the conflicting original archive reservations before rebuilding this package.",
+      );
+    if (prior[0]) {
+      const original = prior[0];
+      if (
+        !original.reservationId ||
+        original.ownerContactId !== null ||
+        original.state !== "pending" ||
+        original.bytes !== input.bytes ||
+        original.contentType !== "application/zip"
+      )
+        throw new ServiceError(
+          "conflict",
+          "Restore the original archive reservation; a current key cannot supply missing birth or byte evidence.",
+        );
+      return { key: original.key, reservationId: original.reservationId };
+    }
+    const key = `${prefix}${randomUUID()}.zip`,
+      birth = await reservePendingMediaObject(ctx, {
+        key,
+        role: "staged",
+        contentType: "application/zip",
+        bytes: input.bytes,
+        requireNewBirth: true,
+      });
+    if (!birth.reservationId)
+      throw new ServiceError("conflict", "The new archive reservation is missing.");
+    ctx.setSubject("gallery", gallery.id);
+    return { key, reservationId: birth.reservationId };
+  },
 });
 
 const buildArchiveFail = defineService({
@@ -2312,7 +2412,7 @@ const buildArchiveApply = defineService({
     galleryId: id,
     deliveryHash: z.string(),
     key: z.string().min(1).max(500),
-    reservationId:uuid,
+    reservationId: uuid,
     bytes: z.number().int().nonnegative(),
     fileCount: z.number().int().nonnegative(),
     sha256: z.string(),
@@ -2326,8 +2426,20 @@ const buildArchiveApply = defineService({
     // now; a restriction made while the bytes were read must not ship.
     const { deliveryHash } = await archiveContents(ctx, gallery);
     if (deliveryHash !== input.deliveryHash) return { stale: true, archive: null };
-    if(!input.key.startsWith(`gallery-archives/${gallery.id}/${input.deliveryHash}/${input.sha256}/`))throw new ServiceError("conflict","The stored archive belongs to another original package claim.");
-    await requireManagedOriginalObject(ctx.tx,{key:input.key,reservationId:input.reservationId,bytes:input.bytes,sha256:input.sha256,actor:"system"});
+    if (
+      !input.key.startsWith(`gallery-archives/${gallery.id}/${input.deliveryHash}/${input.sha256}/`)
+    )
+      throw new ServiceError(
+        "conflict",
+        "The stored archive belongs to another original package claim.",
+      );
+    await requireManagedOriginalObject(ctx.tx, {
+      key: input.key,
+      reservationId: input.reservationId,
+      bytes: input.bytes,
+      sha256: input.sha256,
+      actor: "system",
+    });
     const [ready] = await ctx.tx
       .update(galleryArchives)
       .set({
@@ -2401,13 +2513,32 @@ export const buildGalleryArchive = defineOrchestratedService({
     }
 
     const zip = buildZip(entries);
-    const claimed=await claimArchiveObject.call({galleryId:source.galleryId,deliveryHash:source.deliveryHash,sha256:zip.sha256,bytes:zip.bytes},actor),key=claimed.key;
-    await putWithReceipt({key,body:zip.body,contentType:"application/zip",role:"staged",requiresReservation:true},actor);
+    const claimed = await claimArchiveObject.call(
+        {
+          galleryId: source.galleryId,
+          deliveryHash: source.deliveryHash,
+          sha256: zip.sha256,
+          bytes: zip.bytes,
+        },
+        actor,
+      ),
+      key = claimed.key;
+    await putWithReceipt(
+      {
+        key,
+        body: zip.body,
+        contentType: "application/zip",
+        role: "staged",
+        requiresReservation: true,
+      },
+      actor,
+    );
     const applied = await buildArchiveApply.call(
       {
         galleryId: source.galleryId,
         deliveryHash: source.deliveryHash,
-        key,reservationId:claimed.reservationId,
+        key,
+        reservationId: claimed.reservationId,
         bytes: zip.bytes,
         fileCount: zip.entries,
         sha256: zip.sha256,
@@ -2436,18 +2567,26 @@ export const galleryArchiveState = defineService({
   output: archiveRow.nullable(),
   handler: async (input, ctx) => {
     const { gallery, guest } = await loadSession(ctx, input.sessionToken);
-    if (gallery.downloadPolicy === "none" || (guest && (!guest.canView || !guest.canDownload))) return null;
+    if (gallery.downloadPolicy === "none" || (guest && (!guest.canView || !guest.canDownload)))
+      return null;
     const [archive] = await ctx.tx
       .select()
       .from(galleryArchives)
       .where(eq(galleryArchives.galleryId, gallery.id))
       .limit(1);
     if (!archive) return null;
-    if (archive.state === "ready" && (!archive.deliveryHash ||
-      archive.deliveryHash !== (await archiveContents(ctx, gallery)).deliveryHash)) {
+    if (
+      archive.state === "ready" &&
+      (!archive.deliveryHash ||
+        archive.deliveryHash !== (await archiveContents(ctx, gallery)).deliveryHash)
+    ) {
       // Keep the old bundle offline and let the existing translated failed /
       // request-again surface offer recovery, rather than a ready 404 link.
-      return { ...publicArchive(archive), state: "failed" as const, error: "The gallery changed. Request a new archive." };
+      return {
+        ...publicArchive(archive),
+        state: "failed" as const,
+        error: "The gallery changed. Request a new archive.",
+      };
     }
     return publicArchive(archive);
   },
@@ -2466,7 +2605,8 @@ export const downloadGalleryArchive = defineService({
   handler: async (input, ctx) => {
     const { session, gallery, guest } = await loadSession(ctx, input.sessionToken, true);
     if (input.slug !== undefined && gallery.slug !== input.slug) return null;
-    if (gallery.downloadPolicy === "none" || (guest && (!guest.canView || !guest.canDownload))) return null;
+    if (gallery.downloadPolicy === "none" || (guest && (!guest.canView || !guest.canDownload)))
+      return null;
     const [archive] = await ctx.tx
       .select()
       .from(galleryArchives)
@@ -2474,16 +2614,23 @@ export const downloadGalleryArchive = defineService({
       .limit(1);
     if (archive?.state !== "ready" || !archive.storageKey || !archive.deliveryHash) return null;
     const current = await archiveContents(ctx, gallery);
-    if (archive.deliveryHash !== current.deliveryHash || current.deliverable.length === 0) return null;
-    if (!await hasDownloadAllowance(ctx, gallery, current.deliverable.length)) return null;
+    if (archive.deliveryHash !== current.deliveryHash || current.deliverable.length === 0)
+      return null;
+    if (!(await hasDownloadAllowance(ctx, gallery, current.deliverable.length))) return null;
     // A ZIP consumes one allowance per contained file, under the same lock
     // and log as individual downloads. Reopening a session cannot reset it.
     for (const { row } of current.deliverable) {
-      await logAccess(ctx, { galleryId: gallery.id, contactId: session.contactId,
-        action: "download", assetId: row.asset.id });
+      await logAccess(ctx, {
+        galleryId: gallery.id,
+        contactId: session.contactId,
+        action: "download",
+        assetId: row.asset.id,
+      });
     }
     if (gallery.downloadPolicy === "limit_n") {
-      await ctx.tx.update(gallerySessions).set({ downloadsUsed: session.downloadsUsed + current.deliverable.length })
+      await ctx.tx
+        .update(gallerySessions)
+        .set({ downloadsUsed: session.downloadsUsed + current.deliverable.length })
         .where(eq(gallerySessions.id, session.id));
     }
     return {
@@ -2711,7 +2858,10 @@ export const expireGallerySessions = defineService({
 registerContactReference({
   table: "galleries",
   repoint: (tx, duplicateId, survivingId) =>
-    tx.update(galleries).set({ contactId: survivingId }).where(eq(galleries.contactId, duplicateId)),
+    tx
+      .update(galleries)
+      .set({ contactId: survivingId })
+      .where(eq(galleries.contactId, duplicateId)),
   captureForUndo: async (tx, duplicateId, survivingId) => ({
     state: await tx
       .select({ id: galleries.id, contactId: galleries.contactId })
@@ -2728,7 +2878,12 @@ registerContactReference({
       await tx
         .update(galleries)
         .set({ contactId: duplicateId })
-        .where(inArray(galleries.id, moved.map((gallery) => gallery.id)));
+        .where(
+          inArray(
+            galleries.id,
+            moved.map((gallery) => gallery.id),
+          ),
+        );
     }
   },
 });
@@ -2749,7 +2904,10 @@ registerContactReference({
         .select({ id: galleryGuests.id })
         .from(galleryGuests)
         .where(
-          and(eq(galleryGuests.galleryId, guest.galleryId), eq(galleryGuests.contactId, survivingId)),
+          and(
+            eq(galleryGuests.galleryId, guest.galleryId),
+            eq(galleryGuests.contactId, survivingId),
+          ),
         )
         .limit(1);
       if (survivor) {
@@ -2798,14 +2956,24 @@ registerContactReference({
       await tx
         .update(galleryGuests)
         .set({ contactId: duplicateId })
-        .where(inArray(galleryGuests.id, moved.map((guest) => guest.id)));
+        .where(
+          inArray(
+            galleryGuests.id,
+            moved.map((guest) => guest.id),
+          ),
+        );
     }
     const invited = rows.filter((guest) => guest.invitedByContactId === duplicateId);
     if (invited.length) {
       await tx
         .update(galleryGuests)
         .set({ invitedByContactId: duplicateId })
-        .where(inArray(galleryGuests.id, invited.map((guest) => guest.id)));
+        .where(
+          inArray(
+            galleryGuests.id,
+            invited.map((guest) => guest.id),
+          ),
+        );
     }
   },
 });
@@ -2833,7 +3001,12 @@ registerContactReference({
       await tx
         .update(galleryAccessLogs)
         .set({ contactId: duplicateId })
-        .where(inArray(galleryAccessLogs.id, moved.map((entry) => entry.id)));
+        .where(
+          inArray(
+            galleryAccessLogs.id,
+            moved.map((entry) => entry.id),
+          ),
+        );
     }
   },
 });
@@ -2903,10 +3076,7 @@ registerContactReference({
     for (const selection of rows) {
       // Re-inserted rather than repointed: a colliding row was deleted by the
       // merge, so there may be nothing left to move back.
-      await tx
-        .insert(gallerySelections)
-        .values(selection)
-        .onConflictDoNothing();
+      await tx.insert(gallerySelections).values(selection).onConflictDoNothing();
     }
   },
 });
@@ -2930,9 +3100,7 @@ registerContactReference({
         submittedByContactId: galleryRounds.submittedByContactId,
       })
       .from(galleryRounds)
-      .where(
-        inArray(galleryRounds.submittedByContactId, [duplicateId, survivingId]),
-      ),
+      .where(inArray(galleryRounds.submittedByContactId, [duplicateId, survivingId])),
     undoable: true,
   }),
   restoreAfterUndo: async (tx, beforeState, _afterState, duplicateId) => {
@@ -2949,7 +3117,12 @@ registerContactReference({
       await tx
         .update(galleryRounds)
         .set({ submittedByContactId: duplicateId })
-        .where(inArray(galleryRounds.id, moved.map((round) => round.id)));
+        .where(
+          inArray(
+            galleryRounds.id,
+            moved.map((round) => round.id),
+          ),
+        );
     }
   },
 });
@@ -2989,7 +3162,10 @@ registerContactPrivacySource({
   ],
   exportData: async (tx, contactId) => {
     const owned = await tx.select().from(galleries).where(eq(galleries.contactId, contactId));
-    const guests = await tx.select().from(galleryGuests).where(eq(galleryGuests.contactId, contactId));
+    const guests = await tx
+      .select()
+      .from(galleryGuests)
+      .where(eq(galleryGuests.contactId, contactId));
     const invited = await tx
       .select()
       .from(galleryGuests)

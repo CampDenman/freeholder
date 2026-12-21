@@ -58,9 +58,23 @@ describe("per-principal read sharing", () => {
   });
 
   it("keeps the final controlled-history fence on a fresh direct read", () => {
-    const source = readFileSync(new URL("../../src/modules/invoicing/original-cash-principal.ts", import.meta.url), "utf8");
-    expect(source).toContain("const [controlled,witness,history] = await Promise.all([");
-    expect(source).toContain("controlledCashFinancialHistoryShared(ctx.tx, receiptIds, controlledParents.map(row => row.id), share, composition)");
-    expect(source).toContain(":controlledCashFinancialHistory(ctx.tx, receiptIds, controlledParents.map(row => row.id))]);");
+    const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
+    const source = compact(
+      readFileSync(
+        new URL("../../src/modules/invoicing/original-cash-principal.ts", import.meta.url),
+        "utf8",
+      ),
+    );
+    expect(source).toContain(compact("const [controlled, witness, history] = await Promise.all(["));
+    expect(source).toContain(
+      compact(
+        "controlledCashFinancialHistoryShared(ctx.tx, receiptIds, controlledParents.map((row) => row.id), share, composition)",
+      ),
+    );
+    expect(source).toContain(
+      compact(
+        ": controlledCashFinancialHistory(ctx.tx, receiptIds, controlledParents.map((row) => row.id))",
+      ),
+    );
   });
 });

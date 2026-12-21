@@ -45,24 +45,42 @@ import { exportControlledProviderHistory } from "./controlled-provider-witnesses
 import { exportControlledTargetFinancialHistory } from "@/modules/invoicing/controlled-target-financial-export";
 import { completePaidControlledPeriod } from "./controlled-provider-paid-period";
 import { exportControlledPaidFinancialHistory } from "@/modules/invoicing/controlled-paid-financial";
-import {exportControlledApplicationFinancialHistory} from "@/modules/invoicing/controlled-application-financial";
-import {exportAtomicCreditFinancialHistory} from "@/modules/invoicing/atomic-credit-financial-integration";
+import { exportControlledApplicationFinancialHistory } from "@/modules/invoicing/controlled-application-financial";
+import { exportAtomicCreditFinancialHistory } from "@/modules/invoicing/atomic-credit-financial-integration";
 import { controlledFinancialWitness } from "@/modules/invoicing/controlled-provider-financial-witness";
-import { subscriptionProrationCardWitnesses, exportProrationCardHistory } from "./proration-card-witnesses";
+import {
+  subscriptionProrationCardWitnesses,
+  exportProrationCardHistory,
+} from "./proration-card-witnesses";
 import prorationCardServices from "./proration-card-service";
 import grossProrationQuotes from "./proration-quote";
 import grossProrationServices, { completePaidGrossProration } from "./proration-service";
 import prorationCreditOwnerServices from "./proration-credit-owner";
-import { subscriptionProrationCashConfirmations, subscriptionProrationCreditConfirmations } from "./proration-boundary-schema";
-import { subscriptionProrations, subscriptionProrationPrincipal, subscriptionProrationCreditUses } from "./proration-schema";
+import {
+  subscriptionProrationCashConfirmations,
+  subscriptionProrationCreditConfirmations,
+} from "./proration-boundary-schema";
+import {
+  subscriptionProrations,
+  subscriptionProrationPrincipal,
+  subscriptionProrationCreditUses,
+} from "./proration-schema";
 import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/original-cash-recovery-store";
 import { exportOriginalCashHistory } from "@/modules/invoicing/original-cash-invoice-history";
-import { cashInspectionFinancialWitness, exportCashInspectionStops, exportControlledCashInspectionLineages } from "@/modules/invoicing/merchant-cash-inspection-financial";
+import {
+  cashInspectionFinancialWitness,
+  exportCashInspectionStops,
+  exportControlledCashInspectionLineages,
+} from "@/modules/invoicing/merchant-cash-inspection-financial";
 import { contacts } from "@/core/contacts/schema";
 import { getBusiness } from "@/core/settings/service";
 import { productVariants, products } from "@/modules/catalog/schema";
 import { resolvePrice } from "@/modules/catalog/pricing";
-import { commercialAmendmentRequired, commercialBillingStart, pendingCommercialAmendment } from "./commercial-amendment-calendar";
+import {
+  commercialAmendmentRequired,
+  commercialBillingStart,
+  pendingCommercialAmendment,
+} from "./commercial-amendment-calendar";
 import { assertPaidAmendmentInvoice } from "./commercial-amendment-payment";
 import { invoiceSettled } from "@/modules/invoicing/invoice-balance";
 import { originalMerchantPlan, originalMerchantTerms } from "./merchant-terms-read";
@@ -75,9 +93,15 @@ import merchantTermsStoreServices, { freezeOriginalMerchantTerms } from "./merch
 import { paymentAdapter } from "@/adapters/payments";
 import { paymentMethods } from "@/modules/invoicing/schema";
 import { invoices } from "@/modules/invoicing/schema";
-import marketPolicyServices, { captureSubscriptionMarketPolicy, getSubscriptionMarketPolicy } from "./market-policy";
+import marketPolicyServices, {
+  captureSubscriptionMarketPolicy,
+  getSubscriptionMarketPolicy,
+} from "./market-policy";
 import { subscriptionPaymentScope } from "./market-policy";
-import { subscriptionMethodScopeMatches, subscriptionTaxDestination } from "./merchant-scope-contract";
+import {
+  subscriptionMethodScopeMatches,
+  subscriptionTaxDestination,
+} from "./merchant-scope-contract";
 import { merchantSubscriptionUndo, subscriptionOriginalEvidence } from "./merchant-scope";
 import {
   BILLING_MODES,
@@ -229,19 +253,14 @@ async function attachDunning<T extends { id: string }>(tx: Tx, rows: T[]) {
   });
 }
 
-async function writePolicy(
-  tx: Tx,
-  planId: string,
-  input: z.infer<typeof dunningInput>,
-) {
+async function writePolicy(tx: Tx, planId: string, input: z.infer<typeof dunningInput>) {
   const retries = retryOffsets(input.retries);
   const values = {
     retries,
     graceDays: input.graceDays,
     notifyChannels: [...new Set(input.notifyChannels)],
     finalAction: input.finalAction,
-    downgradeToPlanId:
-      input.finalAction === "downgrade" ? (input.downgradeToPlanId ?? null) : null,
+    downgradeToPlanId: input.finalAction === "downgrade" ? (input.downgradeToPlanId ?? null) : null,
   };
   const [existing] = await tx
     .select({ id: dunningPolicies.id })
@@ -312,24 +331,51 @@ export async function applyPendingPlan(
   subscription: typeof subscriptions.$inferSelect,
 ): Promise<typeof subscriptions.$inferSelect> {
   if (!subscription.pendingPlanId || subscription.cancelAtPeriodEnd) return subscription;
-  const [nextPlan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.pendingPlanId));
+  const [nextPlan] = await ctx.tx
+    .select()
+    .from(plans)
+    .where(eq(plans.id, subscription.pendingPlanId));
   if (!nextPlan) return subscription;
   // The new plan is priced by its own product's variant. Keeping the old
   // variant would bill the old price at every renewal after the switch. A
   // plan with nothing on sale is not switched to; the change stays pending.
   const amendment = await pendingCommercialAmendment(ctx, subscription);
-  if (subscription.merchantScopeVersion === 1 && (amendment ? amendment.amendment.state !== "activated" : await commercialAmendmentRequired(ctx, subscription))) return subscription;
+  if (
+    subscription.merchantScopeVersion === 1 &&
+    (amendment
+      ? amendment.amendment.state !== "activated"
+      : await commercialAmendmentRequired(ctx, subscription))
+  )
+    return subscription;
   if (amendment) {
-    if (amendment.terms.effectivePeriodStart.getTime() > Date.now() || amendment.terms.effectivePeriodStart < subscription.currentPeriodEnd) return subscription;
+    if (
+      amendment.terms.effectivePeriodStart.getTime() > Date.now() ||
+      amendment.terms.effectivePeriodStart < subscription.currentPeriodEnd
+    )
+      return subscription;
     // Acceptance authorizes billing; only the canonical paid period authorizes
     // a different entitlement. Neither a pending invoice nor partial cash does.
     const sourceId = `${subscription.id}:${amendment.terms.effectivePeriodStart.toISOString()}`;
-    const [paid] = await ctx.tx.select().from(invoices).where(and(eq(invoices.sourceType, "subscription"), eq(invoices.sourceId, sourceId))).limit(1);
-    if (!paid || paid.contactId !== subscription.contactId || paid.currency !== subscription.currency || !paid.issuedAt
-      || paid.status !== "paid" || !invoiceSettled(paid) || paid.refundedMinor !== 0) return subscription;
+    const [paid] = await ctx.tx
+      .select()
+      .from(invoices)
+      .where(and(eq(invoices.sourceType, "subscription"), eq(invoices.sourceId, sourceId)))
+      .limit(1);
+    if (
+      !paid ||
+      paid.contactId !== subscription.contactId ||
+      paid.currency !== subscription.currency ||
+      !paid.issuedAt ||
+      paid.status !== "paid" ||
+      !invoiceSettled(paid) ||
+      paid.refundedMinor !== 0
+    )
+      return subscription;
     await assertPaidAmendmentInvoice(ctx, subscription, amendment.terms, paid);
   }
-  const productVariantId = amendment ? amendment.terms.snapshot.productVariantId : await planVariant(ctx, nextPlan.productId);
+  const productVariantId = amendment
+    ? amendment.terms.snapshot.productVariantId
+    : await planVariant(ctx, nextPlan.productId);
   const billingMode = amendment ? amendment.terms.snapshot.billingMode : nextPlan.billingMode;
   if (!productVariantId) return subscription;
   await ctx.tx
@@ -366,9 +412,7 @@ export async function beginDunning(
   const immediate = first === 0;
   const nextOffset = immediate ? offsets[1] : first;
   const nextAt =
-    nextOffset === undefined
-      ? graceEnds
-      : new Date(now.getTime() + nextOffset * DAY_MS);
+    nextOffset === undefined ? graceEnds : new Date(now.getTime() + nextOffset * DAY_MS);
   await ctx.tx
     .update(subscriptions)
     .set({
@@ -531,7 +575,9 @@ export const listOfferedPlans = defineService({
         .select({ planId: subscriptions.planId })
         .from(subscriptions)
         .innerJoin(contacts, eq(contacts.id, subscriptions.contactId))
-        .where(and(eq(subscriptions.id, input.subscriptionId), eq(contacts.userId, ctx.actor.userId)))
+        .where(
+          and(eq(subscriptions.id, input.subscriptionId), eq(contacts.userId, ctx.actor.userId)),
+        )
         .limit(1);
       if (!own) return [];
       sellerUserId = await planSeller(ctx, own.planId);
@@ -578,7 +624,6 @@ export async function priceFor(
   return { amountMinor: priced.amountMinor };
 }
 
-
 export const subscribe = defineService({
   name: "subscriptions.subscribe",
   writeClass: "write",
@@ -595,8 +640,13 @@ export const subscribe = defineService({
     paymentMethodId: uuidSchema.optional(),
     deferFirstPayment: z.boolean().default(false),
     taxDestination: subscriptionTaxDestination.optional(),
-    commercialTerms: z.object({ quoteDigest: z.string().regex(/^[a-f0-9]{64}$/),
-      locale: z.enum(["en", "es", "fr", "ar"]).default("en"), source: z.enum(["owner_subscription", "public_join"]).default("owner_subscription") }).optional(),
+    commercialTerms: z
+      .object({
+        quoteDigest: z.string().regex(/^[a-f0-9]{64}$/),
+        locale: z.enum(["en", "es", "fr", "ar"]).default("en"),
+        source: z.enum(["owner_subscription", "public_join"]).default("owner_subscription"),
+      })
+      .optional(),
   }),
   output: row({
     subscription: subscriptionRow,
@@ -605,7 +655,10 @@ export const subscribe = defineService({
   }),
   handler: async (input, ctx) => {
     if (input.commercialTerms?.source === "public_join" && ctx.actor.kind !== "system") {
-      throw new ServiceError("permission", "Public agreement acceptance belongs to the signed-in buyer's actual signup service.");
+      throw new ServiceError(
+        "permission",
+        "Public agreement acceptance belongs to the signed-in buyer's actual signup service.",
+      );
     }
     const [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, input.planId)).for("share");
     if (!plan) throw new ServiceError("not_found", "There is no such plan.");
@@ -620,10 +673,7 @@ export const subscribe = defineService({
           .select({ id: productVariants.id })
           .from(productVariants)
           .where(
-            and(
-              eq(productVariants.productId, plan.productId),
-              eq(productVariants.isDefault, true),
-            ),
+            and(eq(productVariants.productId, plan.productId), eq(productVariants.isDefault, true)),
           )
           .limit(1)
       )[0]?.id;
@@ -662,7 +712,10 @@ export const subscribe = defineService({
       paymentMethod = method;
     }
 
-    const now = input.commercialTerms&&plan.billingMode==="provider"?newProviderCalendarStart(new Date()):new Date();
+    const now =
+      input.commercialTerms && plan.billingMode === "provider"
+        ? newProviderCalendarStart(new Date())
+        : new Date();
     // A card-required trial without a method is not a trial yet. It waits,
     // paused, until the card exists. The trial window is counted from that
     // moment, not from the click. Manual billing cannot store a card, so it
@@ -670,7 +723,10 @@ export const subscribe = defineService({
     const awaitingCard =
       input.deferFirstPayment && plan.trialDays > 0 && plan.trialRequiresCard && !paymentMethod;
     if (awaitingCard && plan.billingMode === "manual") {
-      throw new ServiceError("conflict", "This trial needs a saved payment method before it can start.");
+      throw new ServiceError(
+        "conflict",
+        "This trial needs a saved payment method before it can start.",
+      );
     }
     const trialing = plan.trialDays > 0 && !awaitingCard;
     const pending = Boolean(input.deferFirstPayment && !trialing);
@@ -695,7 +751,8 @@ export const subscribe = defineService({
         currency,
         acceptedSetupFeeMinor: plan.setupFeeMinor,
         billingMode: plan.billingMode,
-        provider: paymentMethod?.provider ?? (plan.billingMode !== "manual" ? paymentAdapter().id : null),
+        provider:
+          paymentMethod?.provider ?? (plan.billingMode !== "manual" ? paymentAdapter().id : null),
         paymentMethodId: paymentMethod?.id ?? null,
         status: pending ? "paused" : trialing ? "trialing" : "active",
         signupPending: pending,
@@ -706,20 +763,54 @@ export const subscribe = defineService({
       })
       .returning();
 
-    await ctx.callAsSystem(captureSubscriptionMarketPolicy, { subscriptionId: created!.id, taxDestination: input.taxDestination });
-    const merchant = await ctx.callAsSystem(getSubscriptionMarketPolicy, { subscriptionId: created!.id });
+    await ctx.callAsSystem(captureSubscriptionMarketPolicy, {
+      subscriptionId: created!.id,
+      taxDestination: input.taxDestination,
+    });
+    const merchant = await ctx.callAsSystem(getSubscriptionMarketPolicy, {
+      subscriptionId: created!.id,
+    });
     if (merchant?.model === "seller_merchant") {
-      if (!input.commercialTerms) throw new ServiceError("conflict", "Review and explicitly accept the merchant's original commercial quote before starting this agreement.");
-      await ctx.callAsSystem(freezeOriginalMerchantTerms, { subscriptionId: created!.id, acceptedQuoteDigest: input.commercialTerms.quoteDigest,
-        acceptanceSource: input.commercialTerms.source, deferFirstPayment: input.deferFirstPayment, locale: input.commercialTerms.locale });
+      if (!input.commercialTerms)
+        throw new ServiceError(
+          "conflict",
+          "Review and explicitly accept the merchant's original commercial quote before starting this agreement.",
+        );
+      await ctx.callAsSystem(freezeOriginalMerchantTerms, {
+        subscriptionId: created!.id,
+        acceptedQuoteDigest: input.commercialTerms.quoteDigest,
+        acceptanceSource: input.commercialTerms.source,
+        deferFirstPayment: input.deferFirstPayment,
+        locale: input.commercialTerms.locale,
+      });
     } else if (input.commercialTerms) {
-      throw new ServiceError("conflict", "This accepted merchant quote does not belong to the selected agreement.");
+      throw new ServiceError(
+        "conflict",
+        "This accepted merchant quote does not belong to the selected agreement.",
+      );
     }
-    if (merchant?.model === "seller_merchant" && plan.billingMode !== "manual" && created!.provider !== "stripe") {
-      await ctx.tx.update(subscriptions).set({provider:"stripe"}).where(eq(subscriptions.id,created!.id));
+    if (
+      merchant?.model === "seller_merchant" &&
+      plan.billingMode !== "manual" &&
+      created!.provider !== "stripe"
+    ) {
+      await ctx.tx
+        .update(subscriptions)
+        .set({ provider: "stripe" })
+        .where(eq(subscriptions.id, created!.id));
       created!.provider = "stripe";
     }
-    if (paymentMethod && !subscriptionMethodScopeMatches(await subscriptionPaymentScope(ctx, created!.id), paymentMethod)) throw new ServiceError("conflict", "The saved method belongs to a different original platform or charge account.");
+    if (
+      paymentMethod &&
+      !subscriptionMethodScopeMatches(
+        await subscriptionPaymentScope(ctx, created!.id),
+        paymentMethod,
+      )
+    )
+      throw new ServiceError(
+        "conflict",
+        "The saved method belongs to a different original platform or charge account.",
+      );
     await record(ctx, created!.id, "created");
     if (!pending) await record(ctx, created!.id, trialing ? "trialing" : "activated");
 
@@ -753,7 +844,10 @@ export const subscribe = defineService({
     }
 
     if (pending) {
-      await ctx.tx.update(subscriptions).set({ signupInvoiceId: invoiceId }).where(eq(subscriptions.id, created!.id));
+      await ctx.tx
+        .update(subscriptions)
+        .set({ signupInvoiceId: invoiceId })
+        .where(eq(subscriptions.id, created!.id));
       created!.signupInvoiceId = invoiceId;
     }
     ctx.setSubject("subscription", created!.id);
@@ -823,7 +917,11 @@ export const renewDue = defineService({
         continue;
       }
       const commercialCalendar = await commercialBillingStart(ctx, subscription);
-      if (!subscription.cancelAtPeriodEnd && (!commercialCalendar.ready || commercialCalendar.start > now)) continue;
+      if (
+        !subscription.cancelAtPeriodEnd &&
+        (!commercialCalendar.ready || commercialCalendar.start > now)
+      )
+        continue;
       Object.assign(subscription, await applyPendingPlan(ctx, subscription));
       // Somebody who asked to stop leaves at the end of the period they paid
       // for — §4.15's rule, applied at the only moment it can be applied.
@@ -1013,15 +1111,13 @@ export const resumeSubscription = defineService({
       .from(subscriptions)
       .where(eq(subscriptions.id, input.id));
     if (!subscription) throw new ServiceError("not_found", "There is no such subscription.");
-    if (subscription.signupPending) throw new ServiceError("conflict", "Pay the first invoice before activating this signup.");
+    if (subscription.signupPending)
+      throw new ServiceError("conflict", "Pay the first invoice before activating this signup.");
     if (subscription.status !== "paused") {
       throw new ServiceError("conflict", "That subscription is not paused.");
     }
 
-    const [plan] = await ctx.tx
-      .select()
-      .from(plans)
-      .where(eq(plans.id, subscription.planId));
+    const [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
 
     // The unused remainder travels with them. Pausing on day three of a month
     // and resuming in August should not cost the other twenty-seven days: the
@@ -1034,11 +1130,14 @@ export const resumeSubscription = defineService({
         (subscription.pausedAt ?? subscription.currentPeriodStart).getTime(),
     );
     const accepted = await originalMerchantTerms(ctx, subscription, now);
-    const end = remaining > 0 ? new Date(now.getTime() + remaining) : periodEnd(
-      now,
-      accepted?.snapshot.interval ?? plan?.interval ?? "month",
-      accepted?.snapshot.intervalCount ?? plan?.intervalCount ?? 1,
-    );
+    const end =
+      remaining > 0
+        ? new Date(now.getTime() + remaining)
+        : periodEnd(
+            now,
+            accepted?.snapshot.interval ?? plan?.interval ?? "month",
+            accepted?.snapshot.intervalCount ?? plan?.intervalCount ?? 1,
+          );
 
     const [resumed] = await ctx.tx
       .update(subscriptions)
@@ -1099,7 +1198,10 @@ export const cancelSubscription = defineService({
       .from(plans)
       .where(eq(plans.id, subscription.planId));
     const accepted = await originalMerchantTerms(ctx, subscription);
-    const atOnce = subscription.signupPending || (input.immediately ?? (accepted?.snapshot.cancelBehaviour ?? plan?.cancelBehaviour) === "immediate");
+    const atOnce =
+      subscription.signupPending ||
+      (input.immediately ??
+        (accepted?.snapshot.cancelBehaviour ?? plan?.cancelBehaviour) === "immediate");
     const now = new Date();
 
     const [cancelled] = await ctx.tx
@@ -1241,10 +1343,7 @@ export const recoverDunning = defineService({
   },
 });
 
-async function recoverOne(
-  ctx: ServiceContext,
-  subscription: typeof subscriptions.$inferSelect,
-) {
+async function recoverOne(ctx: ServiceContext, subscription: typeof subscriptions.$inferSelect) {
   const [plan] = await ctx.tx
     .select({ name: plans.name })
     .from(plans)
@@ -1313,7 +1412,8 @@ export const advanceDunning = defineService({
       const offsets = retryOffsets(policy.retries);
       const started = subscription.dunningStartedAt ?? now;
       const attempt = subscription.dunningAttempt;
-      const graceEnds = subscription.graceEndsAt ?? new Date(started.getTime() + policy.graceDays * DAY_MS);
+      const graceEnds =
+        subscription.graceEndsAt ?? new Date(started.getTime() + policy.graceDays * DAY_MS);
 
       if (subscription.status !== "past_due") {
         const [plan] = await ctx.tx
@@ -1322,9 +1422,7 @@ export const advanceDunning = defineService({
           .where(eq(plans.id, subscription.planId));
         const nextOffset = offsets[attempt + 1];
         const nextAt =
-          nextOffset === undefined
-            ? graceEnds
-            : new Date(started.getTime() + nextOffset * DAY_MS);
+          nextOffset === undefined ? graceEnds : new Date(started.getTime() + nextOffset * DAY_MS);
         await ctx.tx
           .update(subscriptions)
           .set({
@@ -1353,9 +1451,7 @@ export const advanceDunning = defineService({
         });
         const nextOffset = offsets[attempt + 1];
         const nextAt =
-          nextOffset === undefined
-            ? graceEnds
-            : new Date(started.getTime() + nextOffset * DAY_MS);
+          nextOffset === undefined ? graceEnds : new Date(started.getTime() + nextOffset * DAY_MS);
         await ctx.tx
           .update(subscriptions)
           .set({ dunningAttempt: attempt + 1, dunningNextAt: nextAt })
@@ -1381,40 +1477,94 @@ export const advanceDunning = defineService({
 });
 
 export const completePaidCommercialAmendment = defineService({
-  name: "subscriptions.completePaidAmendment", summary: "Apply only the exact fully paid accepted next-period amendment.",
-  kind: "mutation", permission: "system", external: false, input: z.object({ invoiceId: uuidSchema }), output: z.object({ applied: z.boolean() }),
+  name: "subscriptions.completePaidAmendment",
+  summary: "Apply only the exact fully paid accepted next-period amendment.",
+  kind: "mutation",
+  permission: "system",
+  external: false,
+  input: z.object({ invoiceId: uuidSchema }),
+  output: z.object({ applied: z.boolean() }),
   handler: async ({ invoiceId }, ctx) => {
-    const [invoice] = await ctx.tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
+    const [invoice] = await ctx.tx
+      .select()
+      .from(invoices)
+      .where(eq(invoices.id, invoiceId))
+      .limit(1);
     const id = z.uuid().safeParse(invoice?.sourceId?.split(":")[0]);
-    if (!invoice || invoice.sourceType !== "subscription" || !id.success || invoice.status !== "paid" || !invoiceSettled(invoice)) return { applied: false };
-    const [parent] = await ctx.tx.select().from(subscriptions).where(eq(subscriptions.id, id.data)).limit(1).for("update");
-    if (!parent || parent.merchantScopeVersion !== 1 || !parent.pendingPlanId || parent.signupPending || parent.cancelAtPeriodEnd || parent.cancelledAt
-      || !["active", "trialing", "past_due"].includes(parent.status)) return { applied: false };
+    if (
+      !invoice ||
+      invoice.sourceType !== "subscription" ||
+      !id.success ||
+      invoice.status !== "paid" ||
+      !invoiceSettled(invoice)
+    )
+      return { applied: false };
+    const [parent] = await ctx.tx
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.id, id.data))
+      .limit(1)
+      .for("update");
+    if (
+      !parent ||
+      parent.merchantScopeVersion !== 1 ||
+      !parent.pendingPlanId ||
+      parent.signupPending ||
+      parent.cancelAtPeriodEnd ||
+      parent.cancelledAt ||
+      !["active", "trialing", "past_due"].includes(parent.status)
+    )
+      return { applied: false };
     const calendar = await commercialBillingStart(ctx, parent);
-    if (!calendar.ready || calendar.start.getTime() > Date.now() || invoice.sourceId !== `${parent.id}:${calendar.start.toISOString()}`) return { applied: false };
+    if (
+      !calendar.ready ||
+      calendar.start.getTime() > Date.now() ||
+      invoice.sourceId !== `${parent.id}:${calendar.start.toISOString()}`
+    )
+      return { applied: false };
     const current = await applyPendingPlan(ctx, parent);
     if (current.pendingPlanId) return { applied: false };
     const [offer] = await ctx.tx.select().from(plans).where(eq(plans.id, current.planId)).limit(1);
-    if (!offer) throw new ServiceError("conflict", "Restore the paid amendment's original plan before advancing access.");
+    if (!offer)
+      throw new ServiceError(
+        "conflict",
+        "Restore the paid amendment's original plan before advancing access.",
+      );
     const plan = await originalMerchantPlan(ctx, current, offer, calendar.start);
-    const start = calendar.start, end = periodEnd(start, plan.interval, plan.intervalCount);
-    await ctx.tx.update(subscriptions).set({ status: "active", currentPeriodStart: start, currentPeriodEnd: end, trialEndsAt: null }).where(eq(subscriptions.id, parent.id));
+    const start = calendar.start,
+      end = periodEnd(start, plan.interval, plan.intervalCount);
+    await ctx.tx
+      .update(subscriptions)
+      .set({
+        status: "active",
+        currentPeriodStart: start,
+        currentPeriodEnd: end,
+        trialEndsAt: null,
+      })
+      .where(eq(subscriptions.id, parent.id));
     await record(ctx, parent.id, "renewed", { invoiceId });
-    await keepAccess(ctx, { ...current, currentPeriodStart: start, currentPeriodEnd: end }, plan.name, end, "active");
-    ctx.setSubject("subscription", parent.id); return { applied: true };
+    await keepAccess(
+      ctx,
+      { ...current, currentPeriodStart: start, currentPeriodEnd: end },
+      plan.name,
+      end,
+      "active",
+    );
+    ctx.setSubject("subscription", parent.id);
+    return { applied: true };
   },
 });
 
-export async function onInvoicePaid(
-  payload: unknown,
-  _eventName?: string,
-): Promise<void> {
+export async function onInvoicePaid(payload: unknown, _eventName?: string): Promise<void> {
   const invoiceId =
     payload && typeof payload === "object" && "invoiceId" in payload
       ? (payload as { invoiceId?: string }).invoiceId
       : undefined;
   if (!invoiceId) return;
-  const controlledPeriod = await completePaidControlledPeriod.call({ invoiceId }, { kind: "system" });
+  const controlledPeriod = await completePaidControlledPeriod.call(
+    { invoiceId },
+    { kind: "system" },
+  );
   if (controlledPeriod.handled) return;
   await completePaidGrossProration.call({ invoiceId }, { kind: "system" });
   await recoverDunning.call({ invoiceId }, { kind: "system" });
@@ -1456,12 +1606,14 @@ export const listSubscriptions = defineService({
     // A self-service reader receives only the contract's customer fields.
     // row() deliberately allows unknown database columns; stripping here
     // prevents provider references, retry keys and private overrides leaking.
-    return rows.map((subscription) => subscriptionRow.strip().parse({
-      ...subscription,
-      provider: null,
-      providerRef: null,
-      paymentMethodId: null,
-    }));
+    return rows.map((subscription) =>
+      subscriptionRow.strip().parse({
+        ...subscription,
+        provider: null,
+        providerRef: null,
+        paymentMethodId: null,
+      }),
+    );
   },
 });
 
@@ -1489,10 +1641,7 @@ export const getSubscription = defineService({
       .from(subscriptions)
       .where(eq(subscriptions.id, input.id));
     if (!subscription) throw new ServiceError("not_found", "There is no such subscription.");
-    const [plan] = await ctx.tx
-      .select()
-      .from(plans)
-      .where(eq(plans.id, subscription.planId));
+    const [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
     const staff = permits(ctx.actor, "scoped", "subscriptions.get", "query");
     const history = (
       await ctx.tx
@@ -1512,7 +1661,11 @@ export const getSubscription = defineService({
       // Staff can see it. A self-service read cannot.
       detail: !staff && event.kind === "card_setup" ? null : event.detail,
     }));
-    return { subscription, plan: plan?await originalMerchantPlan(ctx,subscription,plan):null, history };
+    return {
+      subscription,
+      plan: plan ? await originalMerchantPlan(ctx, subscription, plan) : null,
+      history,
+    };
   },
 });
 
@@ -1580,24 +1733,41 @@ export const cancelMySubscription = defineService({
 
 // §4.1: a table with a `contact_id` repoints on merge, or the first merge
 // orphans it. A subscription is a standing agreement, so it moves wholesale.
-const prepareSubscriptionUndo: NonNullable<ContactReference["prepareUndo"]> = async (tx, before, after, duplicateId, survivingId) => {
-    const original = await subscriptionOriginalEvidence(tx, [duplicateId, survivingId]);
-    const modern = !Array.isArray(before) ? merchantSubscriptionUndo.parse(before) : null;
-    if (modern) {
-      const expected = merchantSubscriptionUndo.parse(after);
-      if (original.overflow || JSON.stringify(original.evidence) !== JSON.stringify(expected.originalEvidence)) throw new ServiceError("conflict", "Original subscription scope or observed money changed after the merge. Reconcile it before separating ownership.");
-    } else if (original.overflow || original.evidence.length) throw new ServiceError("conflict", "This historical merge did not record the new original subscription evidence. Restore the pre-upgrade snapshot to separate it safely.");
-    const ids = (modern?.movedIds ?? (Array.isArray(before) ? before : [])).filter(
-      (each): each is string => typeof each === "string",
+const prepareSubscriptionUndo: NonNullable<ContactReference["prepareUndo"]> = async (
+  tx,
+  before,
+  after,
+  duplicateId,
+  survivingId,
+) => {
+  const original = await subscriptionOriginalEvidence(tx, [duplicateId, survivingId]);
+  const modern = !Array.isArray(before) ? merchantSubscriptionUndo.parse(before) : null;
+  if (modern) {
+    const expected = merchantSubscriptionUndo.parse(after);
+    if (
+      original.overflow ||
+      JSON.stringify(original.evidence) !== JSON.stringify(expected.originalEvidence)
+    )
+      throw new ServiceError(
+        "conflict",
+        "Original subscription scope or observed money changed after the merge. Reconcile it before separating ownership.",
+      );
+  } else if (original.overflow || original.evidence.length)
+    throw new ServiceError(
+      "conflict",
+      "This historical merge did not record the new original subscription evidence. Restore the pre-upgrade snapshot to separate it safely.",
     );
+  const ids = (modern?.movedIds ?? (Array.isArray(before) ? before : [])).filter(
+    (each): each is string => typeof each === "string",
+  );
 
-    return async () => {
-      if (ids.length === 0) return;
-      await tx
-        .update(subscriptions)
-        .set({ contactId: duplicateId })
-        .where(inArray(subscriptions.id, ids));
-    };
+  return async () => {
+    if (ids.length === 0) return;
+    await tx
+      .update(subscriptions)
+      .set({ contactId: duplicateId })
+      .where(inArray(subscriptions.id, ids));
+  };
 };
 
 registerContactReference({
@@ -1614,17 +1784,31 @@ registerContactReference({
     const moved = await tx
       .select({ id: subscriptions.id })
       .from(subscriptions)
-      .where(eq(subscriptions.contactId, duplicateId)).orderBy(subscriptions.id).limit(5001);
+      .where(eq(subscriptions.contactId, duplicateId))
+      .orderBy(subscriptions.id)
+      .limit(5001);
     const original = await subscriptionOriginalEvidence(tx, [duplicateId, survivingId]);
-    if (moved.length > 5000 || original.overflow) return { state: [], undoable: false, blocker: "Original subscription evidence exceeds the safe merge undo limit." };
-    const movedIds = moved.map(each => each.id);
-    return { state: original.evidence.length ? { movedIds, originalEvidence: original.evidence } : movedIds, undoable: true };
+    if (moved.length > 5000 || original.overflow)
+      return {
+        state: [],
+        undoable: false,
+        blocker: "Original subscription evidence exceeds the safe merge undo limit.",
+      };
+    const movedIds = moved.map((each) => each.id);
+    return {
+      state: original.evidence.length
+        ? { movedIds, originalEvidence: original.evidence }
+        : movedIds,
+      undoable: true,
+    };
   },
   lockForUndo: lockContactFinancialUndo,
   prepareUndo: prepareSubscriptionUndo,
   restoreAfterUndo: async (tx, before, after, duplicateId, survivingId) => {
     await lockContactFinancialUndo(tx, duplicateId, survivingId);
-    await (await prepareSubscriptionUndo(tx, before, after, duplicateId, survivingId))();
+    await (
+      await prepareSubscriptionUndo(tx, before, after, duplicateId, survivingId)
+    )();
   },
 });
 
@@ -1633,8 +1817,55 @@ registerContactReference({
 // invoice's problem rather than this table's.
 registerContactPrivacySource({
   scope: "subscriptions.agreements",
-  tables: ["subscriptions", "subscription_events", "subscription_merchant_scopes", "subscription_provider_charge_receipts", "subscription_commercial_terms", "subscription_commercial_amendments", "subscription_commercial_resumptions", "subscription_provider_generations", "subscription_provider_invoice_observations", "subscription_provider_invoice_lines", "subscription_provider_read_tickets", "subscription_provider_read_finishes", "subscription_provider_read_stops",
-    "subscription_prorations", "subscription_proration_principal", "subscription_proration_credit_uses", "subscription_proration_cash_confirmations", "subscription_proration_credit_confirmations", "subscription_proration_payment_protocols", "subscription_proration_card_mandates", "subscription_proration_card_attempts", "subscription_proration_card_jobs", "subscription_proration_card_reads", "subscription_proration_card_read_finishes", "subscription_proration_card_read_stops", "subscription_controlled_resources", "subscription_controlled_operations", "subscription_controlled_calls", "subscription_controlled_facts", "subscription_controlled_finishes", "subscription_controlled_stops", "subscription_controlled_verifications", "subscription_controlled_charge_origins", "subscription_controlled_closures", "subscription_controlled_cash_inspection_lineages", "subscription_controlled_quotes", "subscription_controlled_collections", "subscription_controlled_components", "subscription_controlled_invoice_bindings", "subscription_controlled_item_receipts", "subscription_controlled_invoice_proofs", "controlled_cash_application_batches", "controlled_cash_application_receipts", "controlled_cash_application_links", "subscription_controlled_paid_period_receipts", "invoice_credit_funding_atomic_fee_partitions", "invoice_credit_reservation_atomic_fee_partitions"],
+  tables: [
+    "subscriptions",
+    "subscription_events",
+    "subscription_merchant_scopes",
+    "subscription_provider_charge_receipts",
+    "subscription_commercial_terms",
+    "subscription_commercial_amendments",
+    "subscription_commercial_resumptions",
+    "subscription_provider_generations",
+    "subscription_provider_invoice_observations",
+    "subscription_provider_invoice_lines",
+    "subscription_provider_read_tickets",
+    "subscription_provider_read_finishes",
+    "subscription_provider_read_stops",
+    "subscription_prorations",
+    "subscription_proration_principal",
+    "subscription_proration_credit_uses",
+    "subscription_proration_cash_confirmations",
+    "subscription_proration_credit_confirmations",
+    "subscription_proration_payment_protocols",
+    "subscription_proration_card_mandates",
+    "subscription_proration_card_attempts",
+    "subscription_proration_card_jobs",
+    "subscription_proration_card_reads",
+    "subscription_proration_card_read_finishes",
+    "subscription_proration_card_read_stops",
+    "subscription_controlled_resources",
+    "subscription_controlled_operations",
+    "subscription_controlled_calls",
+    "subscription_controlled_facts",
+    "subscription_controlled_finishes",
+    "subscription_controlled_stops",
+    "subscription_controlled_verifications",
+    "subscription_controlled_charge_origins",
+    "subscription_controlled_closures",
+    "subscription_controlled_cash_inspection_lineages",
+    "subscription_controlled_quotes",
+    "subscription_controlled_collections",
+    "subscription_controlled_components",
+    "subscription_controlled_invoice_bindings",
+    "subscription_controlled_item_receipts",
+    "subscription_controlled_invoice_proofs",
+    "controlled_cash_application_batches",
+    "controlled_cash_application_receipts",
+    "controlled_cash_application_links",
+    "subscription_controlled_paid_period_receipts",
+    "invoice_credit_funding_atomic_fee_partitions",
+    "invoice_credit_reservation_atomic_fee_partitions",
+  ],
   retentionScopes: ["commerce.money"],
   exportData: async (tx: Tx, contactId: string) => {
     const rows = await tx
@@ -1652,121 +1883,538 @@ registerContactPrivacySource({
         originalTaxDestination: subscriptionMerchantScopes.taxDestination,
       })
       .from(subscriptions)
-      .leftJoin(subscriptionMerchantScopes, eq(subscriptionMerchantScopes.subscriptionId, subscriptions.id))
-      .where(eq(subscriptions.contactId, contactId)).limit(5001);
-    const charges = await tx.select({ id: subscriptionProviderChargeReceipts.id, subscriptionId: subscriptionProviderChargeReceipts.subscriptionId,
-      amountMinor: subscriptionProviderChargeReceipts.amountMinor, currency: subscriptionProviderChargeReceipts.currency, observedAt: subscriptionProviderChargeReceipts.createdAt })
-      .from(subscriptionProviderChargeReceipts).innerJoin(subscriptions, eq(subscriptions.id, subscriptionProviderChargeReceipts.subscriptionId))
-      .where(eq(subscriptions.contactId, contactId)).limit(5001);
+      .leftJoin(
+        subscriptionMerchantScopes,
+        eq(subscriptionMerchantScopes.subscriptionId, subscriptions.id),
+      )
+      .where(eq(subscriptions.contactId, contactId))
+      .limit(5001);
+    const charges = await tx
+      .select({
+        id: subscriptionProviderChargeReceipts.id,
+        subscriptionId: subscriptionProviderChargeReceipts.subscriptionId,
+        amountMinor: subscriptionProviderChargeReceipts.amountMinor,
+        currency: subscriptionProviderChargeReceipts.currency,
+        observedAt: subscriptionProviderChargeReceipts.createdAt,
+      })
+      .from(subscriptionProviderChargeReceipts)
+      .innerJoin(
+        subscriptions,
+        eq(subscriptions.id, subscriptionProviderChargeReceipts.subscriptionId),
+      )
+      .where(eq(subscriptions.contactId, contactId))
+      .limit(5001);
     const byAgreement = new Map<string, typeof charges>();
     for (const charge of charges) {
-      const group = byAgreement.get(charge.subscriptionId) ?? []; group.push(charge); byAgreement.set(charge.subscriptionId, group);
+      const group = byAgreement.get(charge.subscriptionId) ?? [];
+      group.push(charge);
+      byAgreement.set(charge.subscriptionId, group);
     }
-    const accepted = rows.length ? await tx.select({ subscriptionId: subscriptionCommercialTerms.subscriptionId, revision: subscriptionCommercialTerms.revision,
-      snapshot: subscriptionCommercialTerms.snapshot, taxDestination: subscriptionCommercialTerms.taxDestination, acceptedAt: subscriptionCommercialTerms.acceptedAt,
-      effectivePeriodStart: subscriptionCommercialTerms.effectivePeriodStart, noticeSnapshot: subscriptionCommercialTerms.noticeSnapshot })
-      .from(subscriptionCommercialTerms).where(inArray(subscriptionCommercialTerms.subscriptionId, rows.map(row => row.id))).orderBy(subscriptionCommercialTerms.revision).limit(5001) : [];
-    const amendments = rows.length ? await tx.select({ subscriptionId: subscriptionCommercialAmendments.subscriptionId, termsId: subscriptionCommercialAmendments.termsId,
-      planId: subscriptionCommercialAmendments.planId, acceptedBy: subscriptionCommercialAmendments.acceptedBy, state: subscriptionCommercialAmendments.state, createdAt: subscriptionCommercialAmendments.createdAt })
-      .from(subscriptionCommercialAmendments).where(inArray(subscriptionCommercialAmendments.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const resumptions = rows.length ? await tx.select({ subscriptionId: subscriptionCommercialResumptions.subscriptionId, termsId: subscriptionCommercialResumptions.termsId,
-      originalPeriodEnd: subscriptionCommercialResumptions.originalPeriodEnd, acceptedPeriodStart: subscriptionCommercialResumptions.acceptedPeriodStart, createdAt: subscriptionCommercialResumptions.createdAt })
-      .from(subscriptionCommercialResumptions).where(inArray(subscriptionCommercialResumptions.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const periodInvoices = rows.length ? await tx.select({ subscriptionId: subscriptionProviderInvoiceObservations.subscriptionId, currency: subscriptionProviderInvoiceObservations.currency,
-      totalMinor: subscriptionProviderInvoiceObservations.totalMinor, paidMinor: subscriptionProviderInvoiceObservations.paidMinor, remainingMinor: subscriptionProviderInvoiceObservations.remainingMinor,
-      verified: subscriptionProviderInvoiceObservations.verified, createdAt: subscriptionProviderInvoiceObservations.createdAt })
-      .from(subscriptionProviderInvoiceObservations).where(inArray(subscriptionProviderInvoiceObservations.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const readerTickets = rows.length ? await tx.select({ subscriptionId: subscriptionProviderReadTickets.subscriptionId, readId: subscriptionProviderReadTickets.readId, admittedAt: subscriptionProviderReadTickets.createdAt,
-      finishedAt: subscriptionProviderReadFinishes.createdAt }).from(subscriptionProviderReadTickets).leftJoin(subscriptionProviderReadFinishes, eq(subscriptionProviderReadFinishes.readId, subscriptionProviderReadTickets.readId))
-      .where(inArray(subscriptionProviderReadTickets.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const readerStops = rows.length ? await tx.select({ subscriptionId: subscriptionProviderReadStops.subscriptionId, readId: subscriptionProviderReadStops.readId, reviewedAt: subscriptionProviderReadStops.createdAt })
-      .from(subscriptionProviderReadStops).where(inArray(subscriptionProviderReadStops.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const prorations = rows.length ? await tx.select({ id: subscriptionProrations.id, subscriptionId: subscriptionProrations.subscriptionId,
-      planId:subscriptionProrations.planId,previousTermsId:subscriptionProrations.previousTermsId,termsId:subscriptionProrations.termsId,snapshot: subscriptionProrations.snapshot,
-      taxDestination: subscriptionProrations.taxDestination, noticeSnapshot: subscriptionProrations.noticeSnapshot, effectiveAt: subscriptionProrations.effectiveAt,
-      originalPeriodStart: subscriptionProrations.originalPeriodStart, originalPeriodEnd: subscriptionProrations.originalPeriodEnd, originalTrialEndsAt: subscriptionProrations.originalTrialEndsAt,
-      proposedPeriodStart:subscriptionProrations.proposedPeriodStart,proposedPeriodEnd:subscriptionProrations.proposedPeriodEnd,
-      originalInvoiceId:subscriptionProrations.originalInvoiceId,originalInvoiceLineId:subscriptionProrations.originalInvoiceLineId,
-      targetInvoice:{id:invoices.id,currency:invoices.currency,totalMinor:invoices.totalMinor,paidMinor:invoices.paidMinor,creditedMinor:invoices.creditedMinor,refundedMinor:invoices.refundedMinor},
-      debitInvoiceId: subscriptionProrations.debitInvoiceId, creditNoteId: subscriptionProrations.creditNoteId, debitNetMinor: subscriptionProrations.debitNetMinor, debitTaxMinor: subscriptionProrations.debitTaxMinor,
-      creditNetMinor: subscriptionProrations.creditNetMinor, creditTaxMinor: subscriptionProrations.creditTaxMinor, state: subscriptionProrations.state, appliedAt: subscriptionProrations.appliedAt,cancelledAt:subscriptionProrations.cancelledAt, createdAt: subscriptionProrations.createdAt })
-      .from(subscriptionProrations).leftJoin(invoices,eq(invoices.id,subscriptionProrations.debitInvoiceId)).where(inArray(subscriptionProrations.subscriptionId, rows.map(row => row.id))).limit(5001) : [];
-    const prorationIds = prorations.map(row => row.id);
-    const prorationPrincipal = prorationIds.length ? await tx.select({ prorationId: subscriptionProrationPrincipal.prorationId, sourcePaymentId: subscriptionProrationPrincipal.sourcePaymentId,
-      sourceApplicationId: subscriptionProrationPrincipal.sourceApplicationId, amountMinor: subscriptionProrationPrincipal.amountMinor }).from(subscriptionProrationPrincipal).where(inArray(subscriptionProrationPrincipal.prorationId, prorationIds)).limit(5001) : [];
-    const prorationCredits = prorationIds.length ? await tx.select({ prorationId: subscriptionProrationCreditUses.prorationId, creditNoteId: subscriptionProrationCreditUses.creditNoteId, amountMinor: subscriptionProrationCreditUses.amountMinor })
-      .from(subscriptionProrationCreditUses).where(inArray(subscriptionProrationCreditUses.prorationId, prorationIds)).limit(5001) : [];
+    const accepted = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionCommercialTerms.subscriptionId,
+            revision: subscriptionCommercialTerms.revision,
+            snapshot: subscriptionCommercialTerms.snapshot,
+            taxDestination: subscriptionCommercialTerms.taxDestination,
+            acceptedAt: subscriptionCommercialTerms.acceptedAt,
+            effectivePeriodStart: subscriptionCommercialTerms.effectivePeriodStart,
+            noticeSnapshot: subscriptionCommercialTerms.noticeSnapshot,
+          })
+          .from(subscriptionCommercialTerms)
+          .where(
+            inArray(
+              subscriptionCommercialTerms.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .orderBy(subscriptionCommercialTerms.revision)
+          .limit(5001)
+      : [];
+    const amendments = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionCommercialAmendments.subscriptionId,
+            termsId: subscriptionCommercialAmendments.termsId,
+            planId: subscriptionCommercialAmendments.planId,
+            acceptedBy: subscriptionCommercialAmendments.acceptedBy,
+            state: subscriptionCommercialAmendments.state,
+            createdAt: subscriptionCommercialAmendments.createdAt,
+          })
+          .from(subscriptionCommercialAmendments)
+          .where(
+            inArray(
+              subscriptionCommercialAmendments.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const resumptions = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionCommercialResumptions.subscriptionId,
+            termsId: subscriptionCommercialResumptions.termsId,
+            originalPeriodEnd: subscriptionCommercialResumptions.originalPeriodEnd,
+            acceptedPeriodStart: subscriptionCommercialResumptions.acceptedPeriodStart,
+            createdAt: subscriptionCommercialResumptions.createdAt,
+          })
+          .from(subscriptionCommercialResumptions)
+          .where(
+            inArray(
+              subscriptionCommercialResumptions.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const periodInvoices = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionProviderInvoiceObservations.subscriptionId,
+            currency: subscriptionProviderInvoiceObservations.currency,
+            totalMinor: subscriptionProviderInvoiceObservations.totalMinor,
+            paidMinor: subscriptionProviderInvoiceObservations.paidMinor,
+            remainingMinor: subscriptionProviderInvoiceObservations.remainingMinor,
+            verified: subscriptionProviderInvoiceObservations.verified,
+            createdAt: subscriptionProviderInvoiceObservations.createdAt,
+          })
+          .from(subscriptionProviderInvoiceObservations)
+          .where(
+            inArray(
+              subscriptionProviderInvoiceObservations.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const readerTickets = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionProviderReadTickets.subscriptionId,
+            readId: subscriptionProviderReadTickets.readId,
+            admittedAt: subscriptionProviderReadTickets.createdAt,
+            finishedAt: subscriptionProviderReadFinishes.createdAt,
+          })
+          .from(subscriptionProviderReadTickets)
+          .leftJoin(
+            subscriptionProviderReadFinishes,
+            eq(subscriptionProviderReadFinishes.readId, subscriptionProviderReadTickets.readId),
+          )
+          .where(
+            inArray(
+              subscriptionProviderReadTickets.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const readerStops = rows.length
+      ? await tx
+          .select({
+            subscriptionId: subscriptionProviderReadStops.subscriptionId,
+            readId: subscriptionProviderReadStops.readId,
+            reviewedAt: subscriptionProviderReadStops.createdAt,
+          })
+          .from(subscriptionProviderReadStops)
+          .where(
+            inArray(
+              subscriptionProviderReadStops.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const prorations = rows.length
+      ? await tx
+          .select({
+            id: subscriptionProrations.id,
+            subscriptionId: subscriptionProrations.subscriptionId,
+            planId: subscriptionProrations.planId,
+            previousTermsId: subscriptionProrations.previousTermsId,
+            termsId: subscriptionProrations.termsId,
+            snapshot: subscriptionProrations.snapshot,
+            taxDestination: subscriptionProrations.taxDestination,
+            noticeSnapshot: subscriptionProrations.noticeSnapshot,
+            effectiveAt: subscriptionProrations.effectiveAt,
+            originalPeriodStart: subscriptionProrations.originalPeriodStart,
+            originalPeriodEnd: subscriptionProrations.originalPeriodEnd,
+            originalTrialEndsAt: subscriptionProrations.originalTrialEndsAt,
+            proposedPeriodStart: subscriptionProrations.proposedPeriodStart,
+            proposedPeriodEnd: subscriptionProrations.proposedPeriodEnd,
+            originalInvoiceId: subscriptionProrations.originalInvoiceId,
+            originalInvoiceLineId: subscriptionProrations.originalInvoiceLineId,
+            targetInvoice: {
+              id: invoices.id,
+              currency: invoices.currency,
+              totalMinor: invoices.totalMinor,
+              paidMinor: invoices.paidMinor,
+              creditedMinor: invoices.creditedMinor,
+              refundedMinor: invoices.refundedMinor,
+            },
+            debitInvoiceId: subscriptionProrations.debitInvoiceId,
+            creditNoteId: subscriptionProrations.creditNoteId,
+            debitNetMinor: subscriptionProrations.debitNetMinor,
+            debitTaxMinor: subscriptionProrations.debitTaxMinor,
+            creditNetMinor: subscriptionProrations.creditNetMinor,
+            creditTaxMinor: subscriptionProrations.creditTaxMinor,
+            state: subscriptionProrations.state,
+            appliedAt: subscriptionProrations.appliedAt,
+            cancelledAt: subscriptionProrations.cancelledAt,
+            createdAt: subscriptionProrations.createdAt,
+          })
+          .from(subscriptionProrations)
+          .leftJoin(invoices, eq(invoices.id, subscriptionProrations.debitInvoiceId))
+          .where(
+            inArray(
+              subscriptionProrations.subscriptionId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .limit(5001)
+      : [];
+    const prorationIds = prorations.map((row) => row.id);
+    const prorationPrincipal = prorationIds.length
+      ? await tx
+          .select({
+            prorationId: subscriptionProrationPrincipal.prorationId,
+            sourcePaymentId: subscriptionProrationPrincipal.sourcePaymentId,
+            sourceApplicationId: subscriptionProrationPrincipal.sourceApplicationId,
+            amountMinor: subscriptionProrationPrincipal.amountMinor,
+          })
+          .from(subscriptionProrationPrincipal)
+          .where(inArray(subscriptionProrationPrincipal.prorationId, prorationIds))
+          .limit(5001)
+      : [];
+    const prorationCredits = prorationIds.length
+      ? await tx
+          .select({
+            prorationId: subscriptionProrationCreditUses.prorationId,
+            creditNoteId: subscriptionProrationCreditUses.creditNoteId,
+            amountMinor: subscriptionProrationCreditUses.amountMinor,
+          })
+          .from(subscriptionProrationCreditUses)
+          .where(inArray(subscriptionProrationCreditUses.prorationId, prorationIds))
+          .limit(5001)
+      : [];
     // These exact actual receipt FKs belong to the subject's subscriptions even
     // when original paid cash has never acquired any local invoice/payment.
-    const cashBoundary = prorationIds.length ? await tx.select({ prorationId: subscriptionProrationCashConfirmations.prorationId, paymentId: subscriptionProrationCashConfirmations.paymentId,
-      retainedAt: subscriptionProrationCashConfirmations.retainedAt }).from(subscriptionProrationCashConfirmations).where(inArray(subscriptionProrationCashConfirmations.prorationId, prorationIds)).limit(5001) : [];
-    const creditBoundary = prorationIds.length ? await tx.select({ prorationId: subscriptionProrationCreditConfirmations.prorationId, applicationId: subscriptionProrationCreditConfirmations.applicationId,
-      retainedAt: subscriptionProrationCreditConfirmations.retainedAt }).from(subscriptionProrationCreditConfirmations).where(inArray(subscriptionProrationCreditConfirmations.prorationId, prorationIds)).limit(5001) : [];
-    const cardWitness = await subscriptionProrationCardWitnesses(tx, prorations.flatMap(row => row.debitInvoiceId ? [row.debitInvoiceId] : []));
-    if (cardWitness.incomplete) throw new ServiceError("conflict", "Restore the complete original stored-method/reader inventory before export.");
+    const cashBoundary = prorationIds.length
+      ? await tx
+          .select({
+            prorationId: subscriptionProrationCashConfirmations.prorationId,
+            paymentId: subscriptionProrationCashConfirmations.paymentId,
+            retainedAt: subscriptionProrationCashConfirmations.retainedAt,
+          })
+          .from(subscriptionProrationCashConfirmations)
+          .where(inArray(subscriptionProrationCashConfirmations.prorationId, prorationIds))
+          .limit(5001)
+      : [];
+    const creditBoundary = prorationIds.length
+      ? await tx
+          .select({
+            prorationId: subscriptionProrationCreditConfirmations.prorationId,
+            applicationId: subscriptionProrationCreditConfirmations.applicationId,
+            retainedAt: subscriptionProrationCreditConfirmations.retainedAt,
+          })
+          .from(subscriptionProrationCreditConfirmations)
+          .where(inArray(subscriptionProrationCreditConfirmations.prorationId, prorationIds))
+          .limit(5001)
+      : [];
+    const cardWitness = await subscriptionProrationCardWitnesses(
+      tx,
+      prorations.flatMap((row) => (row.debitInvoiceId ? [row.debitInvoiceId] : [])),
+    );
+    if (cardWitness.incomplete)
+      throw new ServiceError(
+        "conflict",
+        "Restore the complete original stored-method/reader inventory before export.",
+      );
     const cardHistory = exportProrationCardHistory(cardWitness);
-    const cardCount = Object.values(cardHistory).reduce((total, family) => total + family.length, 0);
-    const controlled=await controlledFinancialWitness(tx,{subscriptionIds:rows.map(row=>row.id)});
-    if(controlled.incomplete)throw new ServiceError("conflict","Restore every original controlled calendar/caller/fact, including resources without an invoice or cash receipt, before export.");
-    const controlledHistory=exportControlledProviderHistory(controlled.history),controlledCount=controlled.entries.length;
-    const targetHistory=controlled.targets?await exportControlledTargetFinancialHistory(tx,controlled.targets):null;
-    const applicationHistory=controlled.application?await exportControlledApplicationFinancialHistory(tx,controlled.application,{merchant:false,existingRows:controlled.entries.length-controlled.application.entries.length}):null;
-    const paidHistory=controlled.paid?await exportControlledPaidFinancialHistory(tx,controlled.paid,{merchant:false,existingRows:controlled.entries.length-controlled.paid.entries.length}):null;
-    const atomicCreditHistory=controlled.atomicCredit?await exportAtomicCreditFinancialHistory(tx,controlled.atomicCredit,controlled.entries.map(row=>`${row.table}:${row.id}`),false):null;
-    const controlledFor=(subscriptionId:string)=>{
-      const resources=controlledHistory.resources.filter(row=>row.subscriptionId===subscriptionId),resourceIds=new Set(resources.map(row=>row.resourceId));
-      const operations=controlledHistory.operations.filter(row=>resourceIds.has(row.resourceId)),operationIds=new Set(operations.map(row=>row.operationId));
-      const calls=controlledHistory.calls.filter(row=>operationIds.has(row.operationId)),callIds=new Set(calls.map(row=>row.callId));
-      const quotes=targetHistory?.quotes.filter(row=>row.subscriptionId===subscriptionId)??[],quoteIds=new Set(quotes.map(row=>row.quoteId));
-      const collections=targetHistory?.collections.filter(row=>quoteIds.has(row.quoteId))??[],collectionIds=new Set(collections.map(row=>row.collectionId));
-      const components=targetHistory?.components.filter(row=>collectionIds.has(row.collectionId))??[],componentIds=new Set(components.map(row=>row.componentId));
-      const applicationBatches=applicationHistory?.batches.filter(row=>row.subscriptionId===subscriptionId)??[],applicationBatchIds=new Set(applicationBatches.map(row=>row.id));
-      const paidPeriods=paidHistory?.receipts.filter(row=>row.subscriptionId===subscriptionId&&collectionIds.has(row.collectionId))??[];
-      const atomicEntries=controlled.atomicCredit?.entries.filter(row=>row.parents.subscriptionId===subscriptionId)??[],atomicFundingIds=new Set(atomicEntries.filter(row=>row.parents.reservationId===null).map(row=>row.id)),atomicReservationIds=new Set(atomicEntries.filter(row=>row.parents.reservationId!==null).map(row=>row.id));
-      const atomicFundings=atomicCreditHistory?.fundings.filter(row=>atomicFundingIds.has(row.fundingId))??[],atomicReservations=atomicCreditHistory?.reservations.filter(row=>atomicReservationIds.has(row.reservationId))??[];
-      return{resources,operations,calls,facts:controlledHistory.facts.filter(row=>callIds.has(row.callId)),actualFinishes:controlledHistory.actualFinishes.filter(row=>callIds.has(row.callId)),
-        independentStops:controlledHistory.independentStops.filter(row=>callIds.has(row.callId)),verifications:controlledHistory.verifications.filter(row=>operationIds.has(row.operationId)),
-        originalChargeLinks:controlledHistory.originalChargeLinks.filter(row=>resourceIds.has(row.resourceId)),actualClosures:controlledHistory.actualClosures.filter(row=>resourceIds.has(row.resourceId)),
-        ...(quotes.length?{originalTargets:{quotes,collections,components,invoiceBindings:targetHistory?.invoiceBindings.filter(row=>collectionIds.has(row.collectionId))??[],
-          itemReceipts:targetHistory?.itemReceipts.filter(row=>componentIds.has(row.componentId))??[],invoiceProofs:targetHistory?.invoiceProofs.filter(row=>collectionIds.has(row.collectionId))??[]}}:{}),
-        ...(applicationBatches.length?{originalApplications:{batches:applicationBatches,receipts:applicationHistory?.receipts.filter(row=>applicationBatchIds.has(row.batchId))??[],links:applicationHistory?.links.filter(row=>applicationBatchIds.has(row.batchId))??[]}}:{}),
-        ...(paidPeriods.length?{originalPaidPeriods:{receipts:paidPeriods}}:{}),...(atomicFundings.length||atomicReservations.length?{originalAtomicCreditPartitions:{fundings:atomicFundings,reservations:atomicReservations}}:{})};
+    const cardCount = Object.values(cardHistory).reduce(
+      (total, family) => total + family.length,
+      0,
+    );
+    const controlled = await controlledFinancialWitness(tx, {
+      subscriptionIds: rows.map((row) => row.id),
+    });
+    if (controlled.incomplete)
+      throw new ServiceError(
+        "conflict",
+        "Restore every original controlled calendar/caller/fact, including resources without an invoice or cash receipt, before export.",
+      );
+    const controlledHistory = exportControlledProviderHistory(controlled.history),
+      controlledCount = controlled.entries.length;
+    const targetHistory = controlled.targets
+      ? await exportControlledTargetFinancialHistory(tx, controlled.targets)
+      : null;
+    const applicationHistory = controlled.application
+      ? await exportControlledApplicationFinancialHistory(tx, controlled.application, {
+          merchant: false,
+          existingRows: controlled.entries.length - controlled.application.entries.length,
+        })
+      : null;
+    const paidHistory = controlled.paid
+      ? await exportControlledPaidFinancialHistory(tx, controlled.paid, {
+          merchant: false,
+          existingRows: controlled.entries.length - controlled.paid.entries.length,
+        })
+      : null;
+    const atomicCreditHistory = controlled.atomicCredit
+      ? await exportAtomicCreditFinancialHistory(
+          tx,
+          controlled.atomicCredit,
+          controlled.entries.map((row) => `${row.table}:${row.id}`),
+          false,
+        )
+      : null;
+    const controlledFor = (subscriptionId: string) => {
+      const resources = controlledHistory.resources.filter(
+          (row) => row.subscriptionId === subscriptionId,
+        ),
+        resourceIds = new Set(resources.map((row) => row.resourceId));
+      const operations = controlledHistory.operations.filter((row) =>
+          resourceIds.has(row.resourceId),
+        ),
+        operationIds = new Set(operations.map((row) => row.operationId));
+      const calls = controlledHistory.calls.filter((row) => operationIds.has(row.operationId)),
+        callIds = new Set(calls.map((row) => row.callId));
+      const quotes =
+          targetHistory?.quotes.filter((row) => row.subscriptionId === subscriptionId) ?? [],
+        quoteIds = new Set(quotes.map((row) => row.quoteId));
+      const collections =
+          targetHistory?.collections.filter((row) => quoteIds.has(row.quoteId)) ?? [],
+        collectionIds = new Set(collections.map((row) => row.collectionId));
+      const components =
+          targetHistory?.components.filter((row) => collectionIds.has(row.collectionId)) ?? [],
+        componentIds = new Set(components.map((row) => row.componentId));
+      const applicationBatches =
+          applicationHistory?.batches.filter((row) => row.subscriptionId === subscriptionId) ?? [],
+        applicationBatchIds = new Set(applicationBatches.map((row) => row.id));
+      const paidPeriods =
+        paidHistory?.receipts.filter(
+          (row) => row.subscriptionId === subscriptionId && collectionIds.has(row.collectionId),
+        ) ?? [];
+      const atomicEntries =
+          controlled.atomicCredit?.entries.filter(
+            (row) => row.parents.subscriptionId === subscriptionId,
+          ) ?? [],
+        atomicFundingIds = new Set(
+          atomicEntries.filter((row) => row.parents.reservationId === null).map((row) => row.id),
+        ),
+        atomicReservationIds = new Set(
+          atomicEntries.filter((row) => row.parents.reservationId !== null).map((row) => row.id),
+        );
+      const atomicFundings =
+          atomicCreditHistory?.fundings.filter((row) => atomicFundingIds.has(row.fundingId)) ?? [],
+        atomicReservations =
+          atomicCreditHistory?.reservations.filter((row) =>
+            atomicReservationIds.has(row.reservationId),
+          ) ?? [];
+      return {
+        resources,
+        operations,
+        calls,
+        facts: controlledHistory.facts.filter((row) => callIds.has(row.callId)),
+        actualFinishes: controlledHistory.actualFinishes.filter((row) => callIds.has(row.callId)),
+        independentStops: controlledHistory.independentStops.filter((row) =>
+          callIds.has(row.callId),
+        ),
+        verifications: controlledHistory.verifications.filter((row) =>
+          operationIds.has(row.operationId),
+        ),
+        originalChargeLinks: controlledHistory.originalChargeLinks.filter((row) =>
+          resourceIds.has(row.resourceId),
+        ),
+        actualClosures: controlledHistory.actualClosures.filter((row) =>
+          resourceIds.has(row.resourceId),
+        ),
+        ...(quotes.length
+          ? {
+              originalTargets: {
+                quotes,
+                collections,
+                components,
+                invoiceBindings:
+                  targetHistory?.invoiceBindings.filter((row) =>
+                    collectionIds.has(row.collectionId),
+                  ) ?? [],
+                itemReceipts:
+                  targetHistory?.itemReceipts.filter((row) => componentIds.has(row.componentId)) ??
+                  [],
+                invoiceProofs:
+                  targetHistory?.invoiceProofs.filter((row) =>
+                    collectionIds.has(row.collectionId),
+                  ) ?? [],
+              },
+            }
+          : {}),
+        ...(applicationBatches.length
+          ? {
+              originalApplications: {
+                batches: applicationBatches,
+                receipts:
+                  applicationHistory?.receipts.filter((row) =>
+                    applicationBatchIds.has(row.batchId),
+                  ) ?? [],
+                links:
+                  applicationHistory?.links.filter((row) => applicationBatchIds.has(row.batchId)) ??
+                  [],
+              },
+            }
+          : {}),
+        ...(paidPeriods.length ? { originalPaidPeriods: { receipts: paidPeriods } } : {}),
+        ...(atomicFundings.length || atomicReservations.length
+          ? {
+              originalAtomicCreditPartitions: {
+                fundings: atomicFundings,
+                reservations: atomicReservations,
+              },
+            }
+          : {}),
+      };
     };
-    const originalCash = await originalCashRecoveryFinancialWitness(tx, [], charges.map(row => row.id));
-    const inspectionStops = await cashInspectionFinancialWitness(tx, { paymentIds: [], receiptIds: charges.map(row => row.id), resourceIds: controlled.history.resources.map(row => row.id) });
-    const actualReceiptIds = new Set(charges.map(row => row.id));
-    if (inspectionStops.lineages.some(row => !actualReceiptIds.has(row.receiptId))) throw new ServiceError("conflict", "Restore the exact original subscription receipt ownership before exporting inspection lineages.");
+    const originalCash = await originalCashRecoveryFinancialWitness(
+      tx,
+      [],
+      charges.map((row) => row.id),
+    );
+    const inspectionStops = await cashInspectionFinancialWitness(tx, {
+      paymentIds: [],
+      receiptIds: charges.map((row) => row.id),
+      resourceIds: controlled.history.resources.map((row) => row.id),
+    });
+    const actualReceiptIds = new Set(charges.map((row) => row.id));
+    if (inspectionStops.lineages.some((row) => !actualReceiptIds.has(row.receiptId)))
+      throw new ServiceError(
+        "conflict",
+        "Restore the exact original subscription receipt ownership before exporting inspection lineages.",
+      );
     const exportedInspectionStops = exportCashInspectionStops(inspectionStops.stops);
-    const exportedInspectionLineages = exportControlledCashInspectionLineages(inspectionStops.lineages);
-    const aggregate = rows.length + charges.length + accepted.length + amendments.length + resumptions.length + periodInvoices.length + readerTickets.length + readerStops.length
-      + controlledCount + cardCount + prorations.length + prorations.filter(row=>row.targetInvoice!==null).length + prorationPrincipal.length + prorationCredits.length + cashBoundary.length + creditBoundary.length + originalCash.owners.length + originalCash.operations.length + originalCash.facts.length + originalCash.closures.length + originalCash.feedback.length + inspectionStops.admissions.length + inspectionStops.stops.length + inspectionStops.lineages.length;
-    if (aggregate > 5000) throw new ServiceError("conflict", "Restore a bounded complete original subscription subject export; receipt-only cash and its authentic children cannot be truncated.");
+    const exportedInspectionLineages = exportControlledCashInspectionLineages(
+      inspectionStops.lineages,
+    );
+    const aggregate =
+      rows.length +
+      charges.length +
+      accepted.length +
+      amendments.length +
+      resumptions.length +
+      periodInvoices.length +
+      readerTickets.length +
+      readerStops.length +
+      controlledCount +
+      cardCount +
+      prorations.length +
+      prorations.filter((row) => row.targetInvoice !== null).length +
+      prorationPrincipal.length +
+      prorationCredits.length +
+      cashBoundary.length +
+      creditBoundary.length +
+      originalCash.owners.length +
+      originalCash.operations.length +
+      originalCash.facts.length +
+      originalCash.closures.length +
+      originalCash.feedback.length +
+      inspectionStops.admissions.length +
+      inspectionStops.stops.length +
+      inspectionStops.lineages.length;
+    if (aggregate > 5000)
+      throw new ServiceError(
+        "conflict",
+        "Restore a bounded complete original subscription subject export; receipt-only cash and its authentic children cannot be truncated.",
+      );
     const cashHistory = exportOriginalCashHistory(originalCash);
     const cashFor = (subscriptionId: string) => {
-      const receiptIds = new Set(charges.filter(row => row.subscriptionId === subscriptionId).map(row => row.id));
-      const owners = cashHistory.owners.filter(row => row.subscriptionChargeReceiptId !== null && receiptIds.has(row.subscriptionChargeReceiptId)), ownerIds = new Set(owners.map(row => row.id));
-      const inspectionIds = new Set(inspectionStops.receiptInspectionOwnership.filter(row => receiptIds.has(row.receiptId)).map(row => row.inspectionId));
-      const independentInspectionStops = exportedInspectionStops.filter(row => inspectionIds.has(row.inspectionId));
-      const originalInspectionLineages = exportedInspectionLineages.filter(row => receiptIds.has(row.receiptId) && inspectionIds.has(row.inspectionId));
-      return { owners, ...(independentInspectionStops.length ? { independentInspectionStops } : {}), ...(originalInspectionLineages.length ? { originalInspectionLineages } : {}), operations: cashHistory.operations.filter(row => ownerIds.has(row.recoveryId)), facts: cashHistory.facts.filter(row => ownerIds.has(row.recoveryId)),
-        closures: cashHistory.closures.filter(row => ownerIds.has(row.recoveryId)), feedback: cashHistory.feedback.filter(row => row.namespace.subscriptionChargeReceiptId !== null && receiptIds.has(row.namespace.subscriptionChargeReceiptId)) };
+      const receiptIds = new Set(
+        charges.filter((row) => row.subscriptionId === subscriptionId).map((row) => row.id),
+      );
+      const owners = cashHistory.owners.filter(
+          (row) =>
+            row.subscriptionChargeReceiptId !== null &&
+            receiptIds.has(row.subscriptionChargeReceiptId),
+        ),
+        ownerIds = new Set(owners.map((row) => row.id));
+      const inspectionIds = new Set(
+        inspectionStops.receiptInspectionOwnership
+          .filter((row) => receiptIds.has(row.receiptId))
+          .map((row) => row.inspectionId),
+      );
+      const independentInspectionStops = exportedInspectionStops.filter((row) =>
+        inspectionIds.has(row.inspectionId),
+      );
+      const originalInspectionLineages = exportedInspectionLineages.filter(
+        (row) => receiptIds.has(row.receiptId) && inspectionIds.has(row.inspectionId),
+      );
+      return {
+        owners,
+        ...(independentInspectionStops.length ? { independentInspectionStops } : {}),
+        ...(originalInspectionLineages.length ? { originalInspectionLineages } : {}),
+        operations: cashHistory.operations.filter((row) => ownerIds.has(row.recoveryId)),
+        facts: cashHistory.facts.filter((row) => ownerIds.has(row.recoveryId)),
+        closures: cashHistory.closures.filter((row) => ownerIds.has(row.recoveryId)),
+        feedback: cashHistory.feedback.filter(
+          (row) =>
+            row.namespace.subscriptionChargeReceiptId !== null &&
+            receiptIds.has(row.namespace.subscriptionChargeReceiptId),
+        ),
+      };
     };
-    return rows.map(row => ({ ...row, observedRenewalCharges: byAgreement.get(row.id) ?? [], acceptedCommercialTerms: accepted.filter(value => value.subscriptionId === row.id),
-      acceptedAmendments: amendments.filter(value => value.subscriptionId === row.id), acceptedCalendarResumptions: resumptions.filter(value => value.subscriptionId === row.id), observedPeriodInvoices: periodInvoices.filter(value => value.subscriptionId === row.id),
-      providerReaderHistory: readerTickets.filter(value => value.subscriptionId === row.id), providerReaderRuntimeStops: readerStops.filter(value => value.subscriptionId === row.id),
-      originalReceiptCashHistory: cashFor(row.id), originalControlledProviderHistory:controlledFor(row.id), acceptedGrossProrations: prorations.filter(value => value.subscriptionId === row.id).map(value => ({ ...buyerAcceptedProration(value,value.targetInvoice),
-        originalPrincipal: prorationPrincipal.filter(principal => principal.prorationId === value.id), acceptedCreditUse: prorationCredits.filter(credit => credit.prorationId === value.id),
-        originalCardPaymentHistory: Object.fromEntries(Object.entries(cardHistory).map(([key, family]) => [key, family.filter(entry => entry.invoiceId === value.debitInvoiceId)])),
-        actualCashRetention: cashBoundary.filter(receipt => receipt.prorationId === value.id), actualCreditRetention: creditBoundary.filter(receipt => receipt.prorationId === value.id) })) }));
+    return rows.map((row) => ({
+      ...row,
+      observedRenewalCharges: byAgreement.get(row.id) ?? [],
+      acceptedCommercialTerms: accepted.filter((value) => value.subscriptionId === row.id),
+      acceptedAmendments: amendments.filter((value) => value.subscriptionId === row.id),
+      acceptedCalendarResumptions: resumptions.filter((value) => value.subscriptionId === row.id),
+      observedPeriodInvoices: periodInvoices.filter((value) => value.subscriptionId === row.id),
+      providerReaderHistory: readerTickets.filter((value) => value.subscriptionId === row.id),
+      providerReaderRuntimeStops: readerStops.filter((value) => value.subscriptionId === row.id),
+      originalReceiptCashHistory: cashFor(row.id),
+      originalControlledProviderHistory: controlledFor(row.id),
+      acceptedGrossProrations: prorations
+        .filter((value) => value.subscriptionId === row.id)
+        .map((value) => ({
+          ...buyerAcceptedProration(value, value.targetInvoice),
+          originalPrincipal: prorationPrincipal.filter(
+            (principal) => principal.prorationId === value.id,
+          ),
+          acceptedCreditUse: prorationCredits.filter((credit) => credit.prorationId === value.id),
+          originalCardPaymentHistory: Object.fromEntries(
+            Object.entries(cardHistory).map(([key, family]) => [
+              key,
+              family.filter((entry) => entry.invoiceId === value.debitInvoiceId),
+            ]),
+          ),
+          actualCashRetention: cashBoundary.filter((receipt) => receipt.prorationId === value.id),
+          actualCreditRetention: creditBoundary.filter(
+            (receipt) => receipt.prorationId === value.id,
+          ),
+        })),
+    }));
   },
   erase: async (tx: Tx, contactId: string, context) => {
-    if (!context.service) throw new ServiceError("conflict", "Original agreement erasure requires its actual shared privacy context.");
-    const prepared = await context.service.callAsSystem(prepareBuyerAgreementErasure, { requestId: context.requestId });
-    const rows = await tx.select({ id: subscriptions.id }).from(subscriptions).where(eq(subscriptions.contactId, contactId));
+    if (!context.service)
+      throw new ServiceError(
+        "conflict",
+        "Original agreement erasure requires its actual shared privacy context.",
+      );
+    const prepared = await context.service.callAsSystem(prepareBuyerAgreementErasure, {
+      requestId: context.requestId,
+    });
+    const rows = await tx
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(eq(subscriptions.contactId, contactId));
     // Stop local access immediately; these flags are never remote stop proof.
-    await tx.update(subscriptions).set({ grants: {}, cancelAtPeriodEnd: true }).where(eq(subscriptions.contactId, contactId));
-    const pending = new Set(prepared.pendingAgreements.map(value => value.subscriptionId));
-    const affected = await minimizeBuyerAgreements(tx, rows.filter(row => !pending.has(row.id)).map(row => row.id));
+    await tx
+      .update(subscriptions)
+      .set({ grants: {}, cancelAtPeriodEnd: true })
+      .where(eq(subscriptions.contactId, contactId));
+    const pending = new Set(prepared.pendingAgreements.map((value) => value.subscriptionId));
+    const affected = await minimizeBuyerAgreements(
+      tx,
+      rows.filter((row) => !pending.has(row.id)).map((row) => row.id),
+    );
     return { affected, pendingJobs: prepared.pendingJobs };
   },
 });
@@ -1807,7 +2455,11 @@ import setupReconciliationServices from "./setup-reconciliation";
 import providerChargeReceiptServices from "./provider-charge-services";
 import commercialAmendmentServices from "./commercial-amendments";
 import providerReaderRecoveryServices from "./provider-reader-recovery";
-import { subscriptionProviderReadTickets, subscriptionProviderReadFinishes, subscriptionProviderReadStops } from "./provider-read-ownership-schema";
+import {
+  subscriptionProviderReadTickets,
+  subscriptionProviderReadFinishes,
+  subscriptionProviderReadStops,
+} from "./provider-read-ownership-schema";
 import { subscriptionProviderInvoiceObservations } from "./provider-period-schema";
 import { subscriptionCommercialResumptions } from "./commercial-resumption-schema";
 import { subscriptionCommercialAmendments } from "./commercial-amendment-schema";
@@ -1854,13 +2506,32 @@ export default [
 ];
 
 registerSearchSource({
-  kind: "subscription", module: "subscriptions", readService: "subscriptions.get", tables: ["subscriptions"],
+  kind: "subscription",
+  module: "subscriptions",
+  readService: "subscriptions.get",
+  tables: ["subscriptions"],
   search: async ({ tx, pattern, limit }) => {
-    const rows = await tx.select({ id: subscriptions.id, contactId: subscriptions.contactId, name: plans.name })
-      .from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
-      .where(or(matchesIlike(plans.name, pattern), matchesIlike(sql`${subscriptions.id}::text`, pattern), matchesIlike(sql`${subscriptions.contactId}::text`, pattern)))
-      .orderBy(desc(subscriptions.createdAt), desc(subscriptions.id)).limit(limit);
-    return rows.map(item => ({ kind: "subscription", id: item.id, title: item.name, href: `/admin/subscriptions/${item.id}`,
-      snippet: null, contactId: item.contactId, module: "subscriptions" }));
+    const rows = await tx
+      .select({ id: subscriptions.id, contactId: subscriptions.contactId, name: plans.name })
+      .from(subscriptions)
+      .innerJoin(plans, eq(plans.id, subscriptions.planId))
+      .where(
+        or(
+          matchesIlike(plans.name, pattern),
+          matchesIlike(sql`${subscriptions.id}::text`, pattern),
+          matchesIlike(sql`${subscriptions.contactId}::text`, pattern),
+        ),
+      )
+      .orderBy(desc(subscriptions.createdAt), desc(subscriptions.id))
+      .limit(limit);
+    return rows.map((item) => ({
+      kind: "subscription",
+      id: item.id,
+      title: item.name,
+      href: `/admin/subscriptions/${item.id}`,
+      snippet: null,
+      contactId: item.contactId,
+      module: "subscriptions",
+    }));
   },
 });

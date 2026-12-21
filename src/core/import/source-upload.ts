@@ -28,9 +28,25 @@ import { importRuns } from "@/core/plugins/schema";
 import { boundStorage } from "@/adapters/storage";
 import { putWithReceipt } from "@/core/media/write-ledger";
 import { deleteUnownedPendingObjects, reservePendingMediaObject } from "@/core/media/object-ledger";
-import { IMPORT_SOURCE_MAX_BYTES, IMPORT_SOURCE_CHUNK_BYTES, importSourceObjectKeys, importSourceWrites, makeRetainedImportSource, readRetainedSourceChunk, releaseImportSources, retainedImportSourceSchema, retainedSourceChunkKey, retainedSourceFromRun, type RetainedImportSource } from "./retained-source";
+import {
+  IMPORT_SOURCE_MAX_BYTES,
+  IMPORT_SOURCE_CHUNK_BYTES,
+  importSourceObjectKeys,
+  importSourceWrites,
+  makeRetainedImportSource,
+  readRetainedSourceChunk,
+  releaseImportSources,
+  retainedImportSourceSchema,
+  retainedSourceChunkKey,
+  retainedSourceFromRun,
+  type RetainedImportSource,
+} from "./retained-source";
 export { IMPORT_SOURCE_MAX_BYTES, IMPORT_SOURCE_CHUNK_BYTES } from "./retained-source";
-import { DEFAULT_IMPORTER_LIMITS, enforceImporterLimits, ImporterPhaseLimitError } from "./contract";
+import {
+  DEFAULT_IMPORTER_LIMITS,
+  enforceImporterLimits,
+  ImporterPhaseLimitError,
+} from "./contract";
 import sourceGraphServices, { claimWxrGraph, applyWxrIndex } from "./source-graph";
 import { indexWxrPhase } from "./wxr-index";
 import { ReaderOwnershipErasedError } from "./reader-ownership";
@@ -45,7 +61,11 @@ import { importSourceRanges } from "./source-range";
 import { markGraphRunWriter } from "./graph-writer";
 import { importGraphVersionSchema } from "./graph-version";
 import { assertCurrentImportAuthority } from "./authority";
-import graphRebindServices, { beginGraphSourceRebind, claimSourceRebind, acceptSourceRebindChunk } from "./graph-rebind";
+import graphRebindServices, {
+  beginGraphSourceRebind,
+  claimSourceRebind,
+  acceptSourceRebindChunk,
+} from "./graph-rebind";
 import { prepareSourceGraphPlan } from "./graph-plan";
 import { releaseIndexRead } from "./graph-read-recovery";
 import { approvedMediaOrigins, approvedMediaOriginsSchema } from "./media-origins";
@@ -65,7 +85,6 @@ import { archiveRangeSource } from "./archive-source";
 /** Under the request proxy's 10 MB buffer, with room to spare. */
 const UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
 
-
 const uploadRecord = z.object({
   uploadId: z.string().uuid(),
   filename: z.string(),
@@ -76,7 +95,10 @@ const uploadRecord = z.object({
   digests: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)).default({}),
   keyPrefix: z.string(),
   createdBy: z.string(),
-  storageNamespace: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  storageNamespace: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   uploaderIdentity: z.object({ kind: z.enum(["key", "user"]), id: z.uuid() }).optional(),
   expiresAt: z.string(),
 });
@@ -102,7 +124,9 @@ function allKeys(upload: UploadRecord): string[] {
 }
 
 function expectedChunkSize(upload: UploadRecord, index: number): number {
-  return index < upload.chunks - 1 ? upload.chunkBytes : upload.bytes - upload.chunkBytes * (upload.chunks - 1);
+  return index < upload.chunks - 1
+    ? upload.chunkBytes
+    : upload.bytes - upload.chunkBytes * (upload.chunks - 1);
 }
 
 /**
@@ -110,18 +134,28 @@ function expectedChunkSize(upload: UploadRecord, index: number): number {
  * parsers check the rest; this stops an image or an archive at the door.
  */
 export function sourceLooksRight(kind: string, prefix: string): boolean {
-  if (kind === "archive") return prefix.startsWith("PK\u0003\u0004") || prefix.startsWith("PK\u0005\u0006");
+  if (kind === "archive")
+    return prefix.startsWith("PK\u0003\u0004") || prefix.startsWith("PK\u0005\u0006");
   if (prefix.includes("\u0000")) return false;
   const start = prefix.replace(/^﻿/, "").trimStart();
   if (kind === "wordpress-rest") return start.startsWith("[") || start.startsWith("{");
   if (!start.startsWith("<")) return false;
-  if (kind === "wordpress-wxr") return /<rss[\s>]|<channel[\s>]|wordpress\.org\/export/i.test(prefix);
+  if (kind === "wordpress-wxr")
+    return /<rss[\s>]|<channel[\s>]|wordpress\.org\/export/i.test(prefix);
   return true;
 }
 
 function sameUploader(upload: UploadRecord, actor: Actor): boolean {
   if (actor.kind === "system") return true;
-  if (upload.uploaderIdentity) return (actor.kind === "agent" || actor.kind === "user") && (actor.keyId ? upload.uploaderIdentity.kind === "key" && upload.uploaderIdentity.id === actor.keyId : actor.kind === "user" && upload.uploaderIdentity.kind === "user" && upload.uploaderIdentity.id === actor.userId);
+  if (upload.uploaderIdentity)
+    return (
+      (actor.kind === "agent" || actor.kind === "user") &&
+      (actor.keyId
+        ? upload.uploaderIdentity.kind === "key" && upload.uploaderIdentity.id === actor.keyId
+        : actor.kind === "user" &&
+          upload.uploaderIdentity.kind === "user" &&
+          upload.uploaderIdentity.id === actor.userId)
+    );
   // Legacy names cannot prove which live API credential supplied the bytes.
   if ((actor.kind === "agent" || actor.kind === "user") && actor.keyId) return false;
   return upload.createdBy === actorString(actor);
@@ -131,15 +165,49 @@ type SourceRun = typeof importRuns.$inferSelect;
 function archiveRebinding(run: SourceRun): boolean {
   if (run.kind !== "archive" || !["previewed", "failed"].includes(run.status)) return false;
   const checkpoint = checkpointOf(run.checkpoint);
-  if (!["media", "mediaClaims"].some(key => Array.isArray(checkpoint[key]) && checkpoint[key].length > 0)) return false;
-  if (["createdPageIds", "replacedPages", "pageIds", "redirectIds", "displacedRedirects", "postSnapshots", "pendingBlogPosts"].some(key => checkpoint[key] !== undefined && (!Array.isArray(checkpoint[key]) || checkpoint[key].length > 0)) || checkpoint.navApplied || checkpoint.blogIndexPageId) return false;
+  if (
+    !["media", "mediaClaims"].some(
+      (key) => Array.isArray(checkpoint[key]) && checkpoint[key].length > 0,
+    )
+  )
+    return false;
+  if (
+    [
+      "createdPageIds",
+      "replacedPages",
+      "pageIds",
+      "redirectIds",
+      "displacedRedirects",
+      "postSnapshots",
+      "pendingBlogPosts",
+    ].some(
+      (key) =>
+        checkpoint[key] !== undefined &&
+        (!Array.isArray(checkpoint[key]) || checkpoint[key].length > 0),
+    ) ||
+    checkpoint.navApplied ||
+    checkpoint.blogIndexPageId
+  )
+    return false;
   const source = retainedSourceFromRun(run);
-  const binding = z.object({ source: retainedImportSourceSchema, previewDigest: z.string() }).safeParse(checkpoint.archiveSource);
-  return Boolean(source && binding.success && source.runId === run.id && archivePreviewDigest(source) === archivePreviewDigest(binding.data.source) && binding.data.previewDigest === archivePreviewDigest(run.preview));
+  const binding = z
+    .object({ source: retainedImportSourceSchema, previewDigest: z.string() })
+    .safeParse(checkpoint.archiveSource);
+  return Boolean(
+    source &&
+      binding.success &&
+      source.runId === run.id &&
+      archivePreviewDigest(source) === archivePreviewDigest(binding.data.source) &&
+      binding.data.previewDigest === archivePreviewDigest(run.preview),
+  );
 }
 function assertSourceUploadStageable(run: SourceRun, currentGraphUpload = false): void {
   if (checkpointOf(run.checkpoint).sourceGraph) {
-    if (!currentGraphUpload || !["discover", "previewed"].includes(run.status)) throw new ServiceError("conflict", "This import owns a source graph. Resume or roll it back before choosing another source.");
+    if (!currentGraphUpload || !["discover", "previewed"].includes(run.status))
+      throw new ServiceError(
+        "conflict",
+        "This import owns a source graph. Resume or roll it back before choosing another source.",
+      );
     return;
   }
   if (!archiveRebinding(run)) assertSourceStageable(run, true);
@@ -177,15 +245,24 @@ const beginApply = defineService({
     if (!run) throw new ServiceError("not_found", "No such import run.");
     await markGraphRunWriter(ctx.tx, run);
     const checkpoint = checkpointOf(run.checkpoint);
-    const graphRebind = checkpoint.sourceGraph ? await beginGraphSourceRebind(ctx, run, input.graph, input.bytes) : null;
+    const graphRebind = checkpoint.sourceGraph
+      ? await beginGraphSourceRebind(ctx, run, input.graph, input.bytes)
+      : null;
     const rebind = archiveRebinding(run) || Boolean(graphRebind);
     assertSourceUploadStageable(run, Boolean(graphRebind));
     if (!rebind && Array.isArray(checkpoint.media) && checkpoint.media.length > 0) {
-      throw new ServiceError("conflict", "Files from this import were already fetched. Roll it back before staging another export.");
+      throw new ServiceError(
+        "conflict",
+        "Files from this import were already fetched. Roll it back before staging another export.",
+      );
     }
     const previous = uploadOf(checkpoint);
     const retained = retainedSourceFromRun(run);
-    const previousKeys = rebind ? previous && previous.uploadId !== retained?.uploadId ? allKeys(previous) : [] : [...new Set([...importSourceObjectKeys(run), ...(previous ? allKeys(previous) : [])])];
+    const previousKeys = rebind
+      ? previous && previous.uploadId !== retained?.uploadId
+        ? allKeys(previous)
+        : []
+      : [...new Set([...importSourceObjectKeys(run), ...(previous ? allKeys(previous) : [])])];
     if (!rebind) {
       await releaseImportSources(ctx, run, checkpoint);
       delete checkpoint.archiveSource;
@@ -202,19 +279,40 @@ const beginApply = defineService({
       digests: {},
       keyPrefix: `imports/${run.id}/${uploadId}`,
       createdBy: actorString(ctx.actor),
-      ...((ctx.actor.kind === "agent" || ctx.actor.kind === "user") && ctx.actor.keyId ? { uploaderIdentity: { kind: "key" as const, id: ctx.actor.keyId } } : ctx.actor.kind === "user" ? { uploaderIdentity: { kind: "user" as const, id: ctx.actor.userId } } : {}),
+      ...((ctx.actor.kind === "agent" || ctx.actor.kind === "user") && ctx.actor.keyId
+        ? { uploaderIdentity: { kind: "key" as const, id: ctx.actor.keyId } }
+        : ctx.actor.kind === "user"
+          ? { uploaderIdentity: { kind: "user" as const, id: ctx.actor.userId } }
+          : {}),
       expiresAt: new Date(Date.now() + UPLOAD_TTL_MS).toISOString(),
     };
     // Every fresh reservation has guarded pre-I/O ownership, including chunks
     // never sent. A missing physical intent can then prove no PUT was admitted.
-    for (let index = 0; index < upload.chunks; index++) await reservePendingMediaObject(ctx, { key: partKey(upload, index), role: "staged", contentType: "application/octet-stream", bytes: expectedChunkSize(upload, index) });
+    for (let index = 0; index < upload.chunks; index++)
+      await reservePendingMediaObject(ctx, {
+        key: partKey(upload, index),
+        role: "staged",
+        contentType: "application/octet-stream",
+        bytes: expectedChunkSize(upload, index),
+      });
     // Reserve cleanup before the first provider write. Abandoned uploads and
     // lost acknowledgements still have an exact durable deletion task.
-    await ctx.queueJob("core.deleteCaptureObjects", { keys: allKeys(upload) }, { startAfter: new Date(upload.expiresAt) });
-    if (previousKeys.length) await ctx.queueJob("core.deleteCaptureObjects", { keys: previousKeys });
+    await ctx.queueJob(
+      "core.deleteCaptureObjects",
+      { keys: allKeys(upload) },
+      { startAfter: new Date(upload.expiresAt) },
+    );
+    if (previousKeys.length)
+      await ctx.queueJob("core.deleteCaptureObjects", { keys: previousKeys });
     await ctx.tx
       .update(importRuns)
-      .set({ checkpoint: { ...checkpoint, ...(graphRebind ? { sourceGraphRebind: graphRebind } : {}), sourceUpload: upload } })
+      .set({
+        checkpoint: {
+          ...checkpoint,
+          ...(graphRebind ? { sourceGraphRebind: graphRebind } : {}),
+          sourceUpload: upload,
+        },
+      })
       .where(eq(importRuns.id, run.id));
     ctx.setSubject("import_run", run.id);
     return { upload, previousKeys };
@@ -247,8 +345,15 @@ export const beginSourceUpload = defineOrchestratedService({
   }),
   handler: async (input, actor) => {
     const captured = await boundStorage();
-    if (captured.store.isPublic) throw new ServiceError("conflict", "Import source files require private object storage. Configure private storage and retry.");
-    const { upload, previousKeys } = await beginApply.call({ ...input, storageNamespace: captured.binding.namespace }, actor);
+    if (captured.store.isPublic)
+      throw new ServiceError(
+        "conflict",
+        "Import source files require private object storage. Configure private storage and retry.",
+      );
+    const { upload, previousKeys } = await beginApply.call(
+      { ...input, storageNamespace: captured.binding.namespace },
+      actor,
+    );
     // A replaced, unfinished upload leaves nothing behind.
     for (const key of previousKeys) await deleteUnownedPendingObjects([key]).catch(() => undefined);
     return {
@@ -278,23 +383,40 @@ const claimChunk = defineService({
     // redaction excludes secret fields while retaining IDs/size/digest.
     prefixSecret: z.string().max(8_192).optional(),
   }),
-  output: z.object({ key: z.string(), received: z.number().int(), chunks: z.number().int(), alreadyReceived: z.boolean(), attemptId: z.uuid().nullable() }),
+  output: z.object({
+    key: z.string(),
+    received: z.number().int(),
+    chunks: z.number().int(),
+    alreadyReceived: z.boolean(),
+    attemptId: z.uuid().nullable(),
+  }),
   handler: async (input, ctx) => {
     await lockContactIdentityForRead(ctx.tx);
-    const [run] = await ctx.tx.select().from(importRuns).where(eq(importRuns.id, input.id)).limit(1).for("update");
+    const [run] = await ctx.tx
+      .select()
+      .from(importRuns)
+      .where(eq(importRuns.id, input.id))
+      .limit(1)
+      .for("update");
     if (!run) throw new ServiceError("not_found", "No such import run.");
     await markGraphRunWriter(ctx.tx, run);
-    if (checkpointOf(run.checkpoint).sourceGraph) await assertCurrentImportAuthority(ctx, "imports.uploadSourceChunk");
+    if (checkpointOf(run.checkpoint).sourceGraph)
+      await assertCurrentImportAuthority(ctx, "imports.uploadSourceChunk");
     const upload = uploadOf(run.checkpoint);
     if (!upload || upload.uploadId !== input.uploadId || !sameUploader(upload, ctx.actor)) {
       throw new ServiceError("not_found", "That upload is not here.");
     }
-    if (!upload.storageNamespace || upload.storageNamespace !== input.storageNamespace) throw new ServiceError("conflict", "Restore the original private storage resource, or start a new source upload for this resource.");
+    if (!upload.storageNamespace || upload.storageNamespace !== input.storageNamespace)
+      throw new ServiceError(
+        "conflict",
+        "Restore the original private storage resource, or start a new source upload for this resource.",
+      );
     assertSourceUploadStageable(run, true);
     if (Date.parse(upload.expiresAt) <= Date.now()) {
       throw new ServiceError("conflict", "That upload has expired. Start the upload again.");
     }
-    if (input.index >= upload.chunks) throw new ServiceError("validation", "That chunk is not part of this upload.");
+    if (input.index >= upload.chunks)
+      throw new ServiceError("validation", "That chunk is not part of this upload.");
     if (input.size !== expectedChunkSize(upload, input.index)) {
       throw new ServiceError(
         "validation",
@@ -303,10 +425,24 @@ const claimChunk = defineService({
     }
     ctx.setSubject("import_run", run.id);
     const prior = upload.digests[String(input.index)];
-    if (prior && prior !== input.digest) throw new ServiceError("conflict", "This source chunk was already bound to different bytes. Start a new upload for a changed source.");
+    if (prior && prior !== input.digest)
+      throw new ServiceError(
+        "conflict",
+        "This source chunk was already bound to different bytes. Start a new upload for a changed source.",
+      );
     if (upload.received.includes(input.index)) {
-      if (!prior) throw new ServiceError("conflict", "This older upload has no verified chunk identity. Upload the source again.");
-      return { key: partKey(upload, input.index), received: upload.received.length, chunks: upload.chunks, alreadyReceived: true, attemptId: null };
+      if (!prior)
+        throw new ServiceError(
+          "conflict",
+          "This older upload has no verified chunk identity. Upload the source again.",
+        );
+      return {
+        key: partKey(upload, input.index),
+        received: upload.received.length,
+        chunks: upload.chunks,
+        alreadyReceived: true,
+        attemptId: null,
+      };
     }
     if (input.index === 0 && !sourceLooksRight(run.kind ?? "html", input.prefixSecret ?? "")) {
       throw new ServiceError(
@@ -318,14 +454,45 @@ const claimChunk = defineService({
     }
     const key = partKey(upload, input.index);
     const writes = importSourceWrites(run.checkpoint);
-    if (writes.some(write => write.uploadId === input.uploadId && write.index === input.index)) throw new ServiceError("conflict", "This original chunk already has an unresolved storage write. Wait for its actual outcome before retrying.");
-    if (writes.length >= 100) throw new ServiceError("conflict", "This import has unresolved source writes. Wait for storage recovery before sending more chunks.");
+    if (writes.some((write) => write.uploadId === input.uploadId && write.index === input.index))
+      throw new ServiceError(
+        "conflict",
+        "This original chunk already has an unresolved storage write. Wait for its actual outcome before retrying.",
+      );
+    if (writes.length >= 100)
+      throw new ServiceError(
+        "conflict",
+        "This import has unresolved source writes. Wait for storage recovery before sending more chunks.",
+      );
     const attemptId = randomUUID();
     upload.digests[String(input.index)] = input.digest;
-    writes.push({ state: "running", attemptId, uploadId: input.uploadId, index: input.index, bytes: input.size, startedAt: new Date().toISOString() });
-    await ctx.tx.update(importRuns).set({ checkpoint: { ...checkpointOf(run.checkpoint), sourceUpload: upload, sourceWrites: writes } }).where(eq(importRuns.id, run.id));
-    await reservePendingMediaObject(ctx, { key, role: "staged", contentType: "application/octet-stream", bytes: input.size });
-    return { key, received: upload.received.length, chunks: upload.chunks, alreadyReceived: false, attemptId };
+    writes.push({
+      state: "running",
+      attemptId,
+      uploadId: input.uploadId,
+      index: input.index,
+      bytes: input.size,
+      startedAt: new Date().toISOString(),
+    });
+    await ctx.tx
+      .update(importRuns)
+      .set({
+        checkpoint: { ...checkpointOf(run.checkpoint), sourceUpload: upload, sourceWrites: writes },
+      })
+      .where(eq(importRuns.id, run.id));
+    await reservePendingMediaObject(ctx, {
+      key,
+      role: "staged",
+      contentType: "application/octet-stream",
+      bytes: input.size,
+    });
+    return {
+      key,
+      received: upload.received.length,
+      chunks: upload.chunks,
+      alreadyReceived: false,
+      attemptId,
+    };
   },
 });
 
@@ -336,22 +503,65 @@ const rememberChunkWrite = defineService({
   name: "imports.rememberSourceWrite",
   orchestratedBy: "imports.uploadSourceChunk",
   summary: "Keep attempted source writes recoverable after provider I/O.",
-  kind: "mutation", permission: "scoped", external: false,
-  input: z.object({ id: z.uuid(), uploadId: z.uuid(), attemptId: z.uuid(), settled: z.boolean(), index: z.number().int().nonnegative().max(24), size: z.number().int().nonnegative().max(IMPORT_SOURCE_CHUNK_BYTES) }),
+  kind: "mutation",
+  permission: "scoped",
+  external: false,
+  input: z.object({
+    id: z.uuid(),
+    uploadId: z.uuid(),
+    attemptId: z.uuid(),
+    settled: z.boolean(),
+    index: z.number().int().nonnegative().max(24),
+    size: z.number().int().nonnegative().max(IMPORT_SOURCE_CHUNK_BYTES),
+  }),
   output: z.object({ ok: z.literal(true) }),
   handler: async (input, ctx) => {
     // The live parent already authorized and claimed these exact coordinates.
     // Never accept arbitrary object keys or a caller-supplied actor here.
-    const [run] = await ctx.tx.select().from(importRuns).where(eq(importRuns.id, input.id)).limit(1).for("update");
-    if (!run) throw new ServiceError("conflict", "The source write lost its durable import witness.");
+    const [run] = await ctx.tx
+      .select()
+      .from(importRuns)
+      .where(eq(importRuns.id, input.id))
+      .limit(1)
+      .for("update");
+    if (!run)
+      throw new ServiceError("conflict", "The source write lost its durable import witness.");
     await markGraphRunWriter(ctx.tx, run);
     const writes = importSourceWrites(run.checkpoint);
-    const attempt = writes.find(write => write.attemptId === input.attemptId);
-    if (!attempt || attempt.uploadId !== input.uploadId || attempt.index !== input.index || attempt.bytes !== input.size) throw new ServiceError("conflict", "The source write no longer matches its original attempt.");
+    const attempt = writes.find((write) => write.attemptId === input.attemptId);
+    if (
+      !attempt ||
+      attempt.uploadId !== input.uploadId ||
+      attempt.index !== input.index ||
+      attempt.bytes !== input.size
+    )
+      throw new ServiceError(
+        "conflict",
+        "The source write no longer matches its original attempt.",
+      );
     const key = `imports/${input.id}/${input.uploadId}/${String(input.index).padStart(5, "0")}.part`;
-    await reservePendingMediaObject(ctx, { key, role: "staged", contentType: "application/octet-stream", bytes: input.size });
+    await reservePendingMediaObject(ctx, {
+      key,
+      role: "staged",
+      contentType: "application/octet-stream",
+      bytes: input.size,
+    });
     await ctx.queueJob("core.deleteCaptureObjects", { keys: [key] });
-    await ctx.tx.update(importRuns).set({ checkpoint: { ...checkpointOf(run.checkpoint), sourceWrites: input.settled ? writes.filter(write => write.attemptId !== input.attemptId) : writes.map(write => write.attemptId === input.attemptId ? { ...write, state: "unknown" as const } : write) } }).where(eq(importRuns.id, run.id));
+    await ctx.tx
+      .update(importRuns)
+      .set({
+        checkpoint: {
+          ...checkpointOf(run.checkpoint),
+          sourceWrites: input.settled
+            ? writes.filter((write) => write.attemptId !== input.attemptId)
+            : writes.map((write) =>
+                write.attemptId === input.attemptId
+                  ? { ...write, state: "unknown" as const }
+                  : write,
+              ),
+        },
+      })
+      .where(eq(importRuns.id, run.id));
     ctx.setSubject("import_run", input.id);
     return { ok: true as const };
   },
@@ -380,13 +590,21 @@ const recordChunk = defineService({
     if (!run) throw new ServiceError("not_found", "No such import run.");
     await markGraphRunWriter(ctx.tx, run);
     assertSourceUploadStageable(run, true);
-    if (checkpointOf(run.checkpoint).sourceGraph) await assertCurrentImportAuthority(ctx, "imports.uploadSourceChunk");
+    if (checkpointOf(run.checkpoint).sourceGraph)
+      await assertCurrentImportAuthority(ctx, "imports.uploadSourceChunk");
     const checkpoint = checkpointOf(run.checkpoint);
     const upload = uploadOf(checkpoint);
     if (!upload || upload.uploadId !== input.uploadId) {
-      throw new ServiceError("conflict", "That upload was replaced while this chunk was being stored.");
+      throw new ServiceError(
+        "conflict",
+        "That upload was replaced while this chunk was being stored.",
+      );
     }
-    if (Date.parse(upload.expiresAt) <= Date.now()) throw new ServiceError("conflict", "That upload expired while this chunk was being stored. Start the upload again.");
+    if (Date.parse(upload.expiresAt) <= Date.now())
+      throw new ServiceError(
+        "conflict",
+        "That upload expired while this chunk was being stored. Start the upload again.",
+      );
     const received = [...new Set([...upload.received, input.index])].sort((a, b) => a - b);
     await ctx.tx
       .update(importRuns)
@@ -421,26 +639,67 @@ export const uploadSourceChunk = defineOrchestratedService({
   output: z.object({ received: z.number().int(), chunks: z.number().int(), complete: z.boolean() }),
   handler: async (input, actor) => {
     const captured = await boundStorage();
-    if (captured.store.isPublic) throw new ServiceError("conflict", "Import source files require private object storage. Configure private storage and retry.");
+    if (captured.store.isPublic)
+      throw new ServiceError(
+        "conflict",
+        "Import source files require private object storage. Configure private storage and retry.",
+      );
     const bytes = new Uint8Array(input.bytes);
     const prefix =
       input.index === 0
         ? new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, 4_096))
         : undefined;
     const claimed = await claimChunk.call(
-      { storageNamespace: captured.binding.namespace, id: input.id, uploadId: input.uploadId, index: input.index, size: bytes.byteLength, digest: createHash("sha256").update(bytes).digest("hex"), prefixSecret: prefix },
+      {
+        storageNamespace: captured.binding.namespace,
+        id: input.id,
+        uploadId: input.uploadId,
+        index: input.index,
+        size: bytes.byteLength,
+        digest: createHash("sha256").update(bytes).digest("hex"),
+        prefixSecret: prefix,
+      },
       actor,
     );
-    if (claimed.alreadyReceived) return { received: claimed.received, chunks: claimed.chunks, complete: claimed.received === claimed.chunks };
-    if (!claimed.attemptId) throw new ServiceError("internal", "The source write has no durable attempt.");
+    if (claimed.alreadyReceived)
+      return {
+        received: claimed.received,
+        chunks: claimed.chunks,
+        complete: claimed.received === claimed.chunks,
+      };
+    if (!claimed.attemptId)
+      throw new ServiceError("internal", "The source write has no durable attempt.");
     let settled = false;
     try {
-      await putWithReceipt({ key: claimed.key, body: bytes, contentType: "application/octet-stream", role: "staged", requiresReservation: true }, actor, captured);
+      await putWithReceipt(
+        {
+          key: claimed.key,
+          body: bytes,
+          contentType: "application/octet-stream",
+          role: "staged",
+          requiresReservation: true,
+        },
+        actor,
+        captured,
+      );
       settled = true;
     } finally {
-      await rememberChunkWrite.call({ id: input.id, uploadId: input.uploadId, index: input.index, size: bytes.byteLength, attemptId: claimed.attemptId, settled }, actor);
+      await rememberChunkWrite.call(
+        {
+          id: input.id,
+          uploadId: input.uploadId,
+          index: input.index,
+          size: bytes.byteLength,
+          attemptId: claimed.attemptId,
+          settled,
+        },
+        actor,
+      );
     }
-    const recorded = await recordChunk.call({ id: input.id, uploadId: input.uploadId, index: input.index }, actor);
+    const recorded = await recordChunk.call(
+      { id: input.id, uploadId: input.uploadId, index: input.index },
+      actor,
+    );
     return { ...recorded, complete: recorded.received === recorded.chunks };
   },
 });
@@ -453,9 +712,22 @@ const uploadSource = defineService({
   permission: "scoped",
   external: false,
   input: z.object({ id: z.string().uuid(), uploadId: z.string().uuid() }),
-  output: z.object({ kind: z.string(), origin: z.string(), keys: z.array(z.string()), bytes: z.number().int(), source: retainedImportSourceSchema, approvedMediaOrigins: approvedMediaOriginsSchema, hasSourceGraph: z.boolean(), rebindSourceGraph: z.boolean() }),
+  output: z.object({
+    kind: z.string(),
+    origin: z.string(),
+    keys: z.array(z.string()),
+    bytes: z.number().int(),
+    source: retainedImportSourceSchema,
+    approvedMediaOrigins: approvedMediaOriginsSchema,
+    hasSourceGraph: z.boolean(),
+    rebindSourceGraph: z.boolean(),
+  }),
   handler: async (input, ctx) => {
-    const [run] = await ctx.tx.select().from(importRuns).where(eq(importRuns.id, input.id)).limit(1);
+    const [run] = await ctx.tx
+      .select()
+      .from(importRuns)
+      .where(eq(importRuns.id, input.id))
+      .limit(1);
     if (!run) throw new ServiceError("not_found", "No such import run.");
     const upload = uploadOf(run.checkpoint);
     if (!upload || upload.uploadId !== input.uploadId || !sameUploader(upload, ctx.actor)) {
@@ -468,7 +740,16 @@ const uploadSource = defineService({
         `Only ${upload.received.length} of ${upload.chunks} chunks have arrived. Send the rest first.`,
       );
     }
-    return { kind: run.kind ?? "html", origin: run.origin ?? "https://example.com", keys: allKeys(upload), bytes: upload.bytes, source: makeRetainedImportSource(run.id, upload), approvedMediaOrigins: approvedMediaOrigins(run.checkpoint), hasSourceGraph: Boolean(checkpointOf(run.checkpoint).sourceGraph), rebindSourceGraph: Boolean(checkpointOf(run.checkpoint).sourceGraphRebind) };
+    return {
+      kind: run.kind ?? "html",
+      origin: run.origin ?? "https://example.com",
+      keys: allKeys(upload),
+      bytes: upload.bytes,
+      source: makeRetainedImportSource(run.id, upload),
+      approvedMediaOrigins: approvedMediaOrigins(run.checkpoint),
+      hasSourceGraph: Boolean(checkpointOf(run.checkpoint).sourceGraph),
+      rebindSourceGraph: Boolean(checkpointOf(run.checkpoint).sourceGraphRebind),
+    };
   },
 });
 
@@ -485,7 +766,10 @@ const applyUploaded = defineService({
     uploadId: z.string().uuid(),
     preview: z.record(z.string(), z.unknown()).optional(),
     counts: z.record(z.string(), z.number()).optional(),
-    archivePreviewDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+    archivePreviewDigest: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
     error: z.string().max(2_000).optional(),
   }),
   output: z.object({ ok: z.literal(true) }),
@@ -505,32 +789,69 @@ const applyUploaded = defineService({
     if (!upload || upload.uploadId !== input.uploadId) {
       throw new ServiceError("conflict", "That upload was replaced while it was being read.");
     }
-    if (input.preview) await assertReaderUploadWindow(ctx.tx, input.preview, new Date(Date.parse(upload.expiresAt) - UPLOAD_TTL_MS));
-    if (Date.parse(upload.expiresAt) <= Date.now()) throw new ServiceError("conflict", "That upload expired while it was being read. Start the upload again.");
+    if (input.preview)
+      await assertReaderUploadWindow(
+        ctx.tx,
+        input.preview,
+        new Date(Date.parse(upload.expiresAt) - UPLOAD_TTL_MS),
+      );
+    if (Date.parse(upload.expiresAt) <= Date.now())
+      throw new ServiceError(
+        "conflict",
+        "That upload expired while it was being read. Start the upload again.",
+      );
     // Metadata and the retry task commit together. The fast deletion below
     // remains an optimization; an outage never forgets the source bytes.
     await ctx.queueJob("core.deleteCaptureObjects", { keys: allKeys(upload) });
     if (input.preview?.sourceFormat === "static-archive") {
-      if (!input.archivePreviewDigest || input.archivePreviewDigest !== archivePreviewDigest(input.preview)) throw new ServiceError("conflict", "The archive preview has no verified identity.");
+      if (
+        !input.archivePreviewDigest ||
+        input.archivePreviewDigest !== archivePreviewDigest(input.preview)
+      )
+        throw new ServiceError("conflict", "The archive preview has no verified identity.");
       const source = makeRetainedImportSource(run.id, upload);
       if (rebind) {
         const previousSource = retainedSourceFromRun(run)!;
         const binding = z.object({ previewDigest: z.string() }).parse(checkpoint.archiveSource);
-        if (source.revision !== previousSource.revision || input.archivePreviewDigest !== binding.previewDigest) throw new ServiceError("conflict", "Use the original ZIP to resume this import. A changed source needs a new run.");
-        await ctx.queueJob("core.deleteCaptureObjects", { keys: previousSource.chunkDigests.map((_, index) => retainedSourceChunkKey(previousSource, index)) });
+        if (
+          source.revision !== previousSource.revision ||
+          input.archivePreviewDigest !== binding.previewDigest
+        )
+          throw new ServiceError(
+            "conflict",
+            "Use the original ZIP to resume this import. A changed source needs a new run.",
+          );
+        await ctx.queueJob("core.deleteCaptureObjects", {
+          keys: previousSource.chunkDigests.map((_, index) =>
+            retainedSourceChunkKey(previousSource, index),
+          ),
+        });
       }
       checkpoint.retainedSource = source;
       checkpoint.archiveSource = { source, previewDigest: input.archivePreviewDigest };
     } else if (rebind) {
-      throw new ServiceError("validation", input.error ?? "Use the original ZIP to resume this import.");
+      throw new ServiceError(
+        "validation",
+        input.error ?? "Use the original ZIP to resume this import.",
+      );
     }
     delete checkpoint.sourceUpload;
-    checkpoint.source = { filename: upload.filename, bytes: upload.bytes, stagedAt: new Date().toISOString() };
+    checkpoint.source = {
+      filename: upload.filename,
+      bytes: upload.bytes,
+      stagedAt: new Date().toISOString(),
+    };
     await ctx.tx
       .update(importRuns)
       .set(
         input.preview && input.counts
-          ? { status: "previewed", preview: await bindReaderSources(ctx.tx, input.preview, run, ctx.actor), counts: input.counts, error: null, checkpoint }
+          ? {
+              status: "previewed",
+              preview: await bindReaderSources(ctx.tx, input.preview, run, ctx.actor),
+              counts: input.counts,
+              error: null,
+              checkpoint,
+            }
           : { status: "failed", error: input.error ?? "That file could not be read.", checkpoint },
       )
       .where(eq(importRuns.id, run.id));
@@ -541,20 +862,34 @@ const applyUploaded = defineService({
 
 /** A typed privacy refusal retires only its rejected raw upload, never assets. */
 const releaseErasedUpload = defineService({
-  name: "imports.releaseErasedSourceUpload", orchestratedBy: "imports.previewFromUpload",
+  name: "imports.releaseErasedSourceUpload",
+  orchestratedBy: "imports.previewFromUpload",
   summary: "Release a rejected pre-erasure source upload for private cleanup.",
-  kind: "mutation", permission: "scoped", external: false,
-  input: z.object({ id: z.uuid(), uploadId: z.uuid() }), output: z.object({ ok: z.literal(true) }),
+  kind: "mutation",
+  permission: "scoped",
+  external: false,
+  input: z.object({ id: z.uuid(), uploadId: z.uuid() }),
+  output: z.object({ ok: z.literal(true) }),
   handler: async (input, ctx) => {
-    const [run] = await ctx.tx.select().from(importRuns).where(eq(importRuns.id, input.id)).limit(1).for("update");
+    const [run] = await ctx.tx
+      .select()
+      .from(importRuns)
+      .where(eq(importRuns.id, input.id))
+      .limit(1)
+      .for("update");
     if (!run) throw new ServiceError("not_found", "No such import run.");
     await markGraphRunWriter(ctx.tx, run);
     assertSourceStageable(run, true);
-    const checkpoint = checkpointOf(run.checkpoint), upload = uploadOf(checkpoint);
-    if (!upload || upload.uploadId !== input.uploadId || !sameUploader(upload, ctx.actor)) throw new ServiceError("conflict", "The rejected source upload was replaced.");
+    const checkpoint = checkpointOf(run.checkpoint),
+      upload = uploadOf(checkpoint);
+    if (!upload || upload.uploadId !== input.uploadId || !sameUploader(upload, ctx.actor))
+      throw new ServiceError("conflict", "The rejected source upload was replaced.");
     delete checkpoint.sourceUpload;
     await ctx.queueJob("core.deleteCaptureObjects", { keys: allKeys(upload) });
-    await ctx.tx.update(importRuns).set({ checkpoint, status: "failed", error: new ReaderSourceErasureError().message }).where(eq(importRuns.id, run.id));
+    await ctx.tx
+      .update(importRuns)
+      .set({ checkpoint, status: "failed", error: new ReaderSourceErasureError().message })
+      .where(eq(importRuns.id, run.id));
     ctx.setSubject("import_run", run.id);
     return { ok: true as const };
   },
@@ -565,18 +900,42 @@ const releaseErasedUpload = defineService({
  * record readers; archives retain their verified range manifest. Other
  * textual sources stay within the ordinary inline import byte limit.
  */
-async function stageStoredSource(
-  state: { kind: string; origin: string; keys: string[]; source: RetainedImportSource; approvedMediaOrigins: string[] },
-): Promise<{ preview: Record<string, unknown>; counts: Record<string, number>; archivePreviewDigest?: string }> {
+async function stageStoredSource(state: {
+  kind: string;
+  origin: string;
+  keys: string[];
+  source: RetainedImportSource;
+  approvedMediaOrigins: string[];
+}): Promise<{
+  preview: Record<string, unknown>;
+  counts: Record<string, number>;
+  archivePreviewDigest?: string;
+}> {
   if (state.kind === "archive") {
-    const staged = await stageStaticArchive(archiveRangeSource(state.source, index => readRetainedSourceChunk(state.source, index)), state.origin);
+    const staged = await stageStaticArchive(
+      archiveRangeSource(state.source, (index) => readRetainedSourceChunk(state.source, index)),
+      state.origin,
+    );
     return { ...staged, archivePreviewDigest: archivePreviewDigest(staged.preview) };
   }
   if (state.kind === "wordpress-rest") {
-    const phase = await readJsonSourcePhase(importSourceRanges(state.source, index => readRetainedSourceChunk(state.source, index)));
-    if (!phase.done) throw new ImporterPhaseLimitError("pages", "This REST source needs another bounded indexing phase.");
-    const exported = wordpressExportFromRest(phase.entries.map(entry => entry.value), state.origin);
-    enforceImporterLimits({ pages: exported.items.length, bytes: exported.items.reduce((bytes, item) => bytes + Buffer.byteLength(item.body), 0), depth: 1 });
+    const phase = await readJsonSourcePhase(
+      importSourceRanges(state.source, (index) => readRetainedSourceChunk(state.source, index)),
+    );
+    if (!phase.done)
+      throw new ImporterPhaseLimitError(
+        "pages",
+        "This REST source needs another bounded indexing phase.",
+      );
+    const exported = wordpressExportFromRest(
+      phase.entries.map((entry) => entry.value),
+      state.origin,
+    );
+    enforceImporterLimits({
+      pages: exported.items.length,
+      bytes: exported.items.reduce((bytes, item) => bytes + Buffer.byteLength(item.body), 0),
+      depth: 1,
+    });
     return stageWordpressExport(exported, state.origin);
   }
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -596,7 +955,9 @@ async function stageStoredSource(
     } else {
       text += decoded;
       if (text.length > DEFAULT_IMPORTER_LIMITS.maxBytes) {
-        throw new Error(`This source is larger than ${DEFAULT_IMPORTER_LIMITS.maxBytes / 1024 / 1024} MB.`);
+        throw new Error(
+          `This source is larger than ${DEFAULT_IMPORTER_LIMITS.maxBytes / 1024 / 1024} MB.`,
+        );
       }
     }
   }
@@ -611,7 +972,8 @@ async function stageStoredSource(
 
 export const previewFromUpload = defineOrchestratedService({
   name: "imports.previewFromUpload",
-  summary: "Stage a preview from an export file uploaded with imports.beginSourceUpload and its chunks.",
+  summary:
+    "Stage a preview from an export file uploaded with imports.beginSourceUpload and its chunks.",
   rateLimit: {
     // A complete source can need 20 index phases plus 25 restore reads.
     // Each remains bounded; the ordinary one-shot rate no longer fits it.
@@ -624,7 +986,14 @@ export const previewFromUpload = defineOrchestratedService({
   permission: "scoped",
   writeClass: "write",
   input: z.object({ id: z.string().uuid(), uploadId: z.string().uuid() }),
-  output: z.object({ id: uuid, status: z.string(), error: z.string().nullable(), counts: z.unknown(), graph: importGraphVersionSchema.optional(), sourceRestored: z.boolean().optional() }),
+  output: z.object({
+    id: uuid,
+    status: z.string(),
+    error: z.string().nullable(),
+    counts: z.unknown(),
+    graph: importGraphVersionSchema.optional(),
+    sourceRestored: z.boolean().optional(),
+  }),
   handler: async (input, actor) => {
     const state = await uploadSource.call(input, actor);
     try {
@@ -634,42 +1003,128 @@ export const previewFromUpload = defineOrchestratedService({
         try {
           await readRetainedSourceChunk(claimed.source, claimed.index);
           accepted = await acceptSourceRebindChunk.call({ ...input, ...claimed }, actor);
-        } catch (error) { await releaseIndexRead.call({ id: input.id, generation: claimed.generation, leaseToken: claimed.leaseToken }, actor).catch(() => undefined); throw error; }
-        if (accepted.sourceRestored && accepted.status === "previewed") return { ...await prepareSourceGraphPlan.call({ id: input.id, version: accepted.graph }, actor), sourceRestored: true };
+        } catch (error) {
+          await releaseIndexRead
+            .call(
+              { id: input.id, generation: claimed.generation, leaseToken: claimed.leaseToken },
+              actor,
+            )
+            .catch(() => undefined);
+          throw error;
+        }
+        if (accepted.sourceRestored && accepted.status === "previewed")
+          return {
+            ...(await prepareSourceGraphPlan.call(
+              { id: input.id, version: accepted.graph },
+              actor,
+            )),
+            sourceRestored: true,
+          };
         return accepted;
       }
       if (state.hasSourceGraph) {
         const claimed = await claimWxrGraph.call(input, actor);
-        if (!claimed.leaseToken) throw new ServiceError("internal", "The source phase has no lease.");
+        if (!claimed.leaseToken)
+          throw new ServiceError("internal", "The source phase has no lease.");
         try {
-          const ranges = importSourceRanges(claimed.source, index => readRetainedSourceChunk(claimed.source, index));
+          const ranges = importSourceRanges(claimed.source, (index) =>
+            readRetainedSourceChunk(claimed.source, index),
+          );
           const indexed = await (async () => {
             if (state.kind !== "archive") {
               const cursor = wxrIndexCursorSchema.parse(claimed.cursor);
-              return state.kind === "wordpress-rest" ? indexRestPhase(ranges, cursor, state.origin) : indexWxrPhase(ranges, cursor, state.origin);
+              return state.kind === "wordpress-rest"
+                ? indexRestPhase(ranges, cursor, state.origin)
+                : indexWxrPhase(ranges, cursor, state.origin);
             }
             const directory = await readArchiveDirectory(ranges, state.origin);
-            const phase = await indexArchivePhase(ranges, directory, archiveIndexCursorSchema.parse(claimed.cursor));
-            return { ...phase, entries: phase.entries.map(archiveGraphEntry), headerMetadata: archiveGraphHeaderSchema.parse({ format: "archive-zip", origin: directory.origin, root: directory.root, directoryFingerprint: directory.directoryFingerprint, files: directory.files.length, directoryEntries: directory.directoryEntries, expandedBytes: directory.expandedBytes }) };
+            const phase = await indexArchivePhase(
+              ranges,
+              directory,
+              archiveIndexCursorSchema.parse(claimed.cursor),
+            );
+            return {
+              ...phase,
+              entries: phase.entries.map(archiveGraphEntry),
+              headerMetadata: archiveGraphHeaderSchema.parse({
+                format: "archive-zip",
+                origin: directory.origin,
+                root: directory.root,
+                directoryFingerprint: directory.directoryFingerprint,
+                files: directory.files.length,
+                directoryEntries: directory.directoryEntries,
+                expandedBytes: directory.expandedBytes,
+              }),
+            };
           })();
-          const accepted = await applyWxrIndex.call({ ...input, graphId: claimed.graphId, generation: claimed.generation, leaseToken: claimed.leaseToken, source: claimed.source, previous: claimed.cursor, ...indexed }, actor);
-          return indexed.done ? await prepareSourceGraphPlan.call({ id: input.id, version: accepted.graph }, actor) : accepted;
-        } catch (error) { await releaseIndexRead.call({ id: input.id, graphId: claimed.graphId, generation: claimed.generation, leaseToken: claimed.leaseToken }, actor).catch(() => undefined); throw error; }
+          const accepted = await applyWxrIndex.call(
+            {
+              ...input,
+              graphId: claimed.graphId,
+              generation: claimed.generation,
+              leaseToken: claimed.leaseToken,
+              source: claimed.source,
+              previous: claimed.cursor,
+              ...indexed,
+            },
+            actor,
+          );
+          return indexed.done
+            ? await prepareSourceGraphPlan.call({ id: input.id, version: accepted.graph }, actor)
+            : accepted;
+        } catch (error) {
+          await releaseIndexRead
+            .call(
+              {
+                id: input.id,
+                graphId: claimed.graphId,
+                generation: claimed.generation,
+                leaseToken: claimed.leaseToken,
+              },
+              actor,
+            )
+            .catch(() => undefined);
+          throw error;
+        }
       }
       const staged = await stageStoredSource(state);
-      await applyUploaded.call({ ...input, preview: staged.preview, counts: staged.counts, archivePreviewDigest: staged.archivePreviewDigest }, actor);
+      await applyUploaded.call(
+        {
+          ...input,
+          preview: staged.preview,
+          counts: staged.counts,
+          archivePreviewDigest: staged.archivePreviewDigest,
+        },
+        actor,
+      );
       return { id: input.id, status: "previewed", error: null, counts: staged.counts };
     } catch (error) {
-      if (["wordpress-wxr", "wordpress-rest", "archive"].includes(state.kind) && error instanceof ImporterPhaseLimitError && ["pages", "bytes", "entries"].includes(error.limit)) {
+      if (
+        ["wordpress-wxr", "wordpress-rest", "archive"].includes(state.kind) &&
+        error instanceof ImporterPhaseLimitError &&
+        ["pages", "bytes", "entries"].includes(error.limit)
+      ) {
         const claimed = await claimWxrGraph.call({ ...input, initialize: true }, actor);
-        return { id: input.id, status: "discover", error: null, counts: { indexed: 0 }, graph: { generation: claimed.generation, sourceRevision: claimed.source.revision, planRevision: claimed.planRevision } };
+        return {
+          id: input.id,
+          status: "discover",
+          error: null,
+          counts: { indexed: 0 },
+          graph: {
+            generation: claimed.generation,
+            sourceRevision: claimed.source.revision,
+            planRevision: claimed.planRevision,
+          },
+        };
       }
       // An indexed source remains resumable on a failed read or candidate
       // apply; the ordinary preview failure path must not release its bytes.
       if (state.hasSourceGraph) throw error;
-      if (error instanceof ReaderSourceErasureError || error instanceof ReaderOwnershipErasedError) await releaseErasedUpload.call(input, actor);
+      if (error instanceof ReaderSourceErasureError || error instanceof ReaderOwnershipErasedError)
+        await releaseErasedUpload.call(input, actor);
       if (error instanceof ServiceError) throw error;
-      const message = error instanceof Error ? error.message.slice(0, 2_000) : "That file could not be read.";
+      const message =
+        error instanceof Error ? error.message.slice(0, 2_000) : "That file could not be read.";
       await applyUploaded.call({ ...input, error: message }, actor);
       return { id: input.id, status: "failed", error: message, counts: {} };
     } finally {

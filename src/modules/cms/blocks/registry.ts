@@ -7,7 +7,11 @@
 // where a plugin's block types join without the editor changing. One source,
 // several projections — the same shape as the service registry in §28.
 import { z } from "zod";
-import { pluginBlockOwner, withPluginExecution, type PluginExecution } from "@/core/plugins/context";
+import {
+  pluginBlockOwner,
+  withPluginExecution,
+  type PluginExecution,
+} from "@/core/plugins/context";
 import { selectAssignedVariants } from "../experiments";
 import { deriveFields, type FieldDescriptor } from "./fields";
 import type { BlockContext, BlockDefinition, BlockNode } from "./types";
@@ -41,11 +45,7 @@ import {
   video,
 } from "./library";
 import { featuredCollection, buyButton, productGrid, storeSearch } from "./merchandising";
-import {
-  collectionShowcase,
-  productRow,
-  promoBand,
-} from "./store-sections";
+import { collectionShowcase, productRow, promoBand } from "./store-sections";
 import {
   booking,
   calculator,
@@ -226,9 +226,7 @@ export function parseBlockTree(
       );
     }
     if (!definition.contexts.includes(context)) {
-      throw new BlockValidationError(
-        `${at}: "${node.type}" cannot be used in ${context}.`,
-      );
+      throw new BlockValidationError(`${at}: "${node.type}" cannot be used in ${context}.`);
     }
 
     const parsed = definition.schema.safeParse(node.props ?? {});
@@ -240,9 +238,7 @@ export function parseBlockTree(
     }
 
     if (node.children !== undefined && !definition.container) {
-      throw new BlockValidationError(
-        `${at}: "${node.type}" does not hold other blocks.`,
-      );
+      throw new BlockValidationError(`${at}: "${node.type}" does not hold other blocks.`);
     }
 
     return {
@@ -258,17 +254,22 @@ export function parseBlockTree(
 
 /** Zod wrapper, so a service's input schema can carry a whole tree. */
 export const blockTreeSchema = (context: BlockContext) =>
-  z.unknown().describe(`A ${context} block tree: a JSON array of { id, type, props, children? } nodes. Put block values inside props, never at the top level. Use a unique stable id for each node. Example heading: { "id": "intro", "type": "heading", "props": { "text": "Welcome", "level": 1 } }. Children are only allowed for container blocks. Read an existing page or section to inspect the instance's block vocabulary; the shared registry validates every write.`).transform((value, ctx) => {
-    try {
-      return parseBlockTree(value, context);
-    } catch (error) {
-      ctx.addIssue({
-        code: "custom",
-        message: error instanceof Error ? error.message : "invalid block tree",
-      });
-      return z.NEVER;
-    }
-  });
+  z
+    .unknown()
+    .describe(
+      `A ${context} block tree: a JSON array of { id, type, props, children? } nodes. Put block values inside props, never at the top level. Use a unique stable id for each node. Example heading: { "id": "intro", "type": "heading", "props": { "text": "Welcome", "level": 1 } }. Children are only allowed for container blocks. Read an existing page or section to inspect the instance's block vocabulary; the shared registry validates every write.`,
+    )
+    .transform((value, ctx) => {
+      try {
+        return parseBlockTree(value, context);
+      } catch (error) {
+        ctx.addIssue({
+          code: "custom",
+          message: error instanceof Error ? error.message : "invalid block tree",
+        });
+        return z.NEVER;
+      }
+    });
 
 /**
  * Every JSON-LD object the blocks on a page contribute (§5).
@@ -277,7 +278,11 @@ export const blockTreeSchema = (context: BlockContext) =>
  * the document head, which renders before the body — so the SEO layer asks the
  * tree what it contains rather than collecting it as a side effect of drawing.
  */
-export function collectJsonLd(nodes: BlockNode[], allowedPlugins?: ReadonlySet<PluginExecution>, failedPlugins?: Set<string>): Record<string, unknown>[] {
+export function collectJsonLd(
+  nodes: BlockNode[],
+  allowedPlugins?: ReadonlySet<PluginExecution>,
+  failedPlugins?: Set<string>,
+): Record<string, unknown>[] {
   const found: Record<string, unknown>[] = [];
   const walk = (list: BlockNode[]) => {
     for (const node of list) {
@@ -287,8 +292,11 @@ export function collectJsonLd(nodes: BlockNode[], allowedPlugins?: ReadonlySet<P
       let emitted: Record<string, unknown> | undefined;
       if (!plugin) emitted = definition?.jsonLd?.(node.props);
       else if (allowedPlugins?.has(plugin)) {
-        try { emitted = withPluginExecution(plugin, () => definition?.jsonLd?.(node.props)); }
-        catch { failedPlugins?.add(plugin.name); }
+        try {
+          emitted = withPluginExecution(plugin, () => definition?.jsonLd?.(node.props));
+        } catch {
+          failedPlugins?.add(plugin.name);
+        }
       }
       if (emitted) found.push(emitted);
       if (!node.children) continue;
@@ -296,8 +304,7 @@ export function collectJsonLd(nodes: BlockNode[], allowedPlugins?: ReadonlySet<P
       // Gated children must not leak into the document head (C2.10).
       if (node.type === "paywall") continue;
       if (node.type === "experiment") {
-        const key =
-          typeof node.props.experimentKey === "string" ? node.props.experimentKey : "";
+        const key = typeof node.props.experimentKey === "string" ? node.props.experimentKey : "";
         walk(selectAssignedVariants(key, node.children, undefined, null, false));
         continue;
       }
@@ -311,15 +318,26 @@ export function collectJsonLd(nodes: BlockNode[], allowedPlugins?: ReadonlySet<P
 /** Public documents include only currently consented plugin structured data. */
 export async function collectPageJsonLd(nodes: BlockNode[]): Promise<Record<string, unknown>[]> {
   const owners = new Set<PluginExecution>();
-  const find = (items: BlockNode[]) => { for (const node of items) {
-    const definition = byType.get(node.type); const plugin = definition ? pluginBlockOwner(definition) : undefined;
-    if (plugin) owners.add(plugin); if (node.children) find(node.children);
-  } };
+  const find = (items: BlockNode[]) => {
+    for (const node of items) {
+      const definition = byType.get(node.type);
+      const plugin = definition ? pluginBlockOwner(definition) : undefined;
+      if (plugin) owners.add(plugin);
+      if (node.children) find(node.children);
+    }
+  };
   find(nodes);
   const { assertPluginCanRun } = await import("@/core/plugins/permission-policy");
   const { recordPluginFailures } = await import("@/core/plugins/runtime");
   const allowed = new Set<PluginExecution>();
-  for (const owner of owners) { try { await assertPluginCanRun(owner); allowed.add(owner); } catch { /* Disabled contributions add no public data. */ } }
+  for (const owner of owners) {
+    try {
+      await assertPluginCanRun(owner);
+      allowed.add(owner);
+    } catch {
+      /* Disabled contributions add no public data. */
+    }
+  }
   const failures = new Set<string>();
   const result = collectJsonLd(nodes, allowed, failures);
   if (failures.size) await recordPluginFailures(failures);

@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // C12.38: absent/partial installed15-family protocol never admits positive work.
 import { sql } from "drizzle-orm";
-import { ServiceError,type Tx } from "@/core/service";
-export const CONTROLLED_FINANCIAL_PROTOCOL="controlled_net_gross.v1";
-export async function requireControlledFinancialProtocol(tx:Tx){
- const[actual]=await tx.execute<{ready:boolean}>(sql`select count(*)=24
+import { ServiceError, type Tx } from "@/core/service";
+export const CONTROLLED_FINANCIAL_PROTOCOL = "controlled_net_gross.v1";
+export async function requireControlledFinancialProtocol(tx: Tx) {
+  const [actual] = await tx.execute<{ ready: boolean }>(sql`select count(*)=24
   and to_regprocedure('freeholder_controlled_target_operation_admissible(uuid)') is not null
   and position('controlled_net_gross.v1' in pg_get_functiondef(to_regprocedure('freeholder_controlled_target_operation_admissible(uuid)')))>0
   and position('freeholder_controlled_target_operation_admissible' in pg_get_functiondef(to_regprocedure('freeholder_controlled_operation_admissible(uuid)')))>0
@@ -24,5 +24,9 @@ export async function requireControlledFinancialProtocol(tx:Tx){
    (to_regclass('subscription_controlled_invoice_bindings'),'subscription_controlled_invoice_bindings_guard'),(to_regclass('subscription_controlled_invoice_bindings'),'subscription_controlled_invoice_bindings_complete'),
    (to_regclass('subscription_controlled_item_receipts'),'subscription_controlled_item_receipts_guard'),(to_regclass('subscription_controlled_item_receipts'),'subscription_controlled_item_receipts_complete'),
    (to_regclass('subscription_controlled_invoice_proofs'),'subscription_controlled_invoice_proofs_guard'),(to_regclass('subscription_controlled_invoice_proofs'),'subscription_controlled_invoice_proofs_complete'))`);
- if(!actual?.ready)throw new ServiceError("conflict","Install the complete authentic15-family controlled target/caller protocol before collection admission; a legacy or partial guard set cannot supply this capability.");
+  if (!actual?.ready)
+    throw new ServiceError(
+      "conflict",
+      "Install the complete authentic15-family controlled target/caller protocol before collection admission; a legacy or partial guard set cannot supply this capability.",
+    );
 }

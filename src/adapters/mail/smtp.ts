@@ -8,11 +8,7 @@
 // replies land where they read. SMTP remains the portable alternative for a
 // mailbox or transactional provider the owner already operates.
 import { createTransport } from "nodemailer";
-import {
-  MailAdapterError,
-  type MailAdapter,
-  type OutboundEmail,
-} from "@/adapters/mail/types";
+import { MailAdapterError, type MailAdapter, type OutboundEmail } from "@/adapters/mail/types";
 
 export interface SmtpConfig {
   host: string;
@@ -31,7 +27,9 @@ export function createSmtpMail(config: SmtpConfig): MailAdapter {
   // service-layer lint rules refuse to let an `any` spread quietly through the
   // codebase. The two calls that matter are narrowed here instead.
   interface Sender {
-    sendMail(options: Record<string, unknown>): Promise<{ messageId?: unknown; accepted?: unknown; rejected?: unknown; response?: unknown }>;
+    sendMail(
+      options: Record<string, unknown>,
+    ): Promise<{ messageId?: unknown; accepted?: unknown; rejected?: unknown; response?: unknown }>;
   }
   let transport: Sender | undefined;
 
@@ -69,17 +67,37 @@ export function createSmtpMail(config: SmtpConfig): MailAdapter {
           text: message.text,
           html: message.html,
           replyTo: message.replyTo,
-          headers: message.deliveryId || message.dispatchId
-            ? { ...(message.deliveryId ? { "X-Freeholder-Delivery": message.deliveryId } : {}), ...(message.dispatchId ? { "X-Freeholder-Dispatch": message.dispatchId } : {}) }
-            : undefined,
+          headers:
+            message.deliveryId || message.dispatchId
+              ? {
+                  ...(message.deliveryId ? { "X-Freeholder-Delivery": message.deliveryId } : {}),
+                  ...(message.dispatchId ? { "X-Freeholder-Dispatch": message.dispatchId } : {}),
+                }
+              : undefined,
         });
         const recipient = message.to.trim().toLowerCase();
-        if (typeof info.messageId !== "string" || !info.messageId || info.messageId.length > 2_000 || !Array.isArray(info.accepted) || info.accepted.length !== 1 || typeof info.accepted[0] !== "string" || info.accepted[0].trim().toLowerCase() !== recipient || !Array.isArray(info.rejected) || info.rejected.length !== 0 || typeof info.response !== "string" || !/^250(?:[ -]|$)/.test(info.response) || info.response.length > 2_000) {
+        if (
+          typeof info.messageId !== "string" ||
+          !info.messageId ||
+          info.messageId.length > 2_000 ||
+          !Array.isArray(info.accepted) ||
+          info.accepted.length !== 1 ||
+          typeof info.accepted[0] !== "string" ||
+          info.accepted[0].trim().toLowerCase() !== recipient ||
+          !Array.isArray(info.rejected) ||
+          info.rejected.length !== 0 ||
+          typeof info.response !== "string" ||
+          !/^250(?:[ -]|$)/.test(info.response) ||
+          info.response.length > 2_000
+        ) {
           throw new MailAdapterError(
             "SMTP did not prove final submission for the exact recipient.",
           );
         }
-        return { providerRef: info.messageId, acceptance: { protocol: "smtp" as const, recipient, response: info.response } };
+        return {
+          providerRef: info.messageId,
+          acceptance: { protocol: "smtp" as const, recipient, response: info.response },
+        };
       } catch (error) {
         if (error instanceof MailAdapterError) throw error;
         // Nodemailer errors can include server banners, hostnames and command

@@ -20,11 +20,7 @@
 //   and the blog has no taxonomy), so they are recorded on the import run.
 // - Reader comments have no public home on CMS pages, so they are counted
 //   and left behind rather than invented a place for.
-import {
-  parseFragment,
-  serializeOuter,
-  type DefaultTreeAdapterTypes,
-} from "parse5";
+import { parseFragment, serializeOuter, type DefaultTreeAdapterTypes } from "parse5";
 import { z } from "zod";
 import { sanitizeOwnerHtml } from "@/modules/cms/blocks/html";
 import {
@@ -68,10 +64,35 @@ const GALLERY_MAX = 24;
 
 export type WordpressStatus = "publish" | "draft";
 
-export type WordpressTerm = { slug: string; name: string; parentSlug?: string; description?: string };
-export type WordpressComment = { id: string; parentId?: string; name: string; email: string | null; /** Existing unified contact, bound only by the staging service. */ contactId?: string; body: string; status: "pending" | "approved" | "spam" | "trash"; createdAt?: string };
+export type WordpressTerm = {
+  slug: string;
+  name: string;
+  parentSlug?: string;
+  description?: string;
+};
+export type WordpressComment = {
+  id: string;
+  parentId?: string;
+  name: string;
+  email: string | null;
+  /** Existing unified contact, bound only by the staging service. */ contactId?: string;
+  body: string;
+  status: "pending" | "approved" | "spam" | "trash";
+  createdAt?: string;
+};
 
-export type WordpressSeo = { title?: string; description?: string; preserveTitle?: boolean; preserveDescription?: boolean; noindex?: boolean; nofollow?: boolean; canonical?: string; ogTitle?: string; ogDescription?: string; ogImage?: string };
+export type WordpressSeo = {
+  title?: string;
+  description?: string;
+  preserveTitle?: boolean;
+  preserveDescription?: boolean;
+  noindex?: boolean;
+  nofollow?: boolean;
+  canonical?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+};
 
 export type WordpressItem = {
   wpId?: string;
@@ -245,8 +266,12 @@ function decodeXml(value: string): string {
     if (lower === "amp") return "&";
     if (lower === "quot") return '"';
     if (lower === "apos") return "'";
-    const code = lower.startsWith("#x") ? parseInt(lower.slice(2), 16) : parseInt(lower.slice(1), 10);
-    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    const code = lower.startsWith("#x")
+      ? parseInt(lower.slice(2), 16)
+      : parseInt(lower.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+      ? String.fromCodePoint(code)
+      : match;
   });
 }
 
@@ -258,7 +283,13 @@ function decodeXml(value: string): string {
 function unmask(value: string, masked: Masked, mode: "raw" | "xml"): string {
   return value
     .split(/\u0000(\d+)\u0000/)
-    .map((part, index) => (index % 2 === 1 ? (masked.cdata[Number(part)] ?? "") : mode === "xml" ? decodeXml(part) : part))
+    .map((part, index) =>
+      index % 2 === 1
+        ? (masked.cdata[Number(part)] ?? "")
+        : mode === "xml"
+          ? decodeXml(part)
+          : part,
+    )
     .join("")
     .trim();
 }
@@ -270,7 +301,10 @@ function escapeTag(tag: string): string {
 function elements(xml: string, tag: string): Array<{ attrs: string; inner: string }> {
   const name = escapeTag(tag);
   const pattern = new RegExp(`<${name}(\\s[^>]*)?(?:/>|>([\\s\\S]*?)</${name}>)`, "gi");
-  return [...xml.matchAll(pattern)].map((match) => ({ attrs: match[1] ?? "", inner: match[2] ?? "" }));
+  return [...xml.matchAll(pattern)].map((match) => ({
+    attrs: match[1] ?? "",
+    inner: match[2] ?? "",
+  }));
 }
 
 function child(xml: string, tag: string, masked: Masked, mode: "raw" | "xml" = "xml"): string {
@@ -292,17 +326,27 @@ function htmlText(value: string): string {
 function commentText(value: string): string {
   const parts: string[] = [];
   const visit = (node: DefaultTreeAdapterTypes.Node) => {
-    if (node.nodeName === "#text") { parts.push((node as DefaultTreeAdapterTypes.TextNode).value); return; }
+    if (node.nodeName === "#text") {
+      parts.push((node as DefaultTreeAdapterTypes.TextNode).value);
+      return;
+    }
     const tag = "tagName" in node ? node.tagName : "";
     if (["script", "style"].includes(tag)) return;
-    if (tag === "br") { parts.push("\n"); return; }
+    if (tag === "br") {
+      parts.push("\n");
+      return;
+    }
     const block = ["p", "div", "li", "blockquote", "pre"].includes(tag);
     if (block) parts.push("\n");
     if ("childNodes" in node) for (const child of node.childNodes) visit(child);
     if (block) parts.push("\n");
   };
   visit(parseFragment(value));
-  return parts.join("").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return parts
+    .join("")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function wordpressDate(value: string): string | undefined {
@@ -376,7 +420,8 @@ export class WxrStreamReader {
   ) {
     this.byteOffset = resume.offset ?? 0;
     this.headDone = resume.headerRead ?? false;
-    if (!Number.isSafeInteger(this.byteOffset) || this.byteOffset < 0) throw new Error("The source cursor is invalid.");
+    if (!Number.isSafeInteger(this.byteOffset) || this.byteOffset < 0)
+      throw new Error("The source cursor is invalid.");
   }
 
   push(chunk: string): void {
@@ -395,7 +440,10 @@ export class WxrStreamReader {
         if (!this.headDone) {
           this.head = this.buffer.slice(0, open);
           this.headDone = true;
-          this.onHead(this.head, { start: this.byteOffset, end: this.byteOffset + Buffer.byteLength(this.head) });
+          this.onHead(this.head, {
+            start: this.byteOffset,
+            end: this.byteOffset + Buffer.byteLength(this.head),
+          });
         }
         this.discardBefore(open);
         this.itemStart = 0;
@@ -422,7 +470,10 @@ export class WxrStreamReader {
     if (!this.headDone) {
       this.head = this.buffer;
       this.headDone = true;
-      this.onHead(this.head, { start: this.byteOffset, end: this.byteOffset + Buffer.byteLength(this.head) });
+      this.onHead(this.head, {
+        start: this.byteOffset,
+        end: this.byteOffset + Buffer.byteLength(this.head),
+      });
     }
     this.discardBefore(this.buffer.length);
   }
@@ -430,7 +481,13 @@ export class WxrStreamReader {
   private discardBefore(index: number): void {
     // A look-behind boundary between entries may land inside a surrogate
     // pair. Keep that pair together so UTF-8 offsets remain original bytes.
-    if (index > 0 && index < this.buffer.length && /[\uD800-\uDBFF]/.test(this.buffer[index - 1]!) && /[\uDC00-\uDFFF]/.test(this.buffer[index]!)) index--;
+    if (
+      index > 0 &&
+      index < this.buffer.length &&
+      /[\uD800-\uDBFF]/.test(this.buffer[index - 1]!) &&
+      /[\uDC00-\uDFFF]/.test(this.buffer[index]!)
+    )
+      index--;
     this.byteOffset += Buffer.byteLength(this.buffer.slice(0, index));
     this.buffer = this.buffer.slice(index);
     this.scanFrom = Math.max(0, this.scanFrom - index);
@@ -442,7 +499,8 @@ export class WxrStreamReader {
    * scan to the nearest marker per step, so the whole stream is read once.
    */
   private find(target: "open" | "close"): number | null {
-    const pattern = target === "open" ? /<!\[CDATA\[|<!--|<item[\s>/]/g : /<!\[CDATA\[|<!--|<\/item\s*>/g;
+    const pattern =
+      target === "open" ? /<!\[CDATA\[|<!--|<item[\s>/]/g : /<!\[CDATA\[|<!--|<\/item\s*>/g;
     let at = this.scanFrom;
     for (;;) {
       pattern.lastIndex = at;
@@ -493,31 +551,44 @@ export function wordpressExportBuilder() {
     site = {
       title: siteTitle,
       url: child(text, "link", masked) || child(text, "wp:base_blog_url", masked),
-      baseUrl: child(text, "wp:base_blog_url", masked) || child(text, "wp:base_site_url", masked) || undefined,
+      baseUrl:
+        child(text, "wp:base_blog_url", masked) ||
+        child(text, "wp:base_site_url", masked) ||
+        undefined,
     };
-    authors = elements(text, "wp:author").map(({ inner }) => ({
-      login: child(inner, "wp:author_login", masked),
-      displayName: htmlText(child(inner, "wp:author_display_name", masked, "raw")) || undefined,
-      email: child(inner, "wp:author_email", masked) || undefined,
-    })).filter((author) => author.login);
+    authors = elements(text, "wp:author")
+      .map(({ inner }) => ({
+        login: child(inner, "wp:author_login", masked),
+        displayName: htmlText(child(inner, "wp:author_display_name", masked, "raw")) || undefined,
+        email: child(inner, "wp:author_email", masked) || undefined,
+      }))
+      .filter((author) => author.login);
     taxonomy = {
-      categories: elements(text, "wp:category").map(({ inner }) => ({
-        slug: child(inner, "wp:category_nicename", masked),
-        name: htmlText(child(inner, "wp:cat_name", masked, "raw")),
-        parentSlug: child(inner, "wp:category_parent", masked) || undefined,
-        description: htmlText(child(inner, "wp:category_description", masked, "raw")) || undefined,
-      })).filter(term => term.slug),
-      tags: elements(text, "wp:tag").map(({ inner }) => ({
-        slug: child(inner, "wp:tag_slug", masked), name: htmlText(child(inner, "wp:tag_name", masked, "raw")),
-        description: htmlText(child(inner, "wp:tag_description", masked, "raw")) || undefined,
-      })).filter(term => term.slug),
+      categories: elements(text, "wp:category")
+        .map(({ inner }) => ({
+          slug: child(inner, "wp:category_nicename", masked),
+          name: htmlText(child(inner, "wp:cat_name", masked, "raw")),
+          parentSlug: child(inner, "wp:category_parent", masked) || undefined,
+          description:
+            htmlText(child(inner, "wp:category_description", masked, "raw")) || undefined,
+        }))
+        .filter((term) => term.slug),
+      tags: elements(text, "wp:tag")
+        .map(({ inner }) => ({
+          slug: child(inner, "wp:tag_slug", masked),
+          name: htmlText(child(inner, "wp:tag_name", masked, "raw")),
+          description: htmlText(child(inner, "wp:tag_description", masked, "raw")) || undefined,
+        }))
+        .filter((term) => term.slug),
     };
     for (const { inner } of elements(text, "wp:category")) {
-      const id = child(inner, "wp:term_id", masked), slug = child(inner, "wp:category_nicename", masked);
+      const id = child(inner, "wp:term_id", masked),
+        slug = child(inner, "wp:category_nicename", masked);
       if (id && slug) taxonomyIds.categories[id] = slug;
     }
     for (const { inner } of elements(text, "wp:tag")) {
-      const id = child(inner, "wp:term_id", masked), slug = child(inner, "wp:tag_slug", masked);
+      const id = child(inner, "wp:term_id", masked),
+        slug = child(inner, "wp:tag_slug", masked);
       if (id && slug) taxonomyIds.tags[id] = slug;
     }
     menus = elements(text, "wp:term")
@@ -552,7 +623,8 @@ export function wordpressExportBuilder() {
       const sourceUrl = child(fields, "wp:attachment_url", masked) || child(fields, "guid", masked);
       if (!sourceUrl) return;
       attachments.push({
-        wpId, url: child(fields, "link", masked) || undefined,
+        wpId,
+        url: child(fields, "link", masked) || undefined,
         sourceUrl,
         title: title || undefined,
         altText: htmlText(meta.get("_wp_attachment_image_alt") ?? "") || undefined,
@@ -587,11 +659,14 @@ export function wordpressExportBuilder() {
       return;
     }
     const url = child(fields, "link", masked) || child(fields, "guid", masked);
-    const body = child(fields, "content:encoded", masked, "raw") || child(fields, "description", masked, "raw");
+    const body =
+      child(fields, "content:encoded", masked, "raw") ||
+      child(fields, "description", masked, "raw");
     bytes += body.length;
     enforceImporterLimits({ pages: items.length + 1, bytes, depth: 1 });
     const seoTitle = meta.get("_yoast_wpseo_title") || meta.get("rank_math_title") || "";
-    const seoDescription = meta.get("_yoast_wpseo_metadesc") || meta.get("rank_math_description") || "";
+    const seoDescription =
+      meta.get("_yoast_wpseo_metadesc") || meta.get("rank_math_description") || "";
     items.push({
       wpId,
       url,
@@ -605,38 +680,84 @@ export function wordpressExportBuilder() {
         wordpressDate(child(fields, "wp:post_date_gmt", masked)) ??
         rfcDate(child(fields, "pubDate", masked)) ??
         wordpressDate(child(fields, "wp:post_date", masked)),
-      modifiedAt: wordpressDate(child(fields, "wp:post_modified_gmt", masked)) ?? wordpressDate(child(fields, "wp:post_modified", masked)),
+      modifiedAt:
+        wordpressDate(child(fields, "wp:post_modified_gmt", masked)) ??
+        wordpressDate(child(fields, "wp:post_modified", masked)),
       author: child(fields, "dc:creator", masked) || undefined,
-      categories: terms.filter((term) => term.domain === "category").map(({ slug, name }) => ({ slug, name })),
-      tags: terms.filter((term) => term.domain === "post_tag").map(({ slug, name }) => ({ slug, name })),
+      categories: terms
+        .filter((term) => term.domain === "category")
+        .map(({ slug, name }) => ({ slug, name })),
+      tags: terms
+        .filter((term) => term.domain === "post_tag")
+        .map(({ slug, name }) => ({ slug, name })),
       seo: {
         title: expandSeoTemplate(htmlText(seoTitle), title, siteTitle) || undefined,
         description: expandSeoTemplate(htmlText(seoDescription), title, siteTitle) || undefined,
-        noindex: meta.get("_yoast_wpseo_meta-robots-noindex") === "1" || /noindex/.test(meta.get("rank_math_robots") ?? ""),
-        nofollow: meta.get("_yoast_wpseo_meta-robots-nofollow") === "1" || /nofollow/.test(meta.get("rank_math_robots") ?? ""),
-        canonical: meta.get("_yoast_wpseo_canonical") || meta.get("rank_math_canonical_url") || undefined,
-        ogTitle: htmlText(meta.get("_yoast_wpseo_opengraph-title") || meta.get("rank_math_facebook_title") || "") || undefined,
-        ogDescription: htmlText(meta.get("_yoast_wpseo_opengraph-description") || meta.get("rank_math_facebook_description") || "") || undefined,
-        ogImage: meta.get("_yoast_wpseo_opengraph-image") || meta.get("rank_math_facebook_image") || undefined,
+        noindex:
+          meta.get("_yoast_wpseo_meta-robots-noindex") === "1" ||
+          /noindex/.test(meta.get("rank_math_robots") ?? ""),
+        nofollow:
+          meta.get("_yoast_wpseo_meta-robots-nofollow") === "1" ||
+          /nofollow/.test(meta.get("rank_math_robots") ?? ""),
+        canonical:
+          meta.get("_yoast_wpseo_canonical") || meta.get("rank_math_canonical_url") || undefined,
+        ogTitle:
+          htmlText(
+            meta.get("_yoast_wpseo_opengraph-title") || meta.get("rank_math_facebook_title") || "",
+          ) || undefined,
+        ogDescription:
+          htmlText(
+            meta.get("_yoast_wpseo_opengraph-description") ||
+              meta.get("rank_math_facebook_description") ||
+              "",
+          ) || undefined,
+        ogImage:
+          meta.get("_yoast_wpseo_opengraph-image") ||
+          meta.get("rank_math_facebook_image") ||
+          undefined,
       },
       featuredWpId: meta.get("_thumbnail_id") || undefined,
       passwordProtected: child(fields, "wp:post_password", masked) !== "",
       comments: {
         total: comments.length,
-        approved: comments.filter(({ inner }) => child(inner, "wp:comment_approved", masked) === "1").length,
-        entries: comments.filter(({ inner }) => !child(inner, "wp:comment_type", masked) || child(inner, "wp:comment_type", masked) === "comment").map(({ inner }, index) => {
-          const status = child(inner, "wp:comment_approved", masked);
-          const email = z.string().email().safeParse(child(inner, "wp:comment_author_email", masked));
-          return {
-            id: child(inner, "wp:comment_id", masked) || `${wpId ?? items.length}-${index}`,
-            parentId: child(inner, "wp:comment_parent", masked) !== "0" ? child(inner, "wp:comment_parent", masked) || undefined : undefined,
-            name: htmlText(child(inner, "wp:comment_author", masked, "raw")) || "Reader",
-            email: email.success ? email.data.toLowerCase() : null,
-            body: commentText(child(inner, "wp:comment_content", masked, "raw")),
-            status: status === "1" ? "approved" as const : status === "spam" ? "spam" as const : status === "trash" ? "trash" as const : "pending" as const,
-            createdAt: wordpressDate(child(inner, "wp:comment_date_gmt", masked)) ?? wordpressDate(child(inner, "wp:comment_date", masked)),
-          };
-        }).filter(comment => comment.body),
+        approved: comments.filter(
+          ({ inner }) => child(inner, "wp:comment_approved", masked) === "1",
+        ).length,
+        entries: comments
+          .filter(
+            ({ inner }) =>
+              !child(inner, "wp:comment_type", masked) ||
+              child(inner, "wp:comment_type", masked) === "comment",
+          )
+          .map(({ inner }, index) => {
+            const status = child(inner, "wp:comment_approved", masked);
+            const email = z
+              .string()
+              .email()
+              .safeParse(child(inner, "wp:comment_author_email", masked));
+            return {
+              id: child(inner, "wp:comment_id", masked) || `${wpId ?? items.length}-${index}`,
+              parentId:
+                child(inner, "wp:comment_parent", masked) !== "0"
+                  ? child(inner, "wp:comment_parent", masked) || undefined
+                  : undefined,
+              name: htmlText(child(inner, "wp:comment_author", masked, "raw")) || "Reader",
+              email: email.success ? email.data.toLowerCase() : null,
+              body: commentText(child(inner, "wp:comment_content", masked, "raw")),
+              status:
+                status === "1"
+                  ? ("approved" as const)
+                  : status === "spam"
+                    ? ("spam" as const)
+                    : status === "trash"
+                      ? ("trash" as const)
+                      : ("pending" as const),
+              createdAt:
+                wordpressDate(child(inner, "wp:comment_date_gmt", masked)) ??
+                wordpressDate(child(inner, "wp:comment_date", masked)),
+            };
+          })
+          .filter((comment) => comment.body),
       },
     });
   };
@@ -648,12 +769,27 @@ export function wordpressExportBuilder() {
     // The durable reader keeps the original XML, never a second body store.
     // Drain each parsed entry while retaining only the channel context.
     takeEntries: () => {
-      const result = { items: items.splice(0), attachments: attachments.splice(0), menuItems: menuItems.splice(0), skipped: { ...skipped } };
+      const result = {
+        items: items.splice(0),
+        attachments: attachments.splice(0),
+        menuItems: menuItems.splice(0),
+        skipped: { ...skipped },
+      };
       for (const key of Object.keys(skipped)) delete skipped[key];
       bytes = 0;
       return result;
     },
-    finish: (): WordpressExport => ({ site, items, attachments, authors, taxonomy, taxonomyIds, menus, menuItems, skipped }),
+    finish: (): WordpressExport => ({
+      site,
+      items,
+      attachments,
+      authors,
+      taxonomy,
+      taxonomyIds,
+      menus,
+      menuItems,
+      skipped,
+    }),
   };
 }
 
@@ -718,7 +854,10 @@ export function wordpressExportFromRest(payload: unknown, origin: string): Wordp
     const title = htmlText(row.title?.rendered ?? row.slug ?? "") || "Untitled";
     const embeddedAuthor = row._embedded?.author?.[0];
     if (embeddedAuthor?.slug) {
-      authors.set(embeddedAuthor.slug, { login: embeddedAuthor.slug, displayName: embeddedAuthor.name });
+      authors.set(embeddedAuthor.slug, {
+        login: embeddedAuthor.slug,
+        displayName: embeddedAuthor.name,
+      });
     }
     const terms = (row._embedded?.["wp:term"] ?? []).flat();
     items.push({
@@ -772,7 +911,10 @@ export function slugFromUrl(url: string): string {
 
 /** The CMS slug rule: lowercase words joined by hyphens or slashes. */
 export function toCmsSlug(value: string): string {
-  const trimmed = value.trim().replace(/^\/+|\/+$/g, "").toLowerCase();
+  const trimmed = value
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .toLowerCase();
   if (trimmed === "") return "";
   if (/^[a-z0-9]+(?:[-/][a-z0-9]+)*$/.test(trimmed)) return trimmed;
   const cleaned = trimmed
@@ -815,7 +957,11 @@ function sitePath(site: WordpressExport["site"], origin: string): string {
  * The site-relative path of a WordPress URL, or null when the URL is not on
  * the site or has no path of its own (`/?p=12`, `/?page_id=3`).
  */
-export function wordpressPath(url: string, hosts: readonly string[], basePath: string): string | null {
+export function wordpressPath(
+  url: string,
+  hosts: readonly string[],
+  basePath: string,
+): string | null {
   let parsed: URL;
   try {
     parsed = new URL(url, `https://${hosts[0] ?? "invalid.invalid"}/`);
@@ -824,7 +970,8 @@ export function wordpressPath(url: string, hosts: readonly string[], basePath: s
   }
   if (!["http:", "https:"].includes(parsed.protocol)) return null;
   if (!hosts.includes(parsed.host.toLowerCase())) return null;
-  if (["p", "page_id", "attachment_id", "cat", "tag"].some((key) => parsed.searchParams.has(key))) return null;
+  if (["p", "page_id", "attachment_id", "cat", "tag"].some((key) => parsed.searchParams.has(key)))
+    return null;
   let path = safeDecodeUri(parsed.pathname).replace(/^\/+|\/+$/g, "");
   if (basePath && (path === basePath || path.startsWith(`${basePath}/`))) {
     path = path.slice(basePath.length).replace(/^\/+/, "");
@@ -896,9 +1043,16 @@ function getAttr(node: DefaultTreeAdapterTypes.Element, name: string): string | 
   return node.attrs.find((entry) => entry.name.toLowerCase() === name)?.value;
 }
 
-function imageRef(node: DefaultTreeAdapterTypes.Element): { src: string; wpId?: string; alt?: string } {
+function imageRef(node: DefaultTreeAdapterTypes.Element): {
+  src: string;
+  wpId?: string;
+  alt?: string;
+} {
   const className = getAttr(node, "class") ?? "";
-  const wpId = getAttr(node, "data-fh-wp-id") ?? getAttr(node, "data-id") ?? /\bwp-image-(\d+)\b/.exec(className)?.[1];
+  const wpId =
+    getAttr(node, "data-fh-wp-id") ??
+    getAttr(node, "data-id") ??
+    /\bwp-image-(\d+)\b/.exec(className)?.[1];
   return { src: (getAttr(node, "src") ?? "").trim(), wpId, alt: getAttr(node, "alt")?.trim() };
 }
 
@@ -906,13 +1060,30 @@ function imageRef(node: DefaultTreeAdapterTypes.Element): { src: string; wpId?: 
  * Turn an export into a staged plan: final slugs, redirects, the media to
  * fetch, menus and the report. `origin` is the run's approved origin.
  */
-export function wordpressItemPlacement(item: Pick<WordpressItem, "url" | "slug" | "kind">, site: WordpressExport["site"], origin: string): { sourcePath: string | null; slug: string } {
+export function wordpressItemPlacement(
+  item: Pick<WordpressItem, "url" | "slug" | "kind">,
+  site: WordpressExport["site"],
+  origin: string,
+): { sourcePath: string | null; slug: string } {
   const sourcePath = wordpressPath(item.url, siteHosts(origin, site), sitePath(site, origin));
   const wpSlug = toCmsSlug(item.slug || slugFromUrl(item.url));
-  return { sourcePath, slug: sourcePath !== null ? toCmsSlug(sourcePath) : item.kind === "post" ? `blog/${(wpSlug.split("/").at(-1) ?? wpSlug) || "post"}` : wpSlug };
+  return {
+    sourcePath,
+    slug:
+      sourcePath !== null
+        ? toCmsSlug(sourcePath)
+        : item.kind === "post"
+          ? `blog/${(wpSlug.split("/").at(-1) ?? wpSlug) || "post"}`
+          : wpSlug,
+  };
 }
 
-export function planWordpressImport(exported: WordpressExport, origin: string, indexedImages: ReadonlyArray<{ src: string; wpId?: string }> = [], indexedTargets: ReadonlyArray<Pick<WordpressItem, "wpId" | "title">> = []): WordpressPlan {
+export function planWordpressImport(
+  exported: WordpressExport,
+  origin: string,
+  indexedImages: ReadonlyArray<{ src: string; wpId?: string }> = [],
+  indexedTargets: ReadonlyArray<Pick<WordpressItem, "wpId" | "title">> = [],
+): WordpressPlan {
   const hosts = siteHosts(origin, exported.site);
   const basePath = sitePath(exported.site, origin);
   const report: WordpressPlan["report"] = {
@@ -928,7 +1099,10 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
   const media = new Map<string, PlannedMedia>();
   const byAlias = new Map<string, string>();
   const byWpId = new Map<string, string>();
-  const addMedia = (sourceUrl: string, extra: Partial<PlannedMedia> = {}): PlannedMedia | undefined => {
+  const addMedia = (
+    sourceUrl: string,
+    extra: Partial<PlannedMedia> = {},
+  ): PlannedMedia | undefined => {
     const key = mediaKey(sourceUrl);
     if (!key) return undefined;
     const existing = media.get(key);
@@ -963,11 +1137,24 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
   };
   const referenceImage = (ref: { src: string; wpId?: string }) => {
     const found = findMedia(ref.src, ref.wpId);
-    if (found) { found.referenced = true; return; }
+    if (found) {
+      found.referenced = true;
+      return;
+    }
     if (!ref.src) return;
     let host = "";
-    try { host = new URL(ref.src, `https://${hosts[0] ?? "invalid.invalid"}/`).host.toLowerCase(); } catch { /* An invalid URL is reported below. */ }
-    const absolute = (() => { try { return new URL(ref.src, `https://${hosts[0] ?? "invalid.invalid"}/`).href; } catch { return ref.src; } })();
+    try {
+      host = new URL(ref.src, `https://${hosts[0] ?? "invalid.invalid"}/`).host.toLowerCase();
+    } catch {
+      /* An invalid URL is reported below. */
+    }
+    const absolute = (() => {
+      try {
+        return new URL(ref.src, `https://${hosts[0] ?? "invalid.invalid"}/`).href;
+      } catch {
+        return ref.src;
+      }
+    })();
     if (hosts.includes(host)) {
       const added = addMedia(absolute);
       if (added) added.referenced = true;
@@ -989,12 +1176,17 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
   const wpIdToSlug = new Map<string, string>();
   const categories = new Map<string, WordpressTerm & { posts: number }>();
   const tags = new Map<string, WordpressTerm & { posts: number }>();
-  for (const term of exported.taxonomy?.categories ?? []) categories.set(term.slug, { ...term, posts: 0 });
+  for (const term of exported.taxonomy?.categories ?? [])
+    categories.set(term.slug, { ...term, posts: 0 });
   for (const term of exported.taxonomy?.tags ?? []) tags.set(term.slug, { ...term, posts: 0 });
   const authorPosts = new Map<string, number>();
 
   for (const item of exported.items) {
-    const { sourcePath: oldPath, slug: candidate } = wordpressItemPlacement(item, exported.site, origin);
+    const { sourcePath: oldPath, slug: candidate } = wordpressItemPlacement(
+      item,
+      exported.site,
+      origin,
+    );
     const slug = unique(candidate);
     if (item.wpId) wpIdToSlug.set(item.wpId, slug);
 
@@ -1003,7 +1195,9 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
     }
     let featuredMedia: string | undefined;
     const featured = item.featuredWpId
-      ? (byWpId.has(item.featuredWpId) ? media.get(byWpId.get(item.featuredWpId)!) : undefined)
+      ? byWpId.has(item.featuredWpId)
+        ? media.get(byWpId.get(item.featuredWpId)!)
+        : undefined
       : item.featuredUrl
         ? (findMedia(item.featuredUrl) ?? addMedia(item.featuredUrl))
         : undefined;
@@ -1042,7 +1236,21 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
       publishedAt: item.publishedAt,
       modifiedAt: item.modifiedAt,
       redirectFrom: oldPath !== null && oldPath !== "" && oldPath !== slug ? oldPath : undefined,
-      seo: { ...item.seo, ...(item.seo.canonical ? { canonical: wordpressPath(item.seo.canonical, hosts, basePath) !== null ? `/${wordpressPath(item.seo.canonical, hosts, basePath)}` : item.seo.canonical } : {}), title: title.value, description: description.value, ...(title.value ? { preserveTitle: true } : {}), ...(description.value ? { preserveDescription: true } : {}) },
+      seo: {
+        ...item.seo,
+        ...(item.seo.canonical
+          ? {
+              canonical:
+                wordpressPath(item.seo.canonical, hosts, basePath) !== null
+                  ? `/${wordpressPath(item.seo.canonical, hosts, basePath)}`
+                  : item.seo.canonical,
+            }
+          : {}),
+        title: title.value,
+        description: description.value,
+        ...(title.value ? { preserveTitle: true } : {}),
+        ...(description.value ? { preserveDescription: true } : {}),
+      },
       author: item.author,
       categories: item.categories.map((term) => term.name),
       tags: item.tags.map((term) => term.name),
@@ -1064,32 +1272,42 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
   // Menus: targets resolve to final slugs at commit, after conflict review.
   const menus: PlannedMenu[] = [];
   const categoryPath = (slug: string): string | undefined => {
-    const parts: string[] = [], seen = new Set<string>();
+    const parts: string[] = [],
+      seen = new Set<string>();
     let current: string | undefined = slug;
     while (current) {
       if (seen.has(current)) return undefined;
-      seen.add(current); parts.unshift(current);
-      current = exported.taxonomy?.categories.find(term => term.slug === current)?.parentSlug;
+      seen.add(current);
+      parts.unshift(current);
+      current = exported.taxonomy?.categories.find((term) => term.slug === current)?.parentSlug;
     }
     return `/category/${parts.join("/")}`;
   };
   const safeMenuHref = (href: string | undefined): string | undefined => {
     if (!href || !safeRichHref(href)) return undefined;
-    try { const parsed = new URL(href, origin); if (parsed.username || parsed.password) return undefined; } catch { return undefined; }
+    try {
+      const parsed = new URL(href, origin);
+      if (parsed.username || parsed.password) return undefined;
+    } catch {
+      return undefined;
+    }
     return href;
   };
   for (const menu of exported.menus) {
-    const items = exported.menuItems.filter(item => item.menu === menu.slug).sort((a, b) => a.order - b.order);
+    const items = exported.menuItems
+      .filter((item) => item.menu === menu.slug)
+      .sort((a, b) => a.order - b.order);
     if (!items.length) continue;
     enforceImporterLimits({ pages: items.length, bytes: 0, depth: 1 });
-    const byId = new Map(items.map(item => [item.wpId, item]));
+    const byId = new Map(items.map((item) => [item.wpId, item]));
     if (byId.size !== items.length) throw new Error("The WordPress menu repeats an item identity.");
     const children = new Map<string, WordpressMenuItem[]>();
     const roots: WordpressMenuItem[] = [];
     for (const item of items) {
       if (!item.parentItemId || item.parentItemId === "0" || !byId.has(item.parentItemId)) {
         roots.push(item);
-        if (item.parentItemId && item.parentItemId !== "0") bump(report.skipped, "menu parent missing: promoted item");
+        if (item.parentItemId && item.parentItemId !== "0")
+          bump(report.skipped, "menu parent missing: promoted item");
       } else children.set(item.parentItemId, [...(children.get(item.parentItemId) ?? []), item]);
     }
     const planned: PlannedMenu["items"] = [];
@@ -1098,23 +1316,64 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
       if (visited.has(item.wpId)) return;
       visited.add(item.wpId);
       const depth = Math.min(actualDepth, MAX_NAV_DEPTH);
-      if (actualDepth > MAX_NAV_DEPTH) bump(report.skipped, "menu depth beyond four: link retained at level four");
+      if (actualDepth > MAX_NAV_DEPTH)
+        bump(report.skipped, "menu depth beyond four: link retained at level four");
       // Validate the original address before dropping its origin/userinfo or
       // interpreting WordPress query IDs. A rewritten local path cannot prove
       // that the original URL was safe to publish.
       const sourceHref = safeMenuHref(item.url?.trim());
       const path = sourceHref ? wordpressPath(sourceHref, hosts, basePath) : null;
-      let query = "", fragment = "";
-      try { if (sourceHref) { const url = new URL(sourceHref, origin); query = url.search; fragment = url.hash; } } catch { /* Invalid source address stays unresolved. */ }
+      let query = "",
+        fragment = "";
+      try {
+        if (sourceHref) {
+          const url = new URL(sourceHref, origin);
+          query = url.search;
+          fragment = url.hash;
+        }
+      } catch {
+        /* Invalid source address stays unresolved. */
+      }
       if (item.type === "post_type" && item.objectId) {
-        const target = exported.items.find(candidate => candidate.wpId === item.objectId) ?? indexedTargets.find(candidate => candidate.wpId === item.objectId);
-        planned.push({ label: item.label || target?.title || "", depth, targetWpId: item.objectId, note: target ? undefined : "target not in this export", ...(fragment ? { fragment } : {}) });
+        const target =
+          exported.items.find((candidate) => candidate.wpId === item.objectId) ??
+          indexedTargets.find((candidate) => candidate.wpId === item.objectId);
+        planned.push({
+          label: item.label || target?.title || "",
+          depth,
+          targetWpId: item.objectId,
+          note: target ? undefined : "target not in this export",
+          ...(fragment ? { fragment } : {}),
+        });
       } else if (item.type === "taxonomy") {
-        const slug = item.objectId ? (item.object === "category" ? exported.taxonomyIds?.categories[item.objectId] : item.object === "post_tag" ? exported.taxonomyIds?.tags[item.objectId] : undefined) : undefined;
-        const href = slug ? item.object === "category" ? categoryPath(slug) : `/tag/${slug}` : path !== null ? `/${path}` : undefined;
-        planned.push({ label: item.label || item.object, depth, href, ...(href ? {} : { note: "taxonomy target not in this export" }) });
+        const slug = item.objectId
+          ? item.object === "category"
+            ? exported.taxonomyIds?.categories[item.objectId]
+            : item.object === "post_tag"
+              ? exported.taxonomyIds?.tags[item.objectId]
+              : undefined
+          : undefined;
+        const href = slug
+          ? item.object === "category"
+            ? categoryPath(slug)
+            : `/tag/${slug}`
+          : path !== null
+            ? `/${path}`
+            : undefined;
+        planned.push({
+          label: item.label || item.object,
+          depth,
+          href,
+          ...(href ? {} : { note: "taxonomy target not in this export" }),
+        });
       } else if (item.type === "post_type_archive") {
-        planned.push({ label: item.label || item.object, depth, ...(item.object === "post" ? { href: "/blog" } : { note: "unsupported post-type archive" }) });
+        planned.push({
+          label: item.label || item.object,
+          depth,
+          ...(item.object === "post"
+            ? { href: "/blog" }
+            : { note: "unsupported post-type archive" }),
+        });
       } else {
         let targetWpId: string | undefined;
         let href: string | undefined;
@@ -1123,19 +1382,38 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
           if (url && sourceHref) {
             const sameHost = hosts.includes(url.host.toLowerCase());
             const sourcePath = url.pathname.replace(/^\/+|\/+$/g, "");
-            const inSource = sameHost && (!basePath || sourcePath === basePath || sourcePath.startsWith(`${basePath}/`));
-            if (inSource) targetWpId = url.searchParams.get("p") ?? url.searchParams.get("page_id") ?? undefined;
-            href = sourceHref.startsWith("#") ? sourceHref : inSource && path !== null
-              ? `${`/${toCmsSlug(path)}`.replace(/\/$/, "") || "/"}${query}${fragment}`
-              : sameHost && !inSource ? url.href : sourceHref;
+            const inSource =
+              sameHost &&
+              (!basePath || sourcePath === basePath || sourcePath.startsWith(`${basePath}/`));
+            if (inSource)
+              targetWpId =
+                url.searchParams.get("p") ?? url.searchParams.get("page_id") ?? undefined;
+            href = sourceHref.startsWith("#")
+              ? sourceHref
+              : inSource && path !== null
+                ? `${`/${toCmsSlug(path)}`.replace(/\/$/, "") || "/"}${query}${fragment}`
+                : sameHost && !inSource
+                  ? url.href
+                  : sourceHref;
           }
-        } catch { /* Malformed source links are reported, never made executable. */ }
-        planned.push({ label: item.label || sourceHref || "", depth, ...(targetWpId ? { targetWpId, ...(fragment ? { fragment } : {}) } : { href }), ...(!sourceHref ? { note: "unsafe or invalid source link" } : {}) });
+        } catch {
+          /* Malformed source links are reported, never made executable. */
+        }
+        planned.push({
+          label: item.label || sourceHref || "",
+          depth,
+          ...(targetWpId ? { targetWpId, ...(fragment ? { fragment } : {}) } : { href }),
+          ...(!sourceHref ? { note: "unsafe or invalid source link" } : {}),
+        });
       }
       for (const child of children.get(item.wpId) ?? []) walk(child, actualDepth + 1);
     };
-    roots.forEach(item => walk(item, 0));
-    for (const item of items) if (!visited.has(item.wpId)) { bump(report.skipped, "menu hierarchy cycle: link retained as a root"); walk(item, 0); }
+    roots.forEach((item) => walk(item, 0));
+    for (const item of items)
+      if (!visited.has(item.wpId)) {
+        bump(report.skipped, "menu hierarchy cycle: link retained as a root");
+        walk(item, 0);
+      }
     menus.push({ slug: menu.slug, name: menu.name, items: planned });
   }
 
@@ -1144,7 +1422,10 @@ export function planWordpressImport(exported: WordpressExport, origin: string, i
     pages,
     media: kept,
     menus,
-    authors: exported.authors.map((author) => ({ ...author, posts: authorPosts.get(author.login) ?? 0 })),
+    authors: exported.authors.map((author) => ({
+      ...author,
+      posts: authorPosts.get(author.login) ?? 0,
+    })),
     taxonomy: { categories: [...categories.values()], tags: [...tags.values()] },
     report,
   };
@@ -1173,7 +1454,8 @@ function textContentOf(root: DefaultTreeAdapterTypes.Node): string {
   return text.join("");
 }
 
-const BLOCK_TAG = /^<(?:h[1-6]|p|ul|ol|li|blockquote|pre|table|figure|div|hr|dl|section|article|aside|header|footer|iframe|form|address|details|!--)[\s>/]/i;
+const BLOCK_TAG =
+  /^<(?:h[1-6]|p|ul|ol|li|blockquote|pre|table|figure|div|hr|dl|section|article|aside|header|footer|iframe|form|address|details|!--)[\s>/]/i;
 
 /**
  * WordPress stores classic-editor posts without paragraph tags and adds them
@@ -1239,16 +1521,81 @@ export type BodyContext = {
   rewriteHref: (href: string) => string;
 };
 
-const CONTAINERS = new Set(["div", "section", "article", "main", "header", "footer", "aside", "center", "span"]);
-const DROPPED = new Set(["iframe", "object", "embed", "video", "audio", "form", "input", "button", "select", "textarea", "svg", "canvas", "noscript"]);
+const CONTAINERS = new Set([
+  "div",
+  "section",
+  "article",
+  "main",
+  "header",
+  "footer",
+  "aside",
+  "center",
+  "span",
+]);
+const DROPPED = new Set([
+  "iframe",
+  "object",
+  "embed",
+  "video",
+  "audio",
+  "form",
+  "input",
+  "button",
+  "select",
+  "textarea",
+  "svg",
+  "canvas",
+  "noscript",
+]);
 const SILENT = new Set(["script", "style", "template", "link", "meta"]);
-const MARKS: Record<string, RichMark> = { strong: "strong", b: "strong", em: "em", i: "em", code: "code", kbd: "code", samp: "code", tt: "code" };
+const MARKS: Record<string, RichMark> = {
+  strong: "strong",
+  b: "strong",
+  em: "em",
+  i: "em",
+  code: "code",
+  kbd: "code",
+  samp: "code",
+  tt: "code",
+};
 const HEADINGS = /^h([1-6])$/;
-const INLINE = new Set(["a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "del", "dfn", "em", "i", "ins", "kbd", "mark", "q", "s", "samp", "small", "strong", "sub", "sup", "time", "tt", "u", "var", "wbr", "font"]);
+const INLINE = new Set([
+  "a",
+  "abbr",
+  "b",
+  "bdi",
+  "bdo",
+  "br",
+  "cite",
+  "code",
+  "data",
+  "del",
+  "dfn",
+  "em",
+  "i",
+  "ins",
+  "kbd",
+  "mark",
+  "q",
+  "s",
+  "samp",
+  "small",
+  "strong",
+  "sub",
+  "sup",
+  "time",
+  "tt",
+  "u",
+  "var",
+  "wbr",
+  "font",
+]);
 
 function hasDescendant(node: HtmlNode, test: (element: HtmlElement) => boolean): boolean {
   if (!isElement(node)) return false;
-  return node.childNodes.some((nested) => (isElement(nested) && test(nested)) || hasDescendant(nested, test));
+  return node.childNodes.some(
+    (nested) => (isElement(nested) && test(nested)) || hasDescendant(nested, test),
+  );
 }
 
 function descendants(node: HtmlNode, tag: string): HtmlElement[] {
@@ -1376,7 +1723,11 @@ class Emitter {
   heading(level: number, text: string): void {
     this.flushText();
     const clamped = Math.min(4, Math.max(2, level)) as 2 | 3 | 4;
-    this.blocks.push({ id: this.id("heading"), type: "heading", props: { text: text.slice(0, 500), level: clamped } });
+    this.blocks.push({
+      id: this.id("heading"),
+      type: "heading",
+      props: { text: text.slice(0, 500), level: clamped },
+    });
   }
 
   divider(): void {
@@ -1390,7 +1741,11 @@ class Emitter {
     if (!match) {
       // Nothing is placed, so the surrounding text keeps flowing as one block.
       if (ref.src || ref.wpId) this.unresolved.push(ref.src || `attachment ${ref.wpId}`);
-      if (caption) this.pushRich({ type: "paragraph", children: [textSpan(caption.slice(0, 20_000), ["em"])] });
+      if (caption)
+        this.pushRich({
+          type: "paragraph",
+          children: [textSpan(caption.slice(0, 20_000), ["em"])],
+        });
       return;
     }
     this.flushText();
@@ -1400,7 +1755,8 @@ class Emitter {
       type: "image",
       props: alt ? { assetId: match.assetId, alt: alt.slice(0, 500) } : { assetId: match.assetId },
     });
-    if (caption) this.pushRich({ type: "paragraph", children: [textSpan(caption.slice(0, 20_000), ["em"])] });
+    if (caption)
+      this.pushRich({ type: "paragraph", children: [textSpan(caption.slice(0, 20_000), ["em"])] });
   }
 
   gallery(figures: Array<{ element: HtmlElement; caption?: string }>): void {
@@ -1413,10 +1769,18 @@ class Emitter {
         if (ref.src || ref.wpId) this.unresolved.push(ref.src || `attachment ${ref.wpId}`);
         continue;
       }
-      items.push(caption ? { assetId: match.assetId, caption: caption.slice(0, 200) } : { assetId: match.assetId });
+      items.push(
+        caption
+          ? { assetId: match.assetId, caption: caption.slice(0, 200) }
+          : { assetId: match.assetId },
+      );
     }
     for (let start = 0; start < items.length; start += GALLERY_MAX) {
-      this.blocks.push({ id: this.id("gallery"), type: "gallery", props: { items: items.slice(start, start + GALLERY_MAX) } });
+      this.blocks.push({
+        id: this.id("gallery"),
+        type: "gallery",
+        props: { items: items.slice(start, start + GALLERY_MAX) },
+      });
     }
   }
 
@@ -1426,12 +1790,17 @@ class Emitter {
       const href = getAttr(anchor, "href");
       if (href === undefined) continue;
       const rewritten = this.context.rewriteHref(href);
-      anchor.attrs = anchor.attrs.map((entry) => (entry.name.toLowerCase() === "href" ? { ...entry, value: rewritten } : entry));
+      anchor.attrs = anchor.attrs.map((entry) =>
+        entry.name.toLowerCase() === "href" ? { ...entry, value: rewritten } : entry,
+      );
     }
     const images = descendants(element, "img");
     const markup = sanitizeOwnerHtml(serializeOuter(element)).trim();
     if (markup && textContentOf(parseFragment(markup)).trim()) {
-      if (markup.length <= HTML_BLOCK_MAX && this.htmlChars + markup.length <= PAGE_HTML_CHARS_BUDGET) {
+      if (
+        markup.length <= HTML_BLOCK_MAX &&
+        this.htmlChars + markup.length <= PAGE_HTML_CHARS_BUDGET
+      ) {
         this.htmlChars += markup.length;
         this.blocks.push({ id: this.id("html"), type: "html", props: { markup } });
       } else {
@@ -1444,25 +1813,43 @@ class Emitter {
   }
 
   private plainText(value: string): void {
-    for (const line of value.split(/\n+/).map((part) => part.replace(/\s+/g, " ").trim()).filter(Boolean)) {
+    for (const line of value
+      .split(/\n+/)
+      .map((part) => part.replace(/\s+/g, " ").trim())
+      .filter(Boolean)) {
       for (let start = 0; start < line.length; start += 20_000) {
-        this.pushRich({ type: "paragraph", children: [textSpan(line.slice(start, start + 20_000), [])] });
+        this.pushRich({
+          type: "paragraph",
+          children: [textSpan(line.slice(start, start + 20_000), [])],
+        });
       }
     }
   }
 
   list(element: HtmlElement): void {
-    const items = element.childNodes.filter((node): node is HtmlElement => isElement(node) && node.tagName === "li");
-    const nested = items.some((item) => hasDescendant(item, (inner) => ["ul", "ol", "table", "blockquote", "pre"].includes(inner.tagName)));
+    const items = element.childNodes.filter(
+      (node): node is HtmlElement => isElement(node) && node.tagName === "li",
+    );
+    const nested = items.some((item) =>
+      hasDescendant(item, (inner) =>
+        ["ul", "ol", "table", "blockquote", "pre"].includes(inner.tagName),
+      ),
+    );
     if (nested || items.length === 0 || items.length > 80) {
       this.html(element);
       return;
     }
     const children = items
-      .map((item) => ({ type: "listItem" as const, children: mergeSpans(inlines(item.childNodes, [], this.context)) }))
+      .map((item) => ({
+        type: "listItem" as const,
+        children: mergeSpans(inlines(item.childNodes, [], this.context)),
+      }))
       .filter((item) => item.children.length > 0 && item.children.length <= 80);
     this.flushInline();
-    if (children.length === 0 || !this.pushRich({ type: element.tagName === "ol" ? "orderedList" : "bulletList", children })) {
+    if (
+      children.length === 0 ||
+      !this.pushRich({ type: element.tagName === "ol" ? "orderedList" : "bulletList", children })
+    ) {
       this.html(element);
       return;
     }
@@ -1471,7 +1858,9 @@ class Emitter {
 }
 
 function figureCaption(element: HtmlElement): string | undefined {
-  const caption = element.childNodes.find((node): node is HtmlElement => isElement(node) && node.tagName === "figcaption");
+  const caption = element.childNodes.find(
+    (node): node is HtmlElement => isElement(node) && node.tagName === "figcaption",
+  );
   const text = caption ? textContentOf(caption).replace(/\s+/g, " ").trim() : "";
   return text || undefined;
 }
@@ -1490,7 +1879,10 @@ function walkBody(nodes: HtmlNode[], out: Emitter): void {
       out.dropped += 1;
       continue;
     }
-    if (INLINE.has(tag) && !hasDescendant(node, (inner) => inner.tagName === "img" || !INLINE.has(inner.tagName))) {
+    if (
+      INLINE.has(tag) &&
+      !hasDescendant(node, (inner) => inner.tagName === "img" || !INLINE.has(inner.tagName))
+    ) {
       out.inline(node);
       continue;
     }
@@ -1519,7 +1911,10 @@ function walkBody(nodes: HtmlNode[], out: Emitter): void {
           if (isElement(childNode) && childNode.tagName === "img") {
             out.paragraph(segment.splice(0));
             out.image(childNode);
-          } else if (isElement(childNode) && hasDescendant(childNode, (inner) => inner.tagName === "img")) {
+          } else if (
+            isElement(childNode) &&
+            hasDescendant(childNode, (inner) => inner.tagName === "img")
+          ) {
             if (childNode.tagName === "a") {
               out.paragraph(segment.splice(0));
               for (const image of descendants(childNode, "img")) out.image(image);
@@ -1549,7 +1944,8 @@ function walkBody(nodes: HtmlNode[], out: Emitter): void {
     if (tag === "figure") {
       out.flushInline();
       const images = descendants(node, "img");
-      const isGallery = (getAttr(node, "class") ?? "").includes("wp-block-gallery") || images.length > 1;
+      const isGallery =
+        (getAttr(node, "class") ?? "").includes("wp-block-gallery") || images.length > 1;
       if (images.length === 0) {
         walkBody(node.childNodes, out);
         out.flushInline();
@@ -1557,7 +1953,11 @@ function walkBody(nodes: HtmlNode[], out: Emitter): void {
         const inner = descendants(node, "figure");
         out.gallery(
           inner.length > 0
-            ? inner.flatMap((figure) => descendants(figure, "img").slice(0, 1).map((element) => ({ element, caption: figureCaption(figure) })))
+            ? inner.flatMap((figure) =>
+                descendants(figure, "img")
+                  .slice(0, 1)
+                  .map((element) => ({ element, caption: figureCaption(figure) })),
+              )
             : images.map((element) => ({ element })),
         );
       } else {
@@ -1620,17 +2020,25 @@ export function wordpressBodyToBlocks(body: string, context: BodyContext): BodyC
     {
       id: `import-${safe}-heading`,
       type: "heading",
-      props: { text: context.title.slice(0, 500) || context.slug || "Imported page", level: 1, align: "start" },
+      props: {
+        text: context.title.slice(0, 500) || context.slug || "Imported page",
+        level: 1,
+        align: "start",
+      },
     },
     ...(context.featured &&
-    !out.blocks.some((block) => block.type === "image" && block.props.assetId === context.featured!.assetId)
-      ? [{
-          id: `import-${safe}-featured`,
-          type: "image",
-          props: context.featured.alt
-            ? { assetId: context.featured.assetId, alt: context.featured.alt }
-            : { assetId: context.featured.assetId },
-        }]
+    !out.blocks.some(
+      (block) => block.type === "image" && block.props.assetId === context.featured!.assetId,
+    )
+      ? [
+          {
+            id: `import-${safe}-featured`,
+            type: "image",
+            props: context.featured.alt
+              ? { assetId: context.featured.assetId, alt: context.featured.alt }
+              : { assetId: context.featured.assetId },
+          },
+        ]
       : []),
     ...out.blocks,
   ];

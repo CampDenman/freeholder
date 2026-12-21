@@ -84,7 +84,11 @@ import {
   parseReply,
   type TranscriptLine,
 } from "./prompt";
-import { assertSafeModelBaseUrl, assertSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
+import {
+  assertSafeModelBaseUrl,
+  assertSafeModelCredentialRef,
+  sharesOfficialProviderOrigin,
+} from "@/core/security/credential-ref";
 import { assistantAdapter, credentialPresent, credentialRefFor } from "./provider";
 import {
   ASSISTANT_PROVIDERS,
@@ -304,10 +308,7 @@ async function presentSettings(tx: Tx, settings: AssistantSettings) {
     remainingCents: Math.max(0, settings.spendCapCents - spentCents),
     repliesThisHour,
     ready:
-      settings.enabled &&
-      "adapter" in resolution &&
-      price !== null &&
-      settings.spendCapCents > 0,
+      settings.enabled && "adapter" in resolution && price !== null && settings.spendCapCents > 0,
   };
 }
 
@@ -337,7 +338,10 @@ export const updateSettings = defineService({
     credentialRef: z
       .string()
       .trim()
-      .regex(/^[A-Z][A-Z0-9_]*$/, "An environment variable name is capitals, digits and underscores.")
+      .regex(
+        /^[A-Z][A-Z0-9_]*$/,
+        "An environment variable name is capitals, digits and underscores.",
+      )
       .max(100)
       .nullish(),
     inputCentsPerMillion: z.number().int().min(0).max(1_000_000).nullish(),
@@ -592,10 +596,7 @@ const answerPlan = z.object({
   lastQuestion: z.string(),
 });
 
-const answerPrepared = z.union([
-  z.object({ done: answerResult }),
-  z.object({ plan: answerPlan }),
-]);
+const answerPrepared = z.union([z.object({ done: answerResult }), z.object({ plan: answerPlan })]);
 
 /**
  * Everything `assistant.answer` decides before the model, in one short
@@ -753,9 +754,12 @@ const prepareAnswer = defineService({
       repliesInLastHour(ctx.tx),
       repliesOnConversation(ctx.tx, session.conversationId),
     ]);
-    const estimateCents = current.provider === "paradise"
-      ? Math.max(0, current.spendCapCents - spentCents)
-      : price ? estimateTurnCents(price, `${system}\n${asked}`, current.maxOutputTokens) : 0;
+    const estimateCents =
+      current.provider === "paradise"
+        ? Math.max(0, current.spendCapCents - spentCents)
+        : price
+          ? estimateTurnCents(price, `${system}\n${asked}`, current.maxOutputTokens)
+          : 0;
     const verdict = allowance({
       settings: current,
       spentCents,
@@ -931,15 +935,20 @@ const applyAnswer = defineService({
       const detail = input.failure ?? "The model could not be reached.";
       // An unknown managed timeout may follow a charged turn. Preserve its
       // reservation until the owner reconciles the managed ledger receipt.
-      await finish({ outcome: "failed", detail, ...(turn.provider === "paradise" ? { costCents: turn.costCents } : {}) });
+      await finish({
+        outcome: "failed",
+        detail,
+        ...(turn.provider === "paradise" ? { costCents: turn.costCents } : {}),
+      });
       await noteError(ctx.tx, detail);
       ctx.setSubject("conversation", session.conversationId);
       return { status: "failed" as const, reply: null, action: null };
     }
 
-    const costCents = generated.provider === "paradise"
-      ? Math.min(plan.reservedCents, generated.meteredCents ?? plan.reservedCents)
-      : turnCostCents(plan.price, generated.usage);
+    const costCents =
+      generated.provider === "paradise"
+        ? Math.min(plan.reservedCents, generated.meteredCents ?? plan.reservedCents)
+        : turnCostCents(plan.price, generated.usage);
     const usage = {
       provider: generated.provider,
       model: generated.model,
@@ -963,12 +972,7 @@ const applyAnswer = defineService({
 
     // The hard rule, outside the model: a price or an availability claim
     // that is not in the retrieved notes never reaches the visitor.
-    const sanitised = sanitizeReply(
-      parsed.reply,
-      plan.notes,
-      plan.locale,
-      current.contactFormPath,
-    );
+    const sanitised = sanitizeReply(parsed.reply, plan.notes, plan.locale, current.contactFormPath);
     let reply = sanitised.reply;
     let actionId = parsed.actionId;
     let actionArguments = parsed.actionArguments;
@@ -989,11 +993,7 @@ const applyAnswer = defineService({
       actionArguments = { reason: `Asked about ${escalateTopic}` };
     }
     if (escalateTopic) {
-      const suffix = escalateSuffix(
-        plan.locale,
-        current.contactFormPath,
-        canHandOver,
-      );
+      const suffix = escalateSuffix(plan.locale, current.contactFormPath, canHandOver);
       if (suffix) reply = `${reply} ${suffix}`.trim();
       handedOver = canHandOver;
     }
@@ -1126,9 +1126,7 @@ export const answer = defineOrchestratedService({
   output: answerResult,
   handler: async (input, actor): Promise<z.output<typeof answerResult>> => {
     const startedAt = Date.now();
-    const prepared = (await prepareAnswer.call(input, actor)) as z.output<
-      typeof answerPrepared
-    >;
+    const prepared = (await prepareAnswer.call(input, actor)) as z.output<typeof answerPrepared>;
     if (!("plan" in prepared)) return prepared.done;
     const { plan } = prepared;
     // Settings are read again for the adapter only; the claim has already
@@ -1147,7 +1145,9 @@ export const answer = defineOrchestratedService({
           maxOutputTokens: plan.maxOutputTokens,
           responseSchema: ASSISTANT_RESPONSE_SCHEMA,
           idempotencyKey: `assistant.answer:${plan.messageId}`,
-          visitorRef: createHash("sha256").update(`pm-preview-assistant-visitor-v1\n${input.token}`).digest("hex"),
+          visitorRef: createHash("sha256")
+            .update(`pm-preview-assistant-visitor-v1\n${input.token}`)
+            .digest("hex"),
           maxChargeCents: plan.reservedCents,
         });
       } catch (error) {
@@ -1254,11 +1254,7 @@ export const saveKnowledge = defineService({
           embedding,
         })
         .onConflictDoUpdate({
-          target: [
-            assistantChunks.sourceType,
-            assistantChunks.sourceId,
-            assistantChunks.locale,
-          ],
+          target: [assistantChunks.sourceType, assistantChunks.sourceId, assistantChunks.locale],
           set: {
             title: saved.title,
             body: `${saved.title}\n${saved.body}`,
@@ -1279,10 +1275,7 @@ export const knowledgeList = defineService({
   input: z.object({}),
   output: listed(knowledgeRow),
   handler: (_input, ctx) =>
-    ctx.tx
-      .select()
-      .from(knowledgeEntries)
-      .orderBy(desc(knowledgeEntries.updatedAt)),
+    ctx.tx.select().from(knowledgeEntries).orderBy(desc(knowledgeEntries.updatedAt)),
 });
 
 export const deleteKnowledge = defineService({
@@ -1315,14 +1308,48 @@ export const deleteKnowledge = defineService({
  * as system. Full rebuild is the honest answer at this scale: tens of pages,
  * not millions of rows.
  */
-async function applyCorpusIndex(ctx: ServiceContext, docs: CorpusDocument[], pageId?: string): Promise<{ chunks: number }> {
-  const keep = new Set(docs.map(doc => `${doc.sourceType}:${doc.sourceId}:${doc.locale}`));
+async function applyCorpusIndex(
+  ctx: ServiceContext,
+  docs: CorpusDocument[],
+  pageId?: string,
+): Promise<{ chunks: number }> {
+  const keep = new Set(docs.map((doc) => `${doc.sourceType}:${doc.sourceId}:${doc.locale}`));
   for (const doc of docs) {
     const embedding = embedText(`${doc.title}\n${doc.body}`);
-    await ctx.tx.insert(assistantChunks).values({ sourceType: doc.sourceType, sourceId: doc.sourceId, locale: doc.locale, title: doc.title, body: doc.body, embedding }).onConflictDoUpdate({ target: [assistantChunks.sourceType, assistantChunks.sourceId, assistantChunks.locale], set: { title: doc.title, body: doc.body, embedding, updatedAt: new Date() } });
+    await ctx.tx
+      .insert(assistantChunks)
+      .values({
+        sourceType: doc.sourceType,
+        sourceId: doc.sourceId,
+        locale: doc.locale,
+        title: doc.title,
+        body: doc.body,
+        embedding,
+      })
+      .onConflictDoUpdate({
+        target: [assistantChunks.sourceType, assistantChunks.sourceId, assistantChunks.locale],
+        set: { title: doc.title, body: doc.body, embedding, updatedAt: new Date() },
+      });
   }
-  const existing = await ctx.tx.select({ id: assistantChunks.id, sourceType: assistantChunks.sourceType, sourceId: assistantChunks.sourceId, locale: assistantChunks.locale }).from(assistantChunks).where(pageId ? and(eq(assistantChunks.sourceId, pageId), inArray(assistantChunks.sourceType, ["page", "help"])) : undefined);
-  const gone = existing.filter(row => !keep.has(`${row.sourceType}:${row.sourceId}:${row.locale}`)).map(row => row.id);
+  const existing = await ctx.tx
+    .select({
+      id: assistantChunks.id,
+      sourceType: assistantChunks.sourceType,
+      sourceId: assistantChunks.sourceId,
+      locale: assistantChunks.locale,
+    })
+    .from(assistantChunks)
+    .where(
+      pageId
+        ? and(
+            eq(assistantChunks.sourceId, pageId),
+            inArray(assistantChunks.sourceType, ["page", "help"]),
+          )
+        : undefined,
+    );
+  const gone = existing
+    .filter((row) => !keep.has(`${row.sourceType}:${row.sourceId}:${row.locale}`))
+    .map((row) => row.id);
   if (gone.length) await ctx.tx.delete(assistantChunks).where(inArray(assistantChunks.id, gone));
   return { chunks: docs.length };
 }
@@ -1339,9 +1366,13 @@ export const reindex = defineService({
 });
 
 export const reindexPage = defineService({
-  name: "assistant.reindexPage", summary: "Refresh one public page in the assistant index.",
-  kind: "mutation", permission: "system", external: false,
-  input: z.object({ pageId: z.uuid() }), output: row({ chunks: z.number().int() }),
+  name: "assistant.reindexPage",
+  summary: "Refresh one public page in the assistant index.",
+  kind: "mutation",
+  permission: "system",
+  external: false,
+  input: z.object({ pageId: z.uuid() }),
+  output: row({ chunks: z.number().int() }),
   handler: async ({ pageId }, ctx) => {
     ctx.setSubject("page", pageId);
     return applyCorpusIndex(ctx, await collectDocuments(ctx.tx, pageId), pageId);
@@ -1420,10 +1451,7 @@ export const saveGapAsKnowledge = defineService({
       .limit(1);
     if (!gap) throw new ServiceError("not_found", "There is no such knowledge gap.");
     if (gap.status !== "open") {
-      throw new ServiceError(
-        "conflict",
-        "That question has already been saved or dismissed.",
-      );
+      throw new ServiceError("conflict", "That question has already been saved or dismissed.");
     }
     const saved = await ctx.call(saveKnowledge, {
       locale: input.locale ?? gap.locale,
