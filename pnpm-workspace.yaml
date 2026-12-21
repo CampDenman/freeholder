@@ -98,3 +98,7 @@ overrides:
   # application parser is pinned directly; Replit's Google Cloud storage
   # dependency also needs the patched 5.x floor.
   "@google-cloud/storage>fast-xml-parser": ">=5.12.1 <6"
+  # GHSA-wp8c-jm64-5g84: denial of service through incorrect low-surrogate
+  # pairing in parse5 (<8.1.1). Matches root package.json so jsdom and
+  # @types/jsdom resolve to the patched 8.1.1 release too.
+  parse5: "8.1.1"
