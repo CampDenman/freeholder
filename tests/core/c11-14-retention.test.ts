@@ -1,11 +1,13 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// Bounded per-kind retention policies (C11.14). The lifecycle re-audit is
-// open; these suites retain every existing retention guarantee.
+// Bounded per-kind retention policies (C11.14, boundedly deferred to v1.0.x/v1.1
+// under §43.18 for the wider record-lifecycle re-audit; these suites retain every
+// existing retention guarantee).
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, is, sql } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
+import { DEFERRED } from "../../scripts/plan-gate.mjs";
 import manifests from "@/modules";
 import { users } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
@@ -35,9 +37,10 @@ import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 describe("C11.14 retention leftovers", () => {
-  it("keeps the demonstrated lifecycle re-audit open while retaining restore evidence", () => {
+  it("keeps the demonstrated lifecycle re-audit explicitly deferred under §43.18 while retaining restore evidence", () => {
     const master = readFileSync("MASTER.md", "utf8");
-    expect(master.match(/^- \[[ x]\] \*\*C11\.14\*\*/m)?.[0]).toBe("- [ ] **C11.14**");
+    expect(DEFERRED.has("C11.14")).toBe(true);
+    expect(master).toContain("**C11.14**");
     expect(master).toContain("tests/core/forms-delete-recovery.test.ts");
     expect(master).toContain("retention.listPolicies");
     expect(master).toContain("core.applyRetention");

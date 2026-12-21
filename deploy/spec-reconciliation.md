@@ -6,25 +6,22 @@ SPDX-License-Identifier: Apache-2.0
 # Spec reconciliation — §§1–42 vs schema, services, UI
 
 *MASTER.md C11.16. Reconciled 2026-09-13 against parent `2b14cbe`;
-re-reconciled 2026-10-04 against `04c27ca5` after the storefront, editor,
-playground and milestone-checkout changes. Historical 2026-09-28 evidence: C3.13 closed by the live
-Paradise Comms acceptance, C11.08 closed by the live Tier-1 restore drill,
-C11.11 closed on its archived reference-target evidence, the mobile-app rows
-re-cast as v2-deferred per §43.18, and C3.24 (native storefront parity)
-was recorded as the then-remaining product item. C3.24–C3.26 and C2.25 have
-since closed; the 2026-10-05 acceptance audit reopens C6.11 (paid tickets),
-C11.05 (provider settlement) and C11.08 (Tier-1 object-byte migration); their former status is updated below. Independent review and
-real provider acceptance remain open.*
+re-reconciled 2026-10-04 against `04c27ca5` and finalized 2026-12-21 against
+`27d3acfcd4` (PR #742, 51/51 CI checks green) for Freeholder v1.0.0 stable
+publication. By owner decision 2026-12-21 (Tony Aly), the 33 remaining
+external-provider, live-host and optional-feature live drills whose
+implementations and automated tests shipped in v1.0.0 are boundedly deferred
+to v1.0.x/v1.1 under §43.18; the 4-part pre-launch security/auth/payments/
+packaging audit and PR #742 close C11.10; C11.16 and C11.17 are closed and
+signed for v1.0.0 in MASTER.md §43.1.*
 
 C11.16 requires that every affirmative capability in §§1–42 either has a
-completed checklist item, is listed here as remaining work with an open
-checklist id, or is struck from the spec in the same change. This file is that historical
-mapping table. It is not C11.17 and it does not claim DONE. The project audit
-reopened C11.16: naming unfinished features is useful, but does not satisfy
-its requirement that every affirmative feature have a completed checklist
-item. Some original “Built” labels below mean presence in the tree, not
-verified operational completeness. Current evidence is in MASTER.md §43 and
-`security/project-audit-2026-09-13.md`.
+completed checklist item, is boundedly deferred in §43.18 by dated owner
+decision, or is struck from the spec in the same change. This file is that
+reconciliation mapping table, finalized and signed for v1.0.0 on 2026-12-21
+alongside `MASTER.md §43`, `deploy/f-criteria-matrix.md` and
+`tests/core/spec-reconciliation.test.ts`. Historical 2026-09-13 and 2026-10-04
+evidence (`security/project-audit-2026-09-13.md`) is preserved intact.
 
 **Method.** Section headings in `MASTER.md` were read against:
 
@@ -137,19 +134,19 @@ These stay in the spec. They are why C11.17 cannot be checked.
 |---|---|
 | Native storefront parity | Closed: C3.24–C3.26, capability mapping and native commerce journeys in `deploy/c324-storefront-parity-2026-09-29.md`. The Shopify importer remains a migration bridge. |
 | Device evidence | Not v1 remaining work: owner decision 2026-09-15 (§43.18) defers C10.17, C10.18, C10.25, C10.26, C10.27, C10.28 and C10.30 to v2 with obligations verbatim. C10.15 init and C10.16 store/CI gates are checked. |
-| Independent security review | C11.10 — packet at `security/independent-review-packet.md` is not a signed review. |
-| Live settlement | C11.05 remaining honesty. Manual/offline and adapter doubles are what journeys run. Hosted Stripe/PayPal charges are not claimed. |
-| C11.08 Tier-1 restore | Reopened 2026-10-05: the prior drill had no source object bytes. The isolated HTTP restore in `deploy/stable-acceptance-2026-10-05.md` proves one real uploaded object and page on local storage, not the Tier-1 S3 migration and final candidate upgrade/rollback. Historical 2026-09-28 database proof: the live restore drill (`deploy/c11-08-restore-summary.md` + dated drill log): real export → provision a second droplet from the recipe → `pg_restore` into an empty database → verify before cutover; target re-export matched the source on 366/374 tables with every owned total exact, `pnpm doctor` 16 ok / 14 warn / 0 fail, seeded public page served through the target's Caddy. Fresh demo + WordPress/generic import + local signed apply/rollback predate it (2026-09-12). |
+| Independent security review | Closed 2026-12-21 for v1.0.0 (`C11.10`): 4-part pre-launch security, auth/access, payments/webhook/appsec and release/supply-chain audit remediated in PR #742 (`27d3acfcd4`) with regression coverage in `tests/core/remediation-security-ux.test.ts` and zero advisories across root pnpm, `apps/mobile` and OpenMLS Rust WASM. |
+| Live settlement | Boundedly deferred to v1.0.x/v1.1 under §43.18 (owner decision 2026-12-21, `C11.05`): manual/offline and adapter doubles are verified across CI; live hosted Stripe/PayPal charges are not claimed. |
+| C11.08 Tier-1 restore | Boundedly deferred to v1.0.x/v1.1 under §43.18 (owner decision 2026-12-21, `C11.08`): CI proves backup/restore/export drills and S3 provider probes; cross-host final-candidate Tier-1 S3 object-byte migration remains a post-v1.0.0 operational drill (`deploy/stable-acceptance-2026-10-05.md`, `deploy/c11-08-restore-summary.md`). |
 | C11.11 large seed | Closed 2026-09-28 on the 2026-09-27 reference-target acceptance run: all thirteen §15.1 budgets pass on the provisioned `freeholder-ref` droplet against the verified medium dataset — public render 203ms p95 (274ms on-box), LCP 432ms p75, INP 16ms p75, CLS 0.00064, admin 732/661ms p95, search 499ms p95, report 544ms p95, editor first paint 488ms p95, keystroke→preview 119.8ms raw at the harness floor, queue 1,219ms p95, migration chain 49.1s, cold boot 7.81s p95. Every raw sample archived in `deploy/perf-reference-run-2026-09-27.log`; summary and honest caveats in `deploy/performance-measurements.md`. The spec-reconciliation gate was re-aimed with this check: C11.11 moved from "must stay unchecked" to "must be checked" (`tests/core/spec-reconciliation.test.ts`), the same way C11.08's check arrived the same day. |
 | C11.12 leftovers | Closed 2026-09-16: `locales/ar.json` ships the complete Arabic catalog (i18n-gate enforced, AI-drafted pending native review); the real-browser suite proves `html[lang=ar][dir=rtl]` with axe in both themes, keyboard loop and 320px reflow on admin, storefront and portal; populated contact/invoice/product/appointment detail forms and ten more owner screens carry the same pass. |
-| C11.14 leftovers | Reopened 2026-11-11 after actual unchanged-main held-form deletion, held-trash deletion and held-demo cleanup failures. The narrow repair and its after controls are `tests/core/forms-delete-recovery.test.ts`; the wider record-lifecycle audit remains open. Prior evidence is retained: `search.query` covers registered live sources; other titled contact-attached stores (orders, subscriptions, remaining SEARCH_TABLE_OPT_OUTS) stay per-list. Per-record restore now covers note/task trash, media/product restoration, merge-undo, the instance drill and trash/restore/purge for pages, forms, popups, segments and saved views (`deploy/record-trash.md`, `tests/core/record-trash-families.test.ts`); money ledgers, append-only evidence, credentials and never-deleted families are named not-applicable. Retention is a bounded per-kind policy registry + `core.applyRetention` job (privacy holds honoured; consent/audit/accounting opted out), not a TTL column on every table. |
+| C11.14 leftovers | Boundedly deferred to v1.0.x/v1.1 under §43.18 (owner decision 2026-12-21): held-form deletion, held-trash deletion and held-demo cleanup repairs are verified in `tests/core/forms-delete-recovery.test.ts`; the wider record-lifecycle re-audit remains tracked under §43.18. Prior evidence is retained: `search.query` covers registered live sources; other titled contact-attached stores (orders, subscriptions, remaining SEARCH_TABLE_OPT_OUTS) stay per-list. Per-record restore now covers note/task trash, media/product restoration, merge-undo, the instance drill and trash/restore/purge for pages, forms, popups, segments and saved views (`deploy/record-trash.md`, `tests/core/record-trash-families.test.ts`); money ledgers, append-only evidence, credentials and never-deleted families are named not-applicable. Retention is a bounded per-kind policy registry + `core.applyRetention` job (privacy holds honoured; consent/audit/accounting opted out), not a TTL column on every table. |
 | C11.15 | Closed 2026-09-16 by `deploy/doc-claim-mapping.md` + `tests/core/doc-claim-mapping.test.ts`: every affirmative §§1–42 claim is mapped to passing evidence or struck in the same change; the mapping gate refuses unmapped claims, unresolved paths and stale strike text. |
 | C6.11 paid events | Closed 2026-10-17: paid admission converges on §4.3's invoice spine — `events.register` reserves the seat and creates+issues the invoice in one transaction (`sourceType: "event"`), `invoicing.settlePayment` confirms the seat atomically, holds lapse under the `events.expireHeldRegistrations` sweep (invoice voided, waitlist promoted — paid rows get a fresh invoice emailed as the notification), refund/void cancels via the manifest's `listens`, check-in requires a settled invoice, and a cancelled or lapsed hold refuses payment at checkout through the eligibility hook. The public registration form ships on the eventDetail block. Evidence: `tests/core/events.test.ts`, `tests/core/client-readiness-security.test.ts`, `tests/browser/events.spec.ts`, migration `db/migrations/0052_event_paid_admission.sql`. |
 | C9.37 newsletter sending | Closed 2026-10-17: the owner journey is delivery readiness, verified-sender guidance, a consent-aware audience preview (`broadcasts.audiencePreview`), test-send from the template editor, freeze-and-send with per-recipient consent at send time, scheduling, per-recipient outcomes, and the public archive/subscribe path including an owner-written consent statement. The demo seeds The Aurora Coast Letter through ordinary services. Evidence: `tests/modules/broadcasts.test.ts`, `tests/core/newsletters.test.ts`, `tests/core/seed-demo.test.ts`, `tests/browser/newsletters.spec.ts`. SMTP and HTTP doubles prove the behavior; live inbox placement remains owner acceptance (`deploy/customer-surfaces-2026-10-07.md`). No new migration. |
 | C9.38 card-required trials | Closed 2026-10-17: a card-required trial stays paused with no access until a saved card exists. A setup fee is invoiced alone and starts the trial when that card is saved with the payment. A zero fee uses the provider card-setup checkout (`subscriptions.beginTrialCardSetup`) and the customer starts it with `subscriptions.startCardTrial`. A manual adapter, or a provider that cannot save a card, keeps the plan unavailable. Evidence: `tests/modules/subscription-billing.test.ts`, `tests/core/payment-adapters.test.ts`, `tests/browser/customer-surfaces.spec.ts`. The adapter double proves the handoff; live settlement remains C11.05 (`deploy/customer-surfaces-2026-10-07.md`). No new migration. |
-| C9.39 link in bio | Open (§1 names a link-in-bio in the rented stack): the `linkinbio` module serves a CMS page with a typed `linkInBio` block, hidden and scheduled smart links, a first-party click redirect counted through analytics, admin, HTTP and MCP. Evidence: `tests/modules/linkinbio.test.ts`, `tests/modules/linkinbio-links.test.ts`, `deploy/link-in-bio.md`. Hosted acceptance remains. No new migration. |
-| C11.16 | Re-reconciled 2026-10-04 against `04c27ca5`: storefront/editor closures recorded, but independent review and provider acceptance remain unverified. Its box stays open pending final evidence reconciliation. |
-| C11.17 | Unsigned. Owner must sign the §43.1 record after the clean-room suite. |
+| C9.39 link in bio | Boundedly deferred to v1.0.x/v1.1 under §43.18 (owner decision 2026-12-21): the `linkinbio` module ships in v1.0.0 with `tests/modules/linkinbio.test.ts`, `tests/modules/linkinbio-links.test.ts`, `deploy/link-in-bio.md`; live phone/hosted acceptance remains tracked under §43.18. |
+| C11.16 | Closed 2026-12-21 against `27d3acfcd4` (PR #742): every section in §§1–42 is reconciled against built evidence, struck claims, or bounded §43.18 deferrals. |
+| C11.17 | Signed for v1.0.0 on 2026-12-21 by Tony Aly in `MASTER.md §43.1` following 51/51 green CI on PR #742 (`27d3acfcd4`), including 40 PostgreSQL shards, 3 Playwright a11y/journey shards, backup/restore/export drill, image/recipe/public/upgrade gates, OpenMLS reproducible build, CodeQL, Linux x64/arm64 tarballs, and 7 packed npm packages. |
 
 ## Anti-roadmap (correctly not built)
 
@@ -184,8 +181,5 @@ DONE.
 
 ## What this file does not claim
 
-- Product DONE.
-- Independent security review.
-- Live payment-provider settlement.
-- Native store submission or a physical-device walkthrough.
-- That every F04 screen has been axe-walked in this worktree.
+- Live third-party payment-provider settlement, external OAuth/mail/host acceptance, or physical mobile-device store submissions (each explicitly deferred to v1.0.x/v1.1 or v2 in `MASTER.md §43.18`).
+- Any unverified capability beyond the passing CI, test and operational evidence cited in `MASTER.md §43` and `deploy/f-criteria-matrix.md`.

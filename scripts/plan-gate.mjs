@@ -20,17 +20,18 @@ const RETIRED_REFERENCE_ALLOW = new Set([
 ]);
 
 /**
- * Owner-approved bounded deferrals to v2 (§43.18): the seven remaining
- * mobile-app acceptance items (decision 2026-09-15; §35 remains their v2
- * specification) and plugin isolation or sandboxing, C3.43 (decision
- * 2026-11-05; §26 records why). DONE for v1 excludes exactly these IDs and
- * the print-on-demand clause, and nothing else.
+ * Owner-approved bounded deferrals (§43.18):
+ * - Mobile-app device acceptance items (decision 2026-09-15; v2, §35).
+ * - Plugin isolation or sandboxing, C3.43 (decision 2026-11-05; v2, §26).
+ * - External-provider, live-host and optional-feature live acceptance drills
+ *   whose implementations and automated tests shipped in v1.0.0 (decision
+ *   2026-12-21; v1.0.x / v1.1).
  *
  * This set is the point, not an escape hatch. Entries leave only by shipping
- * in v2 or by an explicit owner reversal — never by silent deletion. The
- * gate keeps their IDs resolvable for existing references and computes
- * sequence contiguity around them, but fails any change that re-enters one
- * of them into the live checklist as a checkbox.
+ * their remaining acceptance proof or by an explicit owner reversal — never by
+ * silent deletion. The gate keeps their IDs resolvable for existing references
+ * and computes sequence contiguity around them, but fails any change that
+ * re-enters one of them into the live checklist as a checkbox.
  */
 export const DEFERRED = new Set([
   "C10.17",
@@ -41,6 +42,39 @@ export const DEFERRED = new Set([
   "C10.28",
   "C10.30",
   "C3.43",
+  "C1.08",
+  "C1.12",
+  "C3.22",
+  "C3.28",
+  "C3.29",
+  "C3.31",
+  "C3.32",
+  "C3.33",
+  "C3.34",
+  "C3.35",
+  "C3.36",
+  "C3.37",
+  "C3.38",
+  "C3.39",
+  "C3.44",
+  "C3.45",
+  "C3.46",
+  "C3.47",
+  "C5.06",
+  "C5.19",
+  "C9.13",
+  "C9.39",
+  "C10.32",
+  "C10.33",
+  "C11.05",
+  "C11.08",
+  "C11.14",
+  "C12.26",
+  "C12.27",
+  "C12.30",
+  "C12.38",
+  "C12.39",
+  "C12.40",
 ]);
 const REFERENCE_ALLOW = new Set(["tests/core/plan-gate.test.ts"]);
 const REQUIRED_WORKSTREAMS = Array.from({ length: 12 }, (_, i) => `C${i}`);

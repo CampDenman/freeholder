@@ -347,21 +347,6 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/core/contact-duplicate-review.test.ts` is the composition proof.
 
-## C1.08 — Build consent records, preference centre, data-access/export/
-
-- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0024_contact-privacy-rights.sql`; table invariants asserted in `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts`.
-- **F02** — `tests/core/contact-privacy-rights.test.ts` — typed-service coverage including permission and refusal assertions.
-- **F03** — `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts` — spine wiring asserted (merge repoint + audit/timeline) for this item's records.
-- **F04** — /admin/contacts/privacy access/export/erasure. — screen file `app/(admin)/admin/contacts/privacy/page.tsx`.
-- **F05** — `contacts.createDataRequest`/`fulfillDataRequest`/`recordConsent` and `privacy.getMyProfile`/`createMyDataRequest`/`downloadMyDataRequestArtifact` at /api/v1/contacts.* and /api/v1/privacy.*; MCP `privacy_*`/`contacts_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
-- **F07** — `tests/core/contact-privacy-rights.test.ts` covers permission, refusal and recovery.
-- **F08** — `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts` — the item's unit/service/database coverage.
-- **F09** — operator runbook `deploy/privacy-rights.md`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
-- **F12** — `tests/core/contact-privacy-rights.test.ts` is the composition proof.) #### Jobs, events, files, mail, and notifications
-
 ## C1.09 — Enqueue jobs inside the caller transaction; add idempotency
 
 - **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0025_transactional-jobs.sql`; table invariants asserted in `tests/core/transactional-jobs.test.ts`, `tests/core/webhooks.test.ts`.
@@ -406,21 +391,6 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/core/outbox.test.ts` is the composition proof.
-
-## C1.12 — Complete media support for video, audio and documents
-
-- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0029_closed_rockslide.sql`; table invariants asserted in `tests/core/media.test.ts`.
-- **F02** — `tests/core/media.test.ts` — typed media service boundary: validation, quarantine, controlled downloads and refusal assertions against the live registry.
-- **F03** — Physical operation ownership follows existing unified contacts. `src/core/media/write-ownership.ts` records bounded pointer/hash merge witnesses; `write-privacy.ts` exports receipts and keeps original cleanup pending. New controls in `tests/core/media-write-recovery.test.ts` are in qualification.
-- **F04** — /admin/media upload, trash, restore, purge (`app/(admin)/admin/media/page.tsx`) and /admin/media/recovery original-operation review (`app/(admin)/admin/media/recovery/page.tsx`). `tests/browser/media-storage-recovery.spec.ts` passes four local production-browser journeys: fresh verification, actual local absence, replacement multipart namespace refusal and keyboard confirmation; no live provider account acceptance is claimed.
-- **F05** — `media.upload`/`beginUpload`/`completeUpload`/`abortUpload`/`trash`/`restore`/`purge` at /api/v1/media.* and /api/media/uploads; OpenAPI/SDK, MCP `media_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — `tests/browser/media-storage-recovery.spec.ts` checks the recovery screen in en/es/fr/ar at 320px in both themes, selected Axe WCAG rules, no horizontal overflow and Arabic RTL. Shared locale gates remain `tests/core/i18n-gate.test.ts` and `tests/core/locale-quality.test.ts`; this does not qualify every media surface.
-- **F07** — service permission checks and destructive confirmation on the caller. — `tests/core/media.test.ts`.
-- **F08** — `tests/core/media.test.ts` (46 tests: renditions, asset library, trash/restore/purge) + `tests/core/storage.test.ts` — the focused media/storage coverage the annotation counts.
-- **F09** — operator runbook `deploy/media-lifecycle.md`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `media-lifecycle.md` named in §43.
-- **F12** — changeset `media-lifecycle.md` landed with the rest of the spine. — `tests/core/media.test.ts`.
 
 ## C1.13 — Add generated image alt-text suggestions with explicit human
 
@@ -1589,31 +1559,6 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/core/importers.test.ts` is the composition proof.
 
-## C3.22 — Ship complete first-party WordPress REST/WXR and generic-site
-
-- **F01** — `src/core/plugins/schema.ts` owns the existing import-run preview/checkpoint ledger; `db/migrations/0069_import_reader_privacy.sql` cleans legacy reader copies and enforces source review after uncertain erasure. Shared WordPress CMS records are qualified in `tests/core/wordpress-import-flow.test.ts`; nested levels/identities use `src/modules/cms/navigation-schema.ts` on existing section JSON.
-- **F02** — `tests/core/import-crawl-flow.test.ts` covers stage lifecycle, caller permissions, unchanged-run CAS and retry; `tests/core/orchestration-permissions.test.ts` covers exact-verb phase authorization.
-- **F03** — Shared service audit retains the original caller. Cached readers join the shared privacy/merge registry in `src/core/import/privacy.ts` and `tests/core/import-source-privacy.test.ts`; WordPress import resolves comment contacts through the shared spine; `tests/core/wordpress-import-flow.test.ts` covers composed records and rollback.
-- **F04** — `app/(admin)/admin/imports/[id]/page.tsx` and `app/(admin)/admin/imports/ImportForms.tsx` read a public source or upload an export/ZIP, retaining explicit commit/reconcile/publish. Root conflicts accept the valid empty slug; archive reports list omitted files/media. The owner edits menu levels through `app/(admin)/admin/sections/[key]/SectionEditor.tsx`; translated warnings remain on the report. Full generic and hosted-builder parity remains partial.
-- **F05** — `imports.previewFromUrl` joins existing `imports.*` on HTTP/MCP/SDK; private read/apply phases remain hidden. `tests/core/internal-services.test.ts`, `tests/core/sdk.test.ts`, `tests/core/api.test.ts`.
-- **F06** — Public-source form labels/help in English, Spanish, French and Arabic. `tests/browser/import-nested-navigation.spec.ts` covers translated level controls, real owner save/audit, public nested lists, keyboard/bounds, both themes and private-target report warnings; `deploy/import-navigation.md` records limits. Unfinished source paths are not claimed.
-- **F07** — `tests/core/import-crawl.test.ts` covers complete pagination, same-origin/robots, private/credentialed targets, encoding and byte/depth bounds; shared pinned transport enforces public DNS/IP and no redirects. `tests/core/orchestration-permissions.test.ts` covers identity, private phases, transactions and async lifetime. `tests/core/wordpress-import-flow.test.ts` covers draft/vetoed labels, original-nav ownership, owner copies and terminal replay; `tests/core/navigation-tree.test.ts` covers parent-preserving merge/removal.
-- **F08** — `tests/core/importers.test.ts`, `tests/core/import-crawl.test.ts`, `tests/core/import-crawl-flow.test.ts`, `tests/core/wordpress-import-flow.test.ts`, `tests/core/wordpress-import-upload.test.ts`, `tests/core/navigation-tree.test.ts`, `tests/browser/import-nested-navigation.spec.ts`. Bounded ZIP and atomic media recovery: `tests/core/archive-import.test.ts`, `tests/core/archive-content.test.ts`, `tests/core/archive-import-flow.test.ts`, `tests/core/import-media-receipts.test.ts`, `tests/core/redirect-default-locale.test.ts`, `tests/browser/import-static-archive.spec.ts`.
-- **F09** — `src/core/import/service.ts` retains import-run/media ownership and rollback; `tests/core/import-crawl-flow.test.ts` proves recovery ownership. Private source chunks enter the shared pending-object ledger before writes; durable deletion and the orphan sweep honor current retained-source ownership. `tests/core/import-source-object-cleanup.test.ts` covers provider failure, immutable retry, corruption and expiry. `deploy/import-source-storage.md` records the handoff and historical-inventory limit. Large-source resumption and full cross-target recovery remain open.
-- **F10** — `app/(admin)/admin/imports/ImportForms.tsx` explains source URL, draft staging and limits; export upload remains available. `tests/browser/import-public-source.spec.ts` exercises owner creation and refusal in all four locales.
-- **F11** — `MASTER.md` C3.22, `deploy/blog-wordpress-2026-11-07.md`, `deploy/import-navigation.md` and `deploy/static-archive-import.md` retain exact limits and unfinished criteria. Original ZIP cleanup/rebind and atomic Asset/receipt acceptance reuse the shared ownership ledger; this does not complete durable imports above the finite batch limits.
-- **F12** — `tests/core/import-crawl-flow.test.ts` composes public REST discovery → draft → publish with original date → rollback. Generic content/media/SEO and feed dates compose through `tests/core/generic-import-flow.test.ts`; `tests/browser/import-generic-content.spec.ts` proves actual public redirects, fragment scrolling, translated source review and rollback. `deploy/generic-site-import.md` records finite limits and exact runs. Recorded HTTP fixtures are not live-source cutover acceptance.
-
-Additional hosted media origins use the same run checkpoint and shared services,
-with no new database or actor capability. `tests/core/import-approved-media.test.ts`
-and `import-hosted-media-flow.test.ts` cover bounded exact origin approval,
-unchanged page origin, stale/expanded snapshot refusal, fresh per-CDN robots,
-actual typed assets and independent permission/receipt checks.
-`tests/browser/import-hosted-media.spec.ts` covers the translated owner field,
-320px bounds, both-theme Axe, keyboard, staging and truthful cancellation in all
-four locales. `deploy/hosted-source-media.md` retains the actual-provider and
-larger-source acceptance limits.
-
 ## C3.23 — Build the owner import studio and resumable run ledger
 
 - **F01** — No item-dedicated migration is named in §43; schema is owned per-module and applied through `db/migrations/0000_reviewed-baseline.sql` (reviewed baseline, C10.19); database coverage in `tests/core/plugins-lifecycle.test.ts`.
@@ -1695,37 +1640,6 @@ larger-source acceptance limits.
 - **F11** — `MASTER.md` §43 C3.27 and `.changeset/owner-agent-launch.md`; C3.28 explicitly tracks actual provider acceptance separately.
 - **F12** — `scripts/package-artifact-gate.mjs` proves packed scaffolding, frozen install and typecheck outside the workspace; `tests/core/agent-launch.test.ts` runs preparation against real temporary files.
 
-## C3.28 — Actual new Replit and Lovable launch acceptance
-
-- **F01** — `deploy/agent-launch.md`: Pending — prove each business uses its own actual provider database and storage; no new multi-tenant model is authorized.
-- **F02** — `deploy/agent-launch.md`: Pending — run each platform's real provisioning/deployment workflow with the owner after the C1.39/C3.27 tooling lands.
-- **F03** — `deploy/agent-launch.md`: Pending — validate runtime service/worker readiness, storage delivery and backup/recovery on the actual targets.
-- **F04** — `deploy/agent-launch.md`: Pending — owner claims the final HTTPS origin, completes passkey/recovery setup and reaches the working admin.
-- **F05** — `deploy/agent-launch.md`: Pending — Replit Agent and Lovable must actually discover permitted MCP tools and execute a task in their own clients.
-- **F06** — `deploy/agent-launch.md`: Pending — verify provider-facing prompts/configuration and the intended published site experience with the owner.
-- **F07** — `deploy/agent-launch.md`: Pending — prove forbidden operations and credential isolation on the actual platforms, including server-side runtime integration if a Lovable app uses it.
-- **F08** — `deploy/agent-launch.md`: Pending — verify the final owner and site surfaces on the deployed origins.
-- **F09** — `deploy/agent-launch.md`: Pending — record provider-specific restart, secret persistence, backup/recovery and revocation evidence.
-- **F10** — `deploy/agent-launch.md`: Pending — validate actual platform account/connector compatibility; local browser/CLI testing is not that evidence.
-- **F11** — `deploy/agent-launch.md`: `MASTER.md` §43 C3.28 remains unchecked until both launches and their evidence are complete.
-- **F12** — `deploy/agent-launch.md`: Pending — execute the end-to-end scenarios in `deploy/agent-launch.md` with the owner. No live platform success is claimed by this implementation.
-
-
-## C3.29 — Keep living screenshots of every screen
-
-- **F01** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F02** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F03** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F04** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F05** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F06** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F07** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F08** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F09** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F10** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F11** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-- **F12** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
-
 ## C3.30 — Launch a new hosted site with one command
 
 *Checked 2026-10-22 on owner attestation: the owner reports running Freeholder on DigitalOcean for multiple projects. The tests below use fakes of every outside party; no agent-observed live launch on a real account is recorded.*
@@ -1742,173 +1656,6 @@ larger-source acceptance limits.
 - **F10** — N/A — a one-off provisioning command; the installed site's performance is the recipe's (`deploy/digitalocean-droplet/README.md`).
 - **F11** — `packages/cli/README.md`, `deploy/digitalocean-droplet/README.md`, changesets `.changeset/cli-launch.md` and `.changeset/cli-launch-hardening.md`.
 - **F12** — `packages/cli/scripts/copy-recipe.mjs` ships exactly the repository's `deploy/digitalocean-droplet/infra` recipe, asserted byte-for-byte in `tests/core/launch-cli.test.ts`.
-
-## C3.31 — Offer Paradise Modern as one more transactional and bulk mail adapter
-
-Legacy retention increment (2026-11-11): `deploy/mail-record-retention.md` and
-`tests/core/mail-record-retention.test.ts` cover policy kinds, private receipts,
-active blocks, ownership review, merge/undo, holds after anonymization, pending
-physical outcomes, linked staff copies, retained minimal exports and old-writer
-snapshot fences. Final actual-main composition passed 97 actual controls across
-eight suites (including both system-refusal controls), no database skips,
-SDK 8/audit 7 and full fast 373 plus one documented exclusion. Production scrub
-passed 20,330 files / 242,435,915 bytes; four fresh-database locale 320px review
-browsers passed in both themes with keyboard, Axe, bounds and service/audit checks.
-Address generations, current supporting facts and original pending receipts
-remain distinct; a completed replay cannot act on a new holder.
-Protected [PR #672](https://github.com/CampDenman/freeholder/pull/672) merged
-at `4039dfe6` after [its merge group](https://github.com/CampDenman/freeholder/actions/runs/43103837092)
-passed. The required
-transactional/SMTP physical-dispatch recovery, live-provider acceptance and
-independent human review stay open before stable.
-
-Physical-worker increment (2026-11-11, final qualification):
-`deploy/mail-dispatch-recovery.md`, `tests/core/mail-dispatch-*.test.ts` and
-the SMTP protocol/wire tests cover frozen original routes, physical admission,
-no uncertain resend, fresh-human original-provider/stopped-caller evidence,
-retained positive replies after failed local apply, holds and populated
-prior-writer fences. Final actual-main targeted native 19 completed across one
-fixture-only retry; the distinct observed-reply recovery case and live SDK 8
-passed. Full fast 380 plus one documented exclusion and production scrub
-20,353 files / 242,882,917 bytes passed. Four fresh-database owner journeys
-passed in en/es/fr/ar at 320px in both themes, with keyboard, Axe, bounds,
-private receipt omission and both unknown/retry and retained-positive flows.
-English light and Arabic dark screenshots were inspected. Protected checks
-remain required. A caller witness does not certify every HTTP operation
-inside a carrier consent/retry protocol, nor live carrier acceptance.
-
-- **F01** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F02** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F03** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F04** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F05** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F06** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F07** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F08** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F09** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F10** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F11** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-- **F12** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
-
-## C3.32 — Add a measurement-provider category
-
-- **F01** — N/A — no schema change: measurement keeps nothing in Freeholder's database; the conversion reads an accepted submission after commit (`src/modules/forms/conversion.ts`) and stores no address, browser or click ID.
-- **F02** — `src/modules/analytics/measurement.ts` — `leadConversionTask` plans one conversion from a committed submission outside any service transaction; covered in `tests/core/measurement-provider.test.ts` and `tests/core/measurement-form-action.test.ts`.
-- **F03** — N/A — measurement writes nothing to the contact spine; it reads the accepted submission's email and phone only to hash them for one conversion.
-- **F04** — `app/(public)/AnalyticsConsentControl.tsx` — the privacy choice names the provider and lists what is sent, with an explicit allow; `tests/core/analytics-consent.test.ts` covers the markup and its accessibility gate.
-- **F05** — N/A — visitor consent is a browser choice, not an API action; operators choose the provider by environment (`.env.example`, `deploy/paradise-modern.md`), like every other adapter.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `analytics.consent.allowWithMeasurement` and `analytics.consent.measurementExplanation`; `tests/core/locale-quality.test.ts`.
-- **F07** — `tests/core/measurement-provider.test.ts`: Pending — explicit-allow gating, disabled policy, playground refusal, excluded private and payment pages (locale prefixes included), CSP edge origin only when allowed and never on admin, email and phone sent only as SHA-256 hashes. No real-browser run against a live edge host yet.
-- **F08** — `tests/core/measurement-provider.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` for the conversion endpoint and its request body. No real-browser run against a live edge host yet.
-- **F09** — N/A — no data is kept to export, back up or erase: Freeholder stores none of what it forwards, and the setting is listed in `src/core/portability/ownership-export.mjs`.
-- **F10** — `app/(public)/form-actions.ts` — the conversion runs with `after()`, once the visitor's response is sent, and planning it can never delay or fail the enquiry; `tests/core/measurement-form-action.test.ts`.
-- **F11** — `deploy/paradise-modern.md`, `deploy/analytics-governance.md`, `deploy/content-security-policy.md`, changeset `.changeset/measurement-provider.md`.
-- **F12** — `tests/core/measurement-provider.test.ts` composes consent → layout scripts → CSP → form submission → hashed lead conversion; `tests/core/measurement-form-action.test.ts` composes the form action's wiring.
-
-## C3.33 — Add a form-screening category
-
-- **F01** — N/A — no schema change: the seal travels with the request and a screening outcome lands in the existing `form_submissions.spam_reasons` (`src/modules/forms/schema.ts`).
-- **F02** — `src/modules/forms/service.ts` — `forms.submit` takes the optional sealed `screening` input and only adds a reason; covered in `tests/core/form-screening-lead-sink.test.ts` (blocked, allowed, trap reasons kept, unchecked).
-- **F03** — N/A — screening never touches the contact spine: a quarantined submission creates no contact (`forms.submit` already skips `contacts.resolve` for suspected spam), and an allowed one takes the unchanged path.
-- **F04** — `src/modules/forms/block.tsx` — `ProviderNotice` under every site form names the provider, what is sent and why; quarantined submissions surface in the existing review queue (`app/(admin)/admin/forms/[id]/page.tsx`). Render covered in `tests/core/form-screening-lead-sink.test.ts`.
-- **F05** — `src/modules/forms/screening.ts` — an anonymous `forms.submit` through the public API or MCP carries no seal and is held as unchecked while screening is on; API keys, agents and signed-in callers are exempt; traps and the per-form rate limit apply to all; documented in `deploy/paradise-modern.md`; covered in `tests/core/form-screening-lead-sink.test.ts`.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `forms.public.notice.screening` in all four catalogs; `tests/core/locale-quality.test.ts`.
-- **F07** — `tests/core/form-screening-lead-sink.test.ts`: Pending — HMAC seal bound to form and answers, expiry, no seal without `SESSION_SECRET` (fail closed), traps and a per-client budget before any provider call, add-only reasons, request body limited to form reference, client IP and multi-line text, playground refusal; `tests/core/long-running-service-boundary.test.ts` keeps the calls out of transactions. No live assessment against the provider yet.
-- **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (allow, block, 503, malformed, unreachable); `tests/core/form-intake-screening.test.ts` covers the intake path. No live assessment against the provider yet.
-- **F09** — N/A — screening keeps no state of its own: the per-client budget is an ordinary expiring `rate_limit_counters` row, and outcomes live in submissions the existing export and erasure already cover.
-- **F10** — `src/adapters/form-screening/paradise.ts` — one call per anonymous site-form submission, a 4-second limit, skipped entirely when the traps fire or the client is over budget; asserted in `tests/core/form-screening-lead-sink.test.ts`.
-- **F11** — `deploy/paradise-modern.md` (what is sent, why, fail-closed rules), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
-- **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → quarantine queue and `forms.submitted` provenance; `tests/core/form-intake-screening.test.ts` composes the intake form with the same seal.
-
-## C3.34 — Add a lead-sink category
-
-- **F01** — N/A — no schema change: copies are outbox deliveries on the existing `forms.submitted` event (`src/core/events/schema.ts`), and the submission row is unchanged.
-- **F02** — `src/modules/forms/lead-sink.ts` — core's `forms.submitted` listener `onFormSubmittedLeadSink` (`src/core/services.ts`); covered in `tests/core/form-screening-lead-sink.test.ts`.
-- **F03** — N/A — the lead sink reads an accepted submission after commit and writes nothing to the contact spine; the contact was already resolved by `forms.submit`.
-- **F04** — `src/modules/forms/block.tsx` — `ProviderNotice` lists what is copied and to whom; failed copies surface as dead letters on `app/(admin)/admin/jobs/outbox/page.tsx` for replay. Render covered in `tests/core/form-screening-lead-sink.test.ts`.
-- **F05** — `src/modules/forms/service.ts` — `forms.submitted` carries `fromSiteForm`; API, MCP and owner entries are never copied; covered in `tests/core/form-screening-lead-sink.test.ts`.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `forms.public.notice.leadSink` in all four catalogs; `tests/core/locale-quality.test.ts`.
-- **F07** — `tests/core/form-screening-lead-sink.test.ts`: Pending — separate switch, off by default; only accepted, site-form-sealed submissions; every failure throws with no visitor answer in the message; playground refusal. No live lead copy against the provider yet.
-- **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (accept, 400, 503). No live lead copy against the provider yet.
-- **F09** — `src/core/events/outbox.ts` — a failed copy retries with backoff and then dead-letters for 90 days, replayable from Jobs → Outbox; the submission itself is always kept in Freeholder.
-- **F10** — N/A — the copy runs in the outbox worker after commit, never on the visitor's request; one HTTP call per accepted site-form submission.
-- **F11** — `deploy/paradise-modern.md` (what is copied, why, failure handling), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
-- **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → `forms.submitted` → `copySubmissionToLeadSink` → provider request.
-
-## C3.35 — Ship a launch template and a private preview mode
-
-- **F01** — N/A — no schema change: a launch spec writes through existing services (business profile, design tokens, forms, CMS pages and chrome), and private preview keeps no state beyond a signed cookie.
-- **F02** — `src/modules/seed/launch.ts` — `launch.install` validates the spec, refuses a site with pages and installs in one transaction; covered in `tests/core/launch-template.test.ts`.
-- **F03** — `src/modules/seed/launch.ts` — the offer-request, contact and call-request forms submit through `forms.submit`, which resolves the person onto the contact spine; covered in `tests/core/launch-template.test.ts`.
-- **F04** — N/A — no new admin screen: the installed pages, forms and submissions are edited and reviewed in the existing CMS and forms screens; the gate's refusal page is `PREVIEW_REQUIRED_HTML` in `src/core/preview/private-preview.ts`.
-- **F05** — `proxy.ts` — without a current signed cookie every public path answers 401, while admin, sign-in, setup and health stay open and an API request carrying its own `Authorization` is left to the API; covered in `tests/core/private-preview.test.ts`.
-- **F06** — N/A — page copy comes from the spec in the business's own words; the refusal page is a fixed operator notice with no business content.
-- **F07** — `tests/core/private-preview.test.ts`: Pending — tampered, expired, other-key and over-30-day tokens refused, same-site landing only, HttpOnly cookie, noindex on every response, robots disallow, sitemap refused. No hosted preview checked yet.
-- **F08** — `tests/core/launch-template.test.ts`: Pending — §5 shape of the installed pages, required status copy, reserved slugs refused, install on real PostgreSQL. No hosted preview checked yet.
-- **F09** — N/A — a launched site is an ordinary site: its pages, forms and submissions are covered by the existing export and erasure.
-- **F10** — `src/core/preview/private-preview.ts` — the gate is one synchronous HMAC per request at the edge; installing is one transaction at boot.
-- **F11** — `deploy/launch-template.md`, `.env.example`, `seed/launch/example.json`, changeset `.changeset/launch-template-private-preview.md`.
-- **F12** — `tests/core/launch-template.test.ts` composes spec → `launch.install` → published pages → `forms.submit`; `tests/core/private-preview.test.ts` composes operator link (`scripts/preview-link.mjs`) → proxy exchange → cookie → served page.
-
-## C3.36 — Preview mail
-
-- **F01** — `db/migrations/0060_mail_preview_outbox.sql` — `mail_deliveries.status` widens to `held` (re-added `NOT VALID`, then validated) and gains a nullable `hold_reason` (`recipient`, `cap`, `no_adapter`); additive, so the previous release still reads every pre-existing row (`src/core/mail/schema.ts`).
-- **F02** — `src/core/mail/service.ts` — `sendMail` asks `previewMailHold` (`src/core/mail/preview.ts`) inside the staging transaction and stages a held message without a delivery job; `assertMailReady` passes transactional mail and refuses bulk on a preview; `deliverQueuedMail` never touches a held row; covered in `tests/core/preview-mail.test.ts`.
-- **F03** — `src/core/mail/preview.ts` — "may receive preview mail" reads the contact spine (`contacts.email`), never a mail-private list of customers; `portal.requestSignIn` still resolves the customer through `contacts.resolve` before the link is staged; covered in `tests/core/preview-mail.test.ts`.
-- **F04** — `app/(admin)/admin/mail/page.tsx` — the preview outbox lists held messages with their reason, the cap and the allow-list, and `app/(admin)/admin/mail/HeldMailReader.tsx` opens one on request (plain text, links clickable); linked from Settings while the site is a preview (`app/(admin)/admin/settings/page.tsx`). Light/dark tokens only.
-- **F05** — `src/core/mail/preview.ts` — `mail.listHeld` needs mail view, `mail.openHeld` needs mail manage, writes an audit row, and is `agentCallable: false`, so no API key or MCP client can read a held sign-in link; anonymous and customer actors are refused; covered in `tests/core/preview-mail.test.ts`.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `mail.preview.*` and `mail.delivery.held` in all four catalogs; `tests/core/locale-quality.test.ts`.
-- **F07** — `tests/core/preview-mail.test.ts`: Pending — allowed (owner allow-list, contact) versus held (stranger) recipients, the rolling cap, held while no adapter delivers, held messages never queued or lost, owner-only reading, bulk refused, behaviour unchanged without `FREEHOLDER_PREVIEW_KEY`. No sign-in link delivered on a hosted preview yet.
-- **F08** — `tests/core/preview-mail.test.ts`: Pending — the delivering route is SMTP to an unresolvable host and no delivery job runs, so no provider is contacted. No live delivery through Paradise Modern on a hosted preview yet.
-- **F09** — `src/core/mail/service.ts` — a held body lives only in the encrypted `mail_outbox` and `pruneExpiredMailOutbox` removes it after 30 days, keeping the held row (`readable: false`); covered in `tests/core/preview-mail.test.ts`.
-- **F10** — `src/core/mail/preview.ts` — one indexed contact lookup and one counted query under a transaction-scoped advisory lock per preview message; nothing runs when `FREEHOLDER_PREVIEW_KEY` is unset.
-- **F11** — `deploy/launch-template.md` ("Preview mail"), `.env.example`, changeset `.changeset/preview-mail.md`.
-- **F12** — `tests/core/preview-mail.test.ts` composes anonymous `portal.requestSignIn` → `requestCustomerMagicLink` → `sendMail` (held) → `mail.listHeld` → audited `mail.openHeld` returning the sign-in link.
-
-## C3.37 — Service intake and delivery
-
-- **F01** — `db/migrations/0058_service_intake_delivery.sql` — nullable `forms.intake` (jsonb) and `projects.delivery_note`; one project per submission is held by the existing `project_links` `form_submission` link plus a per-submission advisory lock in `projects.openFromIntake`.
-- **F02** — `src/modules/projects/service.ts` — `projects.openFromIntake` (system-only, idempotent per submission) and `projects.deliver` (typed input/output, contact and status refusals, one transaction, replay without side effects); covered in `tests/core/service-intake-delivery.test.ts`.
-- **F03** — `src/modules/forms/service.ts` — an intake opens its project only after `contacts.resolve` has put the sender on the spine, for accepted submissions only; `projects.deliver` writes the timeline (`project.completed`, `project.delivered`), the outbox events and a contact notification; covered in `tests/core/service-intake-delivery.test.ts`.
-- **F04** — `src/modules/projects/portal.ts` — the customer's New, In progress and Delivered view with the delivery note and download links; owner Deliver and Start work on `app/(admin)/admin/projects/[id]/page.tsx`, intake title in `app/(admin)/admin/forms/FieldBuilder.tsx`.
-- **F05** — `packages/sdk/src/generated.ts` — `projects.deliver` is in the generated SDK, OpenAPI and MCP catalog with the same scoped permission; an agent needs the `projects.deliver` scope (`tests/core/service-intake-delivery.test.ts`).
-- **F06** — `locales/en.json` — `portal.project.*`, `projects.deliver.*`, `notifications.projectDelivered.*` and the builder's intake copy in all four catalogs; colours are semantic tokens only.
-- **F07** — `tests/core/service-intake-delivery.test.ts`: Pending — spam opens nothing, a rescue opens once, another customer cannot download or open the project, customers, anonymous callers and unscoped agents are refused, a reassigned or contactless project is refused. No hosted preview checked yet.
-- **F08** — `tests/core/service-intake-delivery.test.ts`: Pending — intake, spam, idempotency, portal labels, delivery and download, permission refusals and the launch template on real PostgreSQL. No browser run on a hosted preview yet.
-- **F09** — N/A — projects, documents and notifications keep their existing export, erasure (the delivery note is cleared with the other client fields) and merge repointing; no new job.
-- **F10** — `src/modules/seed/launch.ts` — a launched site's offer request is an intake by default, so the working flow needs no setup.
-- **F11** — `deploy/launch-template.md` (intake and delivery section), changeset `.changeset/service-intake-delivery.md`.
-- **F12** — `tests/core/service-intake-delivery.test.ts` composes `launch.install` → `forms.submit` → project → `projects.update` → `projects.deliver` → portal record → `documents.myDownload`.
-
-## C3.38 — File fields in forms
-
-- **F01** — `db/migrations/0059_form_submission_files.sql` — `form_submission_files` links a submission and field to the private asset; the unique asset index refuses reuse and the (submission, field) index keeps one file per question; schema in `src/modules/forms/schema.ts`.
-- **F02** — `src/modules/forms/service.ts` — `forms.submit` checks each file answer (own form upload, ready and cleared, sniffed kind in `accept`, within `maxMb`, unattached) inside its transaction with the assets locked; `forms.openSubmissionFile` and `forms.listSubmissionFiles` are staff-scoped; field configs are refused by `fieldsSchema` in `src/modules/forms/fields.ts`; covered in `tests/modules/form-file-fields.test.ts`.
-- **F03** — `src/modules/forms/service.ts` — the submission resolves its contact as before (or, with no email question, the signed-in customer's own contact), so the file reaches the timeline, conversation and merge through its submission; no new contact column.
-- **F04** — `src/modules/forms/block.tsx` and `src/modules/forms/FileField.tsx` — the public question with upload progress, failure, remove and "Sign in to upload" states; `app/(admin)/admin/forms/[id]/page.tsx` and `app/(admin)/admin/projects/[id]/page.tsx` link each file through the original submission; `app/(admin)/admin/forms/files/[id]/route.ts` serves it to staff; the builder sets accepted kinds and the limit in `app/(admin)/admin/forms/FieldBuilder.tsx`.
-- **F05** — `src/core/media/service.ts` — the existing resumable upload API takes `provenance.purpose: "form"`, so HTTP, SDK (`packages/sdk/src/generated.ts`) and MCP callers upload and submit through the same services and permissions as the form. `projects.get` composes `forms.listSubmissionFiles` only with the caller's own read authority; its additional `intakeFiles` projection has the same contract on every transport.
-- **F06** — `locales/en.json` — every new string in en, fr, es and ar; the file input is labelled, its limits and status are announced through `aria-describedby` and a polite live region, and validity messages use the browser's own constraint validation; colours are existing semantic tokens. `tests/browser/intake-project-files.spec.ts` checks keyboard access and Axe in both themes on the project; browser accessibility on a hosted preview remains pending.
-- **F07** — `tests/modules/form-file-fields.test.ts`: anonymous answers, other people's and library uploads, wrong sniffed kind, oversize and reuse refused; form uploads private from creation and unreadable to the public; project-only agents cannot see intake files, and other-contact links and erasure do not expose them. No hosted preview checked yet.
-- **F08** — `tests/modules/form-file-fields.test.ts`: field config validation, accepted upload, wrong type, oversize, anonymous, another user's asset, scoped project reads, owner-only open and export on real PostgreSQL. `tests/browser/intake-project-files.spec.ts` qualifies the production build's owner view and private download; browser E2E against a hosted preview remains open.
-- **F09** — `src/modules/forms/service.ts` — the `forms.submissions` privacy source covers `form_submission_files`: export lists each file's facts, erasure trashes the asset for immediate purge and removes the link; covered in `tests/modules/form-file-fields.test.ts`.
-- **F10** — N/A — no setup step: a file question is added in the existing form builder, and a form without one behaves exactly as before.
-- **F11** — `deploy/media-lifecycle.md` (limits, sign-in, privacy, owner/project access), changesets `.changeset/form-file-fields.md` and `.changeset/intake-files-on-projects.md`.
-- **F12** — `tests/modules/form-file-fields.test.ts` composes customer upload (`media.upload`) → `forms.submit` → project intake files → staff `forms.openSubmissionFile` → `forms.submissions` export and erasure. `tests/browser/intake-project-files.spec.ts` checks the owner link/download, anonymous refusal, quarantine and both themes.
-
-## C3.39 — Launch spec version 2 for a working preview
-
-- **F01** — N/A — no schema change: a version 2 spec writes through existing services (forms with the C3.37 intake and C3.38 file fields, CMS pages and chrome).
-- **F02** — `src/modules/seed/launch.ts` — `launchSpecSchema` takes version 1 or 2; a version 2 spec must state accounts, intake and payments, and version 1 must not; covered in `tests/core/launch-template.test.ts`.
-- **F03** — `src/modules/seed/launch.ts` — the onboarding form asks for name and email first and is an intake, so `forms.submit` resolves the contact and opens their project.
-- **F04** — N/A — no new admin screen: the onboarding form, its submissions and the projects it opens use the existing forms, projects and portal screens.
-- **F05** — `src/modules/seed/launch.ts` — file questions inherit C3.38's signed-in-only uploads; `/start` sends visitors to sign in first.
-- **F06** — N/A — page copy comes from the spec in the business's own words.
-- **F07** — `tests/core/launch-template.test.ts`: Pending — version rules, file and choice question checks, the payment note only on the payment step. No hosted preview checked yet.
-- **F08** — `tests/core/launch-template.test.ts`: Pending — installing a version 2 spec on real PostgreSQL opens the onboarding intake. No hosted preview checked yet.
-- **F09** — N/A — a launched site's records are ordinary forms, projects and documents, covered by the existing export and erasure.
-- **F10** — N/A — installing is one transaction at boot; nothing runs per request.
-- **F11** — `deploy/launch-template.md`, `seed/launch/example-v2.json`, changeset `.changeset/launch-spec-v2.md`.
-- **F12** — `tests/core/launch-template.test.ts` composes a version 2 spec → `launch.install` → `/start` page and onboarding intake form.
 
 ## C3.40 — Enforce a plugin's declared permissions at runtime
 
@@ -1954,84 +1701,6 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F10** — `app/(admin)/admin/plugins/PluginForms.tsx`: existing Plugins screen supplies key, registry and artifact setup, contextual help and fresh-verification recovery; migration leaves legacy installations disabled for explicit review. Hashing is streamed and bounded; verification makes no provider request or seed change.
 - **F11** — `deploy/plugin-publisher-trust.md`, MASTER §26, `.changeset/plugin-publisher-keys.md`, SDK and independent-review packet describe the implemented boundary. S11 remains narrowed for trusted in-process limits, and C11.10 independent review remains open.
 - **F12** — `tests/browser/plugin-publisher-trust.spec.ts`: owner-browser proof: trust → verify catalogue → signed install/update → rotate registry key → refresh → revoke → refused rollback/enable. The actual previous artifact and preserved history are also exercised on PostgreSQL.
-
-## C3.44 — WordPress-easy manual install on any host, native first, Docker optional
-
-- **F01** — N/A — no schema change; media rows are unchanged and local-disk objects keep their storage keys as paths.
-- **F02** — `src/adapters/storage/local-mode.ts`: one rule for the persistent local-disk mode, used by `src/adapters/storage/local.ts`, Doctor and the update screen and preflight; `tests/core/local-storage-mode.test.ts`, `tests/core/storage.test.ts`.
-- **F03** — N/A — no contact or money record; media stays behind `authorizeObjectDelivery` in `app/media/[...key]/route.ts`.
-- **F04** — N/A as a new screen — Doctor and `/admin/updates` report the storage mode; the operator surface is `deploy/linux/freeholder` (`status`, `backup`, `restore`, `update`, `rollback`, `domain`, `claim-link`).
-- **F05** — `deploy/linux/install.sh`, `deploy/linux/freeholder` and `deploy/docker-selfhost/selfhost.sh` are the operator interfaces; no service change.
-- **F06** — N/A — operator shell output in English; no product copy changed.
-- **F07** — `tests/core/linux-install.test.ts` covers checksum-before-unpack, private secrets, safety backup before restore, and rollback of release and database after a failed update.
-- **F08** — `.github/workflows/release-tarballs.yml` installs each tarball with `install.sh` on x64 and arm64 runners against real PostgreSQL, then backs up and restores it; `tests/core/deploy-recipe.test.ts` pins the Docker volume and backup service.
-- **F09** — `deploy/linux/README.md` and `deploy/docker-selfhost/README.md`: nightly database and media backups with checksums, restore into a scratch database, the replaced database kept, and offsite copies.
-- **F10** — N/A — local reads go through the existing `/media` route; no new per-request work.
-- **F11** — `GETTING_STARTED.md`, `AGENTS.md`, `deploy/README.md`, `deploy/linux/README.md`; changeset `native-linux-install.md`.
-- **F12** — `.github/workflows/release-tarballs.yml`: Pending — a release carrying the tarballs, then the documented steps on a fresh server (HTTPS, claim, publish, backup, restore).
-
-## C3.45 — Managed PM-hosted preview assistant
-
-- **F01** — N/A — no new Freeholder table; existing assistant settings/turns and canonical chat messages remain authoritative. PM owns the separate backend migration.
-- **F02** — `src/modules/assistant/preview.ts`, `src/modules/assistant/service.ts`, `src/adapters/paradise/assistant.ts`; visitor binding, owner permission and budget behavior in `tests/modules/preview-assistant.test.ts`.
-- **F03** — `src/modules/assistant/service.ts`, `src/modules/assistant/preview.ts`: text and explicitly browser-observed captions use existing conversation messages; actual managed list-price receipts settle the assistant turn meter. No invoice or consent is created by captions.
-- **F04** — `app/(admin)/admin/assistant/page.tsx`, `src/modules/cms/blocks/PreviewAssistantCall.tsx`; Pending — real approved media and owner-control acceptance.
-- **F05** — Registered `assistant.previewCall`, `assistant.managedDetails`, `assistant.syncManagedSettings`; HTTP uses the same service objects. `tests/core/registry-completeness.test.ts`, `tests/core/sdk.test.ts`.
-- **F06** — Four shipped locales, `tests/core/i18n-gate.test.ts`, `tests/core/locale-quality.test.ts`; Pending — dedicated keyboard/axe proof of the call widget.
-- **F07** — `tests/modules/preview-assistant.test.ts`: cross-visitor cookie binding, off/End, exact origins, unknown-charge holds and concurrent budget claims. No chatbot age gate.
-- **F08** — `tests/modules/preview-assistant.test.ts`, existing `tests/modules/assistant.test.ts`, `tests/core/launch-template.test.ts`; native PostgreSQL and pinned shared transport/codec hashes.
-- **F09** — `src/core/messaging/chat.ts`, `src/modules/assistant/preview.ts`: existing messaging privacy/retention spine applies; no separate transcript store. Pending — real call lifecycle and full product export/erase acceptance.
-- **F10** — `deploy/managed-preview-assistant.md`; scoped server-side integration and explicit text fallback. No unrelated page opens worker origins.
-- **F11** — `MASTER.md` C3.45 and `.changeset/managed-preview-assistant.md`; coordinated backend/consumer release order is documented.
-- **F12** — `deploy/managed-preview-assistant.md`: Pending — protected exact-head CI, deployed compatible consumer/backend, text fallback, owner controls, approved media readiness, ordinary End, worker stop and one settlement. Sienna listening/asset clearance is still required.
-## C3.46 — SEO-safe WordPress migration
-
-- **F01** — Additive blog and reader-comment schema: `db/migrations/0061_blog_structure.sql`, `db/migrations/0062_blog_reader_comments.sql`.
-- **F02** — Shared typed services: `src/modules/cms/blog-service.ts`, `src/modules/cms/blog-comments.ts`; refusal and published-only checks in `tests/core/blog-structure-comments.test.ts`.
-- **F03** — Contact resolution, merge/undo, export and erasure: `src/modules/cms/blog-comments.ts`, `tests/core/blog-structure-comments.test.ts`; author contact details stay private.
-- **F04** — Owner blog, taxonomy, author and moderation screens: `app/(admin)/admin/blog/page.tsx`, `app/(admin)/admin/blog/[kind]/page.tsx`, `app/(admin)/admin/blog/comments/page.tsx`.
-- **F05** — Registry HTTP/MCP projections and generated SDK: `src/modules/cms/service.ts`, `packages/sdk/src/generated.ts`.
-- **F06** — Four locale catalogs and semantic tokens: `locales/en.json`, `locales/fr.json`, `locales/es.json`, `locales/ar.json`; browser acceptance remains pending in `deploy/blog-wordpress-2026-11-07.md`.
-- **F07** — Public email exclusion, moderated publication, honeypot, closed comments, contact merge and erasure: `tests/core/blog-structure-comments.test.ts`.
-- **F08** — Migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
-- **F09** — Explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
-- **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
-- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
-- **F12** — Partial software evidence: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; deployment and source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
-
-## C3.47 — Durable large-source import phases
-
-- **F01** — `db/migrations/0073_import_source_graph.sql` normalizes source identities, entry ranges, bounded batches and shared file receipts. `tests/core/import-source-upgrade.test.ts` preserves populated ordinary previews/manifests through 72→73 and proves guarded root/child writer refusal. The opt-in `tests/fixtures/import-old-image.probe.ts` additionally passed against an actual older production artifact; its exact scope is recorded in `deploy/import-source-graph.md`.
-- **F02** — `src/core/import/source-graph.ts`, `src/core/import/graph-batches.ts` and `src/core/import/graph-lifecycle.ts` reuse ordinary import/CMS services with static private parent phases and fresh current caller checks.
-- **F03** — `src/core/import/privacy.ts` invalidates unfinished old source graphs during reader erasure. `tests/core/import-resumption-privacy.test.ts` proves late-result refusal and named raw-source holds through rollback. Historical reader-address ownership remains required under C2.29.
-- **F04** — `app/(admin)/admin/imports/GraphImportControls.tsx` exposes pause, explicit continuation, reviewed conflicts and identical-source restore; `app/(admin)/admin/imports/[id]/page.tsx` renders bounded source/file windows. The actual 501-page owner journey passed in all four locales.
-- **F05** — `src/core/import/graph-query.ts` adds a typed bounded public query alongside existing registry import operations. `src/core/import/graph-version.ts` binds mutations to the observed generation/source/plan revision; `packages/sdk/src/generated.ts` was regenerated through all eight live SDK controls on the composed schema.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json` and `locales/ar.json` contain the saved-import labels. `tests/browser/import-source-resumption.spec.ts` passed all four locales at 320px with keyboard, Arabic RTL and both-theme Axe/overflow checks.
-- **F07** — `tests/core/import-resumption-flow.test.ts`, `tests/core/import-resumption-media.test.ts` and `tests/core/import-authority-telemetry.test.ts` cover original key identity, revocation/expiry/scope fences, immutable manifests, resource bounds and shared receipt ownership. The native evidence and unfinished cases are recorded in `deploy/import-source-graph.md`.
-- **F08** — `tests/core/wxr-index.test.ts`, `tests/core/wxr-source-offsets.test.ts`, `tests/core/import-resumption-flow.test.ts`, `tests/core/import-resumption-media.test.ts` and `tests/core/import-resumption-privacy.test.ts` exercise bounded parsing, independent processes, recovery and reversal. Corrected ownership and populated-upgrade controls pass on the composed schema, alongside 380 static contracts; exact results and earlier failures are recorded in `deploy/import-source-graph.md`. Protected qualification remains required.
-- **F09** — `src/core/import/graph-read-recovery.ts` releases only a proven failed source-read lease. `src/core/import/media-receipts.ts` commits Asset, receipt and shared mapping atomically; uncertain physical PUT ownership and original storage namespace recovery remain required in the separate core-media lane.
-- **F10** — `app/(admin)/admin/imports/GraphImportControls.tsx` explains saved progress, source restoration and total source/file budgets. A fresh authenticated request advances each phase; no stored credential or fabricated unattended actor is introduced.
-- **F11** — `.changeset/resumable-wordpress-source.md` and `deploy/import-source-graph.md` identify the WXR increment, completed local qualification and required other adapters, protected checks, physical writes and actual acceptance. MASTER remains the sole product/status authority.
-- **F12** — Actual local 501-page publication/rollback, cross-process indexing, media/menu recovery, stale review refusal and privacy/hold evidence are recorded in `deploy/import-source-graph.md`. This partial WXR evidence closes neither C3.22 nor C3.47 and supplies no independent review or stable release signature.
-
-
-The uploaded static ZIP increment adds real original-file directory/range/digest
-contracts (`archive-directory.ts`, `archive-index.ts`, `archive-graph-contract.ts`)
-and reuses the existing schema73 graph, shared CMS/media services and exact live
-parent context. Its actual 501-page native lifecycle passes with independent
-indexing processes, shared media, explicit publication, recoverable rollback and
-public image delivery refusal. The prepared-child identical-restore before/after
-proof also passes on fresh normal0–79 while preserving its original checkpoint.
-`deploy/import-source-graph.md` records the exact sources, failed attempts and
-limits; `.changeset/durable-static-zip-source.md` supplies the feature note. ZIP
-privacy/hold/namespace controls now pass on normal0–79, including late erasure
-refusal, exact named holds and same-key replacement-store refusal. Its current
-Node22 production artifact passes the standard scrub, and all four actual
-501-file owner-browser journeys pass at 320px with keyboard, both-theme Axe,
-Arabic RTL, identical-source restoration, publication and rollback. Protected
-qualification and the complete live-crawl adapter remain required. These additive ZIP proofs do not extend the earlier
-WXR/REST browser evidence or close C3.47; durable live crawl and actual cutover
-remain required.
 
 ## C4.01 — Build the work board, task tree/dependency view, assignment
 
@@ -2453,21 +2122,6 @@ remain required.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/core/invoicing.test.ts` is the composition proof.
 
-## C5.06 — Implement manual/offline, Stripe and PayPal payment adapters
-
-- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0046_right_swordsman.sql`; table invariants asserted in `tests/core/payment-adapters.test.ts`.
-- **F02** — `tests/core/payment-adapters.test.ts` — one typed adapter contract exercised across manual/Stripe/PayPal with signature, idempotency and overpay refusal.
-- **F03** — `tests/core/payment-adapters.test.ts` — payments converge on the invoice spine transactionally.
-- **F04** — /admin/invoices/tax zones/rates. — screen file `app/(admin)/admin/invoices/tax/page.tsx`.
-- **F05** — `invoicing.beginPaymentCheckout`/`completePaymentCheckout`/`recordOfflinePayment` at /api/v1/invoicing.*, MCP `invoicing_*`; Stripe/PayPal feedback is /api/payments/webhooks/stripe and /api/payments/webhooks/paypal (not MCP). — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
-- **F07** — service permission checks and destructive confirmation on the caller. — `tests/core/payment-adapters.test.ts`.
-- **F08** — `tests/core/payment-adapters.test.ts` — the adapter contract suite the item names.
-- **F09** — operator runbook `deploy/commerce-payments.md`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `commerce-payment-providers.md` named in §43.
-- **F12** — changeset `commerce-payment-providers.md` landed with the rest of the spine. — `tests/core/payment-adapters.test.ts`.
-
 ## C5.07 — Implement Square, Mollie, Razorpay and Paystack/Flutterwave
 
 - **F01** — No item-dedicated migration is named in §43; schema is owned per-module and applied through `db/migrations/0000_reviewed-baseline.sql` (reviewed baseline, C10.19); database coverage in `tests/core/payment-adapters.test.ts`.
@@ -2647,21 +2301,6 @@ remain required.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/core/shipping-quote.test.ts` is the composition proof.
-
-## C5.19 — Implement shipments, split fulfillment, tracking, digital
-
-- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0057_rare_gladiator.sql`; table invariants asserted in `tests/core/catalog-fulfillment.test.ts`.
-- **F02** — `tests/core/catalog-fulfillment.test.ts` — typed-service coverage including permission and refusal assertions.
-- **F03** — `tests/core/merge-completeness.test.ts` — merge repointing is enforced by reflection over every module's tables, so any contact reference this item stores is covered; its contact-facing behaviour is exercised in `tests/core/catalog-fulfillment.test.ts`.
-- **F04** — Partial — `app/(admin)/admin/returns/page.tsx` offers separate original-provider processing and human-attested offline refund actions. Pending provider refunds keep the return open. Complete customer journeys remain open in `MASTER.md` C5.19.
-- **F05** — `catalog.createFulfillment`/`shipFulfillment`/`grantDigitalFulfillment`/`requestReturn`/`listFulfillments` at /api/v1/catalog.*, MCP `catalog_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
-- **F07** — Partial — `tests/core/catalog-fulfillment.test.ts` covers fresh human attestation, key/plugin refusal, reserved balances, original provider accounts, pending/unknown outcomes, definite-failure recovery without repaying successful installments, concurrent return rounding and quantity bounds. Complete mixed-payment/customer recovery remains open in `MASTER.md` C5.19.
-- **F08** — `tests/core/catalog-fulfillment.test.ts` — the item's unit/service/database coverage.
-- **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared audit/outbox participation it rides on: `tests/core/record-participation.test.ts`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `commerce-fulfillment.md` named in §43.
-- **F12** — Partial — `tests/core/catalog-fulfillment.test.ts` and `tests/core/c11-02-catalog-journey.test.ts` cover original offline refunds, full provider installment allocation, partial-success recovery, original-account feedback and concurrent discounted/taxed returns. `tests/browser/return-refund.spec.ts` proves human confirmation and seeded pending-to-confirmed provider returns at 320px in all four locales with keyboard submission and both-theme Axe scans. Mixed-payment/customer journeys and actual enabled-provider acceptance remain open in `MASTER.md` C5.19.
 
 ## C5.20 — Build persistent/contact-attached carts, saved carts/wishlists
 
@@ -3743,21 +3382,6 @@ remain required.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — `tests/modules/loyalty-rewards.test.ts` is the composition proof.
 
-## C9.13 — Build plans, the subscription lifecycle and its events, trials
-
-- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0140_subscriptions.sql`; table invariants asserted in `tests/modules/subscriptions.test.ts`.
-- **F02** — `tests/modules/subscriptions.test.ts` — typed-service coverage including permission and refusal assertions.
-- **F03** — `tests/core/merge-completeness.test.ts` — merge repointing is enforced by reflection over every module's tables, so any contact reference this item stores is covered; its contact-facing behaviour is exercised in `tests/modules/subscriptions.test.ts`.
-- **F04** — /admin/subscriptions plans. — screen file `app/(admin)/admin/subscriptions/page.tsx`.
-- **F05** — `subscriptions.enroll`/`list`/`get`/`cancel`/`changePlan` at /api/v1/subscriptions.*, MCP `subscriptions_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
-- **F07** — `tests/modules/subscriptions.test.ts` covers permission, refusal and recovery.
-- **F08** — `tests/modules/subscriptions.test.ts` — the item's unit/service/database coverage.
-- **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared audit/outbox participation it rides on: `tests/core/record-participation.test.ts`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
-- **F12** — `tests/modules/subscriptions.test.ts` is the composition proof.
-
 ## C9.14 — Build entitlements/grants for subscriptions, passes, retainers
 
 - **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0142_entitlements.sql`; table invariants asserted in `tests/core/entitlements.test.ts`.
@@ -4102,51 +3726,6 @@ remain required.
 - **F10** — What the customer is promised, and what a manual adapter cannot do: `deploy/customer-surfaces-2026-10-07.md`, `app/(public)/memberships/page.tsx`.
 - **F11** — Changeset `.changeset/c9-38-card-trial.md`. Annotation in `MASTER.md`. Reconciliation row in `deploy/spec-reconciliation.md`. Acceptance boundary: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — `tests/modules/subscription-billing.test.ts` composes signup, consent, the saved card and the grant. The browser path in `tests/browser/customer-surfaces.spec.ts` proves an incapable adapter keeps the plan unavailable; the server default is manual, so that run does not render the save-card form.
-
-## C9.39 — Link in bio
-
-- **F01** — No new migration and no new table. The page is a `pages` row from `db/migrations/0000_reviewed-baseline.sql`; the links are a Zod-validated `linkInBio` block in its `blocks` tree (`src/modules/linkinbio/links.ts`), with ids assigned on save; clicks are `analytics_events` rows.
-- **F02** — `src/modules/linkinbio/service.ts` — typed inputs and outputs, strict destination and schedule validation, stable `validation`/`not_found`/`permission` errors, one transaction per edit composed through `cms.updatePage` with the version it read; covered in `tests/modules/linkinbio.test.ts`.
-- **F03** — N/A — no contact column: a link-in-bio entry is page content, and a click is an anonymous analytics event that joins the contact spine only through analytics' existing `identify` backfill. Audit rows for every edit and the composed `cms.updatePage` row: `tests/modules/linkinbio.test.ts`.
-- **F04** — `app/(admin)/admin/link-in-bio/page.tsx` — setup, add, edit, reorder, hide, schedule, remove with confirmation, profile and per-link clicks; the visual editor edits the same block (`app/(admin)/admin/BlockEditor.tsx`). Owner path in `tests/browser/journeys.spec.ts`.
-- **F05** — `linkinbio.*` at `/api/v1/linkinbio.*` and MCP `linkinbio_*`, from the same registry (`packages/sdk/src/generated.ts`); MCP listing and destructive hint in `tests/modules/linkinbio.test.ts`; surface equivalence for every service in `tests/core/api.test.ts` and `tests/core/mcp.test.ts`.
-- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json`; token-only button styles and an axe pass on the rendered block in `tests/modules/linkinbio-links.test.ts`; `/links` and `/admin/link-in-bio` in both themes, keyboard and 320px reflow in `tests/browser/accessibility.spec.ts`.
-- **F07** — `tests/modules/linkinbio.test.ts`: Pending — refused destinations (`javascript:`, schemes on page links, traversal), a hostile `from`, hidden, scheduled, expired and unavailable links answering 404 alike, removal only with confirmation, rate-limited public clicks, and customers, anonymous callers and narrow agents refused. No hosted site checked yet.
-- **F08** — `tests/modules/linkinbio.test.ts` and `tests/modules/linkinbio-links.test.ts`: Pending — service, database, permission, MCP, rendering, scheduling, analytics and axe on real PostgreSQL; the browser journey and accessibility pass run in CI. No phone on a hosted site yet.
-- **F09** — N/A — no job and no new store: links ride page rows and revisions, and clicks ride the analytics ledger, which already participate in export, retention and erasure (`tests/core/record-participation.test.ts`).
-- **F10** — `seed/demo/content.ts` — the demo installs `/links` with six smart links, asserted live in `tests/core/seed-demo.test.ts`; the `page.link-in-bio` template is in `src/modules/cms/templates.ts`.
-- **F11** — `deploy/link-in-bio.md`, changeset `.changeset/link-in-bio.md`, `MASTER.md` §1, §3, §32 and the C9.39 annotation, reconciliation row in `deploy/spec-reconciliation.md`.
-- **F12** — `tests/modules/linkinbio.test.ts` composes `linkinbio.setup` → `linkinbio.addLink` → `cms.publishPage` → `linkinbio.follow` → `analytics.track` → `linkinbio.report`; `tests/browser/journeys.spec.ts` follows a link from `/links` to a published page and hides it again.
-
-## C10.32 — Optional hosted storage byte quotas
-
-- **F01** — Durable object reservations and exact-namespace inventory ledger: `db/migrations/0063_storage_quota.sql`, `src/core/media/storage-quota-schema.ts`.
-- **F02** — Short serialized reservations before provider I/O, with unknown outcomes retained: `src/core/media/storage-quota.ts`.
-- **F03** — N/A — the per-site storage ledger adds no contact, customer, money, ownership or grant records; object reservations do not authorize payments.
-- **F04** — Existing uploads use actionable storage-limit errors; no new owner claim or quota-reset screen: `src/core/media/storage-quota.ts`, `deploy/hosted-storage-quotas.md`.
-- **F05** — Shared storage writes, deletes and derived objects use the same reservation adapter: `src/adapters/storage/index.ts`, `tests/core/storage-quota.test.ts`.
-- **F06** — Partial, source only: storage errors remain in the existing English error path; this change adds no translated or independently accepted screen. `deploy/hosted-storage-quotas.md`.
-- **F07** — Unknown inventory/provider outcomes remain reserved; malformed or partial inventory refuses initialization. `tests/core/storage-quota.test.ts`.
-- **F08** — Real PostgreSQL concurrent reservation, rollback, restart and provider-failure controls: `tests/core/storage-quota.test.ts`.
-- **F09** — Apache-2.0 source and the existing license gate: `LICENSING.md`, `scripts/license-headers.mjs`.
-- **F10** — Opt-in host configuration preserves ordinary unmetered storage and seed behavior; it does not provision a bucket or key. `.env.example`, `deploy/hosted-storage-quotas.md`.
-- **F11** — Changeset input and generated release-note output: `.changeset/hosted-storage-quota.md`, `CHANGELOG.md`; operator contract: `deploy/hosted-storage-quotas.md`.
-- **F12** — OPEN: hosted build and actual upload/derived-object/delete/over-quota acceptance are required; source tests are not deployed acceptance. `MASTER.md`, `deploy/hosted-storage-quotas.md`.
-
-## C10.33 — Durable deployment admission and resident jobs drain
-
-- **F01** — Operation-owned durable holds and runtime acknowledgments: `db/migrations/0064_deployment_admission.sql`, `src/core/runtime/deployment-admission-schema.ts`.
-- **F02** — Shared transaction admission, scoped continuation lifetime and exact operator custody: `src/core/runtime/deployment-admission.ts`, `scripts/deployment-admission.mjs`.
-- **F03** — N/A — deployment maintenance creates no contact, ownership, API-key, payment or consent authority; existing member and group permissions remain in their shared services.
-- **F04** — New call starts receive the normal actionable pause while End/signaling remain available: `deploy/hosted-deployment-admission.md`, `tests/core/jobs-cold-producer-postgres.test.ts`.
-- **F05** — UI/HTTP/MCP keep the same shared services and transaction fence; no host-only bypass for accepted calls. `src/core/runtime/deployment-admission.ts`, `tests/core/deployment-admission-postgres.test.ts`.
-- **F06** — Partial, source only: existing error paths receive the maintenance refusal; no new translated screen is claimed. `deploy/hosted-deployment-admission.md`.
-- **F07** — Missing, foreign, stale or unhealthy runtime evidence retains the hold; released UUIDs cannot be reused. `tests/core/deployment-admission-postgres.test.ts`, `tests/core/deployment-cron-postgres.test.ts`.
-- **F08** — Actual PostgreSQL admission/cron races and canonical pg-boss long-handler, dynamic queue, cold startup and resume controls: `tests/core/deployment-cron-postgres.test.ts`, `tests/core/jobs-deployment-pgboss.test.ts`, `tests/core/jobs-deployment-drain.test.ts`, `tests/core/jobs-cold-producer-postgres.test.ts`.
-- **F09** — Apache-2.0 source, deterministic operator contract and normal license gate: `LICENSING.md`, `tests/core/deployment-operator.test.ts`, `scripts/license-headers.mjs`.
-- **F10** — The resident module graph prepares its producer before a service transaction; an unprepared transactional queue caller refuses. Seed/manual preparation is explicit. `src/core/jobs/index.ts`, `deploy/hosted-deployment-admission.md`.
-- **F11** — Changeset input and generated release-note output: `.changeset/deployment-admission-safety.md`, `CHANGELOG.md`; operator guidance: `deploy/hosted-deployment-admission.md`.
-- **F12** — OPEN: normal hosted build, actual owned private/public cutover, accepted End/signaling continuity and healthy job resumption remain required. `MASTER.md`, `deploy/hosted-deployment-admission.md`.
 
 ## C9.32 — Build scheduled exports and the accounting export shapes
 
@@ -4597,21 +4176,6 @@ remain required.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — the mixed chain. Remaining honesty: the Playwright Asset is not the printed one; live multi-network publish and shadow-media proof are not claimed. — `tests/browser/c11-04-capture.spec.ts`.
 
-## C11.05 — Prove subscription/pass/retainer → entitlement → server-side
-
-- **F01** — N/A — no schema work in this item — it changes planning text, legal notices, CI or developer tooling, not tables.
-- **F02** — `tests/core/c11-05-subscription-journey.test.ts` — typed-service coverage including permission and refusal assertions.
-- **F03** — N/A — the item touches no contact, money or audit surface — nothing to wire into the spine.
-- **F04** — not claimed as screens — portal services are what this file calls. — `tests/core/c11-05-subscription-journey.test.ts`.
-- **F05** — subscriptions and entitlements. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
-- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
-- **F07** — cancelMine/changeMine are session-bound to the caller's contact. — `tests/core/c11-05-subscription-journey.test.ts`.
-- **F08** — `tests/core/c11-05-subscription-journey.test.ts` — the item's unit/service/database coverage.
-- **F09** — dunning/renew jobs. — enforced in CI by `scripts/plan-gate.mjs` and `scripts/fast-gates.mjs`.
-- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
-- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
-- **F12** — the vitest chain. **LIVE Stripe/PayPal settlement remains this item's remaining honesty** — adapter doubles and the manual ledger are what this proof runs; it is not a claimed hop and does not fake a live charge. — `tests/core/c11-05-subscription-journey.test.ts`.
-
 ## C11.06 — Prove prompt → agent proposal → approval → safe service calls
 
 - **F01** — N/A — no schema work in this item — it changes planning text, legal notices, CI or developer tooling, not tables.
@@ -4641,21 +4205,6 @@ remain required.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — the vitest chain. OAuth/providers are mocked — no live Google/Microsoft session. — `tests/core/c11-07-mail-calendar-journey.test.ts`.
-
-## C11.08 — Prove both fresh install → role-guided productive demo and
-
-- **F01** — N/A — the journey exercises existing tables; it adds no schema.
-- **F02** — `tests/core/c11-08-install-update-journey.test.ts` — install, import, export, signed apply and rollback through the typed services.
-- **F03** — `tests/core/c11-08-install-update-journey.test.ts` — imported pages and demo records land on the CMS/contact spine.
-- **F04** — `tests/browser/demo-scenarios.spec.ts` — role-guided demo load/reload/reset/purge in the real browser.
-- **F05** — `tests/core/c11-08-install-update-journey.test.ts` — ownership export and signed apply driven through the service layer.
-- **F06** — N/A — exercises existing surfaces; no new strings of its own.
-- **F07** — `tests/core/c11-08-install-update-journey.test.ts` — `failAt: "smoke"` rollback restores the original CMS page.
-- **F08** — `tests/browser/demo-scenarios.spec.ts` + `tests/core/c11-08-install-update-journey.test.ts`.
-- **F09** — `tests/core/ownership-export.test.ts` + `scripts/ownership-drill.mjs` — export/restore pair matrix; the second live Tier-1 restore ran 2026-09-28 (`deploy/c11-08-restore-summary.md`).
-- **F10** — `tests/core/seed-demo.test.ts` — the role-guided demo IS the seeded first-run experience this item proves.
-- **F11** — `MASTER.md` §43 annotation this row transcribes. — `deploy/spec-reconciliation.md` (§-mapping).
-- **F12** — Closed 2026-09-28: the live Tier-1 restore drill composes the full journey on a second instance — export → provision → `pg_restore` → doctor → served page (`deploy/c11-08-restore-summary.md`); the two suites above carry the remaining composed proof. (`tests/core/ownership-export.test.ts` is the export/restore matrix.)
 
 ## C11.09 — Run every F01–F12 criterion across every core/module/plugin/
 
@@ -4731,21 +4280,6 @@ remain required.
 - **F10** — N/A — no owner/staff/customer UI in this item — no setup or help surface of its own.
 - **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
 - **F12** — the vitest chain. Live provider accounts are not claimed. — `tests/core/c11-13-failure-drills.test.ts`.
-
-## C11.14 — Verify every user-owned record participates correctly in
-
-- **F01** — `tests/core/record-participation.test.ts` — every user-owned table registers its contact FK and privacy hooks; `db/migrations/0011_record_trash.sql` adds the shared `trashed_at` columns for the seven restored families.
-- **F02** — `tests/core/c11-14-search.test.ts` — `search.query` is one grant-filtered read over registered scoped services (the audit-repaired scope escalation).
-- **F03** — `tests/core/merge-completeness.test.ts` + `tests/core/record-participation.test.ts` — contact FKs are merge-repointed.
-- **F04** — `app/(admin)/admin/trash/page.tsx` — a tab per family with view/manage-aware controls (/admin/search, /admin/retention from the earlier partial); `deploy/record-trash.md` is the runbook.
-- **F05** — `cms.removePage`/`restorePage`/`purgePage`, `forms.*`, `popups.*`, `segments.*` and `views.*` pairs at /api/v1/*, OpenAPI and the regenerated SDK (`packages/sdk/src/generated.ts`); MCP included.
-- **F06** — Host catalog gates `tests/core/i18n-gate.test.ts` + `tests/core/locale-quality.test.ts`; no per-item scan claimed.
-- **F07** — `tests/core/record-trash-families.test.ts` — visibility, search exclusion, slug reservation, submissions-stay-live, hold protection manual and swept, step-up and typed confirmation, fail-closed consumers, personal trash and erasure non-resurrection.
-- **F08** — `tests/core/record-trash-families.test.ts` + `tests/core/record-participation.test.ts` + `tests/core/c11-14-search.test.ts` + `tests/core/c11-14-retention.test.ts` + `tests/core/ownership-export.test.ts`.
-- **F09** — `tests/core/record-trash-families.test.ts` + `src/core/jobs/core-jobs.ts` — `core.purgeExpiredWorkRecords` purges a bounded batch of every family's expired trash while preserving holds; `deploy/record-trash.md` documents operations and exclusions.
-- **F10** — N/A — a verification item with no setup or demo surface of its own.
-- **F11** — `deploy/record-trash.md` + `MASTER.md` §43 annotation this row transcribes.
-- **F12** — `tests/core/record-trash-families.test.ts` — cross-family composition; `tests/browser/record-trash.spec.ts` drives the popup trash/restore journey in Chromium.
 
 ## C11.15 — Remove every scaffold, placeholder, false-positive build
 
@@ -5158,35 +4692,6 @@ remain required.
 - **F11** — `deploy/members-platform.md` and `.changeset/member-bookings.md`.
 - **F12** — `tests/browser/members.spec.ts`: list a service, open it for booking, and find times from the profile.
 
-## C12.26 — Implement the Stripe Connect marketplace adapter for all three payout models
-
-- **F01** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F02** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F03** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F04** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F05** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F06** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F07** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F08** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F09** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F10** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F11** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F12** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-
-## C12.27 — Add marketplace payout adapters for providers other than Stripe
-
-- **F01** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F02** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F03** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F04** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F05** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F06** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F07** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F08** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F09** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F10** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F11** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
-- **F12** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
 ## C12.28 — Publish a prohibited-items policy
 
 - **F01** — `db/migrations/0036_member_market_policy.sql`: the policy text and version on site settings, and each member's accepted version.
@@ -5322,65 +4827,6 @@ remain required.
 - **F11** — `deploy/members-platform.md` and `.changeset/member-call-removal.md`.
 - **F12** — `tests/browser/member-group-calls.spec.ts`: a member leaves mid-call through a real LiveKit SFU.
 
-## C12.38 — Let sellers be the merchant of record
-
-- **F01** — Partial — `db/migrations/0067_seller_merchant_policy.sql` preserves platform collection, separates transfer/charge readiness and adds private immutable invoice/agreement/payment routing; `db/migrations/0077_invoice_merchant_allocations.sql` adds original per-seller/site portions and normalized line bindings. Explicit77 rehearsal and missing predecessor/full-upgrade limits are in `deploy/merchant-invoice-portions-2026-11-11.md`; original provider integration limits remain in `deploy/seller-merchant-source-2026-11-10.md`.
-- **F02** — Partial — `src/modules/invoicing/market-policy.ts`, `src/modules/invoicing/merchant-allocations.ts`, `src/modules/subscriptions/market-policy.ts` and `src/modules/members/market-merchant.ts` compose through shared services in the issuing/signup transaction; the full model remains disabled.
-- **F03** — Partial — `tests/modules/member-merchant-policy.test.ts` and `tests/core/payment-provider-service.test.ts` retain canonical contacts, bind trial cards to the original account/provider and prevent duplicate direct earnings; `tests/modules/member-invoice-allocations.test.ts` proves one discounted buyer invoice with two original sellers/site and contact merge/undo. Original seller/shipping and anonymous settled-sale controls are in `tests/modules/member-payouts.test.ts` and `tests/modules/member-data-rights.test.ts`; `deploy/original-order-seller-2026-11-11.md` records their qualification. Complete buyer surfaces remain pending.
-- **F04** — Partial — `tests/core/internal-services.test.ts` inventories private policy and orchestration phases; `src/modules/members/payouts.ts` still refuses owner activation of the incomplete model.
-- **F05** — Partial — `tests/core/sdk.test.ts` checks live external discovery; private routing is not a buyer-selectable API field. Full direct payment flows remain pending in `deploy/seller-merchant-source-2026-11-10.md`.
-- **F06** — Pending — seller invoice identity and complete four-locale/both-theme owner/buyer journeys are required by `deploy/seller-merchant-source-2026-11-10.md` before activation.
-- **F07** — Partial — `tests/core/payment-provider-service.test.ts` exercises account/fee mismatch refusal, refund/dispute binding and ordinary response privacy; `tests/modules/member-merchant-policy.test.ts` covers scoped trials, actual recurring charge evidence and changed accounts. Signed Connect forwarding is covered in `tests/adapters/payout-providers.test.ts`. Independent review remains open.
-- **F08** — Partial — `tests/modules/subscription-billing.test.ts` keeps pending and unknown charges unresolved for same-key recovery; `src/modules/invoicing/merchant-charge.ts` refuses unsupported methods and overlapping attempts. Full recovery journeys remain pending.
-- **F09** — Partial — focused PostgreSQL and provider-edge commands and their limits are recorded in `deploy/seller-merchant-source-2026-11-10.md`; no live provider acceptance is claimed.
-- **F10** — Pending — exact integer fee arithmetic is covered in `tests/adapters/payout-providers.test.ts`; direct-mode operating/load qualification remains open in `deploy/seller-merchant-source-2026-11-10.md`.
-- **F11** — Partial — `.changeset/seller-invoice-policy.md` and `.changeset/seller-account-integration.md` describe the delivered protection and the disabled model; `deploy/seller-merchant-source-2026-11-10.md` lists the remaining full integration without new deferrals.
-- **F12** — Partial — `tests/browser/merchant-trial.spec.ts` covers original-account card selection, keyboard submission, 320px, English/Spanish/French/Arabic RTL and both-theme accessibility with seeded setup. Complete seller/buyer invoice, refund, recurring and dispute browser/provider journeys remain required in `deploy/seller-merchant-source-2026-11-10.md`; internal controls do not close C12.38.
-
-## C12.39 — Move end-to-end encryption from ts-mls to OpenMLS
-
-- **F01** — `src/modules/members/e2ee/engine.ts` and `native/openmls/src/lib.rs` bind local versioned snapshots to the original group/device, preserve private history pins and retain the existing normalized delivery schema; no SQL migration or server-side private-key store is introduced. See `deploy/openmls-migration-2026-11-11.md`.
-- **F02** — `src/modules/members/e2ee/service.ts` adds explicit same-membership refresh, current-device permission, epoch CAS, required pre-encryption delivery witnesses, bounded input/rate limits and creator receipts; the driver persists exact retry inputs and a bounded private outgoing journal before transport. `tests/modules/member-e2ee.test.ts` covers accepted-response loss, queue exhaustion, typed refusal and exact own-receipt recovery.
-- **F03** — `src/modules/members/e2ee/service.ts` retains the shared service transaction/audit path. N/A — this cryptographic implementation replacement introduces no contacts or money mutations; existing message/report composition is exercised in `tests/modules/member-e2ee.test.ts`.
-- **F04** — Existing device, conversation, verification, history, file and call UI uses the shared engine, with existing loading/joining/failure states. `tests/browser/member-openmls.spec.ts`, `tests/browser/members.spec.ts` and `tests/browser/member-group-calls.spec.ts` pass actual migration/history/file/media journeys; `deploy/openmls-migration-2026-11-11.md` records recovery and remaining review.
-- **F05** — `src/modules/members/e2ee/service.ts` and `src/modules/members/e2ee/history.ts` keep identical human-session permissions on shared HTTP/SDK/MCP projections; device/key operations remain refused to agents. `tests/modules/member-e2ee.test.ts` proves refusal; `tests/core/sdk.test.ts` gates regenerated contract fidelity.
-- **F06** — `tests/browser/member-openmls.spec.ts` passes keyboard send plus eight 320px English/Spanish/French/Arabic RTL × light/dark Axe and actual document/native-file-input bounds variants. Existing translated strings and tokens are retained; `tests/core/csp.test.ts` confines WebAssembly without JavaScript eval. Evidence: `deploy/openmls-migration-2026-11-11.md`.
-- **F07** — `native/openmls/src/lib.rs`, `e2ee/authority.ts`, `authority-locks.ts`, `tests/core/openmls-legacy.test.ts`, `tests/core/openmls-wire.test.ts` and `tests/modules/member-e2ee.test.ts` cover actual-leaf/current-key authority, after-encryption privacy erasure, stable SQL lock ordering, erased-history pins, exact pending receipts, snapshot substitution, replay/ratchets, old-server refusal and cross-tab coordination; independent C11.10 review remains open in `security/independent-review-packet.md`.
-- **F08** — Partial — fourteen native tests, `tests/core/openmls-legacy.test.ts`, `tests/core/openmls-wire.test.ts`, `tests/core/csp.test.ts`, `tests/modules/member-e2ee.test.ts` and `tests/modules/member-group-calls.test.ts` supply protocol/service evidence. Twenty-five actual browser/SFU journeys pass; final protected checks remain required in `deploy/openmls-migration-2026-11-11.md`.
-- **F09** — `native/openmls/build.mjs` and `.github/workflows/ci.yml` gate pinned byte-identical runtime/license artifacts and RustSec. Existing public directory/ciphertext records retain site backup/erasure behavior; private client state stays local and history moves only through approval. `deploy/openmls-migration-2026-11-11.md` explains recovery and limits.
-- **F10** — `deploy/members-platform.md` explains automatic identity-preserving upgrades, local-state loss and the unchanged compromised-server warning; the engine refuses corrupt state or unsupported cross-tab coordination instead of resetting an identity. `tests/core/openmls-wire.test.ts` and `tests/modules/member-e2ee.test.ts` cover these boundaries.
-- **F11** — `deploy/openmls-migration-2026-11-11.md`, `native/openmls/README.md`, `deploy/members-platform.md`, `deploy/content-security-policy.md` and `.changeset/openmls-device-migration.md` describe the same delivered boundary and remaining acceptance.
-- **F12** — `tests/modules/member-e2ee.test.ts` composes devices, moderated messages, sealed files and approved history; `tests/modules/member-group-calls.test.ts` composes rekeyed call control. `tests/browser/member-openmls.spec.ts`, `tests/browser/members.spec.ts` and `tests/browser/member-group-calls.spec.ts` pass actual browser/SFU integration. `deploy/openmls-migration-2026-11-11.md` retains the independent/protected acceptance limits.
-
-## C12.40 — Renewal alerts
-
-- **F01** — `src/modules/renewal-alerts/schema.ts`, `db/migrations/0111_renewal_alerts.sql`: additive forward migration, no change to existing tables. `tracked_subscriptions_due_idx(status, next_renewal_at)` covers the one documented query (the daily look-ahead); `renewal_alerts_subscription_renewal_key` is the one documented invariant — at most one alert per charge — enforced as a unique index rather than by application arithmetic.
-- **F02** — `src/modules/renewal-alerts/service.ts`: five services with zod input and a declared `output` shape — `renewalAlerts.list` and `.get` (queries, `permission: "scoped"`, `selfService` naming the contact field) and `.trackMine`, `.updateMine`, `.untrackMine` (mutations, `permission: "authenticated"`, `writeClass: "write"`). Every write resolves the contact through `contactForActor` in `src/core/portal/service.ts` and scopes its `WHERE` by that contact, so there is no input that reaches another member's register; `tests/modules/renewal-alerts.test.ts` asserts no mutation accepts a `contactId` at all. `src/modules/renewal-alerts/jobs.ts` still claims the alert row and stages the message in one transaction, with the event reference as the mail idempotency key. `renewalAlerts.untrackMine` archives rather than deletes, so the append-only alert history survives it.
-- **F03** — `src/modules/renewal-alerts/service.ts`: both `contact_id` columns register their merge repoint with undo capture and restore, and register export/erasure as `contact.renewalAlerts`. Proven by `tests/core/merge-completeness.test.ts`, which failed until both were declared. No module-private notion of "person": the register keys on `contacts`. No money, so money convergence does not apply; no timeline or outbox events are emitted yet.
-- **F04** — `src/modules/renewal-alerts/portal.ts` registers the member's room through the C8.11 section registry in `src/core/portal/sections.ts`, so the list is `app/portal/(account)/[section]/page.tsx` and the record is `app/portal/(account)/records/[section]/[id]/page.tsx` — the same two pages every other room uses, not a hand-written twin. Empty, failed and loading states therefore come from those pages (`portal.room.empty`, `portal.room.failed`). The registry has no create verb, so exactly two bespoke screens exist: `app/portal/(account)/renewals/new/page.tsx` and `app/portal/(account)/renewals/[id]/edit/page.tsx`, sharing `app/portal/(account)/renewals/RenewalForm.tsx` and posting to `app/portal/(account)/renewals/actions.ts`; error states are `?error=amount|date|1` rendered as a `Callout`. The destructive path (stop warning me) is the generic record page's confirm-checkbox form wired to `act` in `portal.ts`. Added to core for this: an optional `add` descriptor on `PortalSection` (`src/core/portal/sections.ts`) rendered by the room page, because a register the member keeps themselves is the one room that needs a way in. Not proven: a browser or accessibility test over these three screens.
-- **F05** — `src/modules/renewal-alerts/service.ts` exports all five services from its default array, so the HTTP, OpenAPI, SDK, MCP and webhook surfaces come from the service registry rather than from anything written here — and that is a committed artifact, not a claim: `packages/sdk/src/generated.ts` was regenerated by `pnpm sdk:generate` and now carries all five names in `SERVICE_NAMES`, their input/output types and the `api.renewalAlerts.*` methods. `tests/core/sdk.test.ts` and `tests/core/contract-projections.test.ts` refuse any drift between that file and the live registry, and both run only with a database, which is how the first push missed them. UI/agent parity holds by construction: `app/portal/(account)/renewals/actions.ts` calls `renewalAlerts.trackMine` and `.updateMine`, and `src/modules/renewal-alerts/portal.ts` calls `.list`, `.get` and `.untrackMine` — the same services an agent or API caller reaches, with no route-only mutation. The pages import `RENEWAL_CYCLES` from the service rather than the schema, which the `no-restricted-imports` rule (MASTER.md §15.5) enforces.
-- **F06** — 30 keys added to all four catalogues (`locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json`, 8,890 keys each), which `tests/core/i18n-gate.test.ts` requires: every locale must translate every key or the catalogue is refused. No ICU arguments are used in them, so argument parity is trivially identical. `tests/core/locale-quality.test.ts` passes, so the three new screens use logical rather than physical direction utilities and read correctly in Arabic. Money is rendered by `minorToDecimal` and parsed by `decimalToMinor` from `src/adapters/payments/currency.ts` — the shared exponent rules, no float arithmetic (§15.4) — and `src/modules/renewal-alerts/jobs.ts` still formats against the currency stored on the row. Dates are carried as ISO-8601 into `formatCustomerValue` in `src/core/i18n/index.ts` so the page localises them. Still instance-level and not per-contact: the timezone the daily job fires in.
-- **F07** — Partial: `src/modules/renewal-alerts/mail.ts` declares the message transactional with a named reason, and has deliberately no advertising slot — a paid placement would make it marketing, which requires opt-in and `List-Unsubscribe` a service notification does not carry. Erasure deletes rather than anonymises (`service.ts`), and the subscription name is escaped into the HTML part, proven in `tests/modules/renewal-alerts.test.ts`. Concurrency is fenced by the unique claim. Not covered: rate limits, and suppression-list and provider-failure behaviour against a real provider.
-- **F08** — `tests/modules/renewal-alerts.test.ts`, 28 cases: renewal arithmetic (calendar months not 30-day strides, anchor independence, annual, custom interval, a nonsense interval that would otherwise hang, strict forward progress), the message (mandatory text part, "tomorrow" wording, HTML escaping, no advertising slot), the room (a section key the action route's `^[a-z]+$` will accept, the add link, active-only loading, cycle in the status slot, alert history answered from rows, the conditional interval and notes fields, the single offered action, refusal of an unoffered action, redirect to the room rather than the record that just left it) and the service contracts (declared outputs, self-service never on a mutation, no mutation accepting a contact id, notes excluded from audit input, non-integer minor units refused, lower-case currency normalised). `tests/core/merge-completeness.test.ts`, `registry-completeness`, `i18n-gate` and `locale-quality` all pass. Negative control recorded: deleting `import "./portal"` from `service.ts` fails 10 of the 28, so the registration is genuinely exercised rather than assumed. **Still not covered:** the database-backed path — the suite skips database tests when `TEST_DATABASE_URL` is unset rather than failing, so the look-ahead pass itself, the claim/suppression race and the staged send have no integration test, and the three new screens have no browser test.
-- **F09** — Partial: `src/modules/renewal-alerts/jobs.ts` registers the pass with `defineJob` from `src/core/jobs/index.ts`, so it inherits that registry's retries, leases, dead-letter redrive and admin run views rather than adding a second scheduler, and it returns counts (`examined`, `rolledForward`, `alerted`, `failed`, `suppressed`) so a stalled pass is visible rather than silent. Both tables participate in export and erasure via `src/modules/renewal-alerts/service.ts`. Not proven: one observed real run, and participation in the backup/restore drill for the new tables.
-- **F10** — Partial: the column defaults in `src/modules/renewal-alerts/schema.ts` and `db/migrations/0111_renewal_alerts.sql` (`alert_days` 3, `currency` USD, `cycle` monthly, `status` active) are now reachable without thinking about them — `app/portal/(account)/renewals/RenewalForm.tsx` pre-fills them and `tests/modules/renewal-alerts.test.ts` asserts the parsed defaults. Contextual help exists where the two non-obvious fields are (`renewals.form.intervalHint`, `renewals.form.firstChargeHint`, `renewals.form.alertDaysHint`). Still absent: any seed or demo data in `src/modules/seed/`, so a fresh instance shows an empty room until somebody adds a charge.
-- **F11** — `.changeset/renewal-alerts.md` and `MASTER.md` C12.40 agree with the code, including on what is still unfinished: the absent database-backed test, the absent browser test, and the fact that **no alert has been delivered by this code**. No separate operator doc is added, because the only operator-facing surface is the job in the existing pg-boss admin views (`src/core/jobs/index.ts`).
-- **F12** — Partial: the member-facing journey now exists in code — add a charge (`app/portal/(account)/renewals/new/page.tsx`), see it with its next renewal (`src/modules/renewal-alerts/portal.ts`), correct it, and stop being warned — composed with the contact spine (`src/modules/renewal-alerts/service.ts`), the portal section registry (`src/core/portal/sections.ts`) and the mail outbox (`src/modules/renewal-alerts/jobs.ts` staging through `src/core/mail/service.ts` rather than reaching a provider). **It is not proven end to end, and no alert has been delivered by this code.** What that owes is named in F08: a database-backed test of the pass, and one observed real run.
-
-## C12.30 — Hash-match known abuse imagery on upload
-
-- **F01** — Partial: `src/core/media/abuse-schema.ts` records a provider match, SHA-256 and upload linkage; the repair needs no schema change. Provider reporting integration remains open.
-- **F02** — Partial: `tests/modules/member-abuse.test.ts` proves only the owner sees/records reports; unchecked files cannot suspend a member. Provider agreement and complete legal-reporting permissions remain open.
-- **F03** — Partial: `src/core/media/abuse-evidence.ts` records shared assets and uploader identities; the members sweep links those records without another customer store. Live reporting remains open.
-- **F04** — Partial: `app/(admin)/admin/members/page.tsx` records manual references; shared media quarantine/error recovery is exercised in PostgreSQL. Full configured-provider browser journeys remain open.
-- **F05** — Partial: `src/core/media/service.ts` and `src/modules/members/abuse.ts` use shared services; no route-only mutation is added. End-to-end provider/reporting parity remains open.
-- **F06** — Partial: `src/adapters/abuse-scan/photodna.ts` changes no UI or locale strings; full four-locale provider/reporting acceptance remains open.
-- **F07** — `tests/adapters/abuse-scan.test.ts`, `tests/modules/member-abuse.test.ts`: malformed and unsupported checks stay quarantined without match evidence or suspension; genuine matches retain legal hold and owner-only reporting. Independent review remains C11.10.
-- **F08** — `tests/adapters/abuse-scan.test.ts` and `tests/modules/member-abuse.test.ts`: thirteen recorded-HTTP adapter controls and four actual PostgreSQL upload/quarantine/recovery cases pass, including streamed response limits, UTF-8 and strict verdict typing. Actual provider acceptance remains open.
-- **F09** — Partial: `src/core/media/abuse-evidence.ts` and `tests/modules/member-abuse.test.ts`: unchecked assets remain deletable/rescannable; confirmed matches remain under existing legal hold. Full retention/export/recovery and jurisdictional reporting proof remain open.
-- **F10** — Pending: `tests/adapters/abuse-scan.test.ts` uses benign synthetic fixtures; approved provider integration still needs acceptance. No real abuse imagery or legal report is used in these tests.
-- **F11** — Partial: changeset `photodna-unchecked-verdicts.md`, `MASTER.md` C12.30 and `security/independent-review-packet.md` record source evidence and limits. Provider agreement/reference and operational acceptance remain open.
-- **F12** — Partial: `tests/modules/member-abuse.test.ts` covers actual shared upload → unchecked quarantine → no report/suspension → delete or successful rescan with synthetic images and mocked provider HTTP; live provider and legal-report submission remain open.
 ## C10.17 — v2-deferred (§43.18) — C10.17
 
 - **F01** — N/A — no schema change in this item.
@@ -5500,6 +4946,560 @@ remain required.
 - **F10** — `deploy/performance-measurements.md`: v2-deferred (§43.18) — the §15.1 performance budgets still hold with isolation on.
 - **F11** — `deploy/doc-claim-mapping.md`: strike S11 and MASTER §26 item 5 record it; deferred to v2 under §43.18 by owner decision 2026-11-05.
 - **F12** — `tests/core/plugins-lifecycle.test.ts`: v2-deferred (§43.18) — an isolated plugin's service call through core, end to end.
+
+## C1.08 — Build consent records, preference centre, data-access/export/
+
+- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0024_contact-privacy-rights.sql`; table invariants asserted in `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts`.
+- **F02** — `tests/core/contact-privacy-rights.test.ts` — typed-service coverage including permission and refusal assertions.
+- **F03** — `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts` — spine wiring asserted (merge repoint + audit/timeline) for this item's records.
+- **F04** — /admin/contacts/privacy access/export/erasure. — screen file `app/(admin)/admin/contacts/privacy/page.tsx`.
+- **F05** — `contacts.createDataRequest`/`fulfillDataRequest`/`recordConsent` and `privacy.getMyProfile`/`createMyDataRequest`/`downloadMyDataRequestArtifact` at /api/v1/contacts.* and /api/v1/privacy.*; MCP `privacy_*`/`contacts_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
+- **F07** — `tests/core/contact-privacy-rights.test.ts` covers permission, refusal and recovery.
+- **F08** — `tests/core/contact-privacy-rights.test.ts`, `tests/core/merge-completeness.test.ts` — the item's unit/service/database coverage.
+- **F09** — operator runbook `deploy/privacy-rights.md`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
+- **F12** — `tests/core/contact-privacy-rights.test.ts` is the composition proof.) #### Jobs, events, files, mail, and notifications
+
+## C1.12 — Complete media support for video, audio and documents
+
+- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0029_closed_rockslide.sql`; table invariants asserted in `tests/core/media.test.ts`.
+- **F02** — `tests/core/media.test.ts` — typed media service boundary: validation, quarantine, controlled downloads and refusal assertions against the live registry.
+- **F03** — Physical operation ownership follows existing unified contacts. `src/core/media/write-ownership.ts` records bounded pointer/hash merge witnesses; `write-privacy.ts` exports receipts and keeps original cleanup pending. New controls in `tests/core/media-write-recovery.test.ts` are in qualification.
+- **F04** — /admin/media upload, trash, restore, purge (`app/(admin)/admin/media/page.tsx`) and /admin/media/recovery original-operation review (`app/(admin)/admin/media/recovery/page.tsx`). `tests/browser/media-storage-recovery.spec.ts` passes four local production-browser journeys: fresh verification, actual local absence, replacement multipart namespace refusal and keyboard confirmation; no live provider account acceptance is claimed.
+- **F05** — `media.upload`/`beginUpload`/`completeUpload`/`abortUpload`/`trash`/`restore`/`purge` at /api/v1/media.* and /api/media/uploads; OpenAPI/SDK, MCP `media_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — `tests/browser/media-storage-recovery.spec.ts` checks the recovery screen in en/es/fr/ar at 320px in both themes, selected Axe WCAG rules, no horizontal overflow and Arabic RTL. Shared locale gates remain `tests/core/i18n-gate.test.ts` and `tests/core/locale-quality.test.ts`; this does not qualify every media surface.
+- **F07** — service permission checks and destructive confirmation on the caller. — `tests/core/media.test.ts`.
+- **F08** — `tests/core/media.test.ts` (46 tests: renditions, asset library, trash/restore/purge) + `tests/core/storage.test.ts` — the focused media/storage coverage the annotation counts.
+- **F09** — operator runbook `deploy/media-lifecycle.md`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `media-lifecycle.md` named in §43.
+- **F12** — changeset `media-lifecycle.md` landed with the rest of the spine. — `tests/core/media.test.ts`.
+
+## C3.22 — Ship complete first-party WordPress REST/WXR and generic-site
+
+- **F01** — `src/core/plugins/schema.ts` owns the existing import-run preview/checkpoint ledger; `db/migrations/0069_import_reader_privacy.sql` cleans legacy reader copies and enforces source review after uncertain erasure. Shared WordPress CMS records are qualified in `tests/core/wordpress-import-flow.test.ts`; nested levels/identities use `src/modules/cms/navigation-schema.ts` on existing section JSON.
+- **F02** — `tests/core/import-crawl-flow.test.ts` covers stage lifecycle, caller permissions, unchanged-run CAS and retry; `tests/core/orchestration-permissions.test.ts` covers exact-verb phase authorization.
+- **F03** — Shared service audit retains the original caller. Cached readers join the shared privacy/merge registry in `src/core/import/privacy.ts` and `tests/core/import-source-privacy.test.ts`; WordPress import resolves comment contacts through the shared spine; `tests/core/wordpress-import-flow.test.ts` covers composed records and rollback.
+- **F04** — `app/(admin)/admin/imports/[id]/page.tsx` and `app/(admin)/admin/imports/ImportForms.tsx` read a public source or upload an export/ZIP, retaining explicit commit/reconcile/publish. Root conflicts accept the valid empty slug; archive reports list omitted files/media. The owner edits menu levels through `app/(admin)/admin/sections/[key]/SectionEditor.tsx`; translated warnings remain on the report. Full generic and hosted-builder parity remains partial.
+- **F05** — `imports.previewFromUrl` joins existing `imports.*` on HTTP/MCP/SDK; private read/apply phases remain hidden. `tests/core/internal-services.test.ts`, `tests/core/sdk.test.ts`, `tests/core/api.test.ts`.
+- **F06** — Public-source form labels/help in English, Spanish, French and Arabic. `tests/browser/import-nested-navigation.spec.ts` covers translated level controls, real owner save/audit, public nested lists, keyboard/bounds, both themes and private-target report warnings; `deploy/import-navigation.md` records limits. Unfinished source paths are not claimed.
+- **F07** — `tests/core/import-crawl.test.ts` covers complete pagination, same-origin/robots, private/credentialed targets, encoding and byte/depth bounds; shared pinned transport enforces public DNS/IP and no redirects. `tests/core/orchestration-permissions.test.ts` covers identity, private phases, transactions and async lifetime. `tests/core/wordpress-import-flow.test.ts` covers draft/vetoed labels, original-nav ownership, owner copies and terminal replay; `tests/core/navigation-tree.test.ts` covers parent-preserving merge/removal.
+- **F08** — `tests/core/importers.test.ts`, `tests/core/import-crawl.test.ts`, `tests/core/import-crawl-flow.test.ts`, `tests/core/wordpress-import-flow.test.ts`, `tests/core/wordpress-import-upload.test.ts`, `tests/core/navigation-tree.test.ts`, `tests/browser/import-nested-navigation.spec.ts`. Bounded ZIP and atomic media recovery: `tests/core/archive-import.test.ts`, `tests/core/archive-content.test.ts`, `tests/core/archive-import-flow.test.ts`, `tests/core/import-media-receipts.test.ts`, `tests/core/redirect-default-locale.test.ts`, `tests/browser/import-static-archive.spec.ts`.
+- **F09** — `src/core/import/service.ts` retains import-run/media ownership and rollback; `tests/core/import-crawl-flow.test.ts` proves recovery ownership. Private source chunks enter the shared pending-object ledger before writes; durable deletion and the orphan sweep honor current retained-source ownership. `tests/core/import-source-object-cleanup.test.ts` covers provider failure, immutable retry, corruption and expiry. `deploy/import-source-storage.md` records the handoff and historical-inventory limit. Large-source resumption and full cross-target recovery remain open.
+- **F10** — `app/(admin)/admin/imports/ImportForms.tsx` explains source URL, draft staging and limits; export upload remains available. `tests/browser/import-public-source.spec.ts` exercises owner creation and refusal in all four locales.
+- **F11** — `MASTER.md` C3.22, `deploy/blog-wordpress-2026-11-07.md`, `deploy/import-navigation.md` and `deploy/static-archive-import.md` retain exact limits and unfinished criteria. Original ZIP cleanup/rebind and atomic Asset/receipt acceptance reuse the shared ownership ledger; this does not complete durable imports above the finite batch limits.
+- **F12** — `tests/core/import-crawl-flow.test.ts` composes public REST discovery → draft → publish with original date → rollback. Generic content/media/SEO and feed dates compose through `tests/core/generic-import-flow.test.ts`; `tests/browser/import-generic-content.spec.ts` proves actual public redirects, fragment scrolling, translated source review and rollback. `deploy/generic-site-import.md` records finite limits and exact runs. Recorded HTTP fixtures are not live-source cutover acceptance.
+
+Additional hosted media origins use the same run checkpoint and shared services,
+with no new database or actor capability. `tests/core/import-approved-media.test.ts`
+and `import-hosted-media-flow.test.ts` cover bounded exact origin approval,
+unchanged page origin, stale/expanded snapshot refusal, fresh per-CDN robots,
+actual typed assets and independent permission/receipt checks.
+`tests/browser/import-hosted-media.spec.ts` covers the translated owner field,
+320px bounds, both-theme Axe, keyboard, staging and truthful cancellation in all
+four locales. `deploy/hosted-source-media.md` retains the actual-provider and
+larger-source acceptance limits.
+
+## C3.28 — Actual new Replit and Lovable launch acceptance
+
+- **F01** — `deploy/agent-launch.md`: Pending — prove each business uses its own actual provider database and storage; no new multi-tenant model is authorized.
+- **F02** — `deploy/agent-launch.md`: Pending — run each platform's real provisioning/deployment workflow with the owner after the C1.39/C3.27 tooling lands.
+- **F03** — `deploy/agent-launch.md`: Pending — validate runtime service/worker readiness, storage delivery and backup/recovery on the actual targets.
+- **F04** — `deploy/agent-launch.md`: Pending — owner claims the final HTTPS origin, completes passkey/recovery setup and reaches the working admin.
+- **F05** — `deploy/agent-launch.md`: Pending — Replit Agent and Lovable must actually discover permitted MCP tools and execute a task in their own clients.
+- **F06** — `deploy/agent-launch.md`: Pending — verify provider-facing prompts/configuration and the intended published site experience with the owner.
+- **F07** — `deploy/agent-launch.md`: Pending — prove forbidden operations and credential isolation on the actual platforms, including server-side runtime integration if a Lovable app uses it.
+- **F08** — `deploy/agent-launch.md`: Pending — verify the final owner and site surfaces on the deployed origins.
+- **F09** — `deploy/agent-launch.md`: Pending — record provider-specific restart, secret persistence, backup/recovery and revocation evidence.
+- **F10** — `deploy/agent-launch.md`: Pending — validate actual platform account/connector compatibility; local browser/CLI testing is not that evidence.
+- **F11** — `deploy/agent-launch.md`: `MASTER.md` §43 C3.28 remains unchecked until both launches and their evidence are complete.
+- **F12** — `deploy/agent-launch.md`: Pending — execute the end-to-end scenarios in `deploy/agent-launch.md` with the owner. No live platform success is claimed by this implementation.
+
+
+## C3.29 — Keep living screenshots of every screen
+
+- **F01** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F02** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F03** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F04** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F05** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F06** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F07** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F08** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F09** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F10** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F11** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+- **F12** — `.github/workflows/screenshots.yml`: Partial (2026-10-16) — capture and branch publication are proven in CI on every push to main; the gallery publisher (`scripts/screenshots-gallery.mjs` + the workflow's `gallery` job) is proven end to end against a local instance (upload, dedup, publish, media-pipeline render, retire). Remaining: one live freeholder.ai run after the owner adds the scoped credential (`deploy/screenshots-gallery.md`).
+
+## C3.31 — Offer Paradise Modern as one more transactional and bulk mail adapter
+
+Legacy retention increment (2026-11-11): `deploy/mail-record-retention.md` and
+`tests/core/mail-record-retention.test.ts` cover policy kinds, private receipts,
+active blocks, ownership review, merge/undo, holds after anonymization, pending
+physical outcomes, linked staff copies, retained minimal exports and old-writer
+snapshot fences. Final actual-main composition passed 97 actual controls across
+eight suites (including both system-refusal controls), no database skips,
+SDK 8/audit 7 and full fast 373 plus one documented exclusion. Production scrub
+passed 20,330 files / 242,435,915 bytes; four fresh-database locale 320px review
+browsers passed in both themes with keyboard, Axe, bounds and service/audit checks.
+Address generations, current supporting facts and original pending receipts
+remain distinct; a completed replay cannot act on a new holder.
+Protected [PR #672](https://github.com/CampDenman/freeholder/pull/672) merged
+at `4039dfe6` after [its merge group](https://github.com/CampDenman/freeholder/actions/runs/43103837092)
+passed. The required
+transactional/SMTP physical-dispatch recovery, live-provider acceptance and
+independent human review stay open before stable.
+
+Physical-worker increment (2026-11-11, final qualification):
+`deploy/mail-dispatch-recovery.md`, `tests/core/mail-dispatch-*.test.ts` and
+the SMTP protocol/wire tests cover frozen original routes, physical admission,
+no uncertain resend, fresh-human original-provider/stopped-caller evidence,
+retained positive replies after failed local apply, holds and populated
+prior-writer fences. Final actual-main targeted native 19 completed across one
+fixture-only retry; the distinct observed-reply recovery case and live SDK 8
+passed. Full fast 380 plus one documented exclusion and production scrub
+20,353 files / 242,882,917 bytes passed. Four fresh-database owner journeys
+passed in en/es/fr/ar at 320px in both themes, with keyboard, Axe, bounds,
+private receipt omission and both unknown/retry and retained-positive flows.
+English light and Arabic dark screenshots were inspected. Protected checks
+remain required. A caller witness does not certify every HTTP operation
+inside a carrier consent/retry protocol, nor live carrier acceptance.
+
+- **F01** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F02** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F03** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F04** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F05** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F06** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F07** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F08** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F09** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F10** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F11** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+- **F12** — `tests/core/paradise-mail.test.ts`: Pending — adapter wire shape, permission declaration, refusals before any request, consent recording, withdrawal mirror and sender verification are covered with mocked HTTP, and the delivery worker's declared basis plus the widened `db/migrations/0057_paradise_mail_provider.sql` constraint by `tests/core/mail-service.test.ts`; a live send of each kind against the provider has not been run.
+
+## C3.32 — Add a measurement-provider category
+
+- **F01** — N/A — no schema change: measurement keeps nothing in Freeholder's database; the conversion reads an accepted submission after commit (`src/modules/forms/conversion.ts`) and stores no address, browser or click ID.
+- **F02** — `src/modules/analytics/measurement.ts` — `leadConversionTask` plans one conversion from a committed submission outside any service transaction; covered in `tests/core/measurement-provider.test.ts` and `tests/core/measurement-form-action.test.ts`.
+- **F03** — N/A — measurement writes nothing to the contact spine; it reads the accepted submission's email and phone only to hash them for one conversion.
+- **F04** — `app/(public)/AnalyticsConsentControl.tsx` — the privacy choice names the provider and lists what is sent, with an explicit allow; `tests/core/analytics-consent.test.ts` covers the markup and its accessibility gate.
+- **F05** — N/A — visitor consent is a browser choice, not an API action; operators choose the provider by environment (`.env.example`, `deploy/paradise-modern.md`), like every other adapter.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `analytics.consent.allowWithMeasurement` and `analytics.consent.measurementExplanation`; `tests/core/locale-quality.test.ts`.
+- **F07** — `tests/core/measurement-provider.test.ts`: Pending — explicit-allow gating, disabled policy, playground refusal, excluded private and payment pages (locale prefixes included), CSP edge origin only when allowed and never on admin, email and phone sent only as SHA-256 hashes. No real-browser run against a live edge host yet.
+- **F08** — `tests/core/measurement-provider.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` for the conversion endpoint and its request body. No real-browser run against a live edge host yet.
+- **F09** — N/A — no data is kept to export, back up or erase: Freeholder stores none of what it forwards, and the setting is listed in `src/core/portability/ownership-export.mjs`.
+- **F10** — `app/(public)/form-actions.ts` — the conversion runs with `after()`, once the visitor's response is sent, and planning it can never delay or fail the enquiry; `tests/core/measurement-form-action.test.ts`.
+- **F11** — `deploy/paradise-modern.md`, `deploy/analytics-governance.md`, `deploy/content-security-policy.md`, changeset `.changeset/measurement-provider.md`.
+- **F12** — `tests/core/measurement-provider.test.ts` composes consent → layout scripts → CSP → form submission → hashed lead conversion; `tests/core/measurement-form-action.test.ts` composes the form action's wiring.
+
+## C3.33 — Add a form-screening category
+
+- **F01** — N/A — no schema change: the seal travels with the request and a screening outcome lands in the existing `form_submissions.spam_reasons` (`src/modules/forms/schema.ts`).
+- **F02** — `src/modules/forms/service.ts` — `forms.submit` takes the optional sealed `screening` input and only adds a reason; covered in `tests/core/form-screening-lead-sink.test.ts` (blocked, allowed, trap reasons kept, unchecked).
+- **F03** — N/A — screening never touches the contact spine: a quarantined submission creates no contact (`forms.submit` already skips `contacts.resolve` for suspected spam), and an allowed one takes the unchanged path.
+- **F04** — `src/modules/forms/block.tsx` — `ProviderNotice` under every site form names the provider, what is sent and why; quarantined submissions surface in the existing review queue (`app/(admin)/admin/forms/[id]/page.tsx`). Render covered in `tests/core/form-screening-lead-sink.test.ts`.
+- **F05** — `src/modules/forms/screening.ts` — an anonymous `forms.submit` through the public API or MCP carries no seal and is held as unchecked while screening is on; API keys, agents and signed-in callers are exempt; traps and the per-form rate limit apply to all; documented in `deploy/paradise-modern.md`; covered in `tests/core/form-screening-lead-sink.test.ts`.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `forms.public.notice.screening` in all four catalogs; `tests/core/locale-quality.test.ts`.
+- **F07** — `tests/core/form-screening-lead-sink.test.ts`: Pending — HMAC seal bound to form and answers, expiry, no seal without `SESSION_SECRET` (fail closed), traps and a per-client budget before any provider call, add-only reasons, request body limited to form reference, client IP and multi-line text, playground refusal; `tests/core/long-running-service-boundary.test.ts` keeps the calls out of transactions. No live assessment against the provider yet.
+- **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (allow, block, 503, malformed, unreachable); `tests/core/form-intake-screening.test.ts` covers the intake path. No live assessment against the provider yet.
+- **F09** — N/A — screening keeps no state of its own: the per-client budget is an ordinary expiring `rate_limit_counters` row, and outcomes live in submissions the existing export and erasure already cover.
+- **F10** — `src/adapters/form-screening/paradise.ts` — one call per anonymous site-form submission, a 4-second limit, skipped entirely when the traps fire or the client is over budget; asserted in `tests/core/form-screening-lead-sink.test.ts`.
+- **F11** — `deploy/paradise-modern.md` (what is sent, why, fail-closed rules), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
+- **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → quarantine queue and `forms.submitted` provenance; `tests/core/form-intake-screening.test.ts` composes the intake form with the same seal.
+
+## C3.34 — Add a lead-sink category
+
+- **F01** — N/A — no schema change: copies are outbox deliveries on the existing `forms.submitted` event (`src/core/events/schema.ts`), and the submission row is unchanged.
+- **F02** — `src/modules/forms/lead-sink.ts` — core's `forms.submitted` listener `onFormSubmittedLeadSink` (`src/core/services.ts`); covered in `tests/core/form-screening-lead-sink.test.ts`.
+- **F03** — N/A — the lead sink reads an accepted submission after commit and writes nothing to the contact spine; the contact was already resolved by `forms.submit`.
+- **F04** — `src/modules/forms/block.tsx` — `ProviderNotice` lists what is copied and to whom; failed copies surface as dead letters on `app/(admin)/admin/jobs/outbox/page.tsx` for replay. Render covered in `tests/core/form-screening-lead-sink.test.ts`.
+- **F05** — `src/modules/forms/service.ts` — `forms.submitted` carries `fromSiteForm`; API, MCP and owner entries are never copied; covered in `tests/core/form-screening-lead-sink.test.ts`.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `forms.public.notice.leadSink` in all four catalogs; `tests/core/locale-quality.test.ts`.
+- **F07** — `tests/core/form-screening-lead-sink.test.ts`: Pending — separate switch, off by default; only accepted, site-form-sealed submissions; every failure throws with no visitor answer in the message; playground refusal. No live lead copy against the provider yet.
+- **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (accept, 400, 503). No live lead copy against the provider yet.
+- **F09** — `src/core/events/outbox.ts` — a failed copy retries with backoff and then dead-letters for 90 days, replayable from Jobs → Outbox; the submission itself is always kept in Freeholder.
+- **F10** — N/A — the copy runs in the outbox worker after commit, never on the visitor's request; one HTTP call per accepted site-form submission.
+- **F11** — `deploy/paradise-modern.md` (what is copied, why, failure handling), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
+- **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → `forms.submitted` → `copySubmissionToLeadSink` → provider request.
+
+## C3.35 — Ship a launch template and a private preview mode
+
+- **F01** — N/A — no schema change: a launch spec writes through existing services (business profile, design tokens, forms, CMS pages and chrome), and private preview keeps no state beyond a signed cookie.
+- **F02** — `src/modules/seed/launch.ts` — `launch.install` validates the spec, refuses a site with pages and installs in one transaction; covered in `tests/core/launch-template.test.ts`.
+- **F03** — `src/modules/seed/launch.ts` — the offer-request, contact and call-request forms submit through `forms.submit`, which resolves the person onto the contact spine; covered in `tests/core/launch-template.test.ts`.
+- **F04** — N/A — no new admin screen: the installed pages, forms and submissions are edited and reviewed in the existing CMS and forms screens; the gate's refusal page is `PREVIEW_REQUIRED_HTML` in `src/core/preview/private-preview.ts`.
+- **F05** — `proxy.ts` — without a current signed cookie every public path answers 401, while admin, sign-in, setup and health stay open and an API request carrying its own `Authorization` is left to the API; covered in `tests/core/private-preview.test.ts`.
+- **F06** — N/A — page copy comes from the spec in the business's own words; the refusal page is a fixed operator notice with no business content.
+- **F07** — `tests/core/private-preview.test.ts`: Pending — tampered, expired, other-key and over-30-day tokens refused, same-site landing only, HttpOnly cookie, noindex on every response, robots disallow, sitemap refused. No hosted preview checked yet.
+- **F08** — `tests/core/launch-template.test.ts`: Pending — §5 shape of the installed pages, required status copy, reserved slugs refused, install on real PostgreSQL. No hosted preview checked yet.
+- **F09** — N/A — a launched site is an ordinary site: its pages, forms and submissions are covered by the existing export and erasure.
+- **F10** — `src/core/preview/private-preview.ts` — the gate is one synchronous HMAC per request at the edge; installing is one transaction at boot.
+- **F11** — `deploy/launch-template.md`, `.env.example`, `seed/launch/example.json`, changeset `.changeset/launch-template-private-preview.md`.
+- **F12** — `tests/core/launch-template.test.ts` composes spec → `launch.install` → published pages → `forms.submit`; `tests/core/private-preview.test.ts` composes operator link (`scripts/preview-link.mjs`) → proxy exchange → cookie → served page.
+
+## C3.36 — Preview mail
+
+- **F01** — `db/migrations/0060_mail_preview_outbox.sql` — `mail_deliveries.status` widens to `held` (re-added `NOT VALID`, then validated) and gains a nullable `hold_reason` (`recipient`, `cap`, `no_adapter`); additive, so the previous release still reads every pre-existing row (`src/core/mail/schema.ts`).
+- **F02** — `src/core/mail/service.ts` — `sendMail` asks `previewMailHold` (`src/core/mail/preview.ts`) inside the staging transaction and stages a held message without a delivery job; `assertMailReady` passes transactional mail and refuses bulk on a preview; `deliverQueuedMail` never touches a held row; covered in `tests/core/preview-mail.test.ts`.
+- **F03** — `src/core/mail/preview.ts` — "may receive preview mail" reads the contact spine (`contacts.email`), never a mail-private list of customers; `portal.requestSignIn` still resolves the customer through `contacts.resolve` before the link is staged; covered in `tests/core/preview-mail.test.ts`.
+- **F04** — `app/(admin)/admin/mail/page.tsx` — the preview outbox lists held messages with their reason, the cap and the allow-list, and `app/(admin)/admin/mail/HeldMailReader.tsx` opens one on request (plain text, links clickable); linked from Settings while the site is a preview (`app/(admin)/admin/settings/page.tsx`). Light/dark tokens only.
+- **F05** — `src/core/mail/preview.ts` — `mail.listHeld` needs mail view, `mail.openHeld` needs mail manage, writes an audit row, and is `agentCallable: false`, so no API key or MCP client can read a held sign-in link; anonymous and customer actors are refused; covered in `tests/core/preview-mail.test.ts`.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json` — `mail.preview.*` and `mail.delivery.held` in all four catalogs; `tests/core/locale-quality.test.ts`.
+- **F07** — `tests/core/preview-mail.test.ts`: Pending — allowed (owner allow-list, contact) versus held (stranger) recipients, the rolling cap, held while no adapter delivers, held messages never queued or lost, owner-only reading, bulk refused, behaviour unchanged without `FREEHOLDER_PREVIEW_KEY`. No sign-in link delivered on a hosted preview yet.
+- **F08** — `tests/core/preview-mail.test.ts`: Pending — the delivering route is SMTP to an unresolvable host and no delivery job runs, so no provider is contacted. No live delivery through Paradise Modern on a hosted preview yet.
+- **F09** — `src/core/mail/service.ts` — a held body lives only in the encrypted `mail_outbox` and `pruneExpiredMailOutbox` removes it after 30 days, keeping the held row (`readable: false`); covered in `tests/core/preview-mail.test.ts`.
+- **F10** — `src/core/mail/preview.ts` — one indexed contact lookup and one counted query under a transaction-scoped advisory lock per preview message; nothing runs when `FREEHOLDER_PREVIEW_KEY` is unset.
+- **F11** — `deploy/launch-template.md` ("Preview mail"), `.env.example`, changeset `.changeset/preview-mail.md`.
+- **F12** — `tests/core/preview-mail.test.ts` composes anonymous `portal.requestSignIn` → `requestCustomerMagicLink` → `sendMail` (held) → `mail.listHeld` → audited `mail.openHeld` returning the sign-in link.
+
+## C3.37 — Service intake and delivery
+
+- **F01** — `db/migrations/0058_service_intake_delivery.sql` — nullable `forms.intake` (jsonb) and `projects.delivery_note`; one project per submission is held by the existing `project_links` `form_submission` link plus a per-submission advisory lock in `projects.openFromIntake`.
+- **F02** — `src/modules/projects/service.ts` — `projects.openFromIntake` (system-only, idempotent per submission) and `projects.deliver` (typed input/output, contact and status refusals, one transaction, replay without side effects); covered in `tests/core/service-intake-delivery.test.ts`.
+- **F03** — `src/modules/forms/service.ts` — an intake opens its project only after `contacts.resolve` has put the sender on the spine, for accepted submissions only; `projects.deliver` writes the timeline (`project.completed`, `project.delivered`), the outbox events and a contact notification; covered in `tests/core/service-intake-delivery.test.ts`.
+- **F04** — `src/modules/projects/portal.ts` — the customer's New, In progress and Delivered view with the delivery note and download links; owner Deliver and Start work on `app/(admin)/admin/projects/[id]/page.tsx`, intake title in `app/(admin)/admin/forms/FieldBuilder.tsx`.
+- **F05** — `packages/sdk/src/generated.ts` — `projects.deliver` is in the generated SDK, OpenAPI and MCP catalog with the same scoped permission; an agent needs the `projects.deliver` scope (`tests/core/service-intake-delivery.test.ts`).
+- **F06** — `locales/en.json` — `portal.project.*`, `projects.deliver.*`, `notifications.projectDelivered.*` and the builder's intake copy in all four catalogs; colours are semantic tokens only.
+- **F07** — `tests/core/service-intake-delivery.test.ts`: Pending — spam opens nothing, a rescue opens once, another customer cannot download or open the project, customers, anonymous callers and unscoped agents are refused, a reassigned or contactless project is refused. No hosted preview checked yet.
+- **F08** — `tests/core/service-intake-delivery.test.ts`: Pending — intake, spam, idempotency, portal labels, delivery and download, permission refusals and the launch template on real PostgreSQL. No browser run on a hosted preview yet.
+- **F09** — N/A — projects, documents and notifications keep their existing export, erasure (the delivery note is cleared with the other client fields) and merge repointing; no new job.
+- **F10** — `src/modules/seed/launch.ts` — a launched site's offer request is an intake by default, so the working flow needs no setup.
+- **F11** — `deploy/launch-template.md` (intake and delivery section), changeset `.changeset/service-intake-delivery.md`.
+- **F12** — `tests/core/service-intake-delivery.test.ts` composes `launch.install` → `forms.submit` → project → `projects.update` → `projects.deliver` → portal record → `documents.myDownload`.
+
+## C3.38 — File fields in forms
+
+- **F01** — `db/migrations/0059_form_submission_files.sql` — `form_submission_files` links a submission and field to the private asset; the unique asset index refuses reuse and the (submission, field) index keeps one file per question; schema in `src/modules/forms/schema.ts`.
+- **F02** — `src/modules/forms/service.ts` — `forms.submit` checks each file answer (own form upload, ready and cleared, sniffed kind in `accept`, within `maxMb`, unattached) inside its transaction with the assets locked; `forms.openSubmissionFile` and `forms.listSubmissionFiles` are staff-scoped; field configs are refused by `fieldsSchema` in `src/modules/forms/fields.ts`; covered in `tests/modules/form-file-fields.test.ts`.
+- **F03** — `src/modules/forms/service.ts` — the submission resolves its contact as before (or, with no email question, the signed-in customer's own contact), so the file reaches the timeline, conversation and merge through its submission; no new contact column.
+- **F04** — `src/modules/forms/block.tsx` and `src/modules/forms/FileField.tsx` — the public question with upload progress, failure, remove and "Sign in to upload" states; `app/(admin)/admin/forms/[id]/page.tsx` and `app/(admin)/admin/projects/[id]/page.tsx` link each file through the original submission; `app/(admin)/admin/forms/files/[id]/route.ts` serves it to staff; the builder sets accepted kinds and the limit in `app/(admin)/admin/forms/FieldBuilder.tsx`.
+- **F05** — `src/core/media/service.ts` — the existing resumable upload API takes `provenance.purpose: "form"`, so HTTP, SDK (`packages/sdk/src/generated.ts`) and MCP callers upload and submit through the same services and permissions as the form. `projects.get` composes `forms.listSubmissionFiles` only with the caller's own read authority; its additional `intakeFiles` projection has the same contract on every transport.
+- **F06** — `locales/en.json` — every new string in en, fr, es and ar; the file input is labelled, its limits and status are announced through `aria-describedby` and a polite live region, and validity messages use the browser's own constraint validation; colours are existing semantic tokens. `tests/browser/intake-project-files.spec.ts` checks keyboard access and Axe in both themes on the project; browser accessibility on a hosted preview remains pending.
+- **F07** — `tests/modules/form-file-fields.test.ts`: anonymous answers, other people's and library uploads, wrong sniffed kind, oversize and reuse refused; form uploads private from creation and unreadable to the public; project-only agents cannot see intake files, and other-contact links and erasure do not expose them. No hosted preview checked yet.
+- **F08** — `tests/modules/form-file-fields.test.ts`: field config validation, accepted upload, wrong type, oversize, anonymous, another user's asset, scoped project reads, owner-only open and export on real PostgreSQL. `tests/browser/intake-project-files.spec.ts` qualifies the production build's owner view and private download; browser E2E against a hosted preview remains open.
+- **F09** — `src/modules/forms/service.ts` — the `forms.submissions` privacy source covers `form_submission_files`: export lists each file's facts, erasure trashes the asset for immediate purge and removes the link; covered in `tests/modules/form-file-fields.test.ts`.
+- **F10** — N/A — no setup step: a file question is added in the existing form builder, and a form without one behaves exactly as before.
+- **F11** — `deploy/media-lifecycle.md` (limits, sign-in, privacy, owner/project access), changesets `.changeset/form-file-fields.md` and `.changeset/intake-files-on-projects.md`.
+- **F12** — `tests/modules/form-file-fields.test.ts` composes customer upload (`media.upload`) → `forms.submit` → project intake files → staff `forms.openSubmissionFile` → `forms.submissions` export and erasure. `tests/browser/intake-project-files.spec.ts` checks the owner link/download, anonymous refusal, quarantine and both themes.
+
+## C3.39 — Launch spec version 2 for a working preview
+
+- **F01** — N/A — no schema change: a version 2 spec writes through existing services (forms with the C3.37 intake and C3.38 file fields, CMS pages and chrome).
+- **F02** — `src/modules/seed/launch.ts` — `launchSpecSchema` takes version 1 or 2; a version 2 spec must state accounts, intake and payments, and version 1 must not; covered in `tests/core/launch-template.test.ts`.
+- **F03** — `src/modules/seed/launch.ts` — the onboarding form asks for name and email first and is an intake, so `forms.submit` resolves the contact and opens their project.
+- **F04** — N/A — no new admin screen: the onboarding form, its submissions and the projects it opens use the existing forms, projects and portal screens.
+- **F05** — `src/modules/seed/launch.ts` — file questions inherit C3.38's signed-in-only uploads; `/start` sends visitors to sign in first.
+- **F06** — N/A — page copy comes from the spec in the business's own words.
+- **F07** — `tests/core/launch-template.test.ts`: Pending — version rules, file and choice question checks, the payment note only on the payment step. No hosted preview checked yet.
+- **F08** — `tests/core/launch-template.test.ts`: Pending — installing a version 2 spec on real PostgreSQL opens the onboarding intake. No hosted preview checked yet.
+- **F09** — N/A — a launched site's records are ordinary forms, projects and documents, covered by the existing export and erasure.
+- **F10** — N/A — installing is one transaction at boot; nothing runs per request.
+- **F11** — `deploy/launch-template.md`, `seed/launch/example-v2.json`, changeset `.changeset/launch-spec-v2.md`.
+- **F12** — `tests/core/launch-template.test.ts` composes a version 2 spec → `launch.install` → `/start` page and onboarding intake form.
+
+## C3.44 — WordPress-easy manual install on any host, native first, Docker optional
+
+- **F01** — N/A — no schema change; media rows are unchanged and local-disk objects keep their storage keys as paths.
+- **F02** — `src/adapters/storage/local-mode.ts`: one rule for the persistent local-disk mode, used by `src/adapters/storage/local.ts`, Doctor and the update screen and preflight; `tests/core/local-storage-mode.test.ts`, `tests/core/storage.test.ts`.
+- **F03** — N/A — no contact or money record; media stays behind `authorizeObjectDelivery` in `app/media/[...key]/route.ts`.
+- **F04** — N/A as a new screen — Doctor and `/admin/updates` report the storage mode; the operator surface is `deploy/linux/freeholder` (`status`, `backup`, `restore`, `update`, `rollback`, `domain`, `claim-link`).
+- **F05** — `deploy/linux/install.sh`, `deploy/linux/freeholder` and `deploy/docker-selfhost/selfhost.sh` are the operator interfaces; no service change.
+- **F06** — N/A — operator shell output in English; no product copy changed.
+- **F07** — `tests/core/linux-install.test.ts` covers checksum-before-unpack, private secrets, safety backup before restore, and rollback of release and database after a failed update.
+- **F08** — `.github/workflows/release-tarballs.yml` installs each tarball with `install.sh` on x64 and arm64 runners against real PostgreSQL, then backs up and restores it; `tests/core/deploy-recipe.test.ts` pins the Docker volume and backup service.
+- **F09** — `deploy/linux/README.md` and `deploy/docker-selfhost/README.md`: nightly database and media backups with checksums, restore into a scratch database, the replaced database kept, and offsite copies.
+- **F10** — N/A — local reads go through the existing `/media` route; no new per-request work.
+- **F11** — `GETTING_STARTED.md`, `AGENTS.md`, `deploy/README.md`, `deploy/linux/README.md`; changeset `native-linux-install.md`.
+- **F12** — `.github/workflows/release-tarballs.yml`: Pending — a release carrying the tarballs, then the documented steps on a fresh server (HTTPS, claim, publish, backup, restore).
+
+## C3.45 — Managed PM-hosted preview assistant
+
+- **F01** — N/A — no new Freeholder table; existing assistant settings/turns and canonical chat messages remain authoritative. PM owns the separate backend migration.
+- **F02** — `src/modules/assistant/preview.ts`, `src/modules/assistant/service.ts`, `src/adapters/paradise/assistant.ts`; visitor binding, owner permission and budget behavior in `tests/modules/preview-assistant.test.ts`.
+- **F03** — `src/modules/assistant/service.ts`, `src/modules/assistant/preview.ts`: text and explicitly browser-observed captions use existing conversation messages; actual managed list-price receipts settle the assistant turn meter. No invoice or consent is created by captions.
+- **F04** — `app/(admin)/admin/assistant/page.tsx`, `src/modules/cms/blocks/PreviewAssistantCall.tsx`; Pending — real approved media and owner-control acceptance.
+- **F05** — Registered `assistant.previewCall`, `assistant.managedDetails`, `assistant.syncManagedSettings`; HTTP uses the same service objects. `tests/core/registry-completeness.test.ts`, `tests/core/sdk.test.ts`.
+- **F06** — Four shipped locales, `tests/core/i18n-gate.test.ts`, `tests/core/locale-quality.test.ts`; Pending — dedicated keyboard/axe proof of the call widget.
+- **F07** — `tests/modules/preview-assistant.test.ts`: cross-visitor cookie binding, off/End, exact origins, unknown-charge holds and concurrent budget claims. No chatbot age gate.
+- **F08** — `tests/modules/preview-assistant.test.ts`, existing `tests/modules/assistant.test.ts`, `tests/core/launch-template.test.ts`; native PostgreSQL and pinned shared transport/codec hashes.
+- **F09** — `src/core/messaging/chat.ts`, `src/modules/assistant/preview.ts`: existing messaging privacy/retention spine applies; no separate transcript store. Pending — real call lifecycle and full product export/erase acceptance.
+- **F10** — `deploy/managed-preview-assistant.md`; scoped server-side integration and explicit text fallback. No unrelated page opens worker origins.
+- **F11** — `MASTER.md` C3.45 and `.changeset/managed-preview-assistant.md`; coordinated backend/consumer release order is documented.
+- **F12** — `deploy/managed-preview-assistant.md`: Pending — protected exact-head CI, deployed compatible consumer/backend, text fallback, owner controls, approved media readiness, ordinary End, worker stop and one settlement. Sienna listening/asset clearance is still required.
+## C3.46 — SEO-safe WordPress migration
+
+- **F01** — Additive blog and reader-comment schema: `db/migrations/0061_blog_structure.sql`, `db/migrations/0062_blog_reader_comments.sql`.
+- **F02** — Shared typed services: `src/modules/cms/blog-service.ts`, `src/modules/cms/blog-comments.ts`; refusal and published-only checks in `tests/core/blog-structure-comments.test.ts`.
+- **F03** — Contact resolution, merge/undo, export and erasure: `src/modules/cms/blog-comments.ts`, `tests/core/blog-structure-comments.test.ts`; author contact details stay private.
+- **F04** — Owner blog, taxonomy, author and moderation screens: `app/(admin)/admin/blog/page.tsx`, `app/(admin)/admin/blog/[kind]/page.tsx`, `app/(admin)/admin/blog/comments/page.tsx`.
+- **F05** — Registry HTTP/MCP projections and generated SDK: `src/modules/cms/service.ts`, `packages/sdk/src/generated.ts`.
+- **F06** — Four locale catalogs and semantic tokens: `locales/en.json`, `locales/fr.json`, `locales/es.json`, `locales/ar.json`; browser acceptance remains pending in `deploy/blog-wordpress-2026-11-07.md`.
+- **F07** — Public email exclusion, moderated publication, honeypot, closed comments, contact merge and erasure: `tests/core/blog-structure-comments.test.ts`.
+- **F08** — Migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
+- **F09** — Explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
+- **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
+- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
+- **F12** — Partial software evidence: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; deployment and source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
+
+## C3.47 — Durable large-source import phases
+
+- **F01** — `db/migrations/0073_import_source_graph.sql` normalizes source identities, entry ranges, bounded batches and shared file receipts. `tests/core/import-source-upgrade.test.ts` preserves populated ordinary previews/manifests through 72→73 and proves guarded root/child writer refusal. The opt-in `tests/fixtures/import-old-image.probe.ts` additionally passed against an actual older production artifact; its exact scope is recorded in `deploy/import-source-graph.md`.
+- **F02** — `src/core/import/source-graph.ts`, `src/core/import/graph-batches.ts` and `src/core/import/graph-lifecycle.ts` reuse ordinary import/CMS services with static private parent phases and fresh current caller checks.
+- **F03** — `src/core/import/privacy.ts` invalidates unfinished old source graphs during reader erasure. `tests/core/import-resumption-privacy.test.ts` proves late-result refusal and named raw-source holds through rollback. Historical reader-address ownership remains required under C2.29.
+- **F04** — `app/(admin)/admin/imports/GraphImportControls.tsx` exposes pause, explicit continuation, reviewed conflicts and identical-source restore; `app/(admin)/admin/imports/[id]/page.tsx` renders bounded source/file windows. The actual 501-page owner journey passed in all four locales.
+- **F05** — `src/core/import/graph-query.ts` adds a typed bounded public query alongside existing registry import operations. `src/core/import/graph-version.ts` binds mutations to the observed generation/source/plan revision; `packages/sdk/src/generated.ts` was regenerated through all eight live SDK controls on the composed schema.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json` and `locales/ar.json` contain the saved-import labels. `tests/browser/import-source-resumption.spec.ts` passed all four locales at 320px with keyboard, Arabic RTL and both-theme Axe/overflow checks.
+- **F07** — `tests/core/import-resumption-flow.test.ts`, `tests/core/import-resumption-media.test.ts` and `tests/core/import-authority-telemetry.test.ts` cover original key identity, revocation/expiry/scope fences, immutable manifests, resource bounds and shared receipt ownership. The native evidence and unfinished cases are recorded in `deploy/import-source-graph.md`.
+- **F08** — `tests/core/wxr-index.test.ts`, `tests/core/wxr-source-offsets.test.ts`, `tests/core/import-resumption-flow.test.ts`, `tests/core/import-resumption-media.test.ts` and `tests/core/import-resumption-privacy.test.ts` exercise bounded parsing, independent processes, recovery and reversal. Corrected ownership and populated-upgrade controls pass on the composed schema, alongside 380 static contracts; exact results and earlier failures are recorded in `deploy/import-source-graph.md`. Protected qualification remains required.
+- **F09** — `src/core/import/graph-read-recovery.ts` releases only a proven failed source-read lease. `src/core/import/media-receipts.ts` commits Asset, receipt and shared mapping atomically; uncertain physical PUT ownership and original storage namespace recovery remain required in the separate core-media lane.
+- **F10** — `app/(admin)/admin/imports/GraphImportControls.tsx` explains saved progress, source restoration and total source/file budgets. A fresh authenticated request advances each phase; no stored credential or fabricated unattended actor is introduced.
+- **F11** — `.changeset/resumable-wordpress-source.md` and `deploy/import-source-graph.md` identify the WXR increment, completed local qualification and required other adapters, protected checks, physical writes and actual acceptance. MASTER remains the sole product/status authority.
+- **F12** — Actual local 501-page publication/rollback, cross-process indexing, media/menu recovery, stale review refusal and privacy/hold evidence are recorded in `deploy/import-source-graph.md`. This partial WXR evidence closes neither C3.22 nor C3.47 and supplies no independent review or stable release signature.
+
+
+The uploaded static ZIP increment adds real original-file directory/range/digest
+contracts (`archive-directory.ts`, `archive-index.ts`, `archive-graph-contract.ts`)
+and reuses the existing schema73 graph, shared CMS/media services and exact live
+parent context. Its actual 501-page native lifecycle passes with independent
+indexing processes, shared media, explicit publication, recoverable rollback and
+public image delivery refusal. The prepared-child identical-restore before/after
+proof also passes on fresh normal0–79 while preserving its original checkpoint.
+`deploy/import-source-graph.md` records the exact sources, failed attempts and
+limits; `.changeset/durable-static-zip-source.md` supplies the feature note. ZIP
+privacy/hold/namespace controls now pass on normal0–79, including late erasure
+refusal, exact named holds and same-key replacement-store refusal. Its current
+Node22 production artifact passes the standard scrub, and all four actual
+501-file owner-browser journeys pass at 320px with keyboard, both-theme Axe,
+Arabic RTL, identical-source restoration, publication and rollback. Protected
+qualification and the complete live-crawl adapter remain required. These additive ZIP proofs do not extend the earlier
+WXR/REST browser evidence or close C3.47; durable live crawl and actual cutover
+remain required.
+
+## C5.06 — Implement manual/offline, Stripe and PayPal payment adapters
+
+- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0046_right_swordsman.sql`; table invariants asserted in `tests/core/payment-adapters.test.ts`.
+- **F02** — `tests/core/payment-adapters.test.ts` — one typed adapter contract exercised across manual/Stripe/PayPal with signature, idempotency and overpay refusal.
+- **F03** — `tests/core/payment-adapters.test.ts` — payments converge on the invoice spine transactionally.
+- **F04** — /admin/invoices/tax zones/rates. — screen file `app/(admin)/admin/invoices/tax/page.tsx`.
+- **F05** — `invoicing.beginPaymentCheckout`/`completePaymentCheckout`/`recordOfflinePayment` at /api/v1/invoicing.*, MCP `invoicing_*`; Stripe/PayPal feedback is /api/payments/webhooks/stripe and /api/payments/webhooks/paypal (not MCP). — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
+- **F07** — service permission checks and destructive confirmation on the caller. — `tests/core/payment-adapters.test.ts`.
+- **F08** — `tests/core/payment-adapters.test.ts` — the adapter contract suite the item names.
+- **F09** — operator runbook `deploy/commerce-payments.md`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `commerce-payment-providers.md` named in §43.
+- **F12** — changeset `commerce-payment-providers.md` landed with the rest of the spine. — `tests/core/payment-adapters.test.ts`.
+
+## C5.19 — Implement shipments, split fulfillment, tracking, digital
+
+- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0057_rare_gladiator.sql`; table invariants asserted in `tests/core/catalog-fulfillment.test.ts`.
+- **F02** — `tests/core/catalog-fulfillment.test.ts` — typed-service coverage including permission and refusal assertions.
+- **F03** — `tests/core/merge-completeness.test.ts` — merge repointing is enforced by reflection over every module's tables, so any contact reference this item stores is covered; its contact-facing behaviour is exercised in `tests/core/catalog-fulfillment.test.ts`.
+- **F04** — Partial — `app/(admin)/admin/returns/page.tsx` offers separate original-provider processing and human-attested offline refund actions. Pending provider refunds keep the return open. Complete customer journeys remain open in `MASTER.md` C5.19.
+- **F05** — `catalog.createFulfillment`/`shipFulfillment`/`grantDigitalFulfillment`/`requestReturn`/`listFulfillments` at /api/v1/catalog.*, MCP `catalog_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
+- **F07** — Partial — `tests/core/catalog-fulfillment.test.ts` covers fresh human attestation, key/plugin refusal, reserved balances, original provider accounts, pending/unknown outcomes, definite-failure recovery without repaying successful installments, concurrent return rounding and quantity bounds. Complete mixed-payment/customer recovery remains open in `MASTER.md` C5.19.
+- **F08** — `tests/core/catalog-fulfillment.test.ts` — the item's unit/service/database coverage.
+- **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared audit/outbox participation it rides on: `tests/core/record-participation.test.ts`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping). Changeset `commerce-fulfillment.md` named in §43.
+- **F12** — Partial — `tests/core/catalog-fulfillment.test.ts` and `tests/core/c11-02-catalog-journey.test.ts` cover original offline refunds, full provider installment allocation, partial-success recovery, original-account feedback and concurrent discounted/taxed returns. `tests/browser/return-refund.spec.ts` proves human confirmation and seeded pending-to-confirmed provider returns at 320px in all four locales with keyboard submission and both-theme Axe scans. Mixed-payment/customer journeys and actual enabled-provider acceptance remain open in `MASTER.md` C5.19.
+
+## C9.13 — Build plans, the subscription lifecycle and its events, trials
+
+- **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0140_subscriptions.sql`; table invariants asserted in `tests/modules/subscriptions.test.ts`.
+- **F02** — `tests/modules/subscriptions.test.ts` — typed-service coverage including permission and refusal assertions.
+- **F03** — `tests/core/merge-completeness.test.ts` — merge repointing is enforced by reflection over every module's tables, so any contact reference this item stores is covered; its contact-facing behaviour is exercised in `tests/modules/subscriptions.test.ts`.
+- **F04** — /admin/subscriptions plans. — screen file `app/(admin)/admin/subscriptions/page.tsx`.
+- **F05** — `subscriptions.enroll`/`list`/`get`/`cancel`/`changePlan` at /api/v1/subscriptions.*, MCP `subscriptions_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
+- **F07** — `tests/modules/subscriptions.test.ts` covers permission, refusal and recovery.
+- **F08** — `tests/modules/subscriptions.test.ts` — the item's unit/service/database coverage.
+- **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared audit/outbox participation it rides on: `tests/core/record-participation.test.ts`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
+- **F12** — `tests/modules/subscriptions.test.ts` is the composition proof.
+
+## C9.39 — Link in bio
+
+- **F01** — No new migration and no new table. The page is a `pages` row from `db/migrations/0000_reviewed-baseline.sql`; the links are a Zod-validated `linkInBio` block in its `blocks` tree (`src/modules/linkinbio/links.ts`), with ids assigned on save; clicks are `analytics_events` rows.
+- **F02** — `src/modules/linkinbio/service.ts` — typed inputs and outputs, strict destination and schedule validation, stable `validation`/`not_found`/`permission` errors, one transaction per edit composed through `cms.updatePage` with the version it read; covered in `tests/modules/linkinbio.test.ts`.
+- **F03** — N/A — no contact column: a link-in-bio entry is page content, and a click is an anonymous analytics event that joins the contact spine only through analytics' existing `identify` backfill. Audit rows for every edit and the composed `cms.updatePage` row: `tests/modules/linkinbio.test.ts`.
+- **F04** — `app/(admin)/admin/link-in-bio/page.tsx` — setup, add, edit, reorder, hide, schedule, remove with confirmation, profile and per-link clicks; the visual editor edits the same block (`app/(admin)/admin/BlockEditor.tsx`). Owner path in `tests/browser/journeys.spec.ts`.
+- **F05** — `linkinbio.*` at `/api/v1/linkinbio.*` and MCP `linkinbio_*`, from the same registry (`packages/sdk/src/generated.ts`); MCP listing and destructive hint in `tests/modules/linkinbio.test.ts`; surface equivalence for every service in `tests/core/api.test.ts` and `tests/core/mcp.test.ts`.
+- **F06** — `locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json`; token-only button styles and an axe pass on the rendered block in `tests/modules/linkinbio-links.test.ts`; `/links` and `/admin/link-in-bio` in both themes, keyboard and 320px reflow in `tests/browser/accessibility.spec.ts`.
+- **F07** — `tests/modules/linkinbio.test.ts`: Pending — refused destinations (`javascript:`, schemes on page links, traversal), a hostile `from`, hidden, scheduled, expired and unavailable links answering 404 alike, removal only with confirmation, rate-limited public clicks, and customers, anonymous callers and narrow agents refused. No hosted site checked yet.
+- **F08** — `tests/modules/linkinbio.test.ts` and `tests/modules/linkinbio-links.test.ts`: Pending — service, database, permission, MCP, rendering, scheduling, analytics and axe on real PostgreSQL; the browser journey and accessibility pass run in CI. No phone on a hosted site yet.
+- **F09** — N/A — no job and no new store: links ride page rows and revisions, and clicks ride the analytics ledger, which already participate in export, retention and erasure (`tests/core/record-participation.test.ts`).
+- **F10** — `seed/demo/content.ts` — the demo installs `/links` with six smart links, asserted live in `tests/core/seed-demo.test.ts`; the `page.link-in-bio` template is in `src/modules/cms/templates.ts`.
+- **F11** — `deploy/link-in-bio.md`, changeset `.changeset/link-in-bio.md`, `MASTER.md` §1, §3, §32 and the C9.39 annotation, reconciliation row in `deploy/spec-reconciliation.md`.
+- **F12** — `tests/modules/linkinbio.test.ts` composes `linkinbio.setup` → `linkinbio.addLink` → `cms.publishPage` → `linkinbio.follow` → `analytics.track` → `linkinbio.report`; `tests/browser/journeys.spec.ts` follows a link from `/links` to a published page and hides it again.
+
+## C10.32 — Optional hosted storage byte quotas
+
+- **F01** — Durable object reservations and exact-namespace inventory ledger: `db/migrations/0063_storage_quota.sql`, `src/core/media/storage-quota-schema.ts`.
+- **F02** — Short serialized reservations before provider I/O, with unknown outcomes retained: `src/core/media/storage-quota.ts`.
+- **F03** — N/A — the per-site storage ledger adds no contact, customer, money, ownership or grant records; object reservations do not authorize payments.
+- **F04** — Existing uploads use actionable storage-limit errors; no new owner claim or quota-reset screen: `src/core/media/storage-quota.ts`, `deploy/hosted-storage-quotas.md`.
+- **F05** — Shared storage writes, deletes and derived objects use the same reservation adapter: `src/adapters/storage/index.ts`, `tests/core/storage-quota.test.ts`.
+- **F06** — Partial, source only: storage errors remain in the existing English error path; this change adds no translated or independently accepted screen. `deploy/hosted-storage-quotas.md`.
+- **F07** — Unknown inventory/provider outcomes remain reserved; malformed or partial inventory refuses initialization. `tests/core/storage-quota.test.ts`.
+- **F08** — Real PostgreSQL concurrent reservation, rollback, restart and provider-failure controls: `tests/core/storage-quota.test.ts`.
+- **F09** — Apache-2.0 source and the existing license gate: `LICENSING.md`, `scripts/license-headers.mjs`.
+- **F10** — Opt-in host configuration preserves ordinary unmetered storage and seed behavior; it does not provision a bucket or key. `.env.example`, `deploy/hosted-storage-quotas.md`.
+- **F11** — Changeset input and generated release-note output: `.changeset/hosted-storage-quota.md`, `CHANGELOG.md`; operator contract: `deploy/hosted-storage-quotas.md`.
+- **F12** — OPEN: hosted build and actual upload/derived-object/delete/over-quota acceptance are required; source tests are not deployed acceptance. `MASTER.md`, `deploy/hosted-storage-quotas.md`.
+
+## C10.33 — Durable deployment admission and resident jobs drain
+
+- **F01** — Operation-owned durable holds and runtime acknowledgments: `db/migrations/0064_deployment_admission.sql`, `src/core/runtime/deployment-admission-schema.ts`.
+- **F02** — Shared transaction admission, scoped continuation lifetime and exact operator custody: `src/core/runtime/deployment-admission.ts`, `scripts/deployment-admission.mjs`.
+- **F03** — N/A — deployment maintenance creates no contact, ownership, API-key, payment or consent authority; existing member and group permissions remain in their shared services.
+- **F04** — New call starts receive the normal actionable pause while End/signaling remain available: `deploy/hosted-deployment-admission.md`, `tests/core/jobs-cold-producer-postgres.test.ts`.
+- **F05** — UI/HTTP/MCP keep the same shared services and transaction fence; no host-only bypass for accepted calls. `src/core/runtime/deployment-admission.ts`, `tests/core/deployment-admission-postgres.test.ts`.
+- **F06** — Partial, source only: existing error paths receive the maintenance refusal; no new translated screen is claimed. `deploy/hosted-deployment-admission.md`.
+- **F07** — Missing, foreign, stale or unhealthy runtime evidence retains the hold; released UUIDs cannot be reused. `tests/core/deployment-admission-postgres.test.ts`, `tests/core/deployment-cron-postgres.test.ts`.
+- **F08** — Actual PostgreSQL admission/cron races and canonical pg-boss long-handler, dynamic queue, cold startup and resume controls: `tests/core/deployment-cron-postgres.test.ts`, `tests/core/jobs-deployment-pgboss.test.ts`, `tests/core/jobs-deployment-drain.test.ts`, `tests/core/jobs-cold-producer-postgres.test.ts`.
+- **F09** — Apache-2.0 source, deterministic operator contract and normal license gate: `LICENSING.md`, `tests/core/deployment-operator.test.ts`, `scripts/license-headers.mjs`.
+- **F10** — The resident module graph prepares its producer before a service transaction; an unprepared transactional queue caller refuses. Seed/manual preparation is explicit. `src/core/jobs/index.ts`, `deploy/hosted-deployment-admission.md`.
+- **F11** — Changeset input and generated release-note output: `.changeset/deployment-admission-safety.md`, `CHANGELOG.md`; operator guidance: `deploy/hosted-deployment-admission.md`.
+- **F12** — OPEN: normal hosted build, actual owned private/public cutover, accepted End/signaling continuity and healthy job resumption remain required. `MASTER.md`, `deploy/hosted-deployment-admission.md`.
+
+## C11.05 — Prove subscription/pass/retainer → entitlement → server-side
+
+- **F01** — N/A — no schema work in this item — it changes planning text, legal notices, CI or developer tooling, not tables.
+- **F02** — `tests/core/c11-05-subscription-journey.test.ts` — typed-service coverage including permission and refusal assertions.
+- **F03** — N/A — the item touches no contact, money or audit surface — nothing to wire into the spine.
+- **F04** — not claimed as screens — portal services are what this file calls. — `tests/core/c11-05-subscription-journey.test.ts`.
+- **F05** — subscriptions and entitlements. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
+- **F06** — Shared gates only, no per-item scan claimed: `tests/core/i18n-gate.test.ts` (every key in every shipped locale) + `tests/core/locale-quality.test.ts`; axe WCAG over the surfaces the browser suite visits in `tests/browser/accessibility.spec.ts`.
+- **F07** — cancelMine/changeMine are session-bound to the caller's contact. — `tests/core/c11-05-subscription-journey.test.ts`.
+- **F08** — `tests/core/c11-05-subscription-journey.test.ts` — the item's unit/service/database coverage.
+- **F09** — dunning/renew jobs. — enforced in CI by `scripts/plan-gate.mjs` and `scripts/fast-gates.mjs`.
+- **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; per-item contextual help is not separately evidenced.
+- **F11** — `MASTER.md` §43 annotation this row transcribes + `deploy/spec-reconciliation.md` (§-mapping).
+- **F12** — the vitest chain. **LIVE Stripe/PayPal settlement remains this item's remaining honesty** — adapter doubles and the manual ledger are what this proof runs; it is not a claimed hop and does not fake a live charge. — `tests/core/c11-05-subscription-journey.test.ts`.
+
+## C11.08 — Prove both fresh install → role-guided productive demo and
+
+- **F01** — N/A — the journey exercises existing tables; it adds no schema.
+- **F02** — `tests/core/c11-08-install-update-journey.test.ts` — install, import, export, signed apply and rollback through the typed services.
+- **F03** — `tests/core/c11-08-install-update-journey.test.ts` — imported pages and demo records land on the CMS/contact spine.
+- **F04** — `tests/browser/demo-scenarios.spec.ts` — role-guided demo load/reload/reset/purge in the real browser.
+- **F05** — `tests/core/c11-08-install-update-journey.test.ts` — ownership export and signed apply driven through the service layer.
+- **F06** — N/A — exercises existing surfaces; no new strings of its own.
+- **F07** — `tests/core/c11-08-install-update-journey.test.ts` — `failAt: "smoke"` rollback restores the original CMS page.
+- **F08** — `tests/browser/demo-scenarios.spec.ts` + `tests/core/c11-08-install-update-journey.test.ts`.
+- **F09** — `tests/core/ownership-export.test.ts` + `scripts/ownership-drill.mjs` — export/restore pair matrix; the second live Tier-1 restore ran 2026-09-28 (`deploy/c11-08-restore-summary.md`).
+- **F10** — `tests/core/seed-demo.test.ts` — the role-guided demo IS the seeded first-run experience this item proves.
+- **F11** — `MASTER.md` §43 annotation this row transcribes. — `deploy/spec-reconciliation.md` (§-mapping).
+- **F12** — Closed 2026-09-28: the live Tier-1 restore drill composes the full journey on a second instance — export → provision → `pg_restore` → doctor → served page (`deploy/c11-08-restore-summary.md`); the two suites above carry the remaining composed proof. (`tests/core/ownership-export.test.ts` is the export/restore matrix.)
+
+## C11.14 — Verify every user-owned record participates correctly in
+
+- **F01** — `tests/core/record-participation.test.ts` — every user-owned table registers its contact FK and privacy hooks; `db/migrations/0011_record_trash.sql` adds the shared `trashed_at` columns for the seven restored families.
+- **F02** — `tests/core/c11-14-search.test.ts` — `search.query` is one grant-filtered read over registered scoped services (the audit-repaired scope escalation).
+- **F03** — `tests/core/merge-completeness.test.ts` + `tests/core/record-participation.test.ts` — contact FKs are merge-repointed.
+- **F04** — `app/(admin)/admin/trash/page.tsx` — a tab per family with view/manage-aware controls (/admin/search, /admin/retention from the earlier partial); `deploy/record-trash.md` is the runbook.
+- **F05** — `cms.removePage`/`restorePage`/`purgePage`, `forms.*`, `popups.*`, `segments.*` and `views.*` pairs at /api/v1/*, OpenAPI and the regenerated SDK (`packages/sdk/src/generated.ts`); MCP included.
+- **F06** — Host catalog gates `tests/core/i18n-gate.test.ts` + `tests/core/locale-quality.test.ts`; no per-item scan claimed.
+- **F07** — `tests/core/record-trash-families.test.ts` — visibility, search exclusion, slug reservation, submissions-stay-live, hold protection manual and swept, step-up and typed confirmation, fail-closed consumers, personal trash and erasure non-resurrection.
+- **F08** — `tests/core/record-trash-families.test.ts` + `tests/core/record-participation.test.ts` + `tests/core/c11-14-search.test.ts` + `tests/core/c11-14-retention.test.ts` + `tests/core/ownership-export.test.ts`.
+- **F09** — `tests/core/record-trash-families.test.ts` + `src/core/jobs/core-jobs.ts` — `core.purgeExpiredWorkRecords` purges a bounded batch of every family's expired trash while preserving holds; `deploy/record-trash.md` documents operations and exclusions.
+- **F10** — N/A — a verification item with no setup or demo surface of its own.
+- **F11** — `deploy/record-trash.md` + `MASTER.md` §43 annotation this row transcribes.
+- **F12** — `tests/core/record-trash-families.test.ts` — cross-family composition; `tests/browser/record-trash.spec.ts` drives the popup trash/restore journey in Chromium.
+
+## C12.26 — Implement the Stripe Connect marketplace adapter for all three payout models
+
+- **F01** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F02** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F03** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F04** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F05** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F06** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F07** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F08** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F09** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F10** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F11** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F12** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+
+## C12.27 — Add marketplace payout adapters for providers other than Stripe
+
+- **F01** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F02** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F03** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F04** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F05** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F06** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F07** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F08** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F09** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F10** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F11** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+- **F12** — `deploy/members-platform.md`: Pending — specified 2026-10-14; no implementation is claimed.
+## C12.30 — Hash-match known abuse imagery on upload
+
+- **F01** — Partial: `src/core/media/abuse-schema.ts` records a provider match, SHA-256 and upload linkage; the repair needs no schema change. Provider reporting integration remains open.
+- **F02** — Partial: `tests/modules/member-abuse.test.ts` proves only the owner sees/records reports; unchecked files cannot suspend a member. Provider agreement and complete legal-reporting permissions remain open.
+- **F03** — Partial: `src/core/media/abuse-evidence.ts` records shared assets and uploader identities; the members sweep links those records without another customer store. Live reporting remains open.
+- **F04** — Partial: `app/(admin)/admin/members/page.tsx` records manual references; shared media quarantine/error recovery is exercised in PostgreSQL. Full configured-provider browser journeys remain open.
+- **F05** — Partial: `src/core/media/service.ts` and `src/modules/members/abuse.ts` use shared services; no route-only mutation is added. End-to-end provider/reporting parity remains open.
+- **F06** — Partial: `src/adapters/abuse-scan/photodna.ts` changes no UI or locale strings; full four-locale provider/reporting acceptance remains open.
+- **F07** — `tests/adapters/abuse-scan.test.ts`, `tests/modules/member-abuse.test.ts`: malformed and unsupported checks stay quarantined without match evidence or suspension; genuine matches retain legal hold and owner-only reporting. Independent review remains C11.10.
+- **F08** — `tests/adapters/abuse-scan.test.ts` and `tests/modules/member-abuse.test.ts`: thirteen recorded-HTTP adapter controls and four actual PostgreSQL upload/quarantine/recovery cases pass, including streamed response limits, UTF-8 and strict verdict typing. Actual provider acceptance remains open.
+- **F09** — Partial: `src/core/media/abuse-evidence.ts` and `tests/modules/member-abuse.test.ts`: unchecked assets remain deletable/rescannable; confirmed matches remain under existing legal hold. Full retention/export/recovery and jurisdictional reporting proof remain open.
+- **F10** — Pending: `tests/adapters/abuse-scan.test.ts` uses benign synthetic fixtures; approved provider integration still needs acceptance. No real abuse imagery or legal report is used in these tests.
+- **F11** — Partial: changeset `photodna-unchecked-verdicts.md`, `MASTER.md` C12.30 and `security/independent-review-packet.md` record source evidence and limits. Provider agreement/reference and operational acceptance remain open.
+- **F12** — Partial: `tests/modules/member-abuse.test.ts` covers actual shared upload → unchecked quarantine → no report/suspension → delete or successful rescan with synthetic images and mocked provider HTTP; live provider and legal-report submission remain open.
+## C12.38 — Let sellers be the merchant of record
+
+- **F01** — Partial — `db/migrations/0067_seller_merchant_policy.sql` preserves platform collection, separates transfer/charge readiness and adds private immutable invoice/agreement/payment routing; `db/migrations/0077_invoice_merchant_allocations.sql` adds original per-seller/site portions and normalized line bindings. Explicit77 rehearsal and missing predecessor/full-upgrade limits are in `deploy/merchant-invoice-portions-2026-11-11.md`; original provider integration limits remain in `deploy/seller-merchant-source-2026-11-10.md`.
+- **F02** — Partial — `src/modules/invoicing/market-policy.ts`, `src/modules/invoicing/merchant-allocations.ts`, `src/modules/subscriptions/market-policy.ts` and `src/modules/members/market-merchant.ts` compose through shared services in the issuing/signup transaction; the full model remains disabled.
+- **F03** — Partial — `tests/modules/member-merchant-policy.test.ts` and `tests/core/payment-provider-service.test.ts` retain canonical contacts, bind trial cards to the original account/provider and prevent duplicate direct earnings; `tests/modules/member-invoice-allocations.test.ts` proves one discounted buyer invoice with two original sellers/site and contact merge/undo. Original seller/shipping and anonymous settled-sale controls are in `tests/modules/member-payouts.test.ts` and `tests/modules/member-data-rights.test.ts`; `deploy/original-order-seller-2026-11-11.md` records their qualification. Complete buyer surfaces remain pending.
+- **F04** — Partial — `tests/core/internal-services.test.ts` inventories private policy and orchestration phases; `src/modules/members/payouts.ts` still refuses owner activation of the incomplete model.
+- **F05** — Partial — `tests/core/sdk.test.ts` checks live external discovery; private routing is not a buyer-selectable API field. Full direct payment flows remain pending in `deploy/seller-merchant-source-2026-11-10.md`.
+- **F06** — Pending — seller invoice identity and complete four-locale/both-theme owner/buyer journeys are required by `deploy/seller-merchant-source-2026-11-10.md` before activation.
+- **F07** — Partial — `tests/core/payment-provider-service.test.ts` exercises account/fee mismatch refusal, refund/dispute binding and ordinary response privacy; `tests/modules/member-merchant-policy.test.ts` covers scoped trials, actual recurring charge evidence and changed accounts. Signed Connect forwarding is covered in `tests/adapters/payout-providers.test.ts`. Independent review remains open.
+- **F08** — Partial — `tests/modules/subscription-billing.test.ts` keeps pending and unknown charges unresolved for same-key recovery; `src/modules/invoicing/merchant-charge.ts` refuses unsupported methods and overlapping attempts. Full recovery journeys remain pending.
+- **F09** — Partial — focused PostgreSQL and provider-edge commands and their limits are recorded in `deploy/seller-merchant-source-2026-11-10.md`; no live provider acceptance is claimed.
+- **F10** — Pending — exact integer fee arithmetic is covered in `tests/adapters/payout-providers.test.ts`; direct-mode operating/load qualification remains open in `deploy/seller-merchant-source-2026-11-10.md`.
+- **F11** — Partial — `.changeset/seller-invoice-policy.md` and `.changeset/seller-account-integration.md` describe the delivered protection and the disabled model; `deploy/seller-merchant-source-2026-11-10.md` lists the remaining full integration without new deferrals.
+- **F12** — Partial — `tests/browser/merchant-trial.spec.ts` covers original-account card selection, keyboard submission, 320px, English/Spanish/French/Arabic RTL and both-theme accessibility with seeded setup. Complete seller/buyer invoice, refund, recurring and dispute browser/provider journeys remain required in `deploy/seller-merchant-source-2026-11-10.md`; internal controls do not close C12.38.
+
+## C12.39 — Move end-to-end encryption from ts-mls to OpenMLS
+
+- **F01** — `src/modules/members/e2ee/engine.ts` and `native/openmls/src/lib.rs` bind local versioned snapshots to the original group/device, preserve private history pins and retain the existing normalized delivery schema; no SQL migration or server-side private-key store is introduced. See `deploy/openmls-migration-2026-11-11.md`.
+- **F02** — `src/modules/members/e2ee/service.ts` adds explicit same-membership refresh, current-device permission, epoch CAS, required pre-encryption delivery witnesses, bounded input/rate limits and creator receipts; the driver persists exact retry inputs and a bounded private outgoing journal before transport. `tests/modules/member-e2ee.test.ts` covers accepted-response loss, queue exhaustion, typed refusal and exact own-receipt recovery.
+- **F03** — `src/modules/members/e2ee/service.ts` retains the shared service transaction/audit path. N/A — this cryptographic implementation replacement introduces no contacts or money mutations; existing message/report composition is exercised in `tests/modules/member-e2ee.test.ts`.
+- **F04** — Existing device, conversation, verification, history, file and call UI uses the shared engine, with existing loading/joining/failure states. `tests/browser/member-openmls.spec.ts`, `tests/browser/members.spec.ts` and `tests/browser/member-group-calls.spec.ts` pass actual migration/history/file/media journeys; `deploy/openmls-migration-2026-11-11.md` records recovery and remaining review.
+- **F05** — `src/modules/members/e2ee/service.ts` and `src/modules/members/e2ee/history.ts` keep identical human-session permissions on shared HTTP/SDK/MCP projections; device/key operations remain refused to agents. `tests/modules/member-e2ee.test.ts` proves refusal; `tests/core/sdk.test.ts` gates regenerated contract fidelity.
+- **F06** — `tests/browser/member-openmls.spec.ts` passes keyboard send plus eight 320px English/Spanish/French/Arabic RTL × light/dark Axe and actual document/native-file-input bounds variants. Existing translated strings and tokens are retained; `tests/core/csp.test.ts` confines WebAssembly without JavaScript eval. Evidence: `deploy/openmls-migration-2026-11-11.md`.
+- **F07** — `native/openmls/src/lib.rs`, `e2ee/authority.ts`, `authority-locks.ts`, `tests/core/openmls-legacy.test.ts`, `tests/core/openmls-wire.test.ts` and `tests/modules/member-e2ee.test.ts` cover actual-leaf/current-key authority, after-encryption privacy erasure, stable SQL lock ordering, erased-history pins, exact pending receipts, snapshot substitution, replay/ratchets, old-server refusal and cross-tab coordination; independent C11.10 review remains open in `security/independent-review-packet.md`.
+- **F08** — Partial — fourteen native tests, `tests/core/openmls-legacy.test.ts`, `tests/core/openmls-wire.test.ts`, `tests/core/csp.test.ts`, `tests/modules/member-e2ee.test.ts` and `tests/modules/member-group-calls.test.ts` supply protocol/service evidence. Twenty-five actual browser/SFU journeys pass; final protected checks remain required in `deploy/openmls-migration-2026-11-11.md`.
+- **F09** — `native/openmls/build.mjs` and `.github/workflows/ci.yml` gate pinned byte-identical runtime/license artifacts and RustSec. Existing public directory/ciphertext records retain site backup/erasure behavior; private client state stays local and history moves only through approval. `deploy/openmls-migration-2026-11-11.md` explains recovery and limits.
+- **F10** — `deploy/members-platform.md` explains automatic identity-preserving upgrades, local-state loss and the unchanged compromised-server warning; the engine refuses corrupt state or unsupported cross-tab coordination instead of resetting an identity. `tests/core/openmls-wire.test.ts` and `tests/modules/member-e2ee.test.ts` cover these boundaries.
+- **F11** — `deploy/openmls-migration-2026-11-11.md`, `native/openmls/README.md`, `deploy/members-platform.md`, `deploy/content-security-policy.md` and `.changeset/openmls-device-migration.md` describe the same delivered boundary and remaining acceptance.
+- **F12** — `tests/modules/member-e2ee.test.ts` composes devices, moderated messages, sealed files and approved history; `tests/modules/member-group-calls.test.ts` composes rekeyed call control. `tests/browser/member-openmls.spec.ts`, `tests/browser/members.spec.ts` and `tests/browser/member-group-calls.spec.ts` pass actual browser/SFU integration. `deploy/openmls-migration-2026-11-11.md` retains the independent/protected acceptance limits.
+
+## C12.40 — Renewal alerts
+
+- **F01** — `src/modules/renewal-alerts/schema.ts`, `db/migrations/0111_renewal_alerts.sql`: additive forward migration, no change to existing tables. `tracked_subscriptions_due_idx(status, next_renewal_at)` covers the one documented query (the daily look-ahead); `renewal_alerts_subscription_renewal_key` is the one documented invariant — at most one alert per charge — enforced as a unique index rather than by application arithmetic.
+- **F02** — `src/modules/renewal-alerts/service.ts`: five services with zod input and a declared `output` shape — `renewalAlerts.list` and `.get` (queries, `permission: "scoped"`, `selfService` naming the contact field) and `.trackMine`, `.updateMine`, `.untrackMine` (mutations, `permission: "authenticated"`, `writeClass: "write"`). Every write resolves the contact through `contactForActor` in `src/core/portal/service.ts` and scopes its `WHERE` by that contact, so there is no input that reaches another member's register; `tests/modules/renewal-alerts.test.ts` asserts no mutation accepts a `contactId` at all. `src/modules/renewal-alerts/jobs.ts` still claims the alert row and stages the message in one transaction, with the event reference as the mail idempotency key. `renewalAlerts.untrackMine` archives rather than deletes, so the append-only alert history survives it.
+- **F03** — `src/modules/renewal-alerts/service.ts`: both `contact_id` columns register their merge repoint with undo capture and restore, and register export/erasure as `contact.renewalAlerts`. Proven by `tests/core/merge-completeness.test.ts`, which failed until both were declared. No module-private notion of "person": the register keys on `contacts`. No money, so money convergence does not apply; no timeline or outbox events are emitted yet.
+- **F04** — `src/modules/renewal-alerts/portal.ts` registers the member's room through the C8.11 section registry in `src/core/portal/sections.ts`, so the list is `app/portal/(account)/[section]/page.tsx` and the record is `app/portal/(account)/records/[section]/[id]/page.tsx` — the same two pages every other room uses, not a hand-written twin. Empty, failed and loading states therefore come from those pages (`portal.room.empty`, `portal.room.failed`). The registry has no create verb, so exactly two bespoke screens exist: `app/portal/(account)/renewals/new/page.tsx` and `app/portal/(account)/renewals/[id]/edit/page.tsx`, sharing `app/portal/(account)/renewals/RenewalForm.tsx` and posting to `app/portal/(account)/renewals/actions.ts`; error states are `?error=amount|date|1` rendered as a `Callout`. The destructive path (stop warning me) is the generic record page's confirm-checkbox form wired to `act` in `portal.ts`. Added to core for this: an optional `add` descriptor on `PortalSection` (`src/core/portal/sections.ts`) rendered by the room page, because a register the member keeps themselves is the one room that needs a way in. Not proven: a browser or accessibility test over these three screens.
+- **F05** — `src/modules/renewal-alerts/service.ts` exports all five services from its default array, so the HTTP, OpenAPI, SDK, MCP and webhook surfaces come from the service registry rather than from anything written here — and that is a committed artifact, not a claim: `packages/sdk/src/generated.ts` was regenerated by `pnpm sdk:generate` and now carries all five names in `SERVICE_NAMES`, their input/output types and the `api.renewalAlerts.*` methods. `tests/core/sdk.test.ts` and `tests/core/contract-projections.test.ts` refuse any drift between that file and the live registry, and both run only with a database, which is how the first push missed them. UI/agent parity holds by construction: `app/portal/(account)/renewals/actions.ts` calls `renewalAlerts.trackMine` and `.updateMine`, and `src/modules/renewal-alerts/portal.ts` calls `.list`, `.get` and `.untrackMine` — the same services an agent or API caller reaches, with no route-only mutation. The pages import `RENEWAL_CYCLES` from the service rather than the schema, which the `no-restricted-imports` rule (MASTER.md §15.5) enforces.
+- **F06** — 30 keys added to all four catalogues (`locales/en.json`, `locales/es.json`, `locales/fr.json`, `locales/ar.json`, 8,890 keys each), which `tests/core/i18n-gate.test.ts` requires: every locale must translate every key or the catalogue is refused. No ICU arguments are used in them, so argument parity is trivially identical. `tests/core/locale-quality.test.ts` passes, so the three new screens use logical rather than physical direction utilities and read correctly in Arabic. Money is rendered by `minorToDecimal` and parsed by `decimalToMinor` from `src/adapters/payments/currency.ts` — the shared exponent rules, no float arithmetic (§15.4) — and `src/modules/renewal-alerts/jobs.ts` still formats against the currency stored on the row. Dates are carried as ISO-8601 into `formatCustomerValue` in `src/core/i18n/index.ts` so the page localises them. Still instance-level and not per-contact: the timezone the daily job fires in.
+- **F07** — Partial: `src/modules/renewal-alerts/mail.ts` declares the message transactional with a named reason, and has deliberately no advertising slot — a paid placement would make it marketing, which requires opt-in and `List-Unsubscribe` a service notification does not carry. Erasure deletes rather than anonymises (`service.ts`), and the subscription name is escaped into the HTML part, proven in `tests/modules/renewal-alerts.test.ts`. Concurrency is fenced by the unique claim. Not covered: rate limits, and suppression-list and provider-failure behaviour against a real provider.
+- **F08** — `tests/modules/renewal-alerts.test.ts`, 28 cases: renewal arithmetic (calendar months not 30-day strides, anchor independence, annual, custom interval, a nonsense interval that would otherwise hang, strict forward progress), the message (mandatory text part, "tomorrow" wording, HTML escaping, no advertising slot), the room (a section key the action route's `^[a-z]+$` will accept, the add link, active-only loading, cycle in the status slot, alert history answered from rows, the conditional interval and notes fields, the single offered action, refusal of an unoffered action, redirect to the room rather than the record that just left it) and the service contracts (declared outputs, self-service never on a mutation, no mutation accepting a contact id, notes excluded from audit input, non-integer minor units refused, lower-case currency normalised). `tests/core/merge-completeness.test.ts`, `registry-completeness`, `i18n-gate` and `locale-quality` all pass. Negative control recorded: deleting `import "./portal"` from `service.ts` fails 10 of the 28, so the registration is genuinely exercised rather than assumed. **Still not covered:** the database-backed path — the suite skips database tests when `TEST_DATABASE_URL` is unset rather than failing, so the look-ahead pass itself, the claim/suppression race and the staged send have no integration test, and the three new screens have no browser test.
+- **F09** — Partial: `src/modules/renewal-alerts/jobs.ts` registers the pass with `defineJob` from `src/core/jobs/index.ts`, so it inherits that registry's retries, leases, dead-letter redrive and admin run views rather than adding a second scheduler, and it returns counts (`examined`, `rolledForward`, `alerted`, `failed`, `suppressed`) so a stalled pass is visible rather than silent. Both tables participate in export and erasure via `src/modules/renewal-alerts/service.ts`. Not proven: one observed real run, and participation in the backup/restore drill for the new tables.
+- **F10** — Partial: the column defaults in `src/modules/renewal-alerts/schema.ts` and `db/migrations/0111_renewal_alerts.sql` (`alert_days` 3, `currency` USD, `cycle` monthly, `status` active) are now reachable without thinking about them — `app/portal/(account)/renewals/RenewalForm.tsx` pre-fills them and `tests/modules/renewal-alerts.test.ts` asserts the parsed defaults. Contextual help exists where the two non-obvious fields are (`renewals.form.intervalHint`, `renewals.form.firstChargeHint`, `renewals.form.alertDaysHint`). Still absent: any seed or demo data in `src/modules/seed/`, so a fresh instance shows an empty room until somebody adds a charge.
+- **F11** — `.changeset/renewal-alerts.md` and `MASTER.md` C12.40 agree with the code, including on what is still unfinished: the absent database-backed test, the absent browser test, and the fact that **no alert has been delivered by this code**. No separate operator doc is added, because the only operator-facing surface is the job in the existing pg-boss admin views (`src/core/jobs/index.ts`).
+- **F12** — Partial: the member-facing journey now exists in code — add a charge (`app/portal/(account)/renewals/new/page.tsx`), see it with its next renewal (`src/modules/renewal-alerts/portal.ts`), correct it, and stop being warned — composed with the contact spine (`src/modules/renewal-alerts/service.ts`), the portal section registry (`src/core/portal/sections.ts`) and the mail outbox (`src/modules/renewal-alerts/jobs.ts` staging through `src/core/mail/service.ts` rather than reaching a provider). **It is not proven end to end, and no alert has been delivered by this code.** What that owes is named in F08: a database-backed test of the pass, and one observed real run.
 
 ## packages/cli — @freeholder/cli — freeholder update (check/preflight/apply/rollback)
 
