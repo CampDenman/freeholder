@@ -1,12 +1,14 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// Product-wide search over live user-owned rows (C11.14). The lifecycle
-// re-audit is open; these tests retain the existing participation guarantees.
+// Product-wide search over live user-owned rows (C11.14, boundedly deferred to
+// v1.0.x/v1.1 under §43.18 for the wider record-lifecycle re-audit; these tests
+// retain the existing participation guarantees).
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
+import { DEFERRED } from "../../scripts/plan-gate.mjs";
 import manifests from "@/modules";
 import { users } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
@@ -36,9 +38,10 @@ import { closeDb, failure, hasDatabase, OWNER, STAFF, truncateSpine } from "../h
 const TOKEN = "zxqvsearchmix";
 
 describe("C11.14 search leftovers", () => {
-  it("keeps the demonstrated lifecycle re-audit open while retaining search evidence", () => {
+  it("keeps the demonstrated lifecycle re-audit explicitly deferred under §43.18 while retaining search evidence", () => {
     const master = readFileSync("MASTER.md", "utf8");
-    expect(master.match(/^- \[[ x]\] \*\*C11\.14\*\*/m)?.[0]).toBe("- [ ] **C11.14**");
+    expect(DEFERRED.has("C11.14")).toBe(true);
+    expect(master).toContain("**C11.14**");
     expect(master).toContain("tests/core/forms-delete-recovery.test.ts");
     expect(readFileSync("src/core/search/service.ts", "utf8")).toContain(
       'name: "search.query"',

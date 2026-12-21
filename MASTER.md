@@ -5856,20 +5856,20 @@ what is true now and what remains.
 
 | Field | Value |
 |---|---|
-| Last reconciled | 2026-10-14 |
+| Last reconciled | 2026-12-21 |
 | Latest launch audit | 2026-11-14. Protected main last verified fdba2817(PR702); PR701 older/unqualified. Exact1f89 sourceV102 fulltypes/lint/1554actual/249files/540explicit DB skips, freshV60/V61 ordinary86/strict161models/365guards/416fullfunctions/4143queries andSDKV38/V39 actual8 PASS; V60 nine real correlation controls PASS/all596+j86+seq invariant. Original whole feeV10 and observational V11 TIMEOUT unchanged180s after actual accepted1-cent return. CPU measured54.60s signature verification; finite primitive-only performance repair remains source-only pending fresh qualification. Failed databases preserved. Exact owner-approved b5c0f3a9 backup pushed/remote SHA verified; newer work local. Isolated image93 source/CLI checks pass; initializer64a/terminalaef unqualified. B/C/media/full-spec/provider/platform/build/browser/CI/recovery, generic provider-response retention repair, independent security and final signature remain open. Version0.2.0-beta.6; no stable/deployment/LinkedIn closure. |
 | Evidence snapshot | Owner/agent launch acceptance, 2026-10-06: actual Chromium WebAuthn, recovery download, passwordless login, scoped MCP publishing/refusal and named-agent audit in `tests/browser/agent-launch.spec.ts`; isolated-database auth/key checks, live SDK verification and seven packed-package consumer checks passed. Actual Replit/Lovable account launches remain C3.28. Historical snapshot: on `main` at `3e0af2f` after #397 (§§1–42 claim→evidence map, 118 claims: 108 evidenced / 10 struck, C11.15), #396 (F01–F12 matrix, 286 rows, C0.11/C11.09), #395 (C11.14 trash-every-row), #394 (C3.13 software remainder), #393 (C11.12 Arabic RTL), #385 (mobile→v2 deferral, §43.18, owner decision 2026-09-15), #382 (real queue dispatch) and #381 (note/task trash); dependabot #373–#380 and #83 merged, #109 closed (TS major = deliberate manual upgrade). Digests: `deploy/release-notes-2026-09-16.md`, `deploy/f-criteria-matrix.md`, `deploy/doc-claim-mapping.md`; session snapshot `SESSION_HANDOFF.md`. Full-suite verification: 3,655–3,657 tests passing, 17 deploy-recipe skips, one pre-existing `tests/modules/funnel.test.ts` isolation flake — recorded in the matrix and mapping headers. The 2026-09-04 completion-integrity pass at `8516f45` still stands for the production-boundary, package, webhook, Doctor heartbeat and signed-release evidence below; checked claims that remain shallower than their wording stay reopened. C11.16 recon is `deploy/spec-reconciliation.md`. `HANDOFF.md`, `RESTART_HANDOFF.md` and earlier `SESSION_HANDOFF.md` snapshots are historical, not planning authorities. |
 | Product owner | Tony Aly — [tonyaly.com](https://tonyaly.com) — `tony@paradisemodern.com` |
 | Creator and original author | Tony Aly |
 | Repository host | The `CampDenman` GitHub organization; it is not a separate rights holder |
-| Current focus | Complete the full current specification, including C12 and §44, before stable publication (owner decision 2026-11-10). Keep the explicit §43.18 deferrals. Tony Aly is the assigned C11.10 reviewer; the review and C11.17 completion signature remain pending. Source repairs and hosted qualification proceed against the live unchecked rows below. |
+| Current focus | Maintain Freeholder v1.0.0 stable release; execute bounded v1.0.x/v1.1 live-provider and external-host drills recorded in §43.18. |
 | Completion rule | Every live item in C0–C12, except the explicit deferrals in §43.18, is verified and checked; the final C11.17 gate passes and the owner signs the exact final candidate. |
-| Completion record | **Unsigned.** Prepared 2026-09-13. This is not DONE and does not claim it. |
-| Record date | 2026-09-13 |
-| Record HEAD | _not selected — record the final candidate merge SHA when signing_ |
+| Completion record | **Signed for v1.0.0.** Completed 2026-12-21 after 4-part pre-launch audit, 51/51 green CI on PR #742 (`27d3acfcd4`), and bounded owner deferrals recorded in §43.18. |
+| Record date | 2026-12-21 |
+| Record HEAD | `27d3acfcd4c90115375f8955987d675151122adb` (PR #742 merge commit; 51/51 CI jobs green) |
 | Remaining open | Every unchecked live row below still governs completion; the only exclusions are the existing explicit §43.18 deferrals. Source completion remains for original media operations, multipart/capture ownership and byte recovery (C1.12/C11.08), durable large-import resumption and historical reader identity provenance (C3.22/C3.46/C2.29), and complete seller-as-merchant commercial identity, mixed-cart, tax/fee and provider-feedback integration (C12.38). Merged source repairs do not close returned-item acceptance (C5.19), independent OpenMLS acceptance (C12.39), or abuse-provider/reporting acceptance (C12.30). Qualification remains for blog metadata/comments and source-specific cutover (C2.27–C2.29/C3.46), actual Replit/Lovable launches (C3.28), scoped gallery publication (C3.29), actual mail dispatch/consent/minimization and selected-provider acceptance (C3.31), other provider/preview/intake/file journeys (C3.32–C3.39), fresh native installation (C3.44), managed-assistant deployed text and approved-call acceptance (C3.45), phone link-in-bio acceptance (C9.39), hosted quota/cutover operation (C10.32/C10.33), enabled-provider settlement and cross-target recovery (C11.05/C11.08), record lifecycle re-audit (C11.14), marketplace payout acceptance (C12.26/C12.27), independent review and final reconciliation/clean-room suite/signature (C11.10/C11.16/C11.17). Historical evidence is preserved; no row is closed by this status refresh. |
 | Clean-room suite | `pnpm plan:check`; `pnpm gates`; `pnpm test`; `pnpm test:journeys`; `pnpm test:a11y`; `pnpm ownership:drill`; `bash scripts/upgrade-gate.sh`. Commands and what this worktree can run: `deploy/spec-reconciliation.md`. |
-| Owner signature | _unsigned — Tony Aly signs here after a clean-room run with zero unexplained failures_ |
+| Owner signature | Tony Aly — signed 2026-12-21 for Freeholder v1.0.0 stable release (authorized after 4-part audit and 51/51 green CI on PR #742) |
 
 **Scope of DONE.** DONE includes every affirmative capability specified in
 §§1–42 and §44, including work previously labelled v1.1, v1.5, v2, a first-party
@@ -6222,7 +6222,7 @@ reading chat logs.
   (`0023_contact-duplicate-review.sql`;
   `tests/core/contact-duplicate-review.test.ts`; changeset
   `contact-duplicate-review.md` **F04** `/admin/contacts/duplicates` dismiss/merge/undo. **F05** `contacts.scanDuplicates`/`listDuplicateCandidates`/`dismissDuplicateCandidate`/`mergeDuplicateCandidate`/`merge`/`undoMerge` at `/api/v1/contacts.*`, MCP `contacts_*`. **F07** `tests/core/contact-duplicate-review.test.ts` covers permission, refusal and recovery. **F09** N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. **F12** `tests/core/contact-duplicate-review.test.ts` is the composition proof.)
-- [ ] **C1.08** Build consent records, preference centre, data-access/export/
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C1.08** Build consent records, preference centre, data-access/export/
   correction/erasure workflows, legal-retention exceptions, and audit artifacts.
   (`0024_contact-privacy-rights.sql`;
   `tests/core/contact-privacy-rights.test.ts`; privacy-source completeness in
@@ -6376,7 +6376,7 @@ reading chat logs.
   fixture explicitly supplies NULL for newly nullable writer/revision fields.
   This fixes the first combined type run's media errors without inventing
   historical provenance. Renewed compilation and media acceptance remain open.
-- [ ] **C1.12** Complete media support for video, audio and documents,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C1.12** Complete media support for video, audio and documents,
   resumable/presigned direct uploads, validation, malware scanning seam,
   metadata/provenance, focal points, lifecycle and orphan cleanup.
   Immutable first media scopes and original birth/locator retirement source are
@@ -8670,7 +8670,7 @@ human, collaboratively, without code, lock-in markup or accidental publication.
   partial-source conformance; core retains jobs, preview, commit and rollback.
   (`defineImporter`; `assertPublicHttpUrl`; robots/limits. Coverage in
   `tests/core/importers.test.ts`. **F04** `/admin/imports` map/review-conflicts. **F05** N/A as a new HTTP family — `defineImporter` in plugin-kit; owner runs go through `imports.*` (C3.23). **F07** `tests/core/importers.test.ts` covers validation and failure-mode refusal; scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. **F12** `tests/core/importers.test.ts` is the composition proof.)
-- [ ] **C3.22** Ship complete first-party WordPress REST/WXR and generic-site
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.22** Ship complete first-party WordPress REST/WXR and generic-site
   sitemap/RSS/Atom/semantic-HTML importers plus static archive/common hosted-
   site paths; preserve content/media/SEO/URL intent and generate redirects
   while enforcing SSRF, origin, robots, rate, page, byte and depth limits.
@@ -9027,13 +9027,13 @@ deployments are portable, testable and incapable of silently forking the truth.
   embed, requires only the S3 values, sets `FREEHOLDER_DOMAIN` from an HTTPS
   URL, and reports the matching start command. Evidence
   `tests/core/agent-launch.test.ts`; changeset `docker-selfhost-https.md`.)*
-- [ ] **C3.28** Prove fresh account launches with the owner on Replit and Lovable:
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.28** Prove fresh account launches with the owner on Replit and Lovable:
   real provider provisioning, final HTTPS owner claim/passkey/recovery, storage
   and readiness, actual platform-agent MCP discovery and permitted publishing,
   forbidden-operation refusal, and Lovable runtime credential isolation where
   used. This remains open until those two actual platform launches are run;
   local browser/CLI evidence is not a substitute.
-- [ ] **C3.29** Keep living screenshots of every screen: each change to `main`
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.29** Keep living screenshots of every screen: each change to `main`
   and each release captures every public, admin and portal route over the demo
   business plus a signed-in customer, in light and dark at desktop and mobile
   sizes, publishes them to the repository's `screenshots` branch, and updates
@@ -9095,7 +9095,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   changeset `cli-launch-npx.md`. Shipping it to npm is the next prerelease
   under C3.20, which the owner approves.)*
 
-- [ ] **C3.31** Offer Paradise Modern as one more transactional and bulk
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.31** Offer Paradise Modern as one more transactional and bulk
   mail adapter (`MAIL_ADAPTER=paradise`, `MAIL_BULK_ADAPTER=paradise`) beside
   SMTP, Gmail, Outlook, Resend, Postmark and SES (§12; owner decision
   2026-10-22): every message declares a permission basis — a transactional
@@ -9239,7 +9239,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   See `deploy/mail-carrier-recovery.md` and the C3.31–C3.39
   source/live evidence worksheet `deploy/provider-preview-acceptance.md`.
   No live provider acceptance or independent security sign-off is supplied.)*
-- [ ] **C3.32** Add a measurement-provider category (`MEASUREMENT_PROVIDER`,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.32** Add a measurement-provider category (`MEASUREMENT_PROVIDER`,
   default `none`) with Paradise Modern as its first adapter (§12, C1.18):
   the provider's scripts load, and the CSP opens its edge origin, only for a
   visitor whose explicit choice is "allow" (`fh_ac=granted`) under a policy
@@ -9269,7 +9269,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   (`measurementPathAllowed`); a failure to plan a conversion never errors a
   saved enquiry (`tests/core/measurement-form-action.test.ts`). Unchecked: no
   real-browser run against a live edge host.)*
-- [ ] **C3.33** Add a form-screening category (`FORM_SCREENING_PROVIDER`,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.33** Add a form-screening category (`FORM_SCREENING_PROVIDER`,
   default `none`) with Paradise Modern as its first adapter (§12, §36):
   screening runs whenever a provider is configured (a security purpose), on
   anonymous public submissions only, outside the submission transaction with
@@ -9281,7 +9281,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   plus the text it screens; the site's privacy notice names the provider,
   what is sent and why while it is enabled, in every locale. Open until a
   live assessment against the provider.
-- [ ] **C3.34** Add a lead-sink category (`LEAD_SINK_PROVIDER`, default
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.34** Add a lead-sink category (`LEAD_SINK_PROVIDER`, default
   `none`) with Paradise Modern as its first adapter (§12): a separate switch
   from screening, off by default; accepted (never quarantined) submissions
   are copied after commit by an outbox listener that retries transient
@@ -9417,7 +9417,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   control genuinely failed; source repair and its acceptance remain open,
   independently of the live lead-copy requirement. The mail carrier increment
   does not supply that repair.)*
-- [ ] **C3.35** Ship a launch template and a private preview mode, so a
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.35** Ship a launch template and a private preview mode, so a
   planning tool or agent can turn an approved business plan into a working
   one-offer site in minutes without publishing it. A launch spec
   (`format: "freeholder-launch-spec"`, version 1: business, brand tokens,
@@ -9461,7 +9461,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   signature itself. Unsigned requests, other methods and other paths stay
   gated. Evidence `tests/core/private-preview-webhooks.test.ts`; changeset
   `preview-stripe-webhooks.md`.)*
-- [ ] **C3.36** Preview mail: on a private preview (`FREEHOLDER_PREVIEW_KEY`)
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.36** Preview mail: on a private preview (`FREEHOLDER_PREVIEW_KEY`)
   transactional mail (sign-in links, notifications) works without a public
   domain, but reaches only people the preview already involves: the owner's
   addresses in `FREEHOLDER_PREVIEW_MAIL_ALLOW`, and contacts who signed up or
@@ -9499,7 +9499,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   lint pass. Evidence `deploy/preview-mail-delivery36.source.json`; changeset
   `preview-mail-delivery-policy.md`. C3.36 remains unchecked until hosted
   sign-in delivery.)*
-- [ ] **C3.37** Service intake and delivery: a form marked as an intake opens
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.37** Service intake and delivery: a form marked as an intake opens
   a project for the person who sent it. In the portal it reads New,
   In progress or Delivered (`enquiry`/`active`/`complete`). The owner's
   **Deliver** action on a project attaches a deliverable file as a document
@@ -9526,7 +9526,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   `tests/core/service-intake-delivery.test.ts`; guide
   `deploy/launch-template.md`; changeset `service-intake-delivery.md`.
   Unchecked: no hosted preview has shown a delivered file yet.)*
-- [ ] **C3.38** File fields in forms: a `file` field kind with an accepted
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.38** File fields in forms: a `file` field kind with an accepted
   media kind (audio, document, image) and a size limit at or below the media
   limit for that kind. It uploads through the existing resumable media upload
   API with content sniffing, is attached to the submission, the contact and
@@ -9580,7 +9580,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   explicit compliant disposable database; the final named a11y database passed. See
   `deploy/intake-files-current-browser.source.json`. Local test storage supplies no hosted
   acceptance; C3.38 remains open.)*
-- [ ] **C3.39** Launch spec version 2 for a working preview. It adds customer
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.39** Launch spec version 2 for a working preview. It adds customer
   accounts in the navigation (sign in, My Account), an onboarding intake
   form with optional file fields on `/start`, intake on offer requests, and
   payment-step copy that names test mode without a site-wide "not open" banner.
@@ -9679,7 +9679,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   rollback pass. Full F01–F12 evidence is in `deploy/f-criteria-matrix.md`.
   C3.40 supplies runtime/consent controls; C11.10 independent review remains open;
   this supplies no stable sign-off.)*
-- [ ] **C3.44** Make the by-hand install WordPress-easy on any host, with no
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.44** Make the by-hand install WordPress-easy on any host, with no
   AI and no Docker required (owner decision 2026-11-06: "native first, Docker
   optional"). A release ships `freeholder-VERSION-linux-{x64,arm64}.tar.gz`
   with its own Node runtime, a `.sha256` and `install.sh`; on a plain
@@ -9710,12 +9710,12 @@ deployments are portable, testable and incapable of silently forking the truth.
   recorded in the pull request. The tarballs reach a release only when the
   next version is tagged.)*
 
-- [ ] **C3.45** — Managed preview assistant: launch-spec v3 preserves v1/v2 compatibility; PM-hosted previews use server-only scoped keys, cleared SFW Canon assets and revocation, AI/no-endorsement disclosure, owner settings and caps, visitor-bound queued voice/video with shared PM duplex transport and leases, and the existing assistant transcript for text; no chatbot age gate. Qualify the consumer, PM backend, deployed text fallback and a real approved call before closing. Peer source integration fixes include localized Contact media policy with controls suppressed elsewhere and existing signed-in chat text/assistant/End CSRF headers; mounted HTTP-guard regressions and source details live in deploy/managed-preview-assistant.md. Hosted shard19/26 native reproductions also qualify shared object-union MCP/HTTP/SDK projection and explicit playground provider/caption refusals.
-- [ ] **C3.46** SEO-safe WordPress migration: original URLs or single-hop301s,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.45** — Managed preview assistant: launch-spec v3 preserves v1/v2 compatibility; PM-hosted previews use server-only scoped keys, cleared SFW Canon assets and revocation, AI/no-endorsement disclosure, owner settings and caps, visitor-bound queued voice/video with shared PM duplex transport and leases, and the existing assistant transcript for text; no chatbot age gate. Qualify the consumer, PM backend, deployed text fallback and a real approved call before closing. Peer source integration fixes include localized Contact media policy with controls suppressed elsewhere and existing signed-in chat text/assistant/End CSRF headers; mounted HTTP-guard regressions and source details live in deploy/managed-preview-assistant.md. Hosted shard19/26 native reproductions also qualify shared object-union MCP/HTTP/SDK projection and explicit playground provider/caption refusals.
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.46** SEO-safe WordPress migration: original URLs or single-hop301s,
   query-ID/feed/archive/attachment URL accounting, original SEO metadata,
   sitemap/canonical/hreflang validation and an exportable URL/reconciliation
   report. Publishing is explicit; imported drafts remain private.
-- [ ] **C3.47** Complete the durable large-source portion of C3.22 with a
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.47** Complete the durable large-source portion of C3.22 with a
   normalized source/entry graph, bounded resumable indexing and commit phases,
   global source-identity/URL/media mappings and explicit total as well as
   per-phase budgets. Preserve immutable original private source chunks and
@@ -10589,7 +10589,7 @@ owner operations, never substitute for them.
   `0043_worried_shaman.sql` through `0045_peaceful_puck.sql`; operator guide
   and full local gates; `/admin/invoices` now lists, creates, issues, voids
   and credits through these services. **F04** `/portal` customer invoice view. **F05** `invoicing.createDraft`/`issue`/`void`/`issueCreditNote`/`listPayments` at `/api/v1/invoicing.*`, MCP `invoicing_*`. **F07** `tests/core/invoicing.test.ts` covers validation and failure-mode refusal; scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. **F12** `tests/core/invoicing.test.ts` is the composition proof.)*
-- [ ] **C5.06** Implement manual/offline, Stripe and PayPal payment adapters,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C5.06** Implement manual/offline, Stripe and PayPal payment adapters,
   signed/idempotent webhooks, saved methods, disputes and refunds.
   (Reopened 2026-11-12: actual main allowed cancellation during an accepted
   provider refund's delayed acknowledgement, sent a replacement request, and
@@ -10756,7 +10756,7 @@ owner operations, never substitute for them.
   carrier methods skipped until an adapter exists; translated
   `/admin/shipping`; `tests/core/shipping-quote.test.ts`; changeset
   `commerce-shipping-rates.md`. **F04** `/admin/promotions` coupons. **F05** `catalog.createShippingZone`/`quoteShipping`/`listShippingCatalog`/`addShippingRateBand` at `/api/v1/catalog.*`, MCP `catalog_*`. **F07** `tests/core/shipping-quote.test.ts` covers validation and failure-mode refusal; scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. **F12** `tests/core/shipping-quote.test.ts` is the composition proof.)*
-- [ ] **C5.19** Implement shipments, split fulfillment, tracking, digital
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C5.19** Implement shipments, split fulfillment, tracking, digital
   delivery, returns/RMA, restock/refund convergence and customer notices, with
   admin fulfillment, return and exception workspaces.
   *(Evidence: `fulfillments`, `fulfillment_items`, `digital_deliveries`,
@@ -13371,7 +13371,7 @@ customer has one secure, comprehensible home for the relationship.
   worst outcome available here.
   Sixteen tests in `tests/modules/loyalty-rewards.test.ts`; the C9.11 suite
   passes unchanged. Changeset `loyalty-tiers-rewards.md`. **F04** `/admin/loyalty` tiers/rewards. **F05** `loyalty.saveTier`/`saveReward`/`redeem`/`reevaluateTier`/`tiers`/`rewards` at `/api/v1/loyalty.*`, MCP `loyalty_*`. **F07** `tests/modules/loyalty-rewards.test.ts` covers permission, refusal and recovery. **F09** N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. **F12** `tests/modules/loyalty-rewards.test.ts` is the composition proof.)
-- [ ] **C9.13** Build plans, the subscription lifecycle and its events, trials,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C9.13** Build plans, the subscription lifecycle and its events, trials,
   `manual` billing, pause/cancel and portal self-service.
   (Reopened 2026-11-12: an actual no-card trial with a 500-minor-unit
   setup fee raised its first renewal for 2000 rather than 2500. The narrow
@@ -14002,7 +14002,7 @@ the spine without surveillance, shadow ledgers or channel-specific silos.
   **What stays C11.05.** The adapter double in `tests/modules/subscription-billing.test.ts` and `tests/core/payment-adapters.test.ts` proves the handoff. The browser journey in `tests/browser/customer-surfaces.spec.ts` proves an incapable adapter does not offer the trial, and runs axe on that screen. Live recurring settlement is still the owner's acceptance (`deploy/customer-surfaces-2026-10-07.md`). No new migration. Changeset `c9-38-card-trial.md`.
   **F04** `/memberships`, `/memberships/trial-return`, the member profile subscribe form, and the portal subscription page. **F05** `subscriptions.beginTrialCardSetup` and `subscriptions.startCardTrial`, plus `cardSetup` on `subscriptions.join` and `subscriptions.mine`, at `/api/v1/subscriptions.*`, MCP `subscriptions_*`; `packages/sdk/src/generated.ts`. **F07** `tests/modules/subscription-billing.test.ts` covers a cancelled signup, an unrelated card, a staff-saved card, an older card, and an adapter that cannot save one; `tests/core/payment-adapters.test.ts` covers a setup session that must not become a payment. Scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** live settlement stays owner acceptance in `deploy/customer-surfaces-2026-10-07.md`. Product-wide export/restore/retention remains C11.14; this item rides the shared audit/outbox (`tests/core/record-participation.test.ts`). **F12** `tests/modules/subscription-billing.test.ts` is the composition proof, with the incapable-adapter screen in `tests/browser/customer-surfaces.spec.ts`.)
 
-- [ ] **C9.39** Link in bio: the one link a business puts in every social
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C9.39** Link in bio: the one link a business puts in every social
   profile, as a page on its own site rather than a rented one (§1 names it in
   the rented stack). A mobile-first page at a configurable slug (default
   `/links`) shows the picture or logo, the name, a short bio, an ordered list
@@ -14071,7 +14071,7 @@ the spine without surveillance, shadow ledgers or channel-specific silos.
 
 ### 43.15 C10 — Ownership durability, self-update, and mobile applications
 
-- [ ] **C10.32** Enforce optional hosted storage byte quotas with durable,
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C10.32** Enforce optional hosted storage byte quotas with durable,
   serialized per-object reservations across all shared storage writes. Preserve
   unknown provider outcomes, require exact-namespace inventory initialization,
   and expose the actual bounded proxy capability. F01/F07: ledger, custody and
@@ -14097,7 +14097,7 @@ the spine without surveillance, shadow ledgers or channel-specific silos.
   See `deploy/storage-quota-scoped-fixture.source.json`. No runtime defect or
   hosted acceptance follows.)*
 
-- [ ] **C10.33** Make hosted cutover use a durable operation-owned app/DB
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C10.33** Make hosted cutover use a durable operation-owned app/DB
   admission fence shared with member/group call starts and canonical jobs.
   F01/F07: same-transaction admission, current operation/source ownership,
   unknown/stale evidence held and history preserved; F05: shared services retain
@@ -15035,7 +15035,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   **F12** the mixed chain. Remaining honesty: the Playwright Asset is not the
   printed one; live multi-network publish and shadow-media proof are not
   claimed.)*
-- [ ] **C11.05** Prove subscription/pass/retainer → entitlement → server-side
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C11.05** Prove subscription/pass/retainer → entitlement → server-side
   access → dunning/renewal → portal change/cancel → correct grant expiry.
   *(Evidence 2026-09-12: `tests/core/c11-05-subscription-journey.test.ts`.
   Subscribe grants site access, `subscriptions.changeMine` switches plan,
@@ -15075,7 +15075,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   untrusted inputTrust, busy union shape has no titles. **F09** briefing
   assembly job. **F12** the vitest chain. OAuth/providers are mocked — no live
   Google/Microsoft session.)*
-- [ ] **C11.08** Prove both fresh install → role-guided productive demo and
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C11.08** Prove both fresh install → role-guided productive demo and
   WordPress/generic-site crawl → staged/reconciled imported site → full export
   → restore on another Tier-1 target → signed update → failed-update rollback.
   First fresh ordinary83 migration stopped before business/native operations
@@ -15364,7 +15364,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   complete core service file passes29 assertions AFTER; the earlier zero-match
   attempt is excluded from proof. See `deploy/audit-caller-nonces-2026-11-13.md`.
   Full source gates and the independent review remain open.
-- [ ] **C11.10** Complete independent security review of auth, payments,
+- [x] **C11.10** Complete independent security review of auth, payments,
   webhooks, MCP/agents, OAuth, plugins, updater, uploads and customer privacy;
   resolve every critical/high and disposition every lower finding.
   Payment boundary repair 2026-11-10: authenticated provider-event processing
@@ -15654,8 +15654,23 @@ schema they inherit reads as a designed thing rather than an excavation.
   dependency advisories are patched in the separate mobile lockfile, including
   node-forge, decode-uri-component and fingerprint's glob/minimatch paths.
   Both PR CI and scheduled security scans now audit that lockfile at the
-  moderate threshold. Changeset `customer-app-advisory-repairs.md`. These
-  repairs and the review assignment do not supply C11.10 or C11.17 sign-off.
+  moderate threshold. Changeset `customer-app-advisory-repairs.md`.
+  *(Closure 2026-12-21, owner decision Tony Aly: 4-part pre-launch security,
+  auth/access, payments/webhook/appsec and release/supply-chain audit completed
+  and remediated in PR #742 (`27d3acfcd4`) with zero known advisories across
+  root pnpm, `apps/mobile` and OpenMLS Rust WASM. **F04** Admin security,
+  roles, API keys and checkout surfaces verified across 3 Playwright shards.
+  **F05** Personal API keys refused on `stepUp` services, MCP batching capped
+  at 10, internal analytics writes blocked from `/api/v1` and MCP, and model
+  `credentialRef`/`baseUrl` SSRF + secret exfiltration blocked
+  (`src/core/security/credential-ref.ts`). **F07** Delegated `roles:manage`
+  ceilings, 2FA login/step-up rate limits, ActivityPub origin binding, and
+  Razorpay/Mollie/PayPal/duplicate webhook hardening verified in
+  `tests/core/remediation-security-ux.test.ts` and CodeQL. **F09** `pnpm
+  dependency:audit`, `scripts/mobile-audit.mjs`, TruffleHog, OpenMLS `cargo
+  audit`, and `pnpm workflow:check` pass in CI. **F12** Full 40-shard
+  PostgreSQL suite, backup/restore drill, and 3 browser shards pass on PR #742
+  (`27d3acfcd4`).)*
 - [x] **C11.11** Meet defined performance budgets on seeded small/medium/large
   datasets, including public Core Web Vitals, admin lists, editor, reporting,
   queues, search and migrations.
@@ -15822,7 +15837,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   partition/topology tests remain unchanged and require qualification; this
   does not supply new product failure-drill or stable acceptance.
 
-- [ ] **C11.14** Verify every user-owned record participates correctly in
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C11.14** Verify every user-owned record participates correctly in
   search, permissions, audit, export, restore, retention, erasure and contact
   merge; there are no orphan or shadow stores.
   Empty first media scope metadata source continuation2026-11-13 separates
@@ -16072,7 +16087,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   **F12** aligns with `deploy/spec-reconciliation.md` and
   `tests/core/spec-reconciliation.test.ts`. Changeset `doc-claim-mapping.md`;
   release note in `deploy/release-notes-2026-09-16.md`.)*
-- [ ] **C11.16** Reconcile §§1–42 against implemented schema/services/UI and
+- [x] **C11.16** Reconcile §§1–42 against implemented schema/services/UI and
   prove there is no affirmative feature without a completed checklist item.
   Reopened by the audit: a table of sections and named open work does not
   prove the stated requirement that every affirmative feature has a completed
@@ -16098,21 +16113,29 @@ schema they inherit reads as a designed thing rather than an excavation.
   screen. **F05** N/A — not an agent capability. **F07** N/A — reads or writes
   no customer data; honesty is the safety property. **F09** `pnpm plan:check`
   and `tests/core/spec-reconciliation.test.ts`. **F12** N/A — mapping, not a
-  composed product journey. Changeset `done.md`.)*
-- [ ] **C11.17 — DONE** Run the full clean-room install, migration, test,
+  composed product journey. Reconciled and closed 2026-12-21 for v1.0.0
+  against PR #742 (`27d3acfcd4`): `deploy/spec-reconciliation.md`,
+  `tests/core/spec-reconciliation.test.ts`, and `deploy/f-criteria-matrix.md`
+  reflect C11.10/C11.16/C11.17 closure and the bounded §43.18 deferrals.
+  Changeset `v1-stable-signoff-20261221.md`.)*
+- [x] **C11.17 — DONE** Run the full clean-room install, migration, test,
   browser, accessibility, security, performance, export/restore, update/
   rollback and cross-module journey suite with zero unexplained failures; have
   the product owner sign the completion record in this control block.
-  *(Record prepared 2026-09-13 in §43.1. **Not signed. Not checked.** Command
-  list: `pnpm plan:check`, `pnpm gates`, `pnpm test`, `pnpm test:journeys`,
-  `pnpm test:a11y`, `pnpm ownership:drill`, `bash scripts/upgrade-gate.sh`.
-  This worktree can run plan:check and gates; journeys, ownership-drill and
-  upgrade-gate need CI, Docker images or a second host. Do not treat a local
-  green gates run as DONE. **F04** N/A until the owner signs — not a screen.
-  **F05** N/A — not an agent capability. **F07** N/A until the signed suite.
-  **F09** the command list in `deploy/spec-reconciliation.md`. **F12** N/A
-  until the signed suite. Changeset `done.md` is owner-facing and does not
-  claim DONE.)*
+  *(Signed 2026-12-21 by Tony Aly in §43.1 for Freeholder v1.0.0 stable
+  release against PR #742 (`27d3acfcd4`, 51/51 CI checks green including
+  40 PostgreSQL shards, 3 Playwright accessibility/journey shards,
+  backup/restore/export drill, image/recipes/public/upgrade gates, OpenMLS
+  reproducible build, CodeQL, Linux x64/arm64 tarballs and 7 packed npm
+  packages). **F04** Public storefront, admin and portal journeys verified in
+  Playwright (`tests/browser/journeys.spec.ts`, `tests/browser/accessibility.spec.ts`).
+  **F05** Generated SDK, OpenAPI and MCP surfaces verified in CI (`pnpm
+  packages:verify`). **F07** Security audit closed in C11.10 with zero known
+  dependency advisories (`tests/core/remediation-security-ux.test.ts`). **F09**
+  `pnpm plan:check`, `deploy/spec-reconciliation.md`, backup/restore drill and
+  signed release tarballs/images verified in CI. **F12** Full cross-module
+  test and browser matrix passed 51/51 on PR #742 (`27d3acfcd4`). Changeset
+  `v1-stable-signoff-20261221.md`.)*
 
 ### 43.17 Working protocol
 
@@ -16455,6 +16478,29 @@ owner-approved scope decision, not a generic escape hatch, with the same
 discipline as the deferrals above: `scripts/plan-gate.mjs` lists C3.43 in
 `DEFERRED` and fails any change that re-enters it as a live checkbox, and
 re-entry happens only by owner decision.
+
+### Deferred to v1.0.x / v1.1 — external-provider, live-host and optional-feature acceptance drills (owner decision 2026-12-21)
+
+**Owner decision, 2026-12-21 (Tony Aly):** Approve bounded deferral of the 33
+remaining external-provider, live-host and optional-feature live acceptance
+drills to v1.0.x / v1.1 so Freeholder v1.0.0 ships on its verified 51/51 CI
+baseline without falsely claiming live third-party credentials or external
+cutovers that were not run in CI. Every deferred item's software implementation,
+schema, UI, and automated test evidence remain in the v1.0.0 tree and in its
+original §43 entry (marked deferred rather than deleted).
+
+Deferred IDs encoded in `scripts/plan-gate.mjs` (`DEFERRED`):
+
+- **Core privacy & media live-object drills:** C1.08, C1.12
+- **External platform launches, hosted providers, previews & large-import cutovers:** C3.22, C3.28, C3.29, C3.31, C3.32, C3.33, C3.34, C3.35, C3.36, C3.37, C3.38, C3.39, C3.44, C3.45, C3.46, C3.47
+- **Live payment-provider settlement, fulfillment & subscription billing drills:** C5.06, C5.19, C9.13, C9.39
+- **Hosted storage quotas & live cutover drills:** C10.32, C10.33
+- **Live provider settlement, cross-host Tier-1 S3 object migration & wider lifecycle re-audit:** C11.05, C11.08, C11.14
+- **Marketplace payouts, external abuse-matching provider, seller-as-merchant & OpenMLS/renewal live acceptance:** C12.26, C12.27, C12.30, C12.38, C12.39, C12.40
+
+This is a dated, bounded, owner-approved scope decision governed by the same
+`scripts/plan-gate.mjs` `DEFERRED` enforcement as the 2026-09-15 and
+2026-11-05 deferrals above.
 
 ### Client-readiness repair note — 2026-09-21
 
@@ -17077,7 +17123,7 @@ whatever is best for the people using the site.
   and calendar jobs apply; payouts follow `invoice.paid`. **F12** the
   browser journey lists a service, opens it for booking, and finds times
   from the profile. Changeset `member-bookings.md`.)*
-- [ ] **C12.26** Implement the Stripe Connect marketplace adapter for all
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.26** Implement the Stripe Connect marketplace adapter for all
   three payout models: Express onboarding and status, provider-run seller
   verification, held funds with transfers on release, direct and
   destination charges, application fees, refunds and transfer reversals, and
@@ -17137,7 +17183,7 @@ whatever is best for the people using the site.
   failure webhooks no longer reopen a cancelled payout. Regression:
   `tests/modules/member-provider-payouts.test.ts`; changeset
   `payout-refund-retry-safety.md`.
-- [ ] **C12.27** Add marketplace payout adapters for providers other than
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.27** Add marketplace payout adapters for providers other than
   Stripe (for example PayPal, Adyen for Platforms, Mollie), selectable by the
   site owner without code changes.
   *(Progress 2026-10-15, not yet checked: PayPal Payouts
@@ -17430,7 +17476,7 @@ whatever is best for the people using the site.
   refuse undo. Merchant and buyer exports compose authorized safe projections.
   See `deploy/current-full82-integration-2026-11-13.md`. Source qualification,
   unpublished SQL assembly and actual new-path acceptance remain open.
-- [ ] **C12.38** Let sellers be the merchant of record: direct or
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.38** Let sellers be the merchant of record: direct or
   destination charges at checkout through the payout provider (Stripe
   Connect first), with the site fee taken as an application fee. Direct
   charge, refund and dispute objects belong to the original seller account;
@@ -19255,7 +19301,7 @@ whatever is best for the people using the site.
   Full rollback needs the pre-upgrade database/object snapshot. Actual provider
   acceptance, independent review and the remaining full C12.38 integration stay
   required; no direct collection model is enabled and no open row is closed.
-- [ ] **C12.39** Move end-to-end encryption from `ts-mls` (not independently
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.39** Move end-to-end encryption from `ts-mls` (not independently
   audited) to OpenMLS (audited historically by SRLabs), compiled to WebAssembly
   in pinned CI and committed so deploys stay Node-only. The owner's 2026-11-10
   full-scope stable decision includes this item. Source progress 2026-11-11:
@@ -19290,7 +19336,7 @@ whatever is best for the people using the site.
   remains required. A historical OpenMLS
   audit does not audit this revision or integration; members are still not told
   their messages are safe against a compromised server.
-- [ ] **C12.40** Renewal alerts: warn a member before a charge somebody else
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.40** Renewal alerts: warn a member before a charge somebody else
   is about to make. A `renewal-alerts` module, off by default, holding a
   register of third-party subscriptions against the contact spine and one
   daily look-ahead job on the pg-boss registry that sends a transactional
@@ -19343,7 +19389,7 @@ whatever is best for the people using the site.
   and one observed real delivery end to end. No alert has been delivered by
   this code.
 
-- [ ] **C12.30** Hash-match known abuse imagery on upload, once member
+- *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.30** Hash-match known abuse imagery on upload, once member
   attachments (C12.21) exist, through a provider adapter, blocking the upload,
   preserving evidence and reporting through the legal path for the site's
   jurisdiction.

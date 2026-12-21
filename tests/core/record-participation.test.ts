@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
+import { DEFERRED } from "../../scripts/plan-gate.mjs";
 import manifests from "@/modules";
 import { contacts } from "@/core/contacts/schema";
 import { contactReferences } from "@/core/contacts/service";
@@ -111,9 +112,10 @@ describe("user-owned record participation (C11.14)", () => {
     expect(source).toContain("auditLog");
   });
 
-  it("retains prior record evidence while the demonstrated lifecycle re-audit remains open", () => {
+  it("retains prior record evidence while the demonstrated lifecycle re-audit remains deferred under §43.18", () => {
     const master = readFileSync("MASTER.md", "utf8");
-    expect(master).toMatch(/- \[ \] \*\*C11\.14\*\*/);
+    expect(DEFERRED.has("C11.14")).toBe(true);
+    expect(master).toContain("**C11.14**");
     expect(master).toContain("tests/core/forms-delete-recovery.test.ts");
     for (const gap of C11_14_REMAINING) {
       expect(master, gap).toContain(gap);

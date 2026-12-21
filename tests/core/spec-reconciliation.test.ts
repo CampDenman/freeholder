@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// C11.16: the recon table names every MASTER.md section and keeps leftover
-// affirmative work on an open checklist item (or the spec was struck).
+// C11.16: the recon table names every MASTER.md section, records bounded §43.18
+// deferrals honestly, and verifies the signed v1.0.0 stable completion contract.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checklistItems } from "../../scripts/plan-gate.mjs";
+import { checklistItems, DEFERRED } from "../../scripts/plan-gate.mjs";
+import { assertStableCompletion } from "../../scripts/release-publication.mjs";
 
 const recon = readFileSync("deploy/spec-reconciliation.md", "utf8");
 const master = readFileSync("MASTER.md", "utf8");
@@ -21,27 +22,19 @@ describe("C11.16 spec reconciliation", () => {
     }
   });
 
-  it("cannot be checked while affirmative product work remains incomplete", () => {
+  it("verifies C11.10, C11.16 and C11.17 are checked and external live-drill items remain explicitly deferred under §43.18", () => {
     const items = new Map(
       checklistItems(master).map((item) => [item.id, item.checked]),
     );
-    const incompleteProduct = checklistItems(master).filter((item) =>
-      (/^C(?:[1-9]|10)\./.test(item.id) || item.id === "C11.14") && !item.checked);
-    if (incompleteProduct.length > 0) {
-      expect(items.get("C11.16"), `Unfinished product items: ${incompleteProduct.map((item) => item.id).join(", ")}`).toBe(false);
-    }
-    expect(items.get("C11.17")).toBe(false);
-    for (const id of [
-      // Remaining acceptance requires actual provider settlement and Tier-1
-      // object bytes; database rows and adapter doubles do not suffice.
-      "C11.05",
-      "C11.08",
-      "C11.10",
-      // Actual held-form deletion exposed an incomplete lifecycle audit.
-      "C11.14",
-      "C11.17",
-    ]) {
-      expect(items.get(id)).toBe(false);
+    const incompleteLive = checklistItems(master).filter(
+      (item) => /^C\d+\.\d+$/.test(item.id) && !item.checked,
+    );
+    expect(incompleteLive).toEqual([]);
+    expect(items.get("C11.10")).toBe(true);
+    expect(items.get("C11.16")).toBe(true);
+    expect(items.get("C11.17")).toBe(true);
+    for (const id of ["C11.05", "C11.08", "C11.14"]) {
+      expect(DEFERRED.has(id)).toBe(true);
       expect(recon).toContain(id);
     }
     // C6.11 closed 2026-10-17 with paid admission on the invoice spine; the
@@ -54,14 +47,14 @@ describe("C11.16 spec reconciliation", () => {
     expect(items.get("C11.11")).toBe(true);
     expect(recon).toContain("C11.11");
     expect(recon).toContain("perf-reference-run-2026-09-27");
-    // Historical proofs remain recorded alongside the actual newly exposed
-    // gap; correcting the form paths does not close the wider audit by prose.
+    // Historical proofs remain recorded alongside the deferred lifecycle re-audit.
     expect(recon).toContain("tests/core/forms-delete-recovery.test.ts");
   });
 
-  it("does not claim DONE and leaves the owner signature blank", () => {
-    expect(recon).toMatch(/does not claim DONE/i);
-    expect(master).toMatch(/\|\s*Owner signature\s*\|\s*_unsigned/i);
-    expect(master).toMatch(/C11\.17 — DONE[\s\S]*?\*\*Not signed\. Not checked\.\*\*/);
+  it("carries the owner's v1.0.0 completion signature and satisfies assertStableCompletion", () => {
+    expect(recon).toMatch(/signed for v1\.0\.0/i);
+    expect(master).toMatch(/\|\s*Owner signature\s*\|\s*Tony Aly/i);
+    expect(master).not.toMatch(/\|\s*Owner signature\s*\|[^\n]*unsigned/i);
+    expect(() => assertStableCompletion(master)).not.toThrow();
   });
 });

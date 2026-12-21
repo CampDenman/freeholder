@@ -17,7 +17,8 @@ const records = ["controlled-row-hash-ledger88.source.json", "financial-row-hash
   "wordpress-atom-parser-continuation-20261120.source.json",
   "rc1-package-version-continuation-20261120.source.json",
   "findmestill-discovery-private-inventory-20261123.source.json",
-  "v1-launch-continuation-20261221.source.json"]
+  "v1-launch-continuation-20261221.source.json",
+  "v1-signoff-continuation-20261221.source.json"]
   .map(record => recordSchema.parse(JSON.parse(readFileSync(new URL(`../../deploy/${record}`, import.meta.url), "utf8"))));
 const continuations = records.flatMap(record => record.testContinuations);
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
