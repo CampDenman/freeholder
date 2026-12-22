@@ -91,6 +91,14 @@ move_entries() {
 restore() {
   verify_backup "$1" || exit 1
   dir="/backups/$1"
+  # Refuse to start if a previous interrupted restore left preserved recovery
+  # directories behind, so a retry never overwrites or deletes them silently.
+  for leftover in /srv/media/.freeholder-restore-stage.* /srv/media/.freeholder-restore-previous.*; do
+    if [ -e "$leftover" ] || [ -L "$leftover" ]; then
+      echo "restore: found leftover recovery directory $leftover from an earlier interrupted restore; inspect and remove it before retrying" >&2
+      exit 1
+    fi
+  done
   stage="/srv/media/.freeholder-restore-stage.$$"
   prev="/srv/media/.freeholder-restore-previous.$$"
   RESTORE_STAGE=$stage
@@ -101,7 +109,6 @@ restore() {
   # Stage media extraction ON the media volume BEFORE touching the live database
   # or deleting any live media files. A full disk or corrupt tarball exits here
   # with both database and live media completely untouched.
-  rm -rf "$stage" "$prev"
   if [ -f "$dir/media.tar.gz" ]; then
     mkdir -p "$stage" || { echo "restore: could not create media staging directory" >&2; exit 1; }
     if ! tar -C "$stage" -xzf "$dir/media.tar.gz" --strip-components=1; then

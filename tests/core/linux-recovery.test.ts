@@ -125,8 +125,20 @@ case "$cmd" in
     exit 0
     ;;
   psql)
+    case "$*" in
+      *"SELECT 1 FROM pg_database WHERE datname = 'freeholder'"*)
+        if [ -n "\${FAIL_FIRST_RENAME_AMBIGUOUS:-}" ]; then
+          exit 0
+        fi
+        printf '1\\n'
+        exit 0
+        ;;
+    esac
     sql=$(cat 2>/dev/null || true)
     if [ -n "\${FAIL_FIRST_RENAME:-}" ] && printf '%s' "$sql" | grep -q "RENAME TO freeholder_previous"; then
+      exit 1
+    fi
+    if [ -n "\${FAIL_FIRST_RENAME_AMBIGUOUS:-}" ] && printf '%s' "$sql" | grep -q "RENAME TO freeholder_previous"; then
       exit 1
     fi
     exit 0
@@ -288,5 +300,23 @@ describe("deploy/linux & deploy/docker-selfhost operational recovery safety", ()
       const events = readFileSync(h.log, "utf8").trim().split("\n");
       expect(events.at(-1)).toBe("systemctl start freeholder");
     }
+  });
+
+  it("keeps Freeholder stopped and emits CRITICAL when first DB rename fails with ambiguous state", () => {
+    const h = createHarness();
+    seedBackup(h.data, "2026-12-22T09-00-00Z");
+    let stderr = "";
+    expect(() => {
+      try {
+        h.run(["restore", "2026-12-22T09-00-00Z"], { FAIL_FIRST_RENAME_AMBIGUOUS: "1" });
+      } catch (err) {
+        stderr = String((err as { stderr?: Buffer }).stderr ?? "");
+        throw err;
+      }
+    }).toThrow();
+    expect(stderr).toContain("CRITICAL");
+    expect(stderr).not.toContain("the current database was not changed");
+    const events = readFileSync(h.log, "utf8").trim().split("\n");
+    expect(events).not.toContain("systemctl start freeholder");
   });
 });

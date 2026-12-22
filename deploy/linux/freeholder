@@ -531,8 +531,18 @@ SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'freehold
 ALTER DATABASE freeholder RENAME TO freeholder_previous;
 SQL
   then
-    RESTORE_PHASE=before_swap
-    ROLLBACK_PHASE=before_swap
+    # Positively confirm `freeholder` still exists before resetting phase to
+    # `before_swap`: a connection drop after Postgres commits the rename leaves
+    # the live database at `freeholder_previous`, where auto-restart is unsafe.
+    if [ "$(pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "SELECT 1 FROM pg_database WHERE datname = 'freeholder';" 2>/dev/null || true)" = 1 ]; then
+      RESTORE_PHASE=before_swap
+      ROLLBACK_PHASE=before_swap
+    else
+      warn "CRITICAL: database rename failed with ambiguous state; inspect pg_database and freeholder_previous before starting Freeholder" || true
+      DB_ROLLBACK_FAILED=1
+      RESTORE_PHASE=db_rollback_failed
+      ROLLBACK_PHASE=db_rollback_failed
+    fi
     pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
     return 1
   fi
