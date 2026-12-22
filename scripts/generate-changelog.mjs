@@ -3,14 +3,19 @@
 // C11.15: turn the changeset inbox into a CHANGELOG.md whose top version
 // matches package.json. Changesets stay unconsumed — this is the output gate
 // the changelog-gate input never had.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { RELEASE_VERSION } from "../src/core/update/release-version.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_DIR = join(ROOT, ".changeset");
+const HISTORY_PATH = join(ROOT, "deploy", "changelog-history.md");
 const SKIP = new Set(["README.md", "config.json"]);
+
+function readReleaseHistory() {
+  return existsSync(HISTORY_PATH) ? readFileSync(HISTORY_PATH, "utf8").trim() : "";
+}
 
 function packageVersion() {
   return JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
@@ -49,7 +54,7 @@ export function collectChangesets() {
     .map((name) => parseChangeset(name, readFileSync(join(CHANGESET_DIR, name), "utf8")));
 }
 
-export function renderChangelog(version, entries) {
+export function renderChangelog(version, entries, history = readReleaseHistory()) {
   const groups = { major: [], minor: [], patch: [] };
   for (const entry of entries) groups[kindFor(entry)].push(entry);
   const sections = [];
@@ -64,6 +69,10 @@ export function renderChangelog(version, entries) {
       `### ${heading}\n\n${items.map((entry) => `- ${entry.body}`).join("\n")}`,
     );
   }
+  const archived =
+    history && !new RegExp(`^## ${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "m").test(history)
+      ? `\n\n${history.trim()}`
+      : "";
   return `# Changelog
 
 All notable changes to Freeholder are recorded as changesets and summarized
@@ -74,7 +83,7 @@ and the SDK publish.
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
 
-${sections.join("\n\n")}
+${sections.join("\n\n")}${archived}
 `;
 }
 

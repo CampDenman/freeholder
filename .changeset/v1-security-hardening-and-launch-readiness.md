@@ -1,5 +1,0 @@
----
-"freeholder": major
----
-
-Harden Freeholder for 1.0.0 release readiness across authentication, access control, payments, federation, dependencies, and storefront UX. Block platform secrets and private/metadata SSRF in model `credentialRef`/`baseUrl` configurations, bind ActivityPub remote actor keys and inboxes to fetched HTTPS origins, cap MCP JSON-RPC batches, refuse personal API keys on `stepUp` and `viaSelfService` boundaries, enforce delegated role-grant ceilings, invalidate prior unused 2FA login challenges and rate-limit step-up verification, harden Razorpay/Mollie/PayPal/duplicate webhook verification, restrict internal analytics mutation services from `/api/v1` and MCP, fix zero-float currency math across delivery/invoicing/loyalty/renewals, add SQL-aggregated admin storefront overview stats and Quick Actions, integrate PR #741 (with credit to Michael Berardi), resolve all known advisories across pnpm, mobile npm, and OpenMLS Rust WASM dependencies, and align documentation and recipes to 1.0.0.

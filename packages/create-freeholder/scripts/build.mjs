@@ -17,15 +17,17 @@ const rootFiles = [
   ".dockerignore",
   ".env.example",
   ".node-version",
+  ".prettierignore",
+  ".prettierrc.json",
   ".replit",
   "AGENTS.md",
+  "CHANGELOG.md",
   "CLAUDE.md",
   "CODE_OF_CONDUCT.md",
   "CONTRIBUTING.md",
   "Dockerfile",
   "LICENSING.md",
   "LICENSE",
-  "MASTER.md",
   "NOTICE",
   "README.md",
   "SECURITY.md",
@@ -36,7 +38,6 @@ const rootFiles = [
   "instrumentation.ts",
   "next.config.ts",
   "package.json",
-  "playwright.a11y.config.ts",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "postcss.config.mjs",
@@ -48,8 +49,6 @@ const rootFiles = [
 ];
 
 const rootDirectories = [
-  ".changeset",
-  ".github",
   ".railway",
   "app",
   "db",
@@ -59,17 +58,51 @@ const rootDirectories = [
   "plugins",
   "public",
   "scripts",
-  "security",
   "seed",
   "src",
-  "tests",
 ];
+
+const deployAllowedRootFiles = new Set([
+  "README.md",
+  "agent-launch.md",
+  "host-updater.example.json",
+  "host-updater.md",
+]);
+
+const deployAllowedDirectories = new Set([
+  "digitalocean-app",
+  "digitalocean-droplet",
+  "docker-selfhost",
+  "linux",
+  "railway",
+  "render",
+  "replit",
+]);
 
 const excludedSegments = new Set(["dist", "node_modules", ".next", "test-results", ".freeholder-launch"]);
 
 function includeSource(source) {
-  const parts = relative(repositoryRoot, source).split(sep);
-  return !parts.some((part) => excludedSegments.has(part) || part === ".env" || (part.startsWith(".env.") && part !== ".env.example"));
+  const rel = relative(repositoryRoot, source);
+  const parts = rel.split(sep);
+  if (
+    parts.some(
+      (part) =>
+        excludedSegments.has(part) ||
+        part === ".env" ||
+        (part.startsWith(".env.") && part !== ".env.example") ||
+        part === "next-env.d.ts",
+    )
+  ) {
+    return false;
+  }
+  if (parts[0] === "deploy" && parts.length >= 2) {
+    const entry = parts[1];
+    if (parts.length === 2) {
+      return deployAllowedRootFiles.has(entry) || deployAllowedDirectories.has(entry);
+    }
+    return deployAllowedDirectories.has(entry);
+  }
+  return true;
 }
 
 async function runTypeScript() {
