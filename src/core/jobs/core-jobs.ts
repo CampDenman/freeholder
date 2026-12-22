@@ -462,7 +462,7 @@ export const eraseMediaStorageOperations = defineJob({
   handler: async (data, context) => {
     if (!context) throw new Error("Media-operation erasure requires a durable worker identity.");
     await context.throwIfCancelled();
-    const { eraseMediaStorageOperations: erase } = await import("@/core/media/write-privacy");
+    const { eraseMediaStorageOperations: erase } = await import("@/core/media/writes/write-privacy");
     return erase(data);
   },
 });
@@ -474,7 +474,7 @@ export const eraseMediaMultipartOperations = defineJob({
   handler: async (data, context) => {
     if (!context) throw new Error("Original upload erasure requires a durable worker identity.");
     await context.throwIfCancelled();
-    const { eraseMultipartOperations } = await import("@/core/media/multipart-privacy");
+    const { eraseMultipartOperations } = await import("@/core/media/multipart/multipart-privacy");
     return eraseMultipartOperations(data, context);
   },
 });
@@ -490,7 +490,7 @@ export const sealOriginalMultipartRetirement = defineJob({
     if (!context)
       throw new Error("Original retirement sealing requires its actual durable worker identity.");
     const { executeOriginalMultipartRetirementJob } = await import(
-      "@/core/media/multipart-retirement-job"
+      "@/core/media/multipart/multipart-retirement-job"
     );
     return executeOriginalMultipartRetirementJob(data, context);
   },
@@ -1207,7 +1207,7 @@ export const advanceMediaStorageTransfer = defineJob({
   concurrency: 1,
   handler: async (data, context) => {
     if (!context) throw Error("Storage transfer requires its actual durable worker identity.");
-    const { executeQueuedStorageTransfer } = await import("@/core/media/transfer-jobs");
+    const { executeQueuedStorageTransfer } = await import("@/core/media/transfer/transfer-jobs");
     return executeQueuedStorageTransfer(data, context);
   },
 });
@@ -1219,8 +1219,8 @@ export const eraseMediaStorageTransfer = defineJob({
   handler: async (data, context) => {
     if (!context) throw Error("Transfer erasure requires its actual durable worker identity.");
     await context.throwIfCancelled();
-    const { withStorageTransferJob } = await import("@/core/media/transfer-job-scope");
-    const { eraseMediaStorageTransfer: erase } = await import("@/core/media/transfer-privacy");
+    const { withStorageTransferJob } = await import("@/core/media/transfer/transfer-job-scope");
+    const { eraseMediaStorageTransfer: erase } = await import("@/core/media/transfer/transfer-privacy");
     return withStorageTransferJob(context, () => erase(data, context));
   },
 });
@@ -1234,7 +1234,7 @@ export const reconcileMediaStorageTransfer = defineJob({
     if (!context)
       throw Error("Transfer reconciliation requires an actual durable worker identity.");
     await context.throwIfCancelled();
-    const { reconcileStorageTransferErasure } = await import("@/core/media/transfer-privacy");
+    const { reconcileStorageTransferErasure } = await import("@/core/media/transfer/transfer-privacy");
     const result = await reconcileStorageTransferErasure.call(
       { after: transferErasureCursor },
       { kind: "system" },

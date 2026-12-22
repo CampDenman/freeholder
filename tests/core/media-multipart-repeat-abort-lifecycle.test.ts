@@ -16,32 +16,32 @@ import { beginUpload, abortUpload, signUploadParts } from "@/core/media/service"
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
-import { sealOriginalMultipartRetirement } from "@/core/media/multipart-retirement-certificate";
+} from "@/core/media/multipart/multipart-recovery";
+import { sealOriginalMultipartRetirement } from "@/core/media/multipart/multipart-retirement-certificate";
 import {
   originalMultipartRetirementAdmission,
   ORIGINAL_MULTIPART_RETIREMENT_JOB,
-} from "@/core/media/multipart-retirement-admission";
-import { readRetainedOriginalMultipartIdentity } from "@/core/media/multipart-retained-identity";
+} from "@/core/media/multipart/multipart-retirement-admission";
+import { readRetainedOriginalMultipartIdentity } from "@/core/media/multipart/multipart-retained-identity";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
+} from "@/core/media/multipart/multipart-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
-import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer-inventory-schema";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer/transfer-inventory-schema";
 import {
   projectOriginalMultipartSessionObservation,
   reconcileOriginalMultipartPositivePointer,
-} from "@/core/media/multipart-session-observation";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/multipart/multipart-session-observation";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { createContact } from "@/core/contacts/service";
 import {
   addRetentionException,

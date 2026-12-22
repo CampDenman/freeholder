@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C5.19/C12.38: adversarial original-resource and actual-caller policy boundaries.
 import { describe, expect, it } from "vitest";
-import { legacyBankCurrentVerdict } from "@/modules/invoicing/legacy-bank-current-proof";
+import { legacyBankCurrentVerdict } from "@/modules/invoicing/legacy-bank/legacy-bank-current-proof";
 function actual() {
   const original = {
     refundId: "00000000-0000-4000-8000-000000000001",

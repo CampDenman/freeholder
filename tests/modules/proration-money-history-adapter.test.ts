@@ -4,7 +4,7 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { describe, expect, it } from "vitest";
 import type { Tx } from "@/core/service";
-import { prorationMoneyWitnesses } from "@/modules/invoicing/proration-money-witnesses";
+import { prorationMoneyWitnesses } from "@/modules/invoicing/proration/proration-money-witnesses";
 
 describe("original credit target history query adapter", () => {
   const targetInvoice = "10000000-0000-4000-8000-000000000001", sourceInvoice = "10000000-0000-4000-8000-000000000002";

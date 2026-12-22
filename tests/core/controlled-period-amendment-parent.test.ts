@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 
 const compact = (text: string) => text.replace(/\s+/g, "");
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const rawHelper = read("src/modules/invoicing/controlled-period-amendment-parent.ts");
+const rawHelper = read("src/modules/invoicing/controlled/controlled-period-amendment-parent.ts");
 const helper = compact(rawHelper);
 const authority = compact(
-  read("src/modules/invoicing/controlled-provider-collection-authority.ts"),
+  read("src/modules/invoicing/controlled/controlled-provider-collection-authority.ts"),
 );
 
 describe("actual activated terms parent reader", () => {
@@ -41,7 +41,7 @@ describe("actual activated terms parent reader", () => {
     expect(helper).toContain(
       compact("governingTerms: accepted, previousTerms: previous, amendment: pending.amendment"),
     );
-    const parent = read("src/modules/invoicing/controlled-provider-financial-parent.ts");
+    const parent = read("src/modules/invoicing/controlled/controlled-provider-financial-parent.ts");
     expect(parent).toContain("'subscription_commercial_amendments'");
     expect(parent).toContain("'subscription_commercial_resumptions'");
   });

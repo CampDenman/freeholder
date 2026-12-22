@@ -3,8 +3,8 @@
 // PREPARED/UNRUN: real process identity, no bank/payment fixture is invented.
 import { randomUUID } from "node:crypto";
 import { describe, it, expect } from "vitest";
-import { merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
-import { cashInspectionCallersClosed } from "@/modules/invoicing/merchant-cash-inspection-evidence";
+import { merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
+import { cashInspectionCallersClosed } from "@/modules/invoicing/merchant/merchant-cash-inspection-evidence";
 const admission = () => ({ id: randomUUID(), caller: merchantPhysicalCaller() });
 describe("bare original cash inspection caller fence", () => {
   it("does not require a read where no actual admission exists", () => {

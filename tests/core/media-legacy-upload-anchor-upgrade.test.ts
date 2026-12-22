@@ -11,8 +11,8 @@ import { z } from "zod";
 import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { getJob, stopJobs } from "@/core/jobs";
-import { eraseMediaStorageOperations } from "@/core/media/write-privacy";
-import { eraseMultipartOperations } from "@/core/media/multipart-privacy";
+import { eraseMediaStorageOperations } from "@/core/media/writes/write-privacy";
+import { eraseMultipartOperations } from "@/core/media/multipart/multipart-privacy";
 import { dataRequests, dataRequestArtifacts } from "@/core/privacy/schema";
 import {
   createDataRequest,
@@ -21,13 +21,13 @@ import {
   addRetentionException,
 } from "@/core/privacy/service";
 import { mediaUploads, mediaObjects } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { mediaOriginalErasureScopes } from "@/core/media/erasure-schema";
-import { mediaStorageTransferRequests } from "@/core/media/transfer-request-schema";
-import { readOriginalUploadLegacyAnchor } from "@/core/media/original-upload-evidence";
-import { firstOriginalMediaMembership } from "@/core/media/original-erasure-proof";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { mediaStorageTransferRequests } from "@/core/media/transfer/transfer-request-schema";
+import { readOriginalUploadLegacyAnchor } from "@/core/media/originals/original-upload-evidence";
+import { firstOriginalMediaMembership } from "@/core/media/originals/original-erasure-proof";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { closeDb, failure, hasDatabase, OWNER } from "../helpers/spine";
 const fixture = z
   .object({

@@ -16,7 +16,7 @@ import {
   processPaymentProviderEvents,
 } from "@/modules/invoicing/payment-provider-service";
 import { payments, refunds } from "@/modules/invoicing/schema";
-import { legacyBankCurrentReceipts } from "@/modules/invoicing/legacy-bank-read-schema";
+import { legacyBankCurrentReceipts } from "@/modules/invoicing/legacy-bank/legacy-bank-read-schema";
 import { closeDb, OWNER } from "../helpers/spine";
 
 const input = z

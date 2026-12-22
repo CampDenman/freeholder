@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: declared original stop history cannot turn null linkage into absence.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { closedOriginalPhaseSchedules, originalPhaseResources } from "@/modules/subscriptions/provider-phase-resources";
-import { scheduleQuiescenceCovers, scheduleOperationDigest } from "@/modules/subscriptions/provider-schedule-proof";
-import type { subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider-schedule-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { closedOriginalPhaseSchedules, originalPhaseResources } from "@/modules/subscriptions/provider/provider-phase-resources";
+import { scheduleQuiescenceCovers, scheduleOperationDigest } from "@/modules/subscriptions/provider/provider-schedule-proof";
+import type { subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider/provider-schedule-schema";
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;
 const sub = "00000000-0000-4000-8000-000000000601", creatorId = "00000000-0000-4000-8000-000000000602", stopId = "00000000-0000-4000-8000-000000000603";
 function declared(linked = false): Operation[] {

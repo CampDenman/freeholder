@@ -9,9 +9,9 @@ import { saveEntitlement, syncSubscriptionAccess } from "@/core/entitlements/ser
 import { entitlementGrants } from "@/core/entitlements/schema";
 import { carts } from "@/modules/catalog/schema";
 import { subscriptions } from "@/modules/subscriptions/schema";
-import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled-provider-execution";
-import { quoteControlledPeriod } from "@/modules/subscriptions/controlled-provider-period-quote";
-import { prepareControlledPeriodTarget } from "@/modules/subscriptions/controlled-provider-period-target";
+import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { quoteControlledPeriod } from "@/modules/subscriptions/controlled/controlled-provider-period-quote";
+import { prepareControlledPeriodTarget } from "@/modules/subscriptions/controlled/controlled-provider-period-target";
 import { seedActualProviderSubscriptionWithoutCart80 } from "./merchant-subscription80";
 import { controlledCollectionEdge84 } from "./merchant-controlled-collection84";
 import { OWNER } from "./spine";

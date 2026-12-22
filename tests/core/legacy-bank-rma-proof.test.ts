@@ -3,7 +3,7 @@
 // C5.19/C12.38/C1.08: original identity, authentic minimal feedback and money bounds.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { legacyReturnKeyOwnsAllocation } from "@/modules/invoicing/legacy-bank-return-contract";
+import { legacyReturnKeyOwnsAllocation } from "@/modules/invoicing/legacy-bank/legacy-bank-return-contract";
 import {
   legacyReplacementKey,
   legacyReplacementParentId,
@@ -14,15 +14,15 @@ import {
   signLegacyReplacement,
   verifyLegacyReplacement,
   type LegacyReplacementBody,
-} from "@/modules/invoicing/legacy-bank-replacement-proof";
-import { legacyReplacementBudgetAllows } from "@/modules/invoicing/legacy-bank-replacement-store";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-proof";
+import { legacyReplacementBudgetAllows } from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-store";
 import {
   legacyBankFeedbackMatchesInventory,
   normalizeLegacyBankFeedback,
   signLegacyBankFeedback,
   verifyLegacyBankFeedback,
-} from "@/modules/invoicing/legacy-bank-feedback-proof";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-proof";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 const owner = () => ({
   returnId: randomUUID(),
   allocationId: randomUUID(),

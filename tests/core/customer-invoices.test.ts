@@ -19,7 +19,7 @@ import { createDraftInvoice, getInvoice, issueInvoice, markInvoiceOverdue, voidI
 import { recordOfflinePayment } from "@/modules/invoicing/payment-provider-service";
 import { invoices, payments, invoiceMarketPolicies } from "@/modules/invoicing/schema";
 import { memberPayoutAccounts, memberProfiles } from "@/modules/members/schema";
-import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax-service";
+import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax/tax-service";
 import { invoiceLineAmounts } from "../../app/(admin)/admin/invoices/format";
 import { closeDb, CUSTOMER, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

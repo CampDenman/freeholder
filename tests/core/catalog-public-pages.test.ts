@@ -9,7 +9,7 @@ import { pages } from "@/modules/cms/schema";
 import { publishedPaths } from "@/modules/cms/service";
 import { updateBusiness } from "@/core/settings/service";
 import { activateProduct, archiveProduct, createProduct } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { kindFromSlug } from "@/core/seo/classify";
 import { ANONYMOUS, closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

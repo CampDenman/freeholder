@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { row, uuid } from "@/core/contract";
 import { mediaObjects } from "@/core/media/schema";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { reservePendingMediaObject, registerPendingObjectOwner } from "@/core/media/object-ledger";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { requireManagedOriginalObject } from "@/core/media/managed-object-proof";

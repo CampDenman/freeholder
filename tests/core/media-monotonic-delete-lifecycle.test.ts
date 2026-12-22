@@ -9,7 +9,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
 import { createContact } from "@/core/contacts/service";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
 import {
   createDataRequest,
   verifyDataRequest,
@@ -19,15 +19,15 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt, objectKeyDigest } from "@/core/media/write-ledger";
+import { putWithReceipt, objectKeyDigest } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
 import { mediaObjects } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { minimizeMediaStorageOperations } from "@/core/media/write-privacy";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
-import { mediaStorageTransferReviews as reviews } from "@/core/media/transfer-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { minimizeMediaStorageOperations } from "@/core/media/writes/write-privacy";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
+import { mediaStorageTransferReviews as reviews } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
 import { monotonicDeleteProvider } from "../helpers/media-monotonic-delete-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const SYSTEM = { kind: "system" } as const,

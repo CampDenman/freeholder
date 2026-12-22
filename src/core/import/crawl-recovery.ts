@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { importRuns } from "@/core/plugins/schema";
 import {
   actorString,

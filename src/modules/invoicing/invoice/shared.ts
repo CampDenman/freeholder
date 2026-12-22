@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from "node:crypto";
-import { exportControlledFinancialHistory } from "../controlled-provider-financial-witness";
-import { exportProrationMoney } from "../proration-money-export";
+import { exportControlledFinancialHistory } from "../controlled/controlled-provider-financial-witness";
+import { exportProrationMoney } from "../proration/proration-money-export";
 import {
   exportProrationCardHistory,
   subscriptionProrationCardWitnesses,
-} from "@/modules/subscriptions/proration-card-witnesses";
+} from "@/modules/subscriptions/proration/proration-card-witnesses";
 import { assertFinancialExportBound } from "../financial-export-bound";
 import { asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -16,7 +16,7 @@ import { eraseBuyerMoneySource } from "../buyer-money-erasure";
 import { registerContactPrivacySource } from "@/core/privacy/service";
 import { clipSnippet, matchesIlike, registerSearchSource } from "@/core/search/registry";
 import { actorString, ServiceError, type ServiceContext, type Tx } from "@/core/service";
-import { exportAgreementFeeHistory } from "../agreement-fee-witnesses";
+import { exportAgreementFeeHistory } from "../merchant/agreement-fee-witnesses";
 import {
   creditNotes,
   invoiceLines,
@@ -30,11 +30,11 @@ import {
   taxExemptions,
   taxLines,
 } from "../schema";
-import { allowMerchantTaxWrites } from "../merchant-tax-store";
+import { allowMerchantTaxWrites } from "../tax/merchant-tax-store";
 import {
   invoiceMerchantDependencyFingerprints,
   exportMerchantRecoveryHistory,
-} from "../merchant-payment-dependencies";
+} from "../merchant/merchant-payment-dependencies";
 
 export const currency = z
   .string()

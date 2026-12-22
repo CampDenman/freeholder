@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Real signature/identity and no-clock namespace order controls.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import type { merchantCashReturnInspections } from "@/modules/invoicing/merchant-refund-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import type { merchantCashReturnInspections } from "@/modules/invoicing/refunds/merchant-refund-schema";
 import {
   controlledCashInspectionLineageBody,
   controlledCashLineageChain,
@@ -12,7 +12,7 @@ import {
   verifiedControlledCashInspectionLineage,
   exportControlledCashInspectionLineages,
   type ControlledCashInspectionLineage,
-} from "@/modules/subscriptions/controlled-cash-inspection-lineage-proof";
+} from "@/modules/subscriptions/controlled/controlled-cash-inspection-lineage-proof";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   key = "synthetic-lineage-key",
   sha = "a".repeat(64);

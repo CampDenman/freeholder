@@ -17,12 +17,12 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
 import { mediaObjects } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const SYSTEM = { kind: "system" } as const,

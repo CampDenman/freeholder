@@ -4,8 +4,8 @@ import type { Translate } from "@/core/i18n";
 import type {
   merchantFeeInvocationRecoveryList,
   merchantFeeInvocationStopPlan,
-} from "@/modules/invoicing/merchant-fee-invocation-recovery";
-import { MERCHANT_FEE_STOP_CONFIRMATION } from "@/modules/invoicing/merchant-fee-invocation-contract";
+} from "@/modules/invoicing/merchant/merchant-fee-invocation-recovery";
+import { MERCHANT_FEE_STOP_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-fee-invocation-contract";
 import { Button, Callout, Card, CardBody, CardHeader, Field } from "@/ui/primitives";
 import { originalCashRecoveryAction } from "../(admin)/admin/invoices/cash-recovery/actions";
 type Rows = Awaited<ReturnType<typeof merchantFeeInvocationRecoveryList.call>>;

@@ -20,10 +20,10 @@ import { ready } from "@/core/runtime";
 import { getJob, stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { mediaOriginalErasureScopes } from "@/core/media/erasure-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { eraseMediaStorageOperations, MEDIA_WRITE_ERASURE_JOB } from "@/core/media/write-privacy";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { eraseMediaStorageOperations, MEDIA_WRITE_ERASURE_JOB } from "@/core/media/writes/write-privacy";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 const key = "private/later-generation.bin",

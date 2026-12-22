@@ -14,12 +14,12 @@ import { actorFromToken } from "@/core/http/actor";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
 import { sendInvoice } from "@/modules/invoicing/customer-service";
-import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/merchant-refund-current-service";
-import { recoverLegacyBankRefund, replaceLegacyReturnedBankRefund } from "@/modules/invoicing/legacy-bank-replacement-service";
-import { LEGACY_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/legacy-bank-replacement-proof";
-import { LEGACY_READER_STOP_CONFIRMATION, reviewLegacyBankReaderStopped } from "@/modules/invoicing/legacy-bank-reader-recovery";
-import { replaceReturnedBankRefund } from "@/modules/invoicing/merchant-bank-replacement-service";
-import { BANK_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/merchant-bank-replacement-proof";
+import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/refunds/merchant-refund-current-service";
+import { recoverLegacyBankRefund, replaceLegacyReturnedBankRefund } from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-service";
+import { LEGACY_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-proof";
+import { LEGACY_READER_STOP_CONFIRMATION, reviewLegacyBankReaderStopped } from "@/modules/invoicing/legacy-bank/legacy-bank-reader-recovery";
+import { replaceReturnedBankRefund } from "@/modules/invoicing/merchant/merchant-bank-replacement-service";
+import { BANK_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-bank-replacement-proof";
 import {
   createCreditNote,
   createDraftInvoice,
@@ -35,7 +35,7 @@ import {
   installTaxTemplate,
   setTaxExemption,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/tax-service";
 
 function field(form: FormData, key: string): string {
   const value = form.get(key);

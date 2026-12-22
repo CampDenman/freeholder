@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { storageTransferStatus } from "@/core/media/transfer-service";
-import { listStorageTransferRecovery } from "@/core/media/transfer-recovery";
+import { storageTransferStatus } from "@/core/media/transfer/transfer-service";
+import { listStorageTransferRecovery } from "@/core/media/transfer/transfer-recovery";
 import { Card, Callout } from "@/ui/primitives";
 import { getT } from "../../../../../i18n";
 import { requireStaffActor } from "../../../guard";

@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   controlledCashBankApplicationEvidence,
   type ControlledCashBankExpectation,
-} from "@/modules/invoicing/controlled-cash-application-bank-policy";
-import type { MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant-returned-cash-proof";
-import { cashObservationSourceMatches } from "@/modules/subscriptions/controlled-provider-cash-observation-source";
-import type { ControlledCashEvidence } from "@/modules/subscriptions/controlled-provider-cash-origin";
+} from "@/modules/invoicing/controlled/controlled-cash-application-bank-policy";
+import type { MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant/merchant-returned-cash-proof";
+import { cashObservationSourceMatches } from "@/modules/subscriptions/controlled/controlled-provider-cash-observation-source";
+import type { ControlledCashEvidence } from "@/modules/subscriptions/controlled/controlled-provider-cash-origin";
 function vector(destination = false) {
   const expected: ControlledCashBankExpectation = {
     providerApiVersion: "2026-10-28.endive",

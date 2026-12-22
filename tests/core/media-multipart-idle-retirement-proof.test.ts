@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   requireIdleOriginalAbortReturn,
   requireIdleOriginalMultipartAbsence,
-} from "@/core/media/multipart-idle-retirement-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/multipart/multipart-idle-retirement-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   key = "private/idle-original.pdf",
   uploadId = "original-session",

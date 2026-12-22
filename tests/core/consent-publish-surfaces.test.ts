@@ -18,7 +18,7 @@ import { ready } from "@/core/runtime";
 import { assets } from "@/core/media/schema";
 import { getService } from "@/core/service";
 import { updateBusiness } from "@/core/settings/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { activateProduct, createProduct } from "@/modules/catalog/service";
 import {
   attachFile,

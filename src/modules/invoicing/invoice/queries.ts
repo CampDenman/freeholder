@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { invoiceCreditApplications, invoiceCreditReservations } from "../credit-application-schema";
+import { invoiceCreditApplications, invoiceCreditReservations } from "../credits/credit-application-schema";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { contacts } from "@/core/contacts/schema";

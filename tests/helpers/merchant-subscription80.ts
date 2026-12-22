@@ -15,12 +15,12 @@ import {
   listSavedPaymentMethods,
   processPaymentProviderEvents,
 } from "@/modules/invoicing/payment-provider-service";
-import { recordCommercialFee } from "@/modules/invoicing/commercial-attestations";
-import { quoteNewAgreement } from "@/modules/subscriptions/merchant-terms-quote";
-import { createMerchantPhaseProduct } from "@/modules/subscriptions/provider-phase-products";
-import { admitMerchantProviderPhases } from "@/modules/subscriptions/provider-phase-dispatch";
-import { quoteMerchantProviderHorizon } from "@/modules/subscriptions/provider-phase-quote";
-import { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider-schedule-schema";
+import { recordCommercialFee } from "@/modules/invoicing/merchant/commercial-attestations";
+import { quoteNewAgreement } from "@/modules/subscriptions/merchant/merchant-terms-quote";
+import { createMerchantPhaseProduct } from "@/modules/subscriptions/provider/provider-phase-products";
+import { admitMerchantProviderPhases } from "@/modules/subscriptions/provider/provider-phase-dispatch";
+import { quoteMerchantProviderHorizon } from "@/modules/subscriptions/provider/provider-phase-quote";
+import { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider/provider-schedule-schema";
 import { savePlan, subscribe } from "@/modules/subscriptions/service";
 import { seedMerchantCheckout80, seedMerchantCatalogue80 } from "./merchant-checkout80";
 import { OWNER } from "./spine";

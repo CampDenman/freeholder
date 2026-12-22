@@ -9,35 +9,35 @@ import { actorString } from "@/core/service";
 import { entitlementGrants } from "@/core/entitlements/schema";
 import { invoices, payments } from "@/modules/invoicing/schema";
 import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/schema";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-protocol";
-import { applyControlledCashReceipts } from "@/modules/invoicing/controlled-cash-application-service";
-import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled-cash-inspection-service";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-protocol";
+import { applyControlledCashReceipts } from "@/modules/invoicing/controlled/controlled-cash-application-service";
+import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled/controlled-cash-inspection-service";
 import {
   controlledCashApplicationBatches,
   controlledCashApplicationReceipts,
   controlledCashApplicationLinks,
-} from "@/modules/invoicing/controlled-cash-application-protocol-schema";
-import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant-agreement-schema";
-import { merchantFeeRefunds } from "@/modules/invoicing/merchant-collection-schema";
+} from "@/modules/invoicing/controlled/controlled-cash-application-protocol-schema";
+import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant/merchant-agreement-schema";
+import { merchantFeeRefunds } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import {
   claimOriginalCashRecovery,
   recordOriginalCashFact,
-} from "@/modules/invoicing/original-cash-recovery-service";
+} from "@/modules/invoicing/refunds/original-cash-recovery-service";
 import {
   originalCashRecoveries,
   originalCashRecoveryFacts,
   originalCashRecoveryOperations,
-} from "@/modules/invoicing/original-cash-recovery-schema";
-import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/original-cash-recovery-store";
-import { returnOriginalCash } from "@/modules/invoicing/original-cash-recovery";
-import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/original-cash-recovery-proof";
+} from "@/modules/invoicing/refunds/original-cash-recovery-schema";
+import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/refunds/original-cash-recovery-store";
+import { returnOriginalCash } from "@/modules/invoicing/refunds/original-cash-recovery";
+import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 import { submitProviderRefund } from "@/modules/invoicing/payment-provider-service";
-import { merchantRefundRequests } from "@/modules/invoicing/merchant-refund-schema";
-import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/merchant-refund-current-service";
-import { reconcileMerchantApplicationFee } from "@/modules/invoicing/merchant-fee-service";
-import { claimAtomicAuxiliaryFeeReturn } from "@/modules/invoicing/atomic-auxiliary-fee-service";
-import { reviewAtomicFeeReconciliation } from "@/modules/invoicing/controlled-atomic-fee-review";
+import { merchantRefundRequests } from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/refunds/merchant-refund-current-service";
+import { reconcileMerchantApplicationFee } from "@/modules/invoicing/merchant/merchant-fee-service";
+import { claimAtomicAuxiliaryFeeReturn } from "@/modules/invoicing/credits/atomic-auxiliary-fee-service";
+import { reviewAtomicFeeReconciliation } from "@/modules/invoicing/controlled/controlled-atomic-fee-review";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { actualControlledOpenInvoice84 } from "../helpers/actual-controlled-open-invoice84";
 import { retainActualControlledManifest84 } from "../helpers/actual-controlled-current-manifest84";

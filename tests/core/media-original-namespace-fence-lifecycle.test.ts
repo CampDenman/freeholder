@@ -13,14 +13,14 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { actorString } from "@/core/service";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageWriterDrains,
   mediaStorageTransferCalls as calls,
   mediaStorageTransferObjects as objects,
-} from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
 import {
   admitOriginalMediaCaller,
   retainOriginalMediaCallerReturn,
@@ -29,12 +29,12 @@ import {
   actualStorageCallerRuntimeIdentity,
   mediaWriterRuntimeId,
 } from "@/core/media/physical-caller-runtime";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
-import { configuredOriginalRequestStore } from "@/core/media/transfer-storage";
-import { withTransferRequestScope } from "@/core/media/transfer-requests";
-import { transferDigest } from "@/core/media/transfer-proof";
-import { checkedTransferBinding } from "@/core/media/transfer-witness";
-import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer-service";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
+import { configuredOriginalRequestStore } from "@/core/media/transfer/transfer-storage";
+import { withTransferRequestScope } from "@/core/media/transfer/transfer-requests";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
+import { checkedTransferBinding } from "@/core/media/transfer/transfer-witness";
+import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer/transfer-service";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const key = "original/fenced.bin",

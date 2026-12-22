@@ -9,29 +9,29 @@ import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
-import { merchantRefundSource } from "@/modules/invoicing/merchant-refund-origin";
+import { merchantRefundSource } from "@/modules/invoicing/refunds/merchant-refund-origin";
 import {
   ORIGINAL_CASH_RETURN_CONFIRMATION,
   ORIGINAL_CASH_STOP_CONFIRMATION,
-} from "@/modules/invoicing/original-cash-recovery-proof";
+} from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 import {
   returnOriginalCash,
   inspectOriginalCashReturn,
-} from "@/modules/invoicing/original-cash-recovery";
+} from "@/modules/invoicing/refunds/original-cash-recovery";
 import {
   reviewOriginalCashCallerStopped,
   reviewOriginalCashLegacyFeeStopped,
-} from "@/modules/invoicing/original-cash-recovery-service";
-import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/original-cash-partial";
-import { reviewOriginalUnassignedCash } from "@/modules/invoicing/original-cash-unassigned-service";
+} from "@/modules/invoicing/refunds/original-cash-recovery-service";
+import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/refunds/original-cash-partial";
+import { reviewOriginalUnassignedCash } from "@/modules/invoicing/refunds/original-cash-unassigned-service";
 import {
   ORIGINAL_PARTIAL_CASH_CONFIRMATION,
   ORIGINAL_UNASSIGNED_CASH_CONFIRMATION,
-} from "@/modules/invoicing/original-cash-partial-contract";
-import { reviewCashInspectionCallerStopped } from "@/modules/invoicing/merchant-cash-inspection-stop-service";
-import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant-cash-inspection-stop-proof";
-import { reviewMerchantFeeInvocationStopped } from "@/modules/invoicing/merchant-fee-invocation-recovery";
-import { MERCHANT_FEE_STOP_CONFIRMATION } from "@/modules/invoicing/merchant-fee-invocation-contract";
+} from "@/modules/invoicing/refunds/original-cash-partial-contract";
+import { reviewCashInspectionCallerStopped } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-service";
+import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-proof";
+import { reviewMerchantFeeInvocationStopped } from "@/modules/invoicing/merchant/merchant-fee-invocation-recovery";
+import { MERCHANT_FEE_STOP_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-fee-invocation-contract";
 const path = "/admin/invoices/cash-recovery";
 const field = (form: FormData, key: string) => {
   const value = form.get(key);

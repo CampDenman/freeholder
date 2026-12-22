@@ -12,15 +12,15 @@ import { paymentAdapter } from "@/adapters/payments";
 import { invoices, payments } from "@/modules/invoicing/schema";
 import { entitlementGrants } from "@/core/entitlements/schema";
 import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/schema";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
-import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled-cash-inspection-service";
-import { applyControlledCashReceipts } from "@/modules/invoicing/controlled-cash-application-service";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-protocol";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
+import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled/controlled-cash-inspection-service";
+import { applyControlledCashReceipts } from "@/modules/invoicing/controlled/controlled-cash-application-service";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-protocol";
 import {
   controlledCashApplicationBatches,
   controlledCashApplicationReceipts,
   controlledCashApplicationLinks,
-} from "@/modules/invoicing/controlled-cash-application-protocol-schema";
+} from "@/modules/invoicing/controlled/controlled-cash-application-protocol-schema";
 import {
   claimOriginalCashRecovery,
   claimOriginalCashInspection,
@@ -28,35 +28,35 @@ import {
   performOriginalCashRecovery,
   checkOriginalCashInventory,
   finalizeOriginalCashRecovery,
-} from "@/modules/invoicing/original-cash-recovery-service";
+} from "@/modules/invoicing/refunds/original-cash-recovery-service";
 import {
   inspectOriginalCashInventory,
   returnOriginalCash,
-} from "@/modules/invoicing/original-cash-recovery";
-import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/original-cash-recovery-proof";
+} from "@/modules/invoicing/refunds/original-cash-recovery";
+import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 import {
   originalCashRecoveryOperations,
   originalCashRecoveryFacts,
   originalCashRecoveryClosures,
-} from "@/modules/invoicing/original-cash-recovery-schema";
+} from "@/modules/invoicing/refunds/original-cash-recovery-schema";
 import {
   originalInventoryComparison,
   ORIGINAL_INVENTORY_CAUSAL_PROTOCOL,
-} from "@/modules/invoicing/original-cash-inventory-causal-contract";
-import { currentOriginalCashInventoryCausal } from "@/modules/invoicing/original-cash-inventory-causal";
-import { currentOriginalCashClosure } from "@/modules/invoicing/original-cash-closure-current";
-import { currentOriginalPartialCashClosure } from "@/modules/invoicing/original-cash-partial-closure-current";
-import { originalCashPartialReturnCurrent } from "@/modules/invoicing/original-cash-partial-current";
-import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/original-cash-partial";
-import { finalizeOriginalPartialCashTarget } from "@/modules/invoicing/original-cash-partial-service";
-import { ORIGINAL_PARTIAL_CASH_CONFIRMATION } from "@/modules/invoicing/original-cash-partial-contract";
-import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant-agreement-schema";
-import { readOriginalCashPrincipalHistory } from "@/modules/invoicing/original-cash-principal";
-import { exportOriginalCashHistory } from "@/modules/invoicing/original-cash-invoice-history";
-import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/original-cash-recovery-store";
+} from "@/modules/invoicing/refunds/original-cash-inventory-causal-contract";
+import { currentOriginalCashInventoryCausal } from "@/modules/invoicing/refunds/original-cash-inventory-causal";
+import { currentOriginalCashClosure } from "@/modules/invoicing/refunds/original-cash-closure-current";
+import { currentOriginalPartialCashClosure } from "@/modules/invoicing/refunds/original-cash-partial-closure-current";
+import { originalCashPartialReturnCurrent } from "@/modules/invoicing/refunds/original-cash-partial-current";
+import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/refunds/original-cash-partial";
+import { finalizeOriginalPartialCashTarget } from "@/modules/invoicing/refunds/original-cash-partial-service";
+import { ORIGINAL_PARTIAL_CASH_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-partial-contract";
+import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant/merchant-agreement-schema";
+import { readOriginalCashPrincipalHistory } from "@/modules/invoicing/refunds/original-cash-principal";
+import { exportOriginalCashHistory } from "@/modules/invoicing/refunds/original-cash-invoice-history";
+import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/refunds/original-cash-recovery-store";
 import { submitProviderRefund } from "@/modules/invoicing/payment-provider-service";
-import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/merchant-refund-current-service";
-import { merchantRefundRequests } from "@/modules/invoicing/merchant-refund-schema";
+import { reconcileMerchantRefundCurrentState } from "@/modules/invoicing/refunds/merchant-refund-current-service";
+import { merchantRefundRequests } from "@/modules/invoicing/refunds/merchant-refund-schema";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { actualControlledOpenInvoice84 } from "../helpers/actual-controlled-open-invoice84";
 import { retainActualControlledManifest84 } from "../helpers/actual-controlled-current-manifest84";

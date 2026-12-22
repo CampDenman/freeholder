@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: exact threshold alerts and stable report windows.
 import {describe,expect,it} from "vitest";
-import {merchantTaxThresholdProgress,merchantTaxThresholdStart} from "@/modules/invoicing/merchant-tax-thresholds";
+import {merchantTaxThresholdProgress,merchantTaxThresholdStart} from "@/modules/invoicing/tax/merchant-tax-thresholds";
 
 describe("business threshold report boundaries (C12.38)",()=>{
  it("distinguishes no declared threshold, the exact alert boundary and a reached threshold",()=>{

@@ -37,11 +37,11 @@ import { createdAtColumn, updatedAtColumn } from "@/core/db/columns";
 import {
   merchantTaxProfiles,
   merchantTaxProfileVersions,
-} from "@/modules/invoicing/merchant-tax-schema";
+} from "@/modules/invoicing/tax/merchant-tax-schema";
 import type {
   SubscriptionCommercialSnapshot,
   SubscriptionInitialTaxQuote,
-} from "./merchant-terms-contract";
+} from "./merchant/merchant-terms-contract";
 
 export const PLAN_INTERVALS = ["day", "week", "month", "year"] as const;
 export const BILLING_MODES = ["provider", "platform", "manual"] as const;

@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
 import {
   assertControlledInvoiceOrigin,
   assertControlledComponentLine,
-} from "@/modules/subscriptions/controlled-provider-collection-origin";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-origin";
 import type { MerchantControlledSubscriptionScope } from "@/adapters/payments";
 function fixture() {
   const resourceId = randomUUID(),

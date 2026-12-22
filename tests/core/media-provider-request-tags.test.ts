@@ -14,7 +14,7 @@ import type {
   TransferRequestObserver,
   TransferRequestObservation,
 } from "../../scripts/media-transfer.mjs";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const key = "original/private.bin",
   body = new Uint8Array([0, 255, 13, 10, 128, 0]);
 function server() {

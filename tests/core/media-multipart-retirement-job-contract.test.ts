@@ -13,7 +13,7 @@ import {
   originalMultipartRetirementAdmission,
   originalMultipartRetirementJobKey,
   ORIGINAL_MULTIPART_RETIREMENT_JOB,
-} from "@/core/media/multipart-retirement-admission";
+} from "@/core/media/multipart/multipart-retirement-admission";
 const id = "00000000-0000-4000-8000-000000000001",
   admission = {
     resourceId: id,

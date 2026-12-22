@@ -17,11 +17,11 @@ async function inspect() {
       { merchantPaymentEvidence },
       { recordMerchantRefundObservation },
     ] = await Promise.all([
-      import("@/modules/invoicing/merchant-refund-origin"),
-      import("@/modules/invoicing/merchant-cash-return-service"),
+      import("@/modules/invoicing/refunds/merchant-refund-origin"),
+      import("@/modules/invoicing/merchant/merchant-cash-return-service"),
       import("@/adapters/payments/stripe"),
-      import("@/modules/invoicing/merchant-payment-observations"),
-      import("@/modules/invoicing/merchant-refund-observations"),
+      import("@/modules/invoicing/merchant/merchant-payment-observations"),
+      import("@/modules/invoicing/refunds/merchant-refund-observations"),
     ]);
     const source = merchantRefundSource.parse(JSON.parse(z.string().parse(process.argv[2]))),
       claim = await prepareMerchantCashReturnInspection.call({ source }, { kind: "system" });

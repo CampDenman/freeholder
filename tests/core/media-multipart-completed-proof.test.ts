@@ -3,8 +3,8 @@
 // PREPARED / UNRUN. Proof controls do not confer part consumption authority.
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { requireOriginalMultipartCompletedBody } from "@/core/media/multipart-completed-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { requireOriginalMultipartCompletedBody } from "@/core/media/multipart/multipart-completed-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import type { TransferRequestDescriptor } from "../../scripts/media-transfer.mjs";
 const namespace = "a".repeat(64),
   key = "original/assembled.bin",

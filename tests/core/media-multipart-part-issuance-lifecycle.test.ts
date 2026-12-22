@@ -16,14 +16,14 @@ import { beginUpload, declareUploadParts, signUploadParts } from "@/core/media/s
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
+} from "@/core/media/multipart/multipart-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { createContact } from "@/core/contacts/service";
 import {
   addRetentionException,

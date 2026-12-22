@@ -18,9 +18,9 @@ import {
   reviewMemberMerchantTaxExemption,
   memberMerchantTaxExemptions,
   withdrawMerchantTaxExemption,
-} from "@/modules/invoicing/merchant-tax-exemptions";
+} from "@/modules/invoicing/tax/merchant-tax-exemptions";
 import { taxExemptions, taxLines, invoices } from "@/modules/invoicing/schema";
-import { previewMerchantTax } from "@/modules/invoicing/merchant-tax-preview";
+import { previewMerchantTax } from "@/modules/invoicing/tax/merchant-tax-preview";
 import {
   ANONYMOUS,
   closeDb,

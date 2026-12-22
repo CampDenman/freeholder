@@ -10,7 +10,7 @@ import { createSession } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import type { Actor } from "@/core/service";
 import { importSourceErasureMembers } from "@/core/import/source-erasure-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { storage, resetStorageForTests } from "@/adapters/storage";
 import { resolveContact } from "@/core/contacts/service";
 import { contacts } from "@/core/contacts/schema";

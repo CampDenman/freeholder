@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   originalAtomicCreditFeeSegment,
   selectAtomicCreditFeeSegments,
-} from "@/modules/invoicing/atomic-credit-reservation-segments";
+} from "@/modules/invoicing/credits/atomic-credit-reservation-segments";
 const root = { originalPrincipalMinor: 4199, originalFeeMinor: 400 },
   id = "11111111-1111-4111-8111-111111111111";
 const epoch = {

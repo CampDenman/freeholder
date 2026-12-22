@@ -16,22 +16,22 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { observeStorageOperation, putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { observeStorageOperation, putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { initializeStorageQuota, storageInventorySha256 } from "@/core/media/storage-quota";
-import { advanceStorageTransfer, planStorageTransfer } from "@/core/media/transfer-service";
-import { configuredTransferStores } from "@/core/media/transfer-storage";
+import { advanceStorageTransfer, planStorageTransfer } from "@/core/media/transfer/transfer-service";
+import { configuredTransferStores } from "@/core/media/transfer/transfer-storage";
 import {
   admitTransferCall,
   retainTransferReturn,
   transferRuntimeIdentity,
-} from "@/core/media/transfer-callers";
-import { withTransferRequestScope } from "@/core/media/transfer-requests";
-import { settleTransferQuota } from "@/core/media/transfer-quota";
+} from "@/core/media/transfer/transfer-callers";
+import { withTransferRequestScope } from "@/core/media/transfer/transfer-requests";
+import { settleTransferQuota } from "@/core/media/transfer/transfer-quota";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferObjects as objects,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import { runMigrationsOnDedicatedSession } from "@/core/migrate-runner.mjs";
 import { mediaTransferProvider } from "../helpers/media-transfer-provider";
 import { closeDb, OWNER } from "../helpers/spine";

@@ -4,20 +4,20 @@
 import { randomUUID } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import type { MerchantControlledObservation } from "@/adapters/payments";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
 import {
   CONTROLLED_CALL_PURPOSE,
   originalControlledCall,
   finishedControlledCall,
-} from "@/modules/subscriptions/controlled-provider-proof";
-import type { controlledProviderJournal } from "@/modules/subscriptions/controlled-provider-proof";
+} from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import type { controlledProviderJournal } from "@/modules/subscriptions/controlled/controlled-provider-proof";
 import type {
   subscriptionControlledOperations,
   subscriptionControlledResources,
-} from "@/modules/subscriptions/controlled-provider-schema";
-import { signProviderReadProof } from "@/modules/subscriptions/provider-read-signatures";
-import { controlledRawFinancialReview } from "@/modules/subscriptions/controlled-provider-raw-financial-review";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { signProviderReadProof } from "@/modules/subscriptions/provider/provider-read-signatures";
+import { controlledRawFinancialReview } from "@/modules/subscriptions/controlled/controlled-provider-raw-financial-review";
 type Journal = Awaited<ReturnType<typeof controlledProviderJournal>>;
 function source() {
   const id = randomUUID(),

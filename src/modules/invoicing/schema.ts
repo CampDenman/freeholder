@@ -20,7 +20,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { contacts } from "@/core/contacts/schema";
 import { createdAtColumn, updatedAtColumn } from "@/core/db/columns";
-import { merchantTaxProfiles } from "./merchant-tax-schema";
+import { merchantTaxProfiles } from "./tax/merchant-tax-schema";
 
 const amount = (name: string) => bigint(name, { mode: "number" }).notNull().default(0);
 const signedAmount = (name: string) => bigint(name, { mode: "number" }).notNull();

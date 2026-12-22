@@ -6,7 +6,7 @@ import {
   discardUnwrittenProxyReservation,
   originalStoredObject,
   objectKeyDigest,
-} from "../write-ledger";
+} from "../writes/write-ledger";
 import { deleteWithReceipt } from "../delete-with-receipt";
 import { okResult, uuid } from "@/core/contract";
 import { mediaObjects, mediaUploads } from "@/core/media/schema";
@@ -16,14 +16,14 @@ import { withOriginalMultipartInvocation } from "../provider-callers";
 import {
   originalMultipartRetirementAdmission,
   sealOriginalMultipartRetirement,
-} from "../multipart-retirement-certificate";
+} from "../multipart/multipart-retirement-certificate";
 import {
   claimMultipartComplete,
   completeOriginalMultipart,
   adoptCompletedMultipart,
   claimMultipartAbort,
   abortOriginalMultipart,
-} from "../multipart-operations";
+} from "../multipart/multipart-operations";
 import {
   MediaValidationError,
   SIGNATURE_BYTES,

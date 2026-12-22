@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { merchantRefundCapacity, type MerchantRefundCashFact, type MerchantRefundReservation } from "@/modules/invoicing/merchant-refund-capacity";
+import { merchantRefundCapacity, type MerchantRefundCashFact, type MerchantRefundReservation } from "@/modules/invoicing/refunds/merchant-refund-capacity";
 const request = (changes: Partial<MerchantRefundReservation> = {}): MerchantRefundReservation => ({ id: "original", amountMinor: 400, dispatched: true, creatorsQuiesced: true, terminalFailureVerified: false, ...changes });
 const fact = (changes: Partial<MerchantRefundCashFact> = {}): MerchantRefundCashFact => ({ requestId: "original", providerRef: "re_original", amountMinor: 400, currency: "CAD", status: "succeeded", bindingVerified: true, ...changes });
 const capacity = (reservations: MerchantRefundReservation[], observations: MerchantRefundCashFact[]) => merchantRefundCapacity({ originalCashMinor: 1000, currency: "CAD", reservations, observations });

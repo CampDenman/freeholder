@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Structural evidence never supplies money/access authority.
 import { describe, expect, it } from "vitest";
-import { controlledCashStageEvidence } from "@/modules/invoicing/controlled-cash-application-stage";
+import { controlledCashStageEvidence } from "@/modules/invoicing/controlled/controlled-cash-application-stage";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   sha = "a".repeat(64);
 function vector() {

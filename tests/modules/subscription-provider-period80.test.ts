@@ -15,13 +15,13 @@ import {
   invoiceMarketPolicies,
   payments,
 } from "@/modules/invoicing/schema";
-import { invoiceMerchantTaxQuotes } from "@/modules/invoicing/merchant-tax-schema";
+import { invoiceMerchantTaxQuotes } from "@/modules/invoicing/tax/merchant-tax-schema";
 import { originalReceiptPrincipalReview } from "@/modules/invoicing/principal-authority";
 import { paymentWebhookRoute } from "@/modules/invoicing/payment-webhook-route";
 import {
   subscriptionProviderInvoiceObservations,
   subscriptionProviderInvoiceLines,
-} from "@/modules/subscriptions/provider-period-schema";
+} from "@/modules/subscriptions/provider/provider-period-schema";
 import {
   subscriptionProviderChargeReceipts,
   subscriptionProviderChargeObservations,

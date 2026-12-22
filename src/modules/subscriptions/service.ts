@@ -39,39 +39,39 @@ import { registerContactReference, type ContactReference } from "@/core/contacts
 import { lockContactFinancialUndo } from "@/modules/invoicing/contact-undo-financial-lock";
 import { registerContactPrivacySource } from "@/core/privacy/service";
 import { prepareBuyerAgreementErasure, minimizeBuyerAgreements } from "./buyer-agreement-erasure";
-import { buyerAcceptedProration } from "./proration-buyer-export";
+import { buyerAcceptedProration } from "./proration/proration-buyer-export";
 import { syncSubscriptionAccess } from "@/core/entitlements/service";
-import { exportControlledProviderHistory } from "./controlled-provider-witnesses";
-import { exportControlledTargetFinancialHistory } from "@/modules/invoicing/controlled-target-financial-export";
-import { completePaidControlledPeriod } from "./controlled-provider-paid-period";
-import { exportControlledPaidFinancialHistory } from "@/modules/invoicing/controlled-paid-financial";
-import { exportControlledApplicationFinancialHistory } from "@/modules/invoicing/controlled-application-financial";
-import { exportAtomicCreditFinancialHistory } from "@/modules/invoicing/atomic-credit-financial-integration";
-import { controlledFinancialWitness } from "@/modules/invoicing/controlled-provider-financial-witness";
+import { exportControlledProviderHistory } from "./controlled/controlled-provider-witnesses";
+import { exportControlledTargetFinancialHistory } from "@/modules/invoicing/controlled/controlled-target-financial-export";
+import { completePaidControlledPeriod } from "./controlled/controlled-provider-paid-period";
+import { exportControlledPaidFinancialHistory } from "@/modules/invoicing/controlled/controlled-paid-financial";
+import { exportControlledApplicationFinancialHistory } from "@/modules/invoicing/controlled/controlled-application-financial";
+import { exportAtomicCreditFinancialHistory } from "@/modules/invoicing/credits/atomic-credit-financial-integration";
+import { controlledFinancialWitness } from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 import {
   subscriptionProrationCardWitnesses,
   exportProrationCardHistory,
-} from "./proration-card-witnesses";
-import prorationCardServices from "./proration-card-service";
-import grossProrationQuotes from "./proration-quote";
-import grossProrationServices, { completePaidGrossProration } from "./proration-service";
-import prorationCreditOwnerServices from "./proration-credit-owner";
+} from "./proration/proration-card-witnesses";
+import prorationCardServices from "./proration/proration-card-service";
+import grossProrationQuotes from "./proration/proration-quote";
+import grossProrationServices, { completePaidGrossProration } from "./proration/proration-service";
+import prorationCreditOwnerServices from "./proration/proration-credit-owner";
 import {
   subscriptionProrationCashConfirmations,
   subscriptionProrationCreditConfirmations,
-} from "./proration-boundary-schema";
+} from "./proration/proration-boundary-schema";
 import {
   subscriptionProrations,
   subscriptionProrationPrincipal,
   subscriptionProrationCreditUses,
-} from "./proration-schema";
-import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/original-cash-recovery-store";
-import { exportOriginalCashHistory } from "@/modules/invoicing/original-cash-invoice-history";
+} from "./proration/proration-schema";
+import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/refunds/original-cash-recovery-store";
+import { exportOriginalCashHistory } from "@/modules/invoicing/refunds/original-cash-invoice-history";
 import {
   cashInspectionFinancialWitness,
   exportCashInspectionStops,
   exportControlledCashInspectionLineages,
-} from "@/modules/invoicing/merchant-cash-inspection-financial";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-financial";
 import { contacts } from "@/core/contacts/schema";
 import { getBusiness } from "@/core/settings/service";
 import { productVariants, products } from "@/modules/catalog/schema";
@@ -80,16 +80,16 @@ import {
   commercialAmendmentRequired,
   commercialBillingStart,
   pendingCommercialAmendment,
-} from "./commercial-amendment-calendar";
-import { assertPaidAmendmentInvoice } from "./commercial-amendment-payment";
+} from "./merchant/commercial-amendment-calendar";
+import { assertPaidAmendmentInvoice } from "./merchant/commercial-amendment-payment";
 import { invoiceSettled } from "@/modules/invoicing/invoice-balance";
-import { originalMerchantPlan, originalMerchantTerms } from "./merchant-terms-read";
+import { originalMerchantPlan, originalMerchantTerms } from "./merchant/merchant-terms-read";
 import { newProviderCalendarStart, periodEnd } from "./calendar";
 export { periodEnd } from "./calendar";
 import { raiseInvoice } from "./period-invoice";
 export { raiseInvoice } from "./period-invoice";
-import merchantTermsQuoteServices from "./merchant-terms-quote";
-import merchantTermsStoreServices, { freezeOriginalMerchantTerms } from "./merchant-terms-store";
+import merchantTermsQuoteServices from "./merchant/merchant-terms-quote";
+import merchantTermsStoreServices, { freezeOriginalMerchantTerms } from "./merchant/merchant-terms-store";
 import { paymentAdapter } from "@/adapters/payments";
 import { paymentMethods } from "@/modules/invoicing/schema";
 import { invoices } from "@/modules/invoicing/schema";
@@ -101,8 +101,8 @@ import { subscriptionPaymentScope } from "./market-policy";
 import {
   subscriptionMethodScopeMatches,
   subscriptionTaxDestination,
-} from "./merchant-scope-contract";
-import { merchantSubscriptionUndo, subscriptionOriginalEvidence } from "./merchant-scope";
+} from "./merchant/merchant-scope-contract";
+import { merchantSubscriptionUndo, subscriptionOriginalEvidence } from "./merchant/merchant-scope";
 import {
   BILLING_MODES,
   CANCEL_BEHAVIOURS,
@@ -2449,20 +2449,20 @@ export {
 };
 
 import publicMembershipServices, { activatePaidSignup } from "./public-signup";
-import setupErasureServices from "./setup-erasure";
-import setupDispatchServices from "./setup-dispatch";
-import setupReconciliationServices from "./setup-reconciliation";
-import providerChargeReceiptServices from "./provider-charge-services";
-import commercialAmendmentServices from "./commercial-amendments";
-import providerReaderRecoveryServices from "./provider-reader-recovery";
+import setupErasureServices from "./provider/setup-erasure";
+import setupDispatchServices from "./provider/setup-dispatch";
+import setupReconciliationServices from "./provider/setup-reconciliation";
+import providerChargeReceiptServices from "./provider/provider-charge-services";
+import commercialAmendmentServices from "./merchant/commercial-amendments";
+import providerReaderRecoveryServices from "./provider/provider-reader-recovery";
 import {
   subscriptionProviderReadTickets,
   subscriptionProviderReadFinishes,
   subscriptionProviderReadStops,
-} from "./provider-read-ownership-schema";
-import { subscriptionProviderInvoiceObservations } from "./provider-period-schema";
-import { subscriptionCommercialResumptions } from "./commercial-resumption-schema";
-import { subscriptionCommercialAmendments } from "./commercial-amendment-schema";
+} from "./provider/provider-read-ownership-schema";
+import { subscriptionProviderInvoiceObservations } from "./provider/provider-period-schema";
+import { subscriptionCommercialResumptions } from "./merchant/commercial-resumption-schema";
+import { subscriptionCommercialAmendments } from "./merchant/commercial-amendment-schema";
 
 export default [
   ...prorationCardServices,

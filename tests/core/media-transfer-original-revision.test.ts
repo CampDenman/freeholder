@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C1.12/C11.08: immutable first actual provider results, no current-key adoption.
 import { describe, expect, it } from "vitest";
-import { originalCapturedSourceRevision } from "@/core/media/transfer-original-revision";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { originalCapturedSourceRevision } from "@/core/media/transfer/transfer-original-revision";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const key = "original/private.pdf",
   namespace = "a".repeat(64),
   revision = {

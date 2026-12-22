@@ -14,7 +14,7 @@ import {
   providerInventoryDigest,
   requireCompletePages,
   sameProviderRevision,
-} from "@/core/media/transfer-inventory-proof";
+} from "@/core/media/transfer/transfer-inventory-proof";
 const namespace = "a".repeat(64),
   key = "private/original.bin";
 const configuration: TransferInventoryConfiguration = {

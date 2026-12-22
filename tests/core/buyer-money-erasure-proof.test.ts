@@ -3,7 +3,7 @@
 // C12.38/C1.08: original queue inventory is proof, never today's absence alone.
 import { describe, expect, it } from "vitest";
 import { originalBuyerMoneyInventory } from "@/modules/invoicing/buyer-money-erasure-proof";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 const id = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
 const expected = { requestId: id, originalJobId: other };

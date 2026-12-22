@@ -8,7 +8,7 @@ import { paymentAdapter } from "@/adapters/payments";
 import { defineJob, enqueueJob } from "@/core/jobs";
 import { completeErasureJob } from "@/core/privacy/service";
 import { getService, ServiceError, type Tx } from "@/core/service";
-import { merchantTaxDigest } from "./merchant-tax-store";
+import { merchantTaxDigest } from "./tax/merchant-tax-store";
 import { paymentMethods, paymentProviderCustomers } from "./schema";
 
 export const providerCustomerErasureScope = "commerce.money";

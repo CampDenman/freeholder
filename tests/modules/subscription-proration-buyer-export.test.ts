@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   buyerAcceptedProration,
   type BuyerProrationSource,
-} from "@/modules/subscriptions/proration-buyer-export";
+} from "@/modules/subscriptions/proration/proration-buyer-export";
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const date = (day: number) => new Date(`2026-11-${String(day).padStart(2, "0")}T00:00:00.000Z`);
 const marker = "private-financial-canary";

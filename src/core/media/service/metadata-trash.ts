@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from "zod";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { objectKeyDigest } from "../write-ledger";
-import { mediaObjectWrites } from "../write-schema";
+import { objectKeyDigest } from "../writes/write-ledger";
+import { mediaObjectWrites } from "../writes/write-schema";
 import { dataRequests } from "@/core/privacy/schema";
 import { uuid } from "@/core/contract";
 import { assets, mediaObjects } from "@/core/media/schema";

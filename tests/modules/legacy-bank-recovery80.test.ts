@@ -18,26 +18,26 @@ import {
   legacyBankReaderRecoveryPlan,
   reviewLegacyBankReaderStopped,
   LEGACY_READER_STOP_CONFIRMATION,
-} from "@/modules/invoicing/legacy-bank-reader-recovery";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-reader-recovery";
 import {
   LEGACY_REPLACEMENT_CONFIRMATION,
   LEGACY_REPLACEMENT_PROTOCOL,
-} from "@/modules/invoicing/legacy-bank-replacement-proof";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-proof";
 import {
   claimLegacyBankReplacement,
   replaceLegacyReturnedBankRefund,
-} from "@/modules/invoicing/legacy-bank-replacement-service";
-import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant-payment-dependencies";
-import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/merchant-refund-dependencies";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-service";
+import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant/merchant-payment-dependencies";
+import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/refunds/merchant-refund-dependencies";
 import {
   legacyBankReads,
   legacyBankReadFacts,
   legacyBankReadFinishes,
   legacyBankReadStops,
   legacyBankCurrentReceipts,
-} from "@/modules/invoicing/legacy-bank-read-schema";
-import { merchantRefundRequests } from "@/modules/invoicing/merchant-refund-schema";
-import { invoiceRefundStates } from "@/modules/invoicing/merchant-refund-bank-state-service";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-read-schema";
+import { merchantRefundRequests } from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { invoiceRefundStates } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
 import { invoices, moneyStateEvents, refunds } from "@/modules/invoicing/schema";
 import { legacyRecoveryFixture } from "../helpers/legacy-bank-recovery";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

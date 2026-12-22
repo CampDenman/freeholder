@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C9.33: exact minor-unit unused fractions; no provider or database work.
 import { describe, expect, it } from "vitest";
-import { proratedAmounts, proratedDifference } from "@/modules/subscriptions/proration-amounts";
+import { proratedAmounts, proratedDifference } from "@/modules/subscriptions/proration/proration-amounts";
 const start = new Date(0), end = new Date(1000), half = new Date(500);
 describe("exact original unused-fraction proration", () => {
   it("keeps each original component's half-up rounding rather than rounding their difference", () => {

@@ -9,7 +9,7 @@ import type {
   TransferRequestObservation,
   TransferRequestObserver,
 } from "../../scripts/media-transfer.mjs";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   key = "original/assembled.bin",
   id = "00000000-0000-4000-8000-000000000001",

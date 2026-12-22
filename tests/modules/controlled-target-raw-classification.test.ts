@@ -5,21 +5,21 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 import type { MerchantControlledObservation } from "@/adapters/payments";
-import { merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   classifyControlledTargetRawFacts,
   type ControlledRawTarget,
-} from "@/modules/invoicing/controlled-target-raw-policy";
-import { controlledRawFinancialReview } from "@/modules/subscriptions/controlled-provider-raw-financial-review";
+} from "@/modules/invoicing/controlled/controlled-target-raw-policy";
+import { controlledRawFinancialReview } from "@/modules/subscriptions/controlled/controlled-provider-raw-financial-review";
 import {
   CONTROLLED_CALL_PURPOSE,
   originalControlledCall,
   finishedControlledCall,
-} from "@/modules/subscriptions/controlled-provider-proof";
-import type { controlledProviderJournal } from "@/modules/subscriptions/controlled-provider-proof";
-import type { subscriptionControlledOperations } from "@/modules/subscriptions/controlled-provider-schema";
-import { signProviderReadProof } from "@/modules/subscriptions/provider-read-signatures";
+} from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import type { controlledProviderJournal } from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import type { subscriptionControlledOperations } from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { signProviderReadProof } from "@/modules/subscriptions/provider/provider-read-signatures";
 type History = Awaited<ReturnType<typeof controlledProviderJournal>>;
 type Operation = typeof subscriptionControlledOperations.$inferSelect;
 const sha = "a".repeat(64),

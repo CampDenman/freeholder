@@ -8,16 +8,16 @@ import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { contactReferences } from "@/core/contacts/service";
-import { controlledProviderFinancialReadiness } from "@/modules/invoicing/controlled-provider-financial-readiness";
+import { controlledProviderFinancialReadiness } from "@/modules/invoicing/controlled/controlled-provider-financial-readiness";
 import {
   controlledFinancialWitness,
   controlledCashFinancialHistory,
   exportControlledFinancialHistory,
-} from "@/modules/invoicing/controlled-provider-financial-witness";
-import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/merchant-refund-dependencies";
+} from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
+import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/refunds/merchant-refund-dependencies";
 import { originalReceiptPrincipalReview } from "@/modules/invoicing/principal-authority";
-import { merchantTaxPaymentDebt } from "@/modules/invoicing/merchant-payment-debt";
-import { merchantTaxProfiles } from "@/modules/invoicing/merchant-tax-schema";
+import { merchantTaxPaymentDebt } from "@/modules/invoicing/merchant/merchant-payment-debt";
+import { merchantTaxProfiles } from "@/modules/invoicing/tax/merchant-tax-schema";
 import { invoices, payments } from "@/modules/invoicing/schema";
 import {
   subscriptionProviderChargeObservations,
@@ -27,9 +27,9 @@ import {
   prepareControlledProviderCalendar,
   stopControlledProviderCalendar,
   recoverControlledProviderOperation,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
-import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled-provider-zero-closure";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
+import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-zero-closure";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledProviderEdge80 } from "../helpers/merchant-controlled-provider80";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

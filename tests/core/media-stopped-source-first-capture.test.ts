@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Pure immutable projection controls, not a real kernel stop.
 import { describe, expect, it } from "vitest";
-import { requireCapturedSourceReview } from "@/core/media/transfer-source-review";
-import { originalCapturedSourceRevision } from "@/core/media/transfer-original-revision";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { requireCapturedSourceReview } from "@/core/media/transfer/transfer-source-review";
+import { originalCapturedSourceRevision } from "@/core/media/transfer/transfer-original-revision";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 function source() {
   const revision = {

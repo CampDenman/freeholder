@@ -10,7 +10,7 @@ import {
   listTaxConfiguration,
   listTaxTemplates,
   listTaxThresholds,
-} from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/tax-service";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { getT } from "../../../../i18n";
 import { taxAction } from "../../../invoice-actions";

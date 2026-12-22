@@ -5,20 +5,20 @@ import {
   originalMediaScope,
   originalMediaDescendant,
   originalMediaScopePending,
-} from "./original-erasure-scope";
+} from "./originals/original-erasure-scope";
 import {
   originalProviderEvidencePending,
   originalProviderEvidenceVersion,
-} from "./original-provider-privacy";
+} from "./originals/original-provider-privacy";
 import { and, asc, eq, inArray, or, isNotNull, isNull, gt } from "drizzle-orm";
 import { db } from "@/core/db";
 import { dataRequests } from "@/core/privacy/schema";
 import { getService, type Tx } from "@/core/service";
 import { mediaErasureCohorts } from "./erasure-schema";
-import { mediaObjectWrites } from "./write-schema";
-import { mediaMultipartOperations, mediaMultipartResources } from "./multipart-schema";
-import { allowMediaReceiptWrites } from "./write-ledger";
-import { lockTransferInventory } from "./transfer-authority";
+import { mediaObjectWrites } from "./writes/write-schema";
+import { mediaMultipartOperations, mediaMultipartResources } from "./multipart/multipart-schema";
+import { allowMediaReceiptWrites } from "./writes/write-ledger";
+import { lockTransferInventory } from "./transfer/transfer-authority";
 export async function captureMediaErasureCohort(
   tx: Tx,
   requestId: string,

@@ -17,8 +17,8 @@ import { reversePayouts } from "@/modules/members/payouts";
 import { verifyInvoiceMerchantAccount } from "@/modules/members/market-merchant";
 import { memberPayoutAccounts, memberPayouts, memberSettings } from "@/modules/members/schema";
 import { getInvoiceMarketPolicy } from "@/modules/invoicing/market-policy";
-import { applyMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
-import { saveMyMerchantTaxProfile } from "@/modules/invoicing/merchant-tax-profiles";
+import { applyMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
+import { saveMyMerchantTaxProfile } from "@/modules/invoicing/tax/merchant-tax-profiles";
 import {
   invoices,
   paymentMethods,
@@ -37,7 +37,7 @@ import {
 } from "@/modules/subscriptions/billing";
 import { getSubscription, renewDue, savePlan, subscribe } from "@/modules/subscriptions/service";
 import { getSubscriptionMarketPolicy } from "@/modules/subscriptions/market-policy";
-import { quoteNewAgreement } from "@/modules/subscriptions/merchant-terms-quote";
+import { quoteNewAgreement } from "@/modules/subscriptions/merchant/merchant-terms-quote";
 import {
   beginTrialCardSetup,
   myMembershipPaymentMethods,

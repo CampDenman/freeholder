@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { assertDurableMultipartPartIssuance } from "../multipart-part-authority";
+import { assertDurableMultipartPartIssuance } from "../multipart/multipart-part-authority";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -12,20 +12,20 @@ import { boundStorage } from "@/adapters/storage";
 import { defineMediaService as defineService } from "../guarded-service";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { originalUploadContact, assertOriginalUploadWritable } from "../upload-ownership";
-import { declareOriginalMultipartPartBodies } from "../multipart-part-bodies";
+import { declareOriginalMultipartPartBodies } from "../multipart/multipart-part-bodies";
 import {
   claimOriginalPartIssuance,
   finishUnattemptedPartIssuance,
   issueOriginalMultipartPart,
-} from "../multipart-part-issuance";
-import { transferDigest } from "../transfer-proof";
+} from "../multipart/multipart-part-issuance";
+import { transferDigest } from "../transfer/transfer-proof";
 import { withOriginalMultipartInvocation } from "../provider-callers";
 import {
   reserveMultipart,
   createOriginalMultipart,
   originalMultipartParts,
   lockMultipartUpload,
-} from "../multipart-operations";
+} from "../multipart/multipart-operations";
 import { storageKey, type MultipartPart } from "@/adapters/storage/types";
 import {
   expectedKind,
@@ -411,7 +411,7 @@ export const signUploadClaim = defineService({
     await assertDurableMultipartPartIssuance(ctx.tx);
     // A metadata-only upload birth never bypasses the exact resource key fence.
     await (
-      await import("../original-key-tombstone")
+      await import("../originals/original-key-tombstone")
     ).assertOriginalKeyCreator(ctx.tx, {
       namespace: resource.namespace,
       key: resource.key,
@@ -466,7 +466,7 @@ export const signUploadParts = defineOrchestratedService({
           await assertDurableMultipartPartIssuance(tx);
           const { resource } = await lockMultipartUpload(tx, input.id);
           await (
-            await import("../original-key-tombstone")
+            await import("../originals/original-key-tombstone")
           ).assertOriginalKeyCreator(tx, {
             namespace: resource.namespace,
             key: resource.key,

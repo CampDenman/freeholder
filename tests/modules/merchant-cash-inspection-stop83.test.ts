@@ -19,37 +19,37 @@ import {
   recordCashReturnPrimaryObservation,
   recordCashReturnObservation,
   finishMerchantCashReturnInspection,
-} from "@/modules/invoicing/merchant-cash-return-service";
+} from "@/modules/invoicing/merchant/merchant-cash-return-service";
 import {
   cashInspectionRecoveryList,
   cashInspectionRecoveryPlan,
   reviewCashInspectionCallerStopped,
-} from "@/modules/invoicing/merchant-cash-inspection-stop-service";
-import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant-cash-inspection-stop-proof";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-service";
+import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-proof";
 import {
   cashInspectionStopFinancialWitness,
   exportCashInspectionStops,
-} from "@/modules/invoicing/merchant-cash-inspection-stops";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-stops";
 import {
   invoiceMerchantDependencyFingerprints,
   exportMerchantRecoveryHistory,
-} from "@/modules/invoicing/merchant-payment-dependencies";
-import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/merchant-refund-dependencies";
-import { cashInspectionSource } from "@/modules/invoicing/merchant-cash-inspection-evidence";
+} from "@/modules/invoicing/merchant/merchant-payment-dependencies";
+import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/refunds/merchant-refund-dependencies";
+import { cashInspectionSource } from "@/modules/invoicing/merchant/merchant-cash-inspection-evidence";
 import {
   originalMerchantRefundCash,
   lockMerchantRefundCash,
-} from "@/modules/invoicing/merchant-refund-origin";
-import { currentOriginalCashInspection } from "@/modules/invoicing/merchant-cash-inspection-current";
+} from "@/modules/invoicing/refunds/merchant-refund-origin";
+import { currentOriginalCashInspection } from "@/modules/invoicing/merchant/merchant-cash-inspection-current";
 import {
   merchantCashReturnInspections,
   merchantCashReturnInspectionFinishes,
   merchantCashReturnPrimaryObservations,
   merchantCashReturnObservations,
-} from "@/modules/invoicing/merchant-refund-schema";
-import { merchantCashReturnInspectionStops } from "@/modules/invoicing/merchant-cash-inspection-stop-schema";
-import { merchantPaymentEvidence } from "@/modules/invoicing/merchant-payment-observations";
-import { recordMerchantRefundObservation } from "@/modules/invoicing/merchant-refund-observations";
+} from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { merchantCashReturnInspectionStops } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-schema";
+import { merchantPaymentEvidence } from "@/modules/invoicing/merchant/merchant-payment-observations";
+import { recordMerchantRefundObservation } from "@/modules/invoicing/refunds/merchant-refund-observations";
 import { partialCashFixture } from "../helpers/original-cash-partial";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const system = { kind: "system" } as const;

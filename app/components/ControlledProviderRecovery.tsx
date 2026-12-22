@@ -6,7 +6,7 @@ import {
   type controlledProviderRecoveryPlan,
   type controlledProviderResourceStatus,
   CONTROLLED_PROVIDER_STOP_CONFIRMATION,
-} from "@/modules/subscriptions/controlled-provider-stop";
+} from "@/modules/subscriptions/controlled/controlled-provider-stop";
 import {
   reviewControlledProviderStopAction,
   recoverControlledProviderOperationAction,

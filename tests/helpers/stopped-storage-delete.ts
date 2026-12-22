@@ -4,8 +4,8 @@
 import { and, eq } from "drizzle-orm";
 import { expect } from "vitest";
 import { db } from "@/core/db";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
 import { OWNER } from "./spine";
 
 export async function confirmStoppedUnappliedDelete(key: string): Promise<void> {

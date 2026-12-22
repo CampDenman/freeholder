@@ -16,8 +16,8 @@ import {
   subscriptionControlledOperations,
   subscriptionControlledFacts,
   subscriptionControlledResources,
-} from "@/modules/subscriptions/controlled-provider-schema";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 describe.runIf(hasDatabase)(

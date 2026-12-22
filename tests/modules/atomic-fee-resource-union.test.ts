@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   atomicFeeResourceUnion,
   type AtomicFeeResource,
-} from "@/modules/invoicing/atomic-fee-resource-union";
+} from "@/modules/invoicing/credits/atomic-fee-resource-union";
 const resource: AtomicFeeResource = {
   ledger: "original_auxiliary",
   paymentId: "11111111-1111-4111-8111-111111111111",

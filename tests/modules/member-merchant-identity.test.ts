@@ -35,9 +35,9 @@ import {
 import { memberPayoutAccounts, memberSettings } from "@/modules/members/schema";
 import { merchantIdentityErased } from "@/modules/members/merchant-identity-privacy";
 import { getSubscriptionMarketPolicy } from "@/modules/subscriptions/market-policy";
-import { quoteNewAgreement } from "@/modules/subscriptions/merchant-terms-quote";
-import { applyMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
-import { saveMyMerchantTaxProfile } from "@/modules/invoicing/merchant-tax-profiles";
+import { quoteNewAgreement } from "@/modules/subscriptions/merchant/merchant-terms-quote";
+import { applyMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
+import { saveMyMerchantTaxProfile } from "@/modules/invoicing/tax/merchant-tax-profiles";
 import { renewDue, savePlan, subscribe } from "@/modules/subscriptions/service";
 import { plans, subscriptions, subscriptionMarketPolicies } from "@/modules/subscriptions/schema";
 import { getInvoiceMarketPolicy } from "@/modules/invoicing/market-policy";

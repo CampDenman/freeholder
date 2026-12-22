@@ -21,21 +21,21 @@ import {
   merchantFeeRefunds,
   merchantPaymentObservations,
   merchantPaymentRoutes,
-} from "@/modules/invoicing/merchant-collection-schema";
+} from "@/modules/invoicing/merchant/merchant-collection-schema";
 import {
   invoiceMerchantScopes,
   merchantInvoicePaymentRoutes,
-} from "@/modules/invoicing/merchant-invoice-scope-schema";
+} from "@/modules/invoicing/merchant/merchant-invoice-scope-schema";
 import { payments } from "@/modules/invoicing/schema";
 import { bookingCommercialSources, bookings } from "@/core/scheduling/schema";
 import { bookingMarketPolicies, bookingMerchantScopes } from "./booking-merchant-schema";
 import { subscriptionMarketPolicies } from "@/modules/subscriptions/schema";
-import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant-payment-dependencies";
-import { controlledFinancialWitness } from "@/modules/invoicing/controlled-provider-financial-witness";
+import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant/merchant-payment-dependencies";
+import { controlledFinancialWitness } from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 import {
   prorationFinancialWitness,
   type ProrationFinancialEntry,
-} from "@/modules/invoicing/proration-financial-witness";
+} from "@/modules/invoicing/proration/proration-financial-witness";
 
 export async function merchantIdentityErased(
   tx: Tx,

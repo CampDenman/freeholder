@@ -19,7 +19,7 @@ import {
   ServiceError,
   type ServiceContext,
 } from "@/core/service";
-import { putWithReceipt, discardUnwrittenObjectReservation } from "@/core/media/write-ledger";
+import { putWithReceipt, discardUnwrittenObjectReservation } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { reservePendingMediaObject, registerPendingObjectOwner } from "@/core/media/object-ledger";

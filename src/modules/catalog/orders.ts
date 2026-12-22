@@ -19,7 +19,7 @@ import { defineService, permits, ServiceError, type Tx } from "@/core/service";
 import { QUANTITY_SCALE } from "@/modules/invoicing/money";
 import { payments,taxCategories } from "@/modules/invoicing/schema";
 import {captureOrderCommercialTerms} from "./order-commercial";
-import {merchantTaxAddress} from "@/modules/invoicing/merchant-tax-contract";
+import {merchantTaxAddress} from "@/modules/invoicing/tax/merchant-tax-contract";
 import {
   createDraftInvoice,
   getInvoice,

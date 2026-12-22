@@ -14,7 +14,7 @@ import {
   appendOriginalRecoveryInventoryPage,
   finishOriginalRecoveryInventory,
   type OriginalInventoryPageResult,
-} from "./original-provider-inventory";
+} from "./originals/original-provider-inventory";
 import {
   admitOriginalMediaCaller,
   retainOriginalMediaCallerReturn,
@@ -24,8 +24,8 @@ import {
   actualStorageCallerRuntimeIdentity,
   currentStorageCallerRuntimeSchema,
 } from "./physical-caller-runtime";
-import { withTransferRequestScope } from "./transfer-requests";
-import { transferConflict, transferDigest } from "./transfer-proof";
+import { withTransferRequestScope } from "./transfer/transfer-requests";
+import { transferConflict, transferDigest } from "./transfer/transfer-proof";
 function human(actor: Actor) {
   if (actor.kind !== "user" || actor.keyScopes || !hasModuleAccess(actor, "media", "manage"))
     transferConflict(

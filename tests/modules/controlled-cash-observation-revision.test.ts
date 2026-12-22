@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   controlledObservationEntries,
   type ObservationFingerprint,
-} from "@/modules/invoicing/controlled-cash-observation-revision";
-import type { ControlledCashInspectionAncestry } from "@/modules/subscriptions/controlled-provider-cash-inspection-ancestry";
+} from "@/modules/invoicing/controlled/controlled-cash-observation-revision";
+import type { ControlledCashInspectionAncestry } from "@/modules/subscriptions/controlled/controlled-provider-cash-inspection-ancestry";
 const id = "11111111-1111-4111-8111-111111111111",
   other = "22222222-2222-4222-8222-222222222222",
   pg = "a".repeat(64),

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   atomicCreditFeeCapacities,
   type AtomicCreditFeeLoan,
-} from "@/modules/invoicing/atomic-credit-fee-amounts";
+} from "@/modules/invoicing/credits/atomic-credit-fee-amounts";
 const first = "11111111-1111-4111-8111-111111111111",
   second = "22222222-2222-4222-8222-222222222222";
 const base = {

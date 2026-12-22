@@ -103,7 +103,7 @@ services as HTTP and MCP.
 The catalog contains 13 Canadian province/territory starters, 27 EU member
 standard-VAT starters, UK VAT, Australian GST, New Zealand GST, and 51 US state/
 DC base-rate starters. Definitions are versioned and source-attributed in
-`src/modules/invoicing/tax-templates.ts`.
+`src/modules/invoicing/tax/tax-templates.ts`.
 
 All starters deliberately interlock activation because a standard rate is not
 the same as a complete tax decision. Reduced/exempt categories, place of

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: actual provider/parent admission remains independently required.
 import { describe, expect, it } from "vitest";
-import { controlledReviewedPeriodWindow } from "@/modules/invoicing/controlled-target-financial-policy";
+import { controlledReviewedPeriodWindow } from "@/modules/invoicing/controlled/controlled-target-financial-policy";
 const start = "2026-12-01T00:00:00.000Z",
   end = "2027-01-01T00:00:00.000Z",
   old = "2026-11-01T00:00:00.000Z";

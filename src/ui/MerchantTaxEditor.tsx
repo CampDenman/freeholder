@@ -5,12 +5,12 @@ import { minorToDecimal } from "@/adapters/payments/currency";
 import {
   memberMerchantTaxExemptions,
   siteMerchantTaxExemptions,
-} from "@/modules/invoicing/merchant-tax-exemptions";
+} from "@/modules/invoicing/tax/merchant-tax-exemptions";
 import { MerchantTaxExemptionReview } from "./MerchantTaxExemptionReview";
 import {
   myMerchantTaxThresholds,
   siteMerchantTaxThresholds,
-} from "@/modules/invoicing/merchant-tax-thresholds";
+} from "@/modules/invoicing/tax/merchant-tax-thresholds";
 import type { Actor } from "@/core/service";
 import { ServiceError } from "@/core/service";
 import type { Translate } from "@/core/i18n";
@@ -21,7 +21,7 @@ import {
   siteMerchantTaxZones,
   merchantTaxZoneConfiguration,
   siteMerchantTaxZoneConfiguration,
-} from "@/modules/invoicing/merchant-tax-profiles";
+} from "@/modules/invoicing/tax/merchant-tax-profiles";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
 import { MerchantTaxForm, type MerchantTaxFormZone } from "./MerchantTaxForm";
 export type MerchantTaxEditorQuery = {

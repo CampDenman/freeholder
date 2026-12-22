@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { ServiceError } from "@/core/service";
-import { reconcileTrialSetupDispatch } from "@/modules/subscriptions/setup-reconciliation";
+import { reconcileTrialSetupDispatch } from "@/modules/subscriptions/provider/setup-reconciliation";
 import {
   cancelAgreement,
   changePlan,

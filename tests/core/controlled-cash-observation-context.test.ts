@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Genuine query composition is required outside these DTO checks.
 import { describe, it, expect } from "vitest";
-import { controlledCashObservationAuthorityResult } from "@/modules/invoicing/controlled-cash-inspection-observation-context";
+import { controlledCashObservationAuthorityResult } from "@/modules/invoicing/controlled/controlled-cash-inspection-observation-context";
 import {
   prepareControlledCashInspection,
   controlledCashInspectionOutcome,
   inspectControlledCashReceipt,
-} from "@/modules/invoicing/controlled-cash-inspection-service";
+} from "@/modules/invoicing/controlled/controlled-cash-inspection-service";
 describe("controlled observation capability is separate from financial permission", () => {
   const actual = { allowed: true, revision: "1".repeat(64), causalSourceRevision: "2".repeat(64) };
   it("requires separate full-current and historical-causal revisions", () => {

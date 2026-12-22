@@ -10,8 +10,8 @@ import { databaseUrl, resetEnvForTests } from "@/core/env";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
 import { boundStorage, resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { ready } from "@/core/runtime";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

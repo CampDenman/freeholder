@@ -10,12 +10,12 @@ import {
   requireNoOutstandingTransferCalls,
   verifiedTransferBytes,
   type TransferCallerProof,
-} from "@/core/media/transfer-proof";
+} from "@/core/media/transfer/transfer-proof";
 import {
   transferCallApplied,
   transferCallRetryPermitted,
-} from "@/core/media/transfer-reviewed-call";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/transfer/transfer-reviewed-call";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const body = new Uint8Array([0, 1, 255, 42]),
   sha256 = createHash("sha256").update(body).digest("hex"),
   binding = {

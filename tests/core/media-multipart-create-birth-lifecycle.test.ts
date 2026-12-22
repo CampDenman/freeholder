@@ -11,15 +11,15 @@ import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload } from "@/core/media/service";
-import { createOriginalMultipart } from "@/core/media/multipart-operations";
+import { createOriginalMultipart } from "@/core/media/multipart/multipart-operations";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
+} from "@/core/media/multipart/multipart-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
 import { multipartBirthProvider } from "../helpers/media-multipart-birth-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const syntheticOrigin = "https://s3.us-east-1.amazonaws.com",

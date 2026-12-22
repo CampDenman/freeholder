@@ -16,10 +16,10 @@ import {
 import { dataRequests, dataRequestArtifacts } from "@/core/privacy/schema";
 import { uploadAsset } from "@/core/media/service";
 import { assets } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { observeStorageOperation, MEDIA_WRITES_SCOPE } from "@/core/media/write-ledger";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
-import { eraseMediaStorageOperations, MEDIA_WRITE_ERASURE_JOB } from "@/core/media/write-privacy";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { observeStorageOperation, MEDIA_WRITES_SCOPE } from "@/core/media/writes/write-ledger";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
+import { eraseMediaStorageOperations, MEDIA_WRITE_ERASURE_JOB } from "@/core/media/writes/write-privacy";
 import { resetStorageForTests, storage } from "@/adapters/storage";
 import { resetEnvForTests } from "@/core/env";
 import { getJob, stopJobs } from "@/core/jobs";
@@ -121,7 +121,7 @@ describe.runIf(hasDatabase)("late original media erasure evidence (C11.08)", () 
     );
     const result = await fulfillDataRequest.call({ id: request.id, confirmation: "ERASE" }, OWNER);
     const { eraseMultipartOperations, MULTIPART_ERASURE_JOB } = await import(
-      "@/core/media/multipart-privacy"
+      "@/core/media/multipart/multipart-privacy"
     );
     for (const scope of (
       result.artifact.body as { outcomes: Array<{ scope: string; pendingJobs?: string[] }> }
@@ -216,7 +216,7 @@ describe.runIf(hasDatabase)("late original media erasure evidence (C11.08)", () 
     expect(await db().select().from(assets).where(eq(assets.id, own.id))).toHaveLength(0);
     expect(await db().select().from(assets).where(eq(assets.id, other.id))).toHaveLength(1);
     const { eraseMultipartOperations, MULTIPART_ERASURE_JOB } = await import(
-      "@/core/media/multipart-privacy"
+      "@/core/media/multipart/multipart-privacy"
     );
     for (const scope of (
       result.artifact.body as { outcomes: Array<{ scope: string; pendingJobs?: string[] }> }

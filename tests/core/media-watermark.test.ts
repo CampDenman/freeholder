@@ -28,7 +28,7 @@ import {
 import { buildWatermarked } from "@/core/media/watermark";
 import { backfillWatermarks } from "@/core/media/service";
 import { assets, mediaObjects } from "@/core/media/schema";
-import { allowMediaReceiptWrites, putWithReceipt } from "@/core/media/write-ledger";
+import { allowMediaReceiptWrites, putWithReceipt } from "@/core/media/writes/write-ledger";
 import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { getService } from "@/core/service";

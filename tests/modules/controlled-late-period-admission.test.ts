@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: pure admission consistency, not real amendment/DB acceptance.
 import { describe, expect, it } from "vitest";
-import { controlledPeriodAdmission } from "@/modules/invoicing/controlled-target-financial-policy";
+import { controlledPeriodAdmission } from "@/modules/invoicing/controlled/controlled-target-financial-policy";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   start = "2026-12-10T00:00:00.000Z",
   end = "2027-01-10T00:00:00.000Z",

@@ -8944,7 +8944,7 @@ owner operations, never substitute for them.
 - [x] **C5.04** Ship and verify Canada, EU, UK, US, Australia and New Zealand
   tax templates, while allowing explicit owner-defined zones elsewhere.
   *(Evidence: 94 source-attributed starters in
-  `src/modules/invoicing/tax-templates.ts` — 13 CA, 27 EU, 1 UK, 51 US, 1 AU,
+  `src/modules/invoicing/tax/tax-templates.ts` — 13 CA, 27 EU, 1 UK, 51 US, 1 AU,
   1 NZ — each with an authority URL, checked-on date and activation
   limitation. `installTaxTemplate` writes a monitoring zone/rates/registration
   and refuses collection until `acknowledgeTemplateLimitations`.

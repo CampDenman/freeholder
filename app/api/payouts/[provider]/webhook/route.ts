@@ -7,7 +7,7 @@ import { payoutProvider } from "@/adapters/payouts";
 import type { PaymentProviderEvent } from "@/adapters/payments";
 import { retainPaymentProviderEvidence } from "@/modules/invoicing/payment-provider-service";
 import { applyPayoutWebhook } from "@/modules/members/provider-payouts";
-import { observeSubscriptionProviderCharge, resolveSubscriptionProviderScope, type SubscriptionProviderScopeInput } from "@/modules/invoicing/merchant-provider-stage";
+import { observeSubscriptionProviderCharge, resolveSubscriptionProviderScope, type SubscriptionProviderScopeInput } from "@/modules/invoicing/merchant/merchant-provider-stage";
 
 export const dynamic = "force-dynamic";
 

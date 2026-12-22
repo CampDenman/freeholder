@@ -3,7 +3,7 @@
 // C12.38/C1.08: real cohort authority distinguishes a buyer from the merchant.
 import { describe, expect, it } from "vitest";
 import type { Tx } from "@/core/service";
-import { originalScheduleCohortAuthority } from "@/modules/subscriptions/provider-schedule-cohort-authority";
+import { originalScheduleCohortAuthority } from "@/modules/subscriptions/provider/provider-schedule-cohort-authority";
 
 const buyer = "00000000-0000-4000-8000-000000000001";
 const merchant = "00000000-0000-4000-8000-000000000002";

@@ -14,7 +14,7 @@ import { getJob, stopJobs, type JobExecutionContext } from "@/core/jobs";
 import { eraseImportSourceObjects } from "@/core/jobs/core-jobs";
 import { storage, resetStorageForTests } from "@/adapters/storage";
 import { resetEnvForTests } from "@/core/env";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { resolveContact } from "@/core/contacts/service";
 import { createDataRequest, verifyDataRequest, fulfillDataRequest } from "@/core/privacy/service";
 import { auditLog } from "@/core/events/schema";

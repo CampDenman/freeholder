@@ -34,8 +34,8 @@ import {
   createTaxCategory,
   createTaxZone,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
-import { captureInvoiceMerchantAllocations } from "@/modules/invoicing/merchant-allocations";
+} from "@/modules/invoicing/tax/tax-service";
+import { captureInvoiceMerchantAllocations } from "@/modules/invoicing/merchant/merchant-allocations";
 import {
   invoiceLines,
   invoiceMarketPolicies,

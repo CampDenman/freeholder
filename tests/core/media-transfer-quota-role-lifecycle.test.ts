@@ -17,15 +17,15 @@ import { storageQuotaObjects } from "@/core/media/storage-quota-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferObjects as objects,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { advanceStorageTransfer } from "@/core/media/transfer-service";
-import { settleTransferQuota, releaseTransferQuota } from "@/core/media/transfer-quota";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { advanceStorageTransfer } from "@/core/media/transfer/transfer-service";
+import { settleTransferQuota, releaseTransferQuota } from "@/core/media/transfer/transfer-quota";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
 import {
   createDataRequest,
   verifyDataRequest,

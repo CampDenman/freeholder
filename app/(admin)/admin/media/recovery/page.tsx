@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C1.12/C11.08: human recovery uses the same service as HTTP and MCP refusals.
 import Link from "next/link";
-import { listStorageOperations } from "@/core/media/write-recovery";
-import { listMultipartOperations } from "@/core/media/multipart-recovery";
+import { listStorageOperations } from "@/core/media/writes/write-recovery";
+import { listMultipartOperations } from "@/core/media/multipart/multipart-recovery";
 import { Card, Callout } from "@/ui/primitives";
 import { getT } from "../../../../i18n";
 import { requireStaffActor } from "../../guard";

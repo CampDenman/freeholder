@@ -6,8 +6,8 @@ import {
   intactOriginalMediaMembership,
   originalMediaBirthDebt,
   originalMediaReservationCaptured,
-} from "@/core/media/original-erasure-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-erasure-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const first = "00000000-0000-4000-8000-000000000001",
   later = "00000000-0000-4000-8000-000000000002",
   reservation = "00000000-0000-4000-8000-000000000003",

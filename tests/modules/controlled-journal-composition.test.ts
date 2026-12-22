@@ -6,12 +6,12 @@ const mocks = vi.hoisted(() => ({
  journal: vi.fn(async (_tx: Tx, resourceId: string) => ({ resourceId, certificate: resourceId })),
  certificate: vi.fn((history: { certificate: string }) => history.certificate),
 }));
-vi.mock("@/modules/subscriptions/controlled-provider-proof", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-proof", () => ({
  controlledProviderJournal: mocks.journal,
  controlledJournalPgCertificate: mocks.certificate,
 }));
 
-import { createControlledJournalComposition, finishControlledJournalComposition, readComposedControlledProviderJournal } from "@/modules/subscriptions/controlled-provider-journal-composition";
+import { createControlledJournalComposition, finishControlledJournalComposition, readComposedControlledProviderJournal } from "@/modules/subscriptions/controlled/controlled-provider-journal-composition";
 
 describe("evaluation-local controlled journal composition", () => {
  it("coalesces only the same resource and scope, then freshly certifies every used resource", async () => {

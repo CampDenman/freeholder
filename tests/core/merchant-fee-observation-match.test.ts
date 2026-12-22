@@ -4,8 +4,8 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeDb, db } from "@/core/db";
-import { merchantFeeRefunds } from "@/modules/invoicing/merchant-collection-schema";
-import { merchantFeeObservationMatchesRefund } from "@/modules/invoicing/merchant-fee-observation-match";
+import { merchantFeeRefunds } from "@/modules/invoicing/merchant/merchant-collection-schema";
+import { merchantFeeObservationMatchesRefund } from "@/modules/invoicing/merchant/merchant-fee-observation-match";
 
 const query = () => drizzle.mock().select({
   unmatched: sql<boolean>`coalesce(bool_or(${merchantFeeRefunds.status}='accepted' and not ${merchantFeeObservationMatchesRefund()}),false)`.as("unmatched"),

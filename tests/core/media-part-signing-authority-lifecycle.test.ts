@@ -24,9 +24,9 @@ import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload, signUploadParts } from "@/core/media/service";
 import { mediaObjects, mediaUploads } from "@/core/media/schema";
-import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart-schema";
-import { originalMultipart } from "@/core/media/multipart-operations";
-import { allowMediaReceiptWrites } from "@/core/media/write-ledger";
+import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart/multipart-schema";
+import { originalMultipart } from "@/core/media/multipart/multipart-operations";
+import { allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 async function actualOpenSessionProvider() {
   const sessions = new Map<string, string>(),

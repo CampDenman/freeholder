@@ -22,13 +22,13 @@ import {
   recoverControlledProviderCalendar,
   stopControlledProviderCalendar,
   recoverControlledProviderOperation,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled-provider-zero-closure";
-import { controlledProviderCoverage } from "@/modules/subscriptions/controlled-provider-coverage";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-zero-closure";
+import { controlledProviderCoverage } from "@/modules/subscriptions/controlled/controlled-provider-coverage";
 import {
   controlledProviderWitnesses,
   exportControlledProviderHistory,
-} from "@/modules/subscriptions/controlled-provider-witnesses";
+} from "@/modules/subscriptions/controlled/controlled-provider-witnesses";
 import {
   subscriptionControlledResources,
   subscriptionControlledCalls,
@@ -37,13 +37,13 @@ import {
   subscriptionControlledFinishes,
   subscriptionControlledClosures,
   subscriptionControlledStops,
-} from "@/modules/subscriptions/controlled-provider-schema";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
 import {
   controlledProviderRecoveryPlan,
   reviewControlledProviderCallerStopped,
   CONTROLLED_PROVIDER_STOP_CONFIRMATION,
-} from "@/modules/subscriptions/controlled-provider-stop";
+} from "@/modules/subscriptions/controlled/controlled-provider-stop";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledProviderEdge80 } from "../helpers/merchant-controlled-provider80";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

@@ -13,7 +13,7 @@ import {
   completePaymentCheckout,
   retainPaymentProviderEvidence,
 } from "@/modules/invoicing/payment-provider-service";
-import { merchantPaymentObservations } from "@/modules/invoicing/merchant-collection-schema";
+import { merchantPaymentObservations } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import { cartItems } from "@/modules/catalog/schema";
 import { setCartItemQuantity } from "@/modules/catalog/cart";
 import {
@@ -24,10 +24,10 @@ import {
   prepareReturnRefund,
   submitReturnProviderRefund,
 } from "@/modules/catalog/service";
-import { returnOriginalCash } from "@/modules/invoicing/original-cash-recovery";
-import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/original-cash-recovery-proof";
-import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/original-cash-partial";
-import { ORIGINAL_PARTIAL_CASH_CONFIRMATION } from "@/modules/invoicing/original-cash-partial-contract";
+import { returnOriginalCash } from "@/modules/invoicing/refunds/original-cash-recovery";
+import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
+import { reconcileOriginalPartialCashReturn } from "@/modules/invoicing/refunds/original-cash-partial";
+import { ORIGINAL_PARTIAL_CASH_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-partial-contract";
 import { seedMerchantCheckout80 } from "./merchant-checkout80";
 import { ANONYMOUS, OWNER } from "./spine";
 const signal = () => {

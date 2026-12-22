@@ -7,7 +7,7 @@ import {
   requireOriginalMultipartRetirementProof,
   originalMultipartCertificateDigest,
   type OriginalMultipartRetirementProof,
-} from "@/core/media/multipart-retirement-certificate-proof";
+} from "@/core/media/multipart/multipart-retirement-certificate-proof";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   digest = "a".repeat(64),
   epoch = "1794614400.000000";

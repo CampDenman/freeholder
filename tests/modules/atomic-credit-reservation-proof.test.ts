@@ -1,18 +1,18 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: MAC checks do not claim real database/current bank authority.
 import { describe, expect, it } from "vitest";
-import type { invoiceCreditReservationAtomicFeePartitions } from "@/modules/invoicing/atomic-credit-reservation-schema";
-import { ATOMIC_CREDIT_RESERVATION_PROTOCOL } from "@/modules/invoicing/atomic-credit-fee-protocol";
-import type { AtomicCreditReservationEconomics } from "@/modules/invoicing/atomic-credit-reservation-contract";
+import type { invoiceCreditReservationAtomicFeePartitions } from "@/modules/invoicing/credits/atomic-credit-reservation-schema";
+import { ATOMIC_CREDIT_RESERVATION_PROTOCOL } from "@/modules/invoicing/credits/atomic-credit-fee-protocol";
+import type { AtomicCreditReservationEconomics } from "@/modules/invoicing/credits/atomic-credit-reservation-contract";
 import {
   atomicCreditFeeSegmentTotals,
   originalAtomicCreditFeeSegment,
-} from "@/modules/invoicing/atomic-credit-reservation-segments";
+} from "@/modules/invoicing/credits/atomic-credit-reservation-segments";
 import {
   signAtomicCreditReservation,
   verifiedAtomicCreditReservation,
-} from "@/modules/invoicing/atomic-credit-reservation-proof";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/credits/atomic-credit-reservation-proof";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 type Row = typeof invoiceCreditReservationAtomicFeePartitions.$inferSelect;
 const fundingId = "11111111-1111-4111-8111-111111111111",
   reservationId = "22222222-2222-4222-8222-222222222222",

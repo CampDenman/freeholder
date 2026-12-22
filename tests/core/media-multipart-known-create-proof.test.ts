@@ -7,15 +7,15 @@ import {
   requireKnownOriginalEmptySession,
   requireReviewedOriginalCreate,
   type KnownOriginalCreateReview,
-} from "@/core/media/multipart-known-create-proof";
+} from "@/core/media/multipart/multipart-known-create-proof";
 import {
   newMultipartCreateBaseline,
   appendMultipartCreateBaseline,
   finishMultipartCreateBaseline,
   multipartBaselineResultDigest,
-} from "@/core/media/multipart-create-baseline-proof";
-import { providerInventoryDigest } from "@/core/media/transfer-inventory-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/multipart/multipart-create-baseline-proof";
+import { providerInventoryDigest } from "@/core/media/transfer/transfer-inventory-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   key = "private/known-original.pdf",
   keyDigest = "b".repeat(64),

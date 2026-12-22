@@ -17,12 +17,12 @@ import { checkoutCart } from "@/modules/catalog/orders";
 import { addCartItem, getOrCreateCart } from "@/modules/catalog/cart";
 import { getProductVariants } from "@/modules/catalog/variants";
 import { quoteMerchantCheckout } from "@/modules/catalog/merchant-checkout-quote";
-import { configureMerchantCollection } from "@/modules/invoicing/merchant-collection";
+import { configureMerchantCollection } from "@/modules/invoicing/merchant/merchant-collection";
 import {
   merchantTaxZoneConfiguration,
   saveMyMerchantTaxProfile,
-} from "@/modules/invoicing/merchant-tax-profiles";
-import { addTaxRate, createTaxZone } from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/merchant-tax-profiles";
+import { addTaxRate, createTaxZone } from "@/modules/invoicing/tax/tax-service";
 import { ANONYMOUS, CUSTOMER, OWNER } from "./spine";
 
 export const MERCHANT_FIXTURE_BUYER_EMAIL = "merchant-fixture-buyer@example.test";

@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: a planned UUID is authenticated evidence, never row birth.
 import { describe, expect, it } from "vitest";
-import type { AtomicCreditFeeDeclaration } from "@/modules/invoicing/atomic-credit-fee-declaration-contract";
-import { ATOMIC_CREDIT_FEE_DECLARATION_PROTOCOL } from "@/modules/invoicing/atomic-credit-fee-protocol";
+import type { AtomicCreditFeeDeclaration } from "@/modules/invoicing/credits/atomic-credit-fee-declaration-contract";
+import { ATOMIC_CREDIT_FEE_DECLARATION_PROTOCOL } from "@/modules/invoicing/credits/atomic-credit-fee-protocol";
 import {
   signAtomicCreditFeeDeclaration,
   verifiedAtomicCreditFeeDeclaration,
-} from "@/modules/invoicing/atomic-credit-fee-declaration-proof";
+} from "@/modules/invoicing/credits/atomic-credit-fee-declaration-proof";
 const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`;
 const createdAt = new Date("2026-11-14T00:00:00Z"),
   key = "fictional-private-B-declaration-key",

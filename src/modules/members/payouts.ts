@@ -17,9 +17,9 @@ import { defineService, ServiceError, type ServiceContext } from "@/core/service
 import { orderForInvoice, orderInvoiceRevenue, orderSellers, registerSellerGate } from "@/modules/catalog/market";
 import { PAYOUT_PROVIDER_IDS } from "@/adapters/payouts";
 import { getInvoiceMarketPolicy, marketFeeMinor } from "@/modules/invoicing/market-policy";
-import { merchantSettlement } from "@/modules/invoicing/merchant-settlement";
-import { merchantRefundBankState } from "@/modules/invoicing/merchant-refund-bank-state-service";
-import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
+import { merchantSettlement } from "@/modules/invoicing/merchant/merchant-settlement";
+import { merchantRefundBankState } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
+import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
 import { notifyMember } from "./notify";
 import { openMessage, sealMessage } from "./message-crypto";
 import {

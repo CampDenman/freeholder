@@ -8,7 +8,7 @@ import { users, totpFactors } from "@/core/auth/schema";
 import { createSession } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { resolveContact } from "@/core/contacts/service";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { dataRequestArtifacts, dataRequests } from "@/core/privacy/schema";
 import { createDataRequest, verifyDataRequest, fulfillDataRequest } from "@/core/privacy/service";
 import {

@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: read-only declared product history cannot invent zero billing work.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   verifiedOriginalPhaseProduct,
   verifiedPreparatoryPhaseProducts,
   verifiedControlledPhaseProductAncestry,
-} from "@/modules/subscriptions/provider-phase-product-proof";
+} from "@/modules/subscriptions/provider/provider-phase-product-proof";
 import type {
   subscriptionProviderScheduleOperations,
   subscriptionProviderScheduleResources,
-} from "@/modules/subscriptions/provider-schedule-schema";
+} from "@/modules/subscriptions/provider/provider-schedule-schema";
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;
 type Resource = typeof subscriptionProviderScheduleResources.$inferSelect;
 const subscriptionId = "00000000-0000-4000-8000-000000000001",

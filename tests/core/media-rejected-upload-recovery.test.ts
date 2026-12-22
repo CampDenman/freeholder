@@ -7,10 +7,10 @@ import { desc } from "drizzle-orm";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
 import { uploadAsset } from "@/core/media/service";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { reconcileOriginalSourceErasure } from "@/core/import/source-erasure-history";
 import { reconcileCrawlOriginalObservation } from "@/core/import/crawl-privacy";
-import { reconcileStorageTransferErasure } from "@/core/media/transfer-privacy";
+import { reconcileStorageTransferErasure } from "@/core/media/transfer/transfer-privacy";
 import { closeDb, CUSTOMER, failure, hasDatabase, truncateSpine } from "../helpers/spine";
 
 describe.runIf(hasDatabase)("rejected upload observation recovery", () => {
@@ -32,7 +32,7 @@ describe.runIf(hasDatabase)("rejected upload observation recovery", () => {
     }
     const writes = await db().select().from(mediaObjectWrites).orderBy(desc(mediaObjectWrites.createdAt));
     for (const write of writes) {
-      await expect((await import("@/core/media/original-quota-evidence")).reconcileActualOriginalQuota(write.id)).resolves.toBe(true);
+      await expect((await import("@/core/media/originals/original-quota-evidence")).reconcileActualOriginalQuota(write.id)).resolves.toBe(true);
       await expect((await import("@/core/media/erasure-cohorts")).reconcileMediaErasureCohorts({ objectReceiptId: write.id })).resolves.toBeUndefined();
     }
   });

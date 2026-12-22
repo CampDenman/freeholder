@@ -8,9 +8,9 @@ import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { defineService, ServiceError, type ServiceContext } from "@/core/service";
 import { invoiceMarketPolicy } from "@/modules/invoicing/market-policy";
 import { subscriptionMarketPolicies, subscriptionMerchantScopes, subscriptions } from "./schema";
-import { subscriptionChargeScope, subscriptionMerchantScope } from "./merchant-scope-contract";
-import { subscriptionTaxDestination } from "./merchant-scope-contract";
-import { captureOriginalMerchantScope } from "./merchant-scope";
+import { subscriptionChargeScope, subscriptionMerchantScope } from "./merchant/merchant-scope-contract";
+import { subscriptionTaxDestination } from "./merchant/merchant-scope-contract";
+import { captureOriginalMerchantScope } from "./merchant/merchant-scope";
 
 export const subscriptionMarketPolicy = invoiceMarketPolicy.omit({ feeMinor: true, collectionVersion: true });
 export type SubscriptionMarketPolicy = z.infer<typeof subscriptionMarketPolicy>;

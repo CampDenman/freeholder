@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/core/db";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import { hasDatabase, closeDb } from "../helpers/spine";
 describe.runIf(hasDatabase)(
   "future exact controlled-stage SQL primitives (not native money qualification)",

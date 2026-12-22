@@ -26,8 +26,8 @@ async function original() {
   try {
     const [{ executeControlledOperation }, { subscriptionControlledCalls }, { db }, { eq }] =
       await Promise.all([
-        import("@/modules/subscriptions/controlled-provider-execution"),
-        import("@/modules/subscriptions/controlled-provider-schema"),
+        import("@/modules/subscriptions/controlled/controlled-provider-execution"),
+        import("@/modules/subscriptions/controlled/controlled-provider-schema"),
         import("@/core/db"),
         import("drizzle-orm"),
       ]);

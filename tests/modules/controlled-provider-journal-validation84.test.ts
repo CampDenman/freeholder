@@ -10,19 +10,19 @@ import {
   controlledProviderJournal,
   assertControlledCallersQuiesced,
   originalControlledCall,
-} from "@/modules/subscriptions/controlled-provider-proof";
+} from "@/modules/subscriptions/controlled/controlled-provider-proof";
 import {
   prepareControlledProviderCalendar,
   executeControlledOperation,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { retainControlledProviderResource } from "@/modules/subscriptions/controlled-provider-source";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { retainControlledProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-source";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledPeriodEdge84 } from "../helpers/merchant-controlled-period84";
 import { OWNER, closeDb, hasDatabase, truncateSpine } from "../helpers/spine";
 it("keeps current-row validation local and synchronous", () => {
   const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
-  const source = readFileSync("src/modules/subscriptions/controlled-provider-proof.ts", "utf8");
+  const source = readFileSync("src/modules/subscriptions/controlled/controlled-provider-proof.ts", "utf8");
   const start = source.indexOf("const validatedCalls =");
   const end = source.indexOf("for (const origin of chargeOrigins)");
   expect(start).toBeGreaterThan(-1);

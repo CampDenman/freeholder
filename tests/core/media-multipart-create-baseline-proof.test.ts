@@ -3,7 +3,7 @@
 // PREPARED / UNRUN. Pure baseline controls confer no provider/session authority.
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import type {
   TransferInventoryConfiguration,
   TransferInventoryPage,
@@ -15,7 +15,7 @@ import {
   newMultipartCreateBaseline,
   nextMultipartBaselinePage,
   type MultipartCreateBaseline,
-} from "@/core/media/multipart-create-baseline-proof";
+} from "@/core/media/multipart/multipart-create-baseline-proof";
 const key = "original/new.bin",
   namespace = "a".repeat(64),
   configuration: TransferInventoryConfiguration = {

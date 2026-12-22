@@ -13,23 +13,23 @@ import {
   invoiceCreditFunding,
   invoiceCreditReservations,
   invoiceCreditApplications,
-} from "@/modules/invoicing/credit-application-schema";
-import { invoiceCreditFundingAtomicFeePartitions } from "@/modules/invoicing/atomic-credit-fee-partition-schema";
-import { invoiceCreditReservationAtomicFeePartitions } from "@/modules/invoicing/atomic-credit-reservation-schema";
-import { subscriptionControlledQuotes } from "@/modules/subscriptions/controlled-provider-collection-schema";
-import { subscriptionProrations } from "@/modules/subscriptions/proration-schema";
+} from "@/modules/invoicing/credits/credit-application-schema";
+import { invoiceCreditFundingAtomicFeePartitions } from "@/modules/invoicing/credits/atomic-credit-fee-partition-schema";
+import { invoiceCreditReservationAtomicFeePartitions } from "@/modules/invoicing/credits/atomic-credit-reservation-schema";
+import { subscriptionControlledQuotes } from "@/modules/subscriptions/controlled/controlled-provider-collection-schema";
+import { subscriptionProrations } from "@/modules/subscriptions/proration/proration-schema";
 import { subscriptions } from "@/modules/subscriptions/schema";
-import { acceptControlledProration } from "@/modules/subscriptions/controlled-provider-proration-acceptance";
-import { verifiedAtomicCreditFeeDeclaration } from "@/modules/invoicing/atomic-credit-fee-declaration-proof";
-import { verifiedAtomicCreditFeePartition } from "@/modules/invoicing/atomic-credit-fee-partition-proof";
-import { verifiedAtomicCreditReservation } from "@/modules/invoicing/atomic-credit-reservation-proof";
-import { originalCashEvidenceKeys } from "@/modules/invoicing/original-cash-evidence-keys";
-import * as partitionRetainer from "@/modules/invoicing/atomic-credit-fee-partition-retain";
+import { acceptControlledProration } from "@/modules/subscriptions/controlled/controlled-provider-proration-acceptance";
+import { verifiedAtomicCreditFeeDeclaration } from "@/modules/invoicing/credits/atomic-credit-fee-declaration-proof";
+import { verifiedAtomicCreditFeePartition } from "@/modules/invoicing/credits/atomic-credit-fee-partition-proof";
+import { verifiedAtomicCreditReservation } from "@/modules/invoicing/credits/atomic-credit-reservation-proof";
+import { originalCashEvidenceKeys } from "@/modules/invoicing/refunds/original-cash-evidence-keys";
+import * as partitionRetainer from "@/modules/invoicing/credits/atomic-credit-fee-partition-retain";
 import {
   atomicCreditFeePartitionWitnesses,
   exportAtomicCreditFeePartitionHistory,
-} from "@/modules/invoicing/atomic-credit-fee-financial";
-import { controlledFinancialWitness } from "@/modules/invoicing/controlled-provider-financial-witness";
+} from "@/modules/invoicing/credits/atomic-credit-fee-financial";
+import { controlledFinancialWitness } from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { actualAtomicCreditSource84 } from "../helpers/actual-atomic-credit-source84";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

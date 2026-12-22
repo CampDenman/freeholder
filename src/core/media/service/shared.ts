@@ -4,7 +4,7 @@ import { z } from "zod";
 import { eq, inArray } from "drizzle-orm";
 import { createHash, randomUUID } from "node:crypto";
 import { reservePendingMediaObject } from "../object-ledger";
-import { putWithReceipt, type CapturedStorage, type TrackedPut } from "../write-ledger";
+import { putWithReceipt, type CapturedStorage, type TrackedPut } from "../writes/write-ledger";
 import { okResult, row, timestamp, uuid } from "@/core/contract";
 import { db, type Database } from "@/core/db";
 import { assets, mediaCaptureSessions, mediaObjects, mediaUploads } from "@/core/media/schema";
@@ -20,7 +20,7 @@ import {
 } from "@/core/service";
 import { storage } from "@/adapters/storage";
 import { defineMediaService as defineService } from "../guarded-service";
-import { ORIGINAL_MULTIPART_PART_BYTES } from "../multipart-part-bodies-proof";
+import { ORIGINAL_MULTIPART_PART_BYTES } from "../multipart/multipart-part-bodies-proof";
 import type { StorageAdapter } from "@/adapters/storage/types";
 import { malwareScanner, type MalwareScanResult } from "@/adapters/malware";
 import { MediaValidationError, sniffRasterImage, type MediaKind } from "@/core/media/validation";

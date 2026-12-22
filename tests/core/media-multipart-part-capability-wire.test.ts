@@ -11,7 +11,7 @@ import type {
   TransferRequestObservation,
   TransferRequestObserver,
 } from "../../scripts/media-transfer.mjs";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const now = Date.parse("2026-11-13T12:00:00.000Z"),
   namespace = "a".repeat(64),
   key = "original/body.bin",

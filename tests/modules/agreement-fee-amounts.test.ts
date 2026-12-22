@@ -3,7 +3,7 @@
 // C12.38/C9.33: independent original whole-consideration commission examples.
 // PREPARED/UNRUN. These are not native ledger, SQL or provider acceptance.
 import { describe, expect, it } from "vitest";
-import { plannedAgreementFee, retainedAgreementFee } from "@/modules/invoicing/agreement-fee-amounts";
+import { plannedAgreementFee, retainedAgreementFee } from "@/modules/invoicing/merchant/agreement-fee-amounts";
 describe("bounded original target commission across cash and noncash consideration", () => {
   it("plans a physical fee1 and a separate39 duty without claiming either collected", () => {
     expect(plannedAgreementFee({ totalMinor: 1500, targetFeeMinor: 300, creditedMinor: 1499, carriedFeeMinor: 260 }))

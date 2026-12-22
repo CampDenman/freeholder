@@ -7,7 +7,7 @@ import {
   ORIGINAL_MULTIPART_PART_BYTES as SIZE,
   sameMultipartPartBodies,
   type OriginalMultipartPartBodies,
-} from "@/core/media/multipart-part-bodies-proof";
+} from "@/core/media/multipart/multipart-part-bodies-proof";
 const first = { partNumber: 1, bytes: SIZE, sha256: "a".repeat(64) },
   last = { partNumber: 2, bytes: 3, sha256: "b".repeat(64) };
 describe("whole original multipart body declaration", () => {

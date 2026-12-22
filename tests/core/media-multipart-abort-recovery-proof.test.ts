@@ -3,8 +3,8 @@
 // PREPARED / UNRUN. Fictional local proof inputs do not prove remote ACK,
 // provider absence, an actual independent host stop or erasure completion.
 import { describe, expect, it } from "vitest";
-import { requireLocallyClosedOriginalMultipartAbort } from "@/core/media/multipart-abort-recovery-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { requireLocallyClosedOriginalMultipartAbort } from "@/core/media/multipart/multipart-abort-recovery-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   key = "private/original.pdf",
   uploadId = "known-original-session",

@@ -150,8 +150,8 @@ export {
   mediaUploads,
 } from "@/core/media/schema";
 export { abuseReports } from "@/core/media/abuse-schema";
-export { mediaObjectWrites } from "@/core/media/write-schema";
-export {mediaMultipartResources,mediaMultipartOperations} from "@/core/media/multipart-schema";
+export { mediaObjectWrites } from "@/core/media/writes/write-schema";
+export {mediaMultipartResources,mediaMultipartOperations} from "@/core/media/multipart/multipart-schema";
 export { redirects } from "@/core/seo/schema";
 export { cspViolations, rateLimitCounters } from "@/core/security/schema";
 export { businessProfile, moduleSettings } from "@/core/settings/schema";
@@ -211,8 +211,8 @@ export { importSourceErasureScopes, importSourceErasureMembers, importSourceEras
 
 // C1.12/C11.08: enabled only by the assembled verified-transfer capability.
 export {storageQuotaState,storageQuotaObjects} from "./media/storage-quota-schema";
-export {mediaStorageTransferPlans,mediaStorageTransferObjects,mediaStorageTransferReceipts,mediaStorageTransferSubjects,mediaStorageTransferCalls,mediaStorageWriterDrains,mediaStorageTransferReviews,mediaStorageTransferErasureScopes,mediaStorageTransferErasureMembers,mediaStorageTransferJobs} from "./media/transfer-schema";
+export {mediaStorageTransferPlans,mediaStorageTransferObjects,mediaStorageTransferReceipts,mediaStorageTransferSubjects,mediaStorageTransferCalls,mediaStorageWriterDrains,mediaStorageTransferReviews,mediaStorageTransferErasureScopes,mediaStorageTransferErasureMembers,mediaStorageTransferJobs} from "./media/transfer/transfer-schema";
 
-export {mediaStorageTransferRequests,mediaStorageTransferRequestObservations} from "./media/transfer-request-schema";
+export {mediaStorageTransferRequests,mediaStorageTransferRequestObservations} from "./media/transfer/transfer-request-schema";
 
-export {mediaStorageProviderInventories,mediaStorageProviderInventoryPages,mediaStorageProviderInventoryEntries} from "./media/transfer-inventory-schema";
+export {mediaStorageProviderInventories,mediaStorageProviderInventoryPages,mediaStorageProviderInventoryEntries} from "./media/transfer/transfer-inventory-schema";

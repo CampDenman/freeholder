@@ -3,8 +3,8 @@
 // PREPARED/UNRUN. Exact original namespace identity is distinct from spending it.
 import { randomUUID } from "node:crypto";
 import { describe, it, expect } from "vitest";
-import { cashObservationSourceMatches } from "@/modules/subscriptions/controlled-provider-cash-observation-source";
-import type { ControlledCashEvidence } from "@/modules/subscriptions/controlled-provider-cash-origin";
+import { cashObservationSourceMatches } from "@/modules/subscriptions/controlled/controlled-provider-cash-observation-source";
+import type { ControlledCashEvidence } from "@/modules/subscriptions/controlled/controlled-provider-cash-origin";
 const subscriptionId = randomUUID();
 const receipt = {
   subscriptionId,

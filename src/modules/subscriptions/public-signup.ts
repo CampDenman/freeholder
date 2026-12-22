@@ -30,19 +30,19 @@ import {
 } from "@/modules/invoicing/schema";
 import { plans, subscriptionEvents, subscriptionCardSetups, subscriptions } from "./schema";
 import { resolveSubscriptionPlanMarketPolicy, subscriptionPaymentScope } from "./market-policy";
-import { assertProviderAccount, paymentRouting } from "@/modules/invoicing/merchant-charge";
+import { assertProviderAccount, paymentRouting } from "@/modules/invoicing/merchant/merchant-charge";
 import { AdapterError } from "@/adapters/types";
-import { claimTrialSetupDispatch, recordTrialSetupDispatch } from "./setup-dispatch";
+import { claimTrialSetupDispatch, recordTrialSetupDispatch } from "./provider/setup-dispatch";
 import { lockContactIdentity } from "@/core/contacts/identity-lock";
 import { claimSetup, originalSetupRequest, setupRequest } from "./card-setup";
 import { originalProviderPlatform } from "@/modules/invoicing/provider-platform-scope";
 import {
   subscriptionMethodScopeMatches,
   subscriptionTaxDestination,
-} from "./merchant-scope-contract";
-import { publicMerchantTermsQuote, quoteOriginalMerchantTerms } from "./merchant-terms-quote";
-import { originalMerchantPlan, originalMerchantTerms } from "./merchant-terms-read";
-import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
+} from "./merchant/merchant-scope-contract";
+import { publicMerchantTermsQuote, quoteOriginalMerchantTerms } from "./merchant/merchant-terms-quote";
+import { originalMerchantPlan, originalMerchantTerms } from "./merchant/merchant-terms-read";
+import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
 import { newProviderCalendarStart } from "./calendar";
 
 registerCheckoutRequirement("subscription", async (ctx, id) => {

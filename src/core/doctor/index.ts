@@ -225,7 +225,7 @@ async function checkStorage(actor: Actor = { kind: "system" }): Promise<Check> {
     const { storage } = await import("@/adapters/storage");
     const store = storage();
     const body = new TextEncoder().encode("freeholder doctor");
-    const { putWithReceipt } = await import("@/core/media/write-ledger");
+    const { putWithReceipt } = await import("@/core/media/writes/write-ledger");
     const { deleteWithReceipt } = await import("@/core/media/delete-with-receipt");
     await putWithReceipt({ key: probe, body, contentType: "text/plain", role: "staged" }, actor);
     const read = await store.get(probe);

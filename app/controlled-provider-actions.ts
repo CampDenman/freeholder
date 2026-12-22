@@ -11,13 +11,13 @@ import { ServiceError } from "@/core/service";
 import {
   reviewControlledProviderCallerStopped,
   type CONTROLLED_PROVIDER_STOP_CONFIRMATION,
-} from "@/modules/subscriptions/controlled-provider-stop";
+} from "@/modules/subscriptions/controlled/controlled-provider-stop";
 import {
   recoverControlledProviderOperation,
   recoverControlledProviderCalendar,
   stopControlledProviderCalendar,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled-provider-zero-closure";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-zero-closure";
 const text = (form: FormData, key: string) => {
   const value = form.get(key);
   return typeof value === "string" ? value.trim() : "";

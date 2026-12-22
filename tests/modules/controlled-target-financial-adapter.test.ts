@@ -3,18 +3,18 @@
 import { describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/pg-proxy";
 import type { Tx } from "@/core/service";
-import { controlledTargetEconomics } from "@/modules/invoicing/controlled-target-financial-export";
-import { requireControlledFinancialProtocol } from "@/modules/invoicing/controlled-provider-financial-protocol";
-import { controlledPeriodAdmission } from "@/modules/invoicing/controlled-target-financial-policy";
+import { controlledTargetEconomics } from "@/modules/invoicing/controlled/controlled-target-financial-export";
+import { requireControlledFinancialProtocol } from "@/modules/invoicing/controlled/controlled-provider-financial-protocol";
+import { controlledPeriodAdmission } from "@/modules/invoicing/controlled/controlled-target-financial-policy";
 import {
   controlledTargetAncestryComplete,
   controlledTargetEntries,
   type ControlledTargetHistory,
-} from "@/modules/invoicing/controlled-target-financial-witness";
+} from "@/modules/invoicing/controlled/controlled-target-financial-witness";
 import {
   controlledFinancialWitness,
   type ControlledFinancialHistory,
-} from "@/modules/invoicing/controlled-provider-financial-witness";
+} from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const fingerprint = "a".repeat(64);
 function physical() {

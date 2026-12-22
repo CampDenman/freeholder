@@ -23,31 +23,31 @@ import {
   myMerchantTaxProfile,
   saveMyMerchantTaxProfile,
   merchantTaxZoneConfiguration,
-} from "@/modules/invoicing/merchant-tax-profiles";
-import { previewMerchantTax } from "@/modules/invoicing/merchant-tax-preview";
-import { getInvoiceMerchantTaxReceipt } from "@/modules/invoicing/merchant-tax";
+} from "@/modules/invoicing/tax/merchant-tax-profiles";
+import { previewMerchantTax } from "@/modules/invoicing/tax/merchant-tax-preview";
+import { getInvoiceMerchantTaxReceipt } from "@/modules/invoicing/merchant/merchant-tax";
 import {
   myMerchantTaxThresholds,
   siteMerchantTaxThresholds,
-} from "@/modules/invoicing/merchant-tax-thresholds";
+} from "@/modules/invoicing/tax/merchant-tax-thresholds";
 import {
   registerMerchantTaxSourceResolver,
   type merchantTaxSourceParty,
-} from "@/modules/invoicing/merchant-tax-invoice";
+} from "@/modules/invoicing/tax/merchant-tax-invoice";
 import { createDraftInvoice, issueInvoice } from "@/modules/invoicing/invoice-service";
 import {
   addTaxRate,
   createTaxZone,
   listTaxThresholds,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/tax-service";
 import { invoiceLines, taxExemptions, taxLines } from "@/modules/invoicing/schema";
-import { allowMerchantTaxWrites } from "@/modules/invoicing/merchant-tax-store";
+import { allowMerchantTaxWrites } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   invoiceMerchantTaxQuotes,
   merchantTaxProfiles,
   merchantTaxProfileVersions,
-} from "@/modules/invoicing/merchant-tax-schema";
+} from "@/modules/invoicing/tax/merchant-tax-schema";
 import {
   ANONYMOUS,
   closeDb,

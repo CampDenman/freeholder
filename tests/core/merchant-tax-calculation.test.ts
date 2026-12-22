@@ -4,11 +4,11 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { TaxQuoteRequest } from "@/adapters/tax";
-import { calculateDeclaredMerchantTax } from "@/modules/invoicing/merchant-tax-calculation";
+import { calculateDeclaredMerchantTax } from "@/modules/invoicing/tax/merchant-tax-calculation";
 import {
   MerchantTaxLocationError,
   type MerchantTaxRuleSnapshot,
-} from "@/modules/invoicing/merchant-tax-contract";
+} from "@/modules/invoicing/tax/merchant-tax-contract";
 const rateId = randomUUID(),
   zoneId = randomUUID();
 function rules(ratePpm = 50000): MerchantTaxRuleSnapshot {

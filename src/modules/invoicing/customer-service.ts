@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // C5.25: customer capabilities never widen the owner's scoped money services.
-import { lockControlledOrdinaryCollectionParent } from "./controlled-ordinary-collection-parent";
+import { lockControlledOrdinaryCollectionParent } from "./controlled/controlled-ordinary-collection-parent";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { invoiceOutstanding } from "./invoice-balance";
@@ -27,23 +27,23 @@ import {
   paymentRouting,
   routingForPayment,
   verifiedCheckoutSession,
-} from "./merchant-charge";
+} from "./merchant/merchant-charge";
 import { getInvoiceMarketPolicy, verifyInvoiceMerchant } from "./market-policy";
-import { invoiceIssuer, publicInvoiceIssuer } from "./merchant-identity";
-import { nextCollectionAmount } from "./merchant-collection";
+import { invoiceIssuer, publicInvoiceIssuer } from "./merchant/merchant-identity";
+import { nextCollectionAmount } from "./merchant/merchant-collection";
 import { invoicePaymentDueAmount } from "./invoice-payment-due";
 import {
   publicInvoiceMerchant,
   publicInvoiceMerchants,
   publicPaymentMerchant,
-} from "./merchant-collection-public";
+} from "./merchant/merchant-collection-public";
 import {
   merchantObservationRef,
   merchantPaymentEvidence,
   recordMerchantPaymentObservation,
-} from "./merchant-payment-observations";
+} from "./merchant/merchant-payment-observations";
 import { originalProviderPlatform } from "./provider-platform-scope";
-import { invoiceRefundStateRows, publicRefundState } from "./merchant-refund-bank-state-service";
+import { invoiceRefundStateRows, publicRefundState } from "./refunds/merchant-refund-bank-state-service";
 import {
   createPayment,
   failPayment,

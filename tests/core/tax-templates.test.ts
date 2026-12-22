@@ -11,8 +11,8 @@ import {
   installTaxTemplate,
   listTaxTemplates,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
-import { taxTemplates } from "@/modules/invoicing/tax-templates";
+} from "@/modules/invoicing/tax/tax-service";
+import { taxTemplates } from "@/modules/invoicing/tax/tax-templates";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 
 const GROUP_KEYS = {

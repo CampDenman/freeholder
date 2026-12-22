@@ -9,7 +9,7 @@ import { Card, CardBody, CardHeader, Callout } from "@/ui/primitives";
 import {
   controlledProviderRecoveryPlan,
   controlledProviderResourceStatus,
-} from "@/modules/subscriptions/controlled-provider-stop";
+} from "@/modules/subscriptions/controlled/controlled-provider-stop";
 import { ControlledProviderRecovery } from "../../../../../components/ControlledProviderRecovery";
 import { getT, getLocale } from "../../../../../i18n";
 import { requireStaffActor } from "../../../guard";

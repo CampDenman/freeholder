@@ -6,7 +6,7 @@ import {
   requireTransferNamespaceControl,
   type TransferNamespacePlan,
   type TransferNamespaceDrain,
-} from "@/core/media/transfer-namespace-control-proof";
+} from "@/core/media/transfer/transfer-namespace-control-proof";
 const source = "a".repeat(64),
   target = "b".repeat(64),
   planId = "00000000-0000-4000-8000-000000000001",

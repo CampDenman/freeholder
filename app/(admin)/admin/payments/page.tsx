@@ -9,7 +9,7 @@ import { minorToDecimal } from "@/adapters/payments/currency";
 import { isHostedPaymentProvider } from "@/adapters/payments/providers";
 import { hasModuleAccess } from "@/core/service";
 import { listInvoices } from "@/modules/invoicing/invoice-service";
-import { listCommercialRecordedPayments } from "@/modules/invoicing/commercial-attestations";
+import { listCommercialRecordedPayments } from "@/modules/invoicing/merchant/commercial-attestations";
 import {
   listPaymentDisputes,
   listPaymentProviders,

@@ -21,7 +21,7 @@ import {
   completePaymentCheckout,
 } from "@/modules/invoicing/payment-provider-service";
 import { getInvoiceMarketPolicy } from "@/modules/invoicing/market-policy";
-import { merchantSettlement } from "@/modules/invoicing/merchant-settlement";
+import { merchantSettlement } from "@/modules/invoicing/merchant/merchant-settlement";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 import {
   MERCHANT_FIXTURE_BUYER_EMAIL,

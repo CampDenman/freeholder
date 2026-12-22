@@ -9,8 +9,8 @@ import {
   type OriginalExecutorStop,
   type OriginalQuiescentCaller,
   type OriginalQuiescentRequest,
-} from "@/core/media/original-caller-quiescence";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-caller-quiescence";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   instance = "00000000-0000-4000-8000-000000000001",
   boot = "00000000-0000-4000-8000-000000000002",

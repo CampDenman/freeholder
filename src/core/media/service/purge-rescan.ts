@@ -4,7 +4,7 @@ import { z } from "zod";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { pendingObjectIsOwned } from "../object-ledger";
-import { discardUnwrittenObjectReservation } from "../write-ledger";
+import { discardUnwrittenObjectReservation } from "../writes/write-ledger";
 import { deleteWithReceipt } from "../delete-with-receipt";
 import { okResult, timestamp, uuid } from "@/core/contract";
 import { db } from "@/core/db";
@@ -12,8 +12,8 @@ import { assets, mediaObjects, mediaUploads } from "@/core/media/schema";
 import { defineOrchestratedService, ServiceError } from "@/core/service";
 import { storage } from "@/adapters/storage";
 import { defineMediaService as defineService } from "../guarded-service";
-import { allowMediaReceiptWrites } from "../write-ledger";
-import { retireKnownMultipart } from "../multipart-operations";
+import { allowMediaReceiptWrites } from "../writes/write-ledger";
+import { retireKnownMultipart } from "../multipart/multipart-operations";
 import { underLegalHold } from "@/core/media/abuse-evidence";
 import { NOT_RASTER_IMAGE_REASON, sniffRasterImage } from "@/core/media/validation";
 import {
@@ -478,7 +478,7 @@ export async function cleanupOrphanedMedia(now = new Date()): Promise<{
   // real custody/retirement proof; its durable UUID record remains. Unknown
   // legacy locators are retained as explicit recovery debt, never TTL absence.
   const prunedSessions = await db().transaction(async (tx) =>
-    (await import("../original-upload-retention")).reduceTerminalUploadMetadata(tx, now),
+    (await import("../originals/original-upload-retention")).reduceTerminalUploadMetadata(tx, now),
   );
   return {
     expiredUploads,

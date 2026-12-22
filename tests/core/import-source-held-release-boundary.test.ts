@@ -32,7 +32,7 @@ import {
   uploadSourceChunk,
 } from "@/core/import/source-upload";
 import { resetStorageForTests, storage } from "@/adapters/storage";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { deleteUnownedPendingObjects } from "@/core/media/object-ledger";
 import { stopJobs } from "@/core/jobs";
 import { ensureDefaults } from "@/modules/cms/service";

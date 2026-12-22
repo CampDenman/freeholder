@@ -15,13 +15,13 @@ import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { defineService, ServiceError } from "@/core/service";
 import { quoteBookingCommercialSource } from "@/modules/catalog/booking-commercial-source";
 import { serviceOfferings, products } from "@/modules/catalog/schema";
-import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
-import { currentMerchantTaxProfile } from "@/modules/invoicing/merchant-tax";
+import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
+import { currentMerchantTaxProfile } from "@/modules/invoicing/merchant/merchant-tax";
 import {
   previewMerchantTax,
   merchantTaxPreviewOutput,
-} from "@/modules/invoicing/merchant-tax-preview";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/tax/merchant-tax-preview";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import { policyForSellers } from "./market-merchant";
 import { bookingMarketPolicies, bookingMerchantScopes } from "./booking-merchant-schema";
 

@@ -9,20 +9,20 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/core/db";
 import type { Actor, Tx } from "@/core/service";
 import { actorString, hasModuleAccess } from "@/core/service";
-import { mediaObjectWrites } from "./write-schema";
-import { mediaMultipartOperations, mediaMultipartResources } from "./multipart-schema";
+import { mediaObjectWrites } from "./writes/write-schema";
+import { mediaMultipartOperations, mediaMultipartResources } from "./multipart/multipart-schema";
 import {
   mediaStorageTransferRequests,
   mediaStorageTransferRequestObservations,
-} from "./transfer-request-schema";
-import { mediaStorageTransferCalls, type StorageTransferRevision } from "./transfer-schema";
-import { assertOriginalKeyCreator } from "./original-key-tombstone";
-import { assertOriginalNamespaceMutation } from "./original-namespace-fence";
-import { requireTransferCapability } from "./transfer-authority";
-import { lockObjectDigest } from "./write-ledger";
-import { transferConflict, transferDigest } from "./transfer-proof";
-import { requireOriginalPartWithheldAuthority } from "./multipart-part-disposition";
-import { readRetainedOriginalMultipartIdentity } from "./multipart-retained-identity";
+} from "./transfer/transfer-request-schema";
+import { mediaStorageTransferCalls, type StorageTransferRevision } from "./transfer/transfer-schema";
+import { assertOriginalKeyCreator } from "./originals/original-key-tombstone";
+import { assertOriginalNamespaceMutation } from "./originals/original-namespace-fence";
+import { requireTransferCapability } from "./transfer/transfer-authority";
+import { lockObjectDigest } from "./writes/write-ledger";
+import { transferConflict, transferDigest } from "./transfer/transfer-proof";
+import { requireOriginalPartWithheldAuthority } from "./multipart/multipart-part-disposition";
+import { readRetainedOriginalMultipartIdentity } from "./multipart/multipart-retained-identity";
 import { assertMediaActorLive } from "./upload-ownership";
 import {
   actualStorageCallerRuntimeIdentity,

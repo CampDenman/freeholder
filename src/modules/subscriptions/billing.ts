@@ -23,18 +23,18 @@ import {
   assertProviderAccount,
   paymentRouting,
   routingForPayment,
-} from "@/modules/invoicing/merchant-charge";
+} from "@/modules/invoicing/merchant/merchant-charge";
 import { getSubscriptionPaymentScope, subscriptionPaymentScope } from "./market-policy";
-import { subscriptionMethodScopeMatches } from "./merchant-scope-contract";
-import { subscriptionProviderInvoiceObservations } from "./provider-period-schema";
-import { proveMerchantProviderPeriod, assertCanonicalProviderPeriod } from "./provider-periods";
-import { commercialBillingStart } from "./commercial-amendment-calendar";
-import { originalMerchantPlan, originalMerchantTerms } from "./merchant-terms-read";
+import { subscriptionMethodScopeMatches } from "./merchant/merchant-scope-contract";
+import { subscriptionProviderInvoiceObservations } from "./provider/provider-period-schema";
+import { proveMerchantProviderPeriod, assertCanonicalProviderPeriod } from "./provider/provider-periods";
+import { commercialBillingStart } from "./merchant/commercial-amendment-calendar";
+import { originalMerchantPlan, originalMerchantTerms } from "./merchant/merchant-terms-read";
 import { invoiceOutstanding, invoiceSettled } from "@/modules/invoicing/invoice-balance";
 import {
   merchantObservationRef,
   recordMerchantPaymentObservation,
-} from "@/modules/invoicing/merchant-payment-observations";
+} from "@/modules/invoicing/merchant/merchant-payment-observations";
 import { invoices, paymentMethods, payments } from "@/modules/invoicing/schema";
 import { resolvePrice } from "@/modules/catalog/pricing";
 import {
@@ -63,8 +63,8 @@ import {
   subscribe,
 } from "./service";
 
-import { proratedDifference } from "./proration-amounts";
-export { proratedDifference } from "./proration-amounts";
+import { proratedDifference } from "./proration/proration-amounts";
+export { proratedDifference } from "./proration/proration-amounts";
 
 function mayChargePlatform(subscription: typeof subscriptions.$inferSelect): boolean {
   return (

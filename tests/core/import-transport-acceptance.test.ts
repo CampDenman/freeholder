@@ -28,7 +28,7 @@ import {
   importCrawlResponses,
   importCrawlSources,
 } from "@/core/import/crawl-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { resetStorageForTests, storage } from "@/adapters/storage";
 import { ensureDefaults } from "@/modules/cms/service";
 import { pages } from "@/modules/cms/schema";

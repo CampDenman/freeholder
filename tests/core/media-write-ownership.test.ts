@@ -15,7 +15,7 @@ import { resetStorageForTests, storage } from "@/adapters/storage";
 import { createLocalStorage } from "@/adapters/storage/local";
 import { resetEnvForTests } from "@/core/env";
 import { ready } from "@/core/runtime";
-import {allowMediaReceiptWrites} from "@/core/media/write-ledger";
+import {allowMediaReceiptWrites} from "@/core/media/writes/write-ledger";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 
 describe.runIf(hasDatabase)("media provider-write ownership (C1.12/C3.22)", () => {

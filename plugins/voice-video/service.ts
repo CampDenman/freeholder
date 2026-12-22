@@ -5,7 +5,7 @@ import { env } from "@/core/env";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { storageKey } from "@/adapters/storage/types";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
 import { listed, okResult, row, timestamp, uuid } from "@/core/contract";
 import { isUniqueViolation } from "@/core/db";

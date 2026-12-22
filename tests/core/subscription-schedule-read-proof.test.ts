@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: declared GET evidence cannot substitute for original physical shutdown.
 import { describe, expect, it } from "vitest";
-import { originalProviderReadsFinished, verifiedScheduleRead } from "@/modules/subscriptions/provider-schedule-read-proof";
-import { phaseOperationCallerFinished } from "@/modules/subscriptions/provider-phase-resources";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider-schedule-schema";
+import { originalProviderReadsFinished, verifiedScheduleRead } from "@/modules/subscriptions/provider/provider-schedule-read-proof";
+import { phaseOperationCallerFinished } from "@/modules/subscriptions/provider/provider-phase-resources";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider/provider-schedule-schema";
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;
 const readId = "00000000-0000-4000-8000-000000000902", actualDigest = "c".repeat(64);
 function declared(): Operation {

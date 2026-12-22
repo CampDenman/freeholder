@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   originalDeleteContinuation,
   type EarlierOriginalDelete,
-} from "@/core/media/original-delete-continuation";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-delete-continuation";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const id = "00000000-0000-4000-8000-000000000001",
   requestId = "00000000-0000-4000-8000-000000000002",
   instance = "00000000-0000-4000-8000-000000000003",

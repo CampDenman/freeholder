@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { objectKeyDigest } from "@/core/media/write-ledger";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
 
 const migration = readFileSync("db/migrations/0081_import_crawl_sources.sql", "utf8");
 const capturedKey = "'imports/'||original.run_id::text||'/'||original.upload_id::text||'/'||lpad(original.chunk_index::text,5,'0')||'.part'";

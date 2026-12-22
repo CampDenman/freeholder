@@ -15,8 +15,8 @@ import {
   products,
   productVariants,
 } from "@/modules/catalog/schema";
-import { currentMerchantTaxProfile } from "@/modules/invoicing/merchant-tax";
-import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant-collection";
+import { currentMerchantTaxProfile } from "@/modules/invoicing/merchant/merchant-tax";
+import { getMerchantCollectionConfiguration } from "@/modules/invoicing/merchant/merchant-collection";
 import { policyForSellers } from "./market-merchant";
 import { marketRules } from "./payouts";
 import { memberSettings } from "./schema";

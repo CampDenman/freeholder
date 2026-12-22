@@ -6,13 +6,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { eq } from "drizzle-orm";
 import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { mediaObjects } from "@/core/media/schema";
 import {
   allowMediaReceiptWrites,
   objectKeyDigest,
   observeStorageOperation,
-} from "@/core/media/write-ledger";
+} from "@/core/media/writes/write-ledger";
 import { registerStorageObservationReconciler } from "@/core/media/observation-hooks";
 import { closeDb, hasDatabase, truncateSpine } from "../helpers/spine";
 describe.runIf(hasDatabase)("physical storage observation commit boundary", () => {

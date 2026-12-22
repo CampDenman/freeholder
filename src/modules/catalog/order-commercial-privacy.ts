@@ -6,7 +6,7 @@ import { z } from "zod";
 import { registerContactReference } from "@/core/contacts/service";
 import { registerContactPrivacySource } from "@/core/privacy/service";
 import { ServiceError, type Tx } from "@/core/service";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import { orders } from "./schema";
 import {
   orderCommercialPolicies,

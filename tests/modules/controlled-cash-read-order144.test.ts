@@ -7,13 +7,13 @@ import { z } from "zod";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/core/db";
 import * as paymentAdapters from "@/adapters/payments";
-import { prepareMerchantCashReturnInspection } from "@/modules/invoicing/merchant-cash-return-service";
-import { merchantRefundSource } from "@/modules/invoicing/merchant-refund-origin";
+import { prepareMerchantCashReturnInspection } from "@/modules/invoicing/merchant/merchant-cash-return-service";
+import { merchantRefundSource } from "@/modules/invoicing/refunds/merchant-refund-origin";
 import { subscriptionProviderChargeObservations } from "@/modules/subscriptions/schema";
 import {
   prepareControlledProviderCalendar,
   stopControlledProviderCalendar,
-} from "@/modules/subscriptions/controlled-provider-execution";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledProviderEdge80 } from "../helpers/merchant-controlled-provider80";
 import { defineService } from "@/core/service";
@@ -21,23 +21,23 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { entitlementGrants } from "@/core/entitlements/schema";
 import { invoices, payments } from "@/modules/invoicing/schema";
-import { prepareControlledCashInspection } from "@/modules/invoicing/controlled-cash-inspection-service";
+import { prepareControlledCashInspection } from "@/modules/invoicing/controlled/controlled-cash-inspection-service";
 import {
   performMerchantCashReturnInspection,
   recordCashReturnPrimaryObservation,
   recordCashReturnObservation,
-} from "@/modules/invoicing/merchant-cash-return-service";
+} from "@/modules/invoicing/merchant/merchant-cash-return-service";
 import {
   merchantCashReturnInspections,
   merchantCashReturnInspectionFinishes,
-} from "@/modules/invoicing/merchant-refund-schema";
-import { merchantPaymentEvidence } from "@/modules/invoicing/merchant-payment-observations";
-import { recordMerchantRefundObservation } from "@/modules/invoicing/merchant-refund-observations";
+} from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { merchantPaymentEvidence } from "@/modules/invoicing/merchant/merchant-payment-observations";
+import { recordMerchantRefundObservation } from "@/modules/invoicing/refunds/merchant-refund-observations";
 import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/schema";
-import { subscriptionControlledChargeOrigins } from "@/modules/subscriptions/controlled-provider-schema";
-import { subscriptionControlledCashInspectionLineages } from "@/modules/subscriptions/controlled-cash-inspection-lineage-schema";
-import { latestControlledCashInspectionLineage } from "@/modules/subscriptions/controlled-cash-inspection-lineage";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
+import { subscriptionControlledChargeOrigins } from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { subscriptionControlledCashInspectionLineages } from "@/modules/subscriptions/controlled/controlled-cash-inspection-lineage-schema";
+import { latestControlledCashInspectionLineage } from "@/modules/subscriptions/controlled/controlled-cash-inspection-lineage";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const system = { kind: "system" } as const;

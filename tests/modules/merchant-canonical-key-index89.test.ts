@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 
 describe("canonical key-index ordering", () => {
   it("preserves values and canonical bytes across key insertion order", () => {

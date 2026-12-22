@@ -12,8 +12,8 @@ import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload, declareUploadParts } from "@/core/media/service";
-import { mediaMultipartOperations } from "@/core/media/multipart-schema";
-import { mediaStorageTransferCalls } from "@/core/media/transfer-schema";
+import { mediaMultipartOperations } from "@/core/media/multipart/multipart-schema";
+import { mediaStorageTransferCalls } from "@/core/media/transfer/transfer-schema";
 import { createContact } from "@/core/contacts/service";
 import {
   addRetentionException,

@@ -5,9 +5,9 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { actorString, ServiceError } from "@/core/service";
-import { reconcileMerchantCheckout } from "@/modules/invoicing/merchant-payment-recovery";
+import { reconcileMerchantCheckout } from "@/modules/invoicing/merchant/merchant-payment-recovery";
 import { inspectMerchantPayment } from "@/modules/invoicing/payment-provider-service";
-import { reviewMerchantPaymentCallerStopped, reviewMerchantPaymentResourceOrigin } from "@/modules/invoicing/merchant-payment-request";
+import { reviewMerchantPaymentCallerStopped, reviewMerchantPaymentResourceOrigin } from "@/modules/invoicing/merchant/merchant-payment-request";
 import { requireStaffActor } from "../../../guard";
 import { sealCheckoutLink } from "./checkout-link";
 

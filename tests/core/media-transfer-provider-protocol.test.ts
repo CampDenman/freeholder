@@ -10,7 +10,7 @@ import {
   proveS3ConditionalSemantics,
   requireS3ConditionalAuthority,
 } from "../../scripts/media-transfer-protocol.mjs";
-import { checkedTransferBinding } from "@/core/media/transfer-witness";
+import { checkedTransferBinding } from "@/core/media/transfer/transfer-witness";
 import { storageNamespace } from "@/core/media/storage-quota";
 import type {
   TransferRequestDescriptor,

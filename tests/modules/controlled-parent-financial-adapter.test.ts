@@ -9,8 +9,8 @@ import {
   controlledFinancialWitness,
   exportControlledFinancialHistory,
   type ControlledFinancialHistory,
-} from "@/modules/invoicing/controlled-provider-financial-witness";
-import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant-payment-dependencies";
+} from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
+import { invoiceMerchantDependencyFingerprints } from "@/modules/invoicing/merchant/merchant-payment-dependencies";
 
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const hash = "a".repeat(64);

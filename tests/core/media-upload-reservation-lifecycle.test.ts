@@ -17,9 +17,9 @@ import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload, abortUpload } from "@/core/media/service";
 import { mediaUploads, mediaObjects } from "@/core/media/schema";
 import { mediaOriginalErasureScopes } from "@/core/media/erasure-schema";
-import { reduceTerminalUploadMetadata } from "@/core/media/original-upload-retention";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { objectKeyDigest } from "@/core/media/write-ledger";
+import { reduceTerminalUploadMetadata } from "@/core/media/originals/original-upload-retention";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 describe.runIf(hasDatabase)(

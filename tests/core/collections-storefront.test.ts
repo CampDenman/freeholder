@@ -31,7 +31,7 @@ import {
   createProduct,
   updateCollection,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { patchBusiness, updateBusiness } from "@/core/settings/service";
 import { localeDirection } from "@/core/i18n";
 import { renderSitemap } from "@/core/seo/sitemap";

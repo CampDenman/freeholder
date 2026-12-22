@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { ready } from "@/core/runtime";
 import { getExternalService, getService } from "@/core/service";
-import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/original-cash-recovery-proof";
+import { ORIGINAL_CASH_RETURN_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 describe("original cash-return service contract", () => {
   beforeAll(ready, 120000);
   it.each(["invoicing.returnOriginalCash", "invoicing.reviewOriginalCashCallerStopped", "invoicing.reviewOriginalCashLegacyFeeStopped"])("keeps %s scoped, freshly verified and human only", name => {

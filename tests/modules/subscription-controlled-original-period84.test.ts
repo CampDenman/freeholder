@@ -13,11 +13,11 @@ import { subscriptions, subscriptionCommercialTerms } from "@/modules/subscripti
 import {
   subscriptionControlledCollections,
   subscriptionControlledComponents,
-} from "@/modules/subscriptions/controlled-provider-collection-schema";
-import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled-provider-execution";
-import { quoteControlledPeriod } from "@/modules/subscriptions/controlled-provider-period-quote";
-import { prepareControlledPeriodTarget } from "@/modules/subscriptions/controlled-provider-period-target";
-import { planControlledCollectionOperation } from "@/modules/subscriptions/controlled-provider-collection-plan";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-schema";
+import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { quoteControlledPeriod } from "@/modules/subscriptions/controlled/controlled-provider-period-quote";
+import { prepareControlledPeriodTarget } from "@/modules/subscriptions/controlled/controlled-provider-period-target";
+import { planControlledCollectionOperation } from "@/modules/subscriptions/controlled/controlled-provider-collection-plan";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledPeriodEdge84 } from "../helpers/merchant-controlled-period84";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

@@ -9,9 +9,9 @@ import {
   requireRetainedMultipartCandidate,
   retainedMultipartSessionDecision,
   type RetainedOriginalMultipartIdentity,
-} from "@/core/media/multipart-retained-identity";
-import { transferDigest } from "@/core/media/transfer-proof";
-import { requireLocallyClosedOriginalMultipartAbort } from "@/core/media/multipart-abort-recovery-proof";
+} from "@/core/media/multipart/multipart-retained-identity";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
+import { requireLocallyClosedOriginalMultipartAbort } from "@/core/media/multipart/multipart-abort-recovery-proof";
 import type { TransferRequestDescriptor } from "../../scripts/media-transfer.mjs";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   namespace = "a".repeat(64),

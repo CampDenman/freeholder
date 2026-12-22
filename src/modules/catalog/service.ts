@@ -25,7 +25,7 @@ import {
 import { recordRedirect } from "@/core/seo/service";
 import { blockTreeSchema } from "@/modules/cms/blocks/registry";
 import { taxCategoryRow } from "@/modules/invoicing/contract";
-import { listTaxConfiguration } from "@/modules/invoicing/tax-service";
+import { listTaxConfiguration } from "@/modules/invoicing/tax/tax-service";
 import {
   PRODUCT_KINDS,
   PRODUCT_STATUSES,

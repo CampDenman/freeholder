@@ -328,14 +328,14 @@ describe.runIf(hasDatabase)("media capture sessions", { timeout: 30_000 }, () =>
       );
     const { appendCaptureChunk } = await import("@/core/media/capture"),
       { mediaCaptureSessions, mediaCaptureChunks } = await import("@/core/media/schema"),
-      { mediaObjectWrites } = await import("@/core/media/write-schema");
+      { mediaObjectWrites } = await import("@/core/media/writes/write-schema");
     const { dataRequests } = await import("@/core/privacy/schema"),
       { getJob } = await import("@/core/jobs"),
       { eraseMediaStorageOperations, MEDIA_WRITE_ERASURE_JOB } = await import(
-        "@/core/media/write-privacy"
+        "@/core/media/writes/write-privacy"
       ),
       { eraseMultipartOperations, MULTIPART_ERASURE_JOB } = await import(
-        "@/core/media/multipart-privacy"
+        "@/core/media/multipart/multipart-privacy"
       );
     const editor = {
       ...OWNER,
@@ -663,7 +663,7 @@ describe.runIf(hasDatabase)("media capture sessions", { timeout: 30_000 }, () =>
 
   it("confirms a phone batch onto a product media target", async () => {
     const { createProduct } = await import("@/modules/catalog/service");
-    const { createTaxCategory } = await import("@/modules/invoicing/tax-service");
+    const { createTaxCategory } = await import("@/modules/invoicing/tax/tax-service");
     const { listProductMedia } = await import("@/modules/catalog/merchandising");
     const { updateBusiness } = await import("@/core/settings/service");
     await updateBusiness.call(

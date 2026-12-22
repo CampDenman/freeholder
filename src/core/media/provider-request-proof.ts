@@ -7,7 +7,7 @@ import type {
   TransferRequestDescriptor,
   TransferRevision,
 } from "../../../scripts/media-transfer.mjs";
-import { checkedTransferRevision, transferConflict, transferDigest } from "./transfer-proof";
+import { checkedTransferRevision, transferConflict, transferDigest } from "./transfer/transfer-proof";
 export interface OriginalProviderWriteAdmission {
   id: string;
   tokenDigest: string;

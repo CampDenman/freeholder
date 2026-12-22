@@ -2,15 +2,15 @@
 // PREPARED/UNRUN: pure ordering only, never a ServiceContext/MAC/bank grant.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { controlledAtomicRefundOriginalReadOrder } from "@/modules/invoicing/controlled-atomic-refund-bank-policy";
-import { controlledAtomicRefundMaximalInventories } from "@/modules/invoicing/controlled-atomic-refund-bank-maximal";
-import { cashNamespaceKey } from "@/modules/invoicing/original-cash-recovery-proof";
+import { controlledAtomicRefundOriginalReadOrder } from "@/modules/invoicing/controlled/controlled-atomic-refund-bank-policy";
+import { controlledAtomicRefundMaximalInventories } from "@/modules/invoicing/controlled/controlled-atomic-refund-bank-maximal";
+import { cashNamespaceKey } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 import {
   ORIGINAL_INVENTORY_CAUSAL_PROTOCOL,
   originalInventoryComparison,
-} from "@/modules/invoicing/original-cash-inventory-causal-contract";
-import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant-returned-cash-contract";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/refunds/original-cash-inventory-causal-contract";
+import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant/merchant-returned-cash-contract";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 type Input = Parameters<typeof controlledAtomicRefundOriginalReadOrder>[0];
 function source(): Input {
   const createdAt = new Date("2026-11-14T10:00:00Z"),

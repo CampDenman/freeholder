@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: only the authorized business's private evidence reaches this view.
 import type { Translate } from "@/core/i18n";
-import type { siteMerchantTaxExemptions } from "@/modules/invoicing/merchant-tax-exemptions";
+import type { siteMerchantTaxExemptions } from "@/modules/invoicing/tax/merchant-tax-exemptions";
 import { Button, Field, Input } from "./primitives";
 type Rows = Awaited<ReturnType<typeof siteMerchantTaxExemptions.call>>["rows"];
 export function MerchantTaxExemptionReview({

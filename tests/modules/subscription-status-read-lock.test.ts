@@ -9,8 +9,8 @@ import {users} from "@/core/auth/schema";
 import {contacts} from "@/core/contacts/schema";
 import {products,productVariants} from "@/modules/catalog/schema";
 import {plans,subscriptions} from "@/modules/subscriptions/schema";
-import {myMerchantAmendmentStatus} from "@/modules/subscriptions/commercial-amendments";
-import {myGrossProrationStatus} from "@/modules/subscriptions/proration-service";
+import {myMerchantAmendmentStatus} from "@/modules/subscriptions/merchant/commercial-amendments";
+import {myGrossProrationStatus} from "@/modules/subscriptions/proration/proration-service";
 import {closeDb,CUSTOMER,hasDatabase,truncateSpine} from "../helpers/spine";
 
 describe.runIf(hasDatabase)("parallel own-membership status reads",()=>{

@@ -14,7 +14,7 @@ import { resetStorageForTests, storage } from "@/adapters/storage";
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
+} from "@/core/media/multipart/multipart-recovery";
 import {
   beginUpload,
   declareUploadParts,
@@ -30,15 +30,15 @@ import {
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
+} from "@/core/media/multipart/multipart-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as facts,
-} from "@/core/media/transfer-request-schema";
-import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer-inventory-schema";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer/transfer-inventory-schema";
 import { mediaObjects } from "@/core/media/schema";
-import { allowMediaReceiptWrites } from "@/core/media/write-ledger";
+import { allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { multipartIdleRetirementProvider } from "../helpers/media-multipart-idle-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const body = new TextEncoder().encode("%PDF-1.4\nFictional original idle session\n%%EOF\n"),

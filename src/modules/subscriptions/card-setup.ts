@@ -366,7 +366,7 @@ registerContactPrivacySource({
     }));
   },
   erase: async (tx, contactId, context) => {
-    const { queueTrialSetupErasure } = await import("./setup-erasure");
+    const { queueTrialSetupErasure } = await import("./provider/setup-erasure");
     return queueTrialSetupErasure(tx, contactId, context.requestId);
   },
 });

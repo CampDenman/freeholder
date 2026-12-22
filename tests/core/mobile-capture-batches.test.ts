@@ -162,7 +162,7 @@ describe.runIf(hasDatabase)("native capture batches match /capture/[token] (C10.
 
   it("lands a native batch on the same product destination as a phone link", async () => {
     const { createProduct } = await import("@/modules/catalog/service");
-    const { createTaxCategory } = await import("@/modules/invoicing/tax-service");
+    const { createTaxCategory } = await import("@/modules/invoicing/tax/tax-service");
     const { listProductMedia } = await import("@/modules/catalog/merchandising");
     const { updateBusiness } = await import("@/core/settings/service");
     await updateBusiness.call(

@@ -1,14 +1,14 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Actual cryptographic envelopes; no native money/IO claim.
 import { describe, expect, it } from "vitest";
-import type { merchantFeeRefundInvocations } from "@/modules/invoicing/merchant-fee-invocation-schema";
+import type { merchantFeeRefundInvocations } from "@/modules/invoicing/merchant/merchant-fee-invocation-schema";
 import {
   merchantFeeInvocationCallerClosed,
   signMerchantFeeInvocation,
   signMerchantFeeInvocationProof,
   verifiedMerchantFeeInvocation,
   verifiedMerchantFeePreflight,
-} from "@/modules/invoicing/merchant-fee-invocation-proof";
+} from "@/modules/invoicing/merchant/merchant-fee-invocation-proof";
 type Row = typeof merchantFeeRefundInvocations.$inferSelect;
 const key = "fictional-original-fee-evidence-key";
 function admission(): Row {

@@ -5,7 +5,7 @@ import {
   atomicCreditInvoiceProjection,
   atomicCreditProrationProjection,
   atomicCreditSubscriptionProjection,
-} from "@/modules/invoicing/atomic-credit-before-image-contract";
+} from "@/modules/invoicing/credits/atomic-credit-before-image-contract";
 const invoiceId = "00000000-0000-4000-8000-000000000001";
 describe("exact PostgreSQL invoice projection preimage", () => {
   it("retains actual PostgreSQL microseconds and offset rather than normalizing through JS Date", () => {

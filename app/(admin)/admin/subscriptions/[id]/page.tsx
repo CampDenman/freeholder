@@ -3,19 +3,19 @@
 // C11.14: an exact, read-authorized destination for a subscription search hit.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { listTrialSetupDispatches } from "@/modules/subscriptions/setup-reconciliation";
+import { listTrialSetupDispatches } from "@/modules/subscriptions/provider/setup-reconciliation";
 import { reconcileTrialSetupDispatchAction } from "../../../subscription-actions";
 import { CommercialAmendment } from "../../../../components/CommercialAmendment";
 import { GrossProration } from "../../../../components/GrossProration";
-import { grossProrationStatus } from "@/modules/subscriptions/proration-service";
+import { grossProrationStatus } from "@/modules/subscriptions/proration/proration-service";
 import { ControlledProviderRecovery } from "../../../../components/ControlledProviderRecovery";
 import {
   controlledProviderRecoveryPlan,
   controlledProviderResourceStatus,
-} from "@/modules/subscriptions/controlled-provider-stop";
+} from "@/modules/subscriptions/controlled/controlled-provider-stop";
 import { ProviderReaderRecovery } from "../../../../components/ProviderReaderRecovery";
-import { providerReaderRecoveryPlan } from "@/modules/subscriptions/provider-reader-recovery";
-import { merchantAmendmentStatus } from "@/modules/subscriptions/commercial-amendments";
+import { providerReaderRecoveryPlan } from "@/modules/subscriptions/provider/provider-reader-recovery";
+import { merchantAmendmentStatus } from "@/modules/subscriptions/merchant/commercial-amendments";
 import { getSubscription, listOfferedPlans } from "@/modules/subscriptions/service";
 import { getContact } from "@/core/contacts/service";
 import { currentBusiness } from "@/core/settings/read";

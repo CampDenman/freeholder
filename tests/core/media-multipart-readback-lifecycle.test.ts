@@ -20,13 +20,13 @@ import {
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
+} from "@/core/media/multipart/multipart-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { multipartCompletionProvider } from "../helpers/media-multipart-completion-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const body = new TextEncoder().encode("%PDF-1.4\nFictional original part-bound full file\n%%EOF\n"),

@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { enqueueJob } from "@/core/jobs";
-import { legacyBankReads } from "../legacy-bank-read-schema";
-import { originalMerchantRefundEventRetained } from "../merchant-refund-provider-events";
+import { legacyBankReads } from "../legacy-bank/legacy-bank-read-schema";
+import { originalMerchantRefundEventRetained } from "../refunds/merchant-refund-provider-events";
 import { and, getTableColumns, eq, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { PaymentProviderEvent } from "@/adapters/payments";
@@ -19,14 +19,14 @@ import {
   startRefund,
 } from "../invoice-service";
 import { observeProviderPayout } from "../advanced-money-service";
-import { assertChargeEvidence, routingForPayment } from "../merchant-charge";
-import { invoiceMerchantCollections, merchantPaymentRoutes } from "../merchant-collection-schema";
+import { assertChargeEvidence, routingForPayment } from "../merchant/merchant-charge";
+import { invoiceMerchantCollections, merchantPaymentRoutes } from "../merchant/merchant-collection-schema";
 import {
   invoiceMerchantScopes,
   merchantInvoicePaymentRoutes,
-} from "../merchant-invoice-scope-schema";
-import { merchantAgreementPaymentRoutes } from "../merchant-agreement-schema";
-import { retainLegacyRefundTerminal } from "../legacy-refund-dispatch";
+} from "../merchant/merchant-invoice-scope-schema";
+import { merchantAgreementPaymentRoutes } from "../merchant/merchant-agreement-schema";
+import { retainLegacyRefundTerminal } from "../legacy-bank/legacy-refund-dispatch";
 import {
   invoices,
   moneyStateEvents,

@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { legacyBankFeedbackReviewOwned } from "../legacy-bank-feedback-store";
-import { LegacyBankProofPendingError } from "../legacy-bank-proof-pending";
-import { legacyBankReads } from "../legacy-bank-read-schema";
-import { isLegacyReplacementKey } from "../legacy-bank-replacement-proof";
-import { assertLegacyReplacementOriginalScope } from "../legacy-bank-replacement-store";
-import { assertLegacyBankRefundCapacity } from "../legacy-bank-current-state";
-import { captureCommercialRefundAttestation } from "../commercial-attestations";
-import { submitOriginalMerchantRefund } from "../merchant-refund-execution";
+import { legacyBankFeedbackReviewOwned } from "../legacy-bank/legacy-bank-feedback-store";
+import { LegacyBankProofPendingError } from "../legacy-bank/legacy-bank-proof-pending";
+import { legacyBankReads } from "../legacy-bank/legacy-bank-read-schema";
+import { isLegacyReplacementKey } from "../legacy-bank/legacy-bank-replacement-proof";
+import { assertLegacyReplacementOriginalScope } from "../legacy-bank/legacy-bank-replacement-store";
+import { assertLegacyBankRefundCapacity } from "../legacy-bank/legacy-bank-current-state";
+import { captureCommercialRefundAttestation } from "../merchant/commercial-attestations";
+import { submitOriginalMerchantRefund } from "../refunds/merchant-refund-execution";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { paymentAdapter } from "@/adapters/payments";
@@ -21,7 +21,7 @@ import {
 } from "@/core/service";
 import { refundRow } from "../contract";
 import { createRefund, failRefund, settleRefund, startRefund } from "../invoice-service";
-import { assertProviderAccount, routingForPayment } from "../merchant-charge";
+import { assertProviderAccount, routingForPayment } from "../merchant/merchant-charge";
 import {
   admitLegacyRefundDispatch,
   completedLegacyRefundFor,
@@ -31,7 +31,7 @@ import {
   legacyRefundObservation,
   performLegacyRefundDispatch,
   retainLegacyRefundCaller,
-} from "../legacy-refund-dispatch";
+} from "../legacy-bank/legacy-refund-dispatch";
 import { payments, refunds } from "../schema";
 import { idempotencyKey, positiveMinor } from "./shared";
 import { initiatedBy } from "./refusals";

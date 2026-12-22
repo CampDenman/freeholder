@@ -1,15 +1,15 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { getInvoiceMarketPolicy } from "../market-policy";
-import { queueMerchantFeeReconciliation } from "../merchant-fee-service";
-import { reserveMerchantCharge } from "../merchant-charge";
-import { lockControlledOrdinaryCollectionParent } from "../controlled-ordinary-collection-parent";
-import { requireControlledOrdinaryCollectionAuthority } from "../controlled-ordinary-collection-authority";
-import { commercialPaymentRecorded } from "../commercial-attestations";
+import { queueMerchantFeeReconciliation } from "../merchant/merchant-fee-service";
+import { reserveMerchantCharge } from "../merchant/merchant-charge";
+import { lockControlledOrdinaryCollectionParent } from "../controlled/controlled-ordinary-collection-parent";
+import { requireControlledOrdinaryCollectionAuthority } from "../controlled/controlled-ordinary-collection-authority";
+import { commercialPaymentRecorded } from "../merchant/commercial-attestations";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineService, ServiceError } from "@/core/service";
-import { captureAgreementFeeCashAssignment } from "../agreement-fee-store";
+import { captureAgreementFeeCashAssignment } from "../merchant/agreement-fee-store";
 import { invoiceOutstanding, invoiceSettled } from "../invoice-balance";
 import { paymentRow } from "../contract";
 import { invoices, payments, paymentMerchantRoutes } from "../schema";
@@ -18,7 +18,7 @@ import {
   captureMerchantPaymentRequest,
   assertMerchantPaymentTerminal,
   assertInvoiceMerchantCreatorsQuiesced,
-} from "../merchant-payment-request";
+} from "../merchant/merchant-payment-request";
 import { allocateSettledPayment } from "../payment-plan-ledger";
 import {
   boundedObject,
@@ -129,21 +129,21 @@ export const createPayment = defineService({
       })
       .returning();
     if (routing.merchantAllocationId) {
-      const { merchantPaymentRoutes } = await import("../merchant-collection-schema");
+      const { merchantPaymentRoutes } = await import("../merchant/merchant-collection-schema");
       await ctx.tx.insert(merchantPaymentRoutes).values({
         paymentId: created!.id,
         allocationId: routing.merchantAllocationId,
         applicationFeeMinor: routing.applicationFeeMinor,
       });
     } else if (routing.invoiceScopeId) {
-      const { merchantInvoicePaymentRoutes } = await import("../merchant-invoice-scope-schema");
+      const { merchantInvoicePaymentRoutes } = await import("../merchant/merchant-invoice-scope-schema");
       await ctx.tx.insert(merchantInvoicePaymentRoutes).values({
         paymentId: created!.id,
         invoiceId: routing.invoiceScopeId,
         applicationFeeMinor: routing.applicationFeeMinor,
       });
     } else if ("agreementSubscriptionId" in routing && routing.agreementSubscriptionId) {
-      const { merchantAgreementPaymentRoutes } = await import("../merchant-agreement-schema");
+      const { merchantAgreementPaymentRoutes } = await import("../merchant/merchant-agreement-schema");
       await ctx.tx.insert(merchantAgreementPaymentRoutes).values({
         paymentId: created!.id,
         subscriptionId: routing.agreementSubscriptionId,

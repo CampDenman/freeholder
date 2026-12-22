@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 import {
   requireQuiescentOriginalMultipartComplete,
   requireAppliedOriginalMultipartObject,
-} from "@/core/media/multipart-complete-recovery-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/multipart/multipart-complete-recovery-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   key = "private/original.pdf",
   uploadId = "original-session",

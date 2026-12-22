@@ -17,7 +17,7 @@ import type { TaxAddress } from "@/adapters/tax";
 import type { PublicMerchantSupport } from "@/core/commerce/merchant-identity";
 import { contacts } from "@/core/contacts/schema";
 import { createdAtColumn } from "@/core/db/columns";
-import { merchantTaxProfileVersions } from "@/modules/invoicing/merchant-tax-schema";
+import { merchantTaxProfileVersions } from "@/modules/invoicing/tax/merchant-tax-schema";
 import { bookings } from "@/core/scheduling/schema";
 import type { BookingCommercialPrice } from "@/core/scheduling/commercial-quote";
 

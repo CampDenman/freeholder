@@ -7,9 +7,9 @@
 // have its renewals cluster at midnight — nor should a customer who cancels at
 // noon keep access until the small hours of the following day.
 import { defineJob } from "@/core/jobs";
-import {eraseTrialSetupCustomers} from "./setup-erasure";
-import { APPLY_GROSS_PRORATION_JOB, grossProrationTask } from "./proration-service";
-import { PRORATION_CARD_JOB, prorationCardTask } from "./proration-card-contract";
+import {eraseTrialSetupCustomers} from "./provider/setup-erasure";
+import { APPLY_GROSS_PRORATION_JOB, grossProrationTask } from "./proration/proration-service";
+import { PRORATION_CARD_JOB, prorationCardTask } from "./proration/proration-card-contract";
 import { ServiceError } from "@/core/service";
 
 export const applyGrossProration = defineJob({ name: APPLY_GROSS_PRORATION_JOB,
@@ -19,7 +19,7 @@ export const applyGrossProration = defineJob({ name: APPLY_GROSS_PRORATION_JOB,
     const task = grossProrationTask.parse(data);
     if (context && context.id !== task.originalJobId) throw new ServiceError("permission", "This running worker is not the original accepted proration effect job.");
     await context?.throwIfCancelled();
-    const { applyGrossProrationTask } = await import("./proration-service"); return applyGrossProrationTask.call(task, { kind: "system" });
+    const { applyGrossProrationTask } = await import("./proration/proration-service"); return applyGrossProrationTask.call(task, { kind: "system" });
   },
 });
 
@@ -29,7 +29,7 @@ export const collectProrationCardJob = defineJob({ name: PRORATION_CARD_JOB,
     const task = prorationCardTask.parse(data);
     if (context && context.id !== task.originalJobId) throw new ServiceError("permission", "This worker is not the original accepted card collection job.");
     await context?.throwIfCancelled();
-    const { collectProrationCardTask, collectProrationCard } = await import("./proration-card-service");
+    const { collectProrationCardTask, collectProrationCard } = await import("./proration/proration-card-service");
     await collectProrationCardTask.call(task, { kind: "system" });
     await context?.throwIfCancelled();
     return collectProrationCard.call({ prorationId: task.prorationId }, { kind: "system" });
@@ -81,7 +81,7 @@ export const applyPaidControlledPeriods = defineJob({
   name: "subscriptions.applyPaidControlledPeriods", summary: "Apply actual fully paid accepted original periods after the money transaction commits.",
   schedule: "* * * * *", concurrency: 1,
   handler: async () => {
-    const { pendingPaidControlledPeriods, completePaidControlledPeriod } = await import("./controlled-provider-paid-period");
+    const { pendingPaidControlledPeriods, completePaidControlledPeriod } = await import("./controlled/controlled-provider-paid-period");
     const invoices = await pendingPaidControlledPeriods.call({}, { kind: "system" });
     let applied = 0, reviewRequired = 0;
     for (const invoiceId of invoices) {

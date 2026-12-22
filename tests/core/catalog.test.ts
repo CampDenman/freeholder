@@ -20,7 +20,7 @@ import {
   updateProductDescription,
 } from "@/modules/catalog/service";
 import { PRODUCT_KINDS } from "@/modules/catalog/contract";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import {
   ANONYMOUS,
   closeDb,

@@ -5,8 +5,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMoney, translator } from "@/core/i18n";
-import type { GrossProrationReview } from "@/modules/subscriptions/proration-quote";
-import type { GrossProrationStatus } from "@/modules/subscriptions/proration-service";
+import type { GrossProrationReview } from "@/modules/subscriptions/proration/proration-quote";
+import type { GrossProrationStatus } from "@/modules/subscriptions/proration/proration-service";
 import { Button, Callout, Field, Input, Select } from "@/ui/primitives";
 import { InvoiceIssuer } from "../portal/invoices/InvoiceIssuer";
 import {

@@ -3,7 +3,7 @@
 // C12.38: public preview and source capture bind the same actual business terms.
 import { z } from "zod";
 import { publicMerchantSupport } from "@/core/commerce/merchant-identity";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 export const currentOrderCommercialTerms = z.object({
   model: z.enum(["hold", "instant", "seller_merchant"]),
   adapter: z.string().min(1).max(100),

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { invoiceOutstanding } from "../invoice-balance";
-import { captureCommercialPaymentAttestation } from "../commercial-attestations";
+import { captureCommercialPaymentAttestation } from "../merchant/commercial-attestations";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { paymentAdapter } from "@/adapters/payments";
@@ -23,27 +23,27 @@ import {
   paymentRouting,
   routingForPayment,
   verifiedCheckoutSession,
-} from "../merchant-charge";
+} from "../merchant/merchant-charge";
 import {
   merchantObservationRef,
   merchantPaymentEvidence,
   recordMerchantPaymentObservation,
-} from "../merchant-payment-observations";
+} from "../merchant/merchant-payment-observations";
 import {
   merchantPaymentDispatches,
   merchantPaymentRequests,
-} from "../merchant-payment-recovery-schema";
-import { inspectMerchantCheckoutForRetry } from "../merchant-payment-recovery";
+} from "../merchant/merchant-payment-recovery-schema";
+import { inspectMerchantCheckoutForRetry } from "../merchant/merchant-payment-recovery";
 import {
   claimMerchantPaymentDispatch,
   merchantCreationRefusalCode,
   performMerchantPaymentDispatch,
   retainMerchantCreationRefusal,
-} from "../merchant-payment-request";
-import { merchantTaxDigest } from "../merchant-tax-store";
-import { nextCollectionAmount } from "../merchant-collection";
+} from "../merchant/merchant-payment-request";
+import { merchantTaxDigest } from "../tax/merchant-tax-store";
+import { nextCollectionAmount } from "../merchant/merchant-collection";
 import { invoicePaymentDueAmount } from "../invoice-payment-due";
-import { lockControlledOrdinaryCollectionParent } from "../controlled-ordinary-collection-parent";
+import { lockControlledOrdinaryCollectionParent } from "../controlled/controlled-ordinary-collection-parent";
 import { getInvoiceMarketPolicy } from "../market-policy";
 import { originalProviderPlatform } from "../provider-platform-scope";
 import { invoices, paymentProviderCustomers, payments } from "../schema";

@@ -12,9 +12,9 @@ import { createContact, mergeContacts, resolveContact, undoContactMerge } from "
 import { contacts, contactMergeOperations } from "@/core/contacts/schema";
 import { createDraftInvoice, createPayment, issueInvoice, settlePayment } from "@/modules/invoicing/invoice-service";
 import { submitProviderRefund } from "@/modules/invoicing/payment-provider-service";
-import { finishLegacyBankRead, flushLocalLegacyBankReadFinishes, inspectLegacyBankRefund, prepareLegacyBankRead, recordLegacyBankReadFact } from "@/modules/invoicing/legacy-bank-read-service";
-import { legacyBankReads, legacyBankReadFacts, legacyBankReadFinishes } from "@/modules/invoicing/legacy-bank-read-schema";
-import { merchantRefundRequests } from "@/modules/invoicing/merchant-refund-schema";
+import { finishLegacyBankRead, flushLocalLegacyBankReadFinishes, inspectLegacyBankRefund, prepareLegacyBankRead, recordLegacyBankReadFact } from "@/modules/invoicing/legacy-bank/legacy-bank-read-service";
+import { legacyBankReads, legacyBankReadFacts, legacyBankReadFinishes } from "@/modules/invoicing/legacy-bank/legacy-bank-read-schema";
+import { merchantRefundRequests } from "@/modules/invoicing/refunds/merchant-refund-schema";
 import { invoices, payments, refunds } from "@/modules/invoicing/schema";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const signal = () => { let resolve!: () => void; const promise = new Promise<void>(accept => { resolve = accept; }); return { promise, resolve }; };

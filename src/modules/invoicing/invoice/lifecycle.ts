@@ -6,9 +6,9 @@ import { z } from "zod";
 import { defineService, ServiceError } from "@/core/service";
 import { invoiceBundle as invoiceBundleOutput, invoiceRow } from "../contract";
 import { invoiceLines, invoices, payments, taxLines } from "../schema";
-import { quoteTax } from "../tax-service";
+import { quoteTax } from "../tax/tax-service";
 import { calculateInvoiceAmounts } from "../invoice-amounts";
-import { prepareMerchantInvoiceTax, freezeMerchantInvoiceTax } from "../merchant-tax-invoice";
+import { prepareMerchantInvoiceTax, freezeMerchantInvoiceTax } from "../tax/merchant-tax-invoice";
 import {
   address,
   allocateNumber,

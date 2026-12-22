@@ -3,7 +3,7 @@
 // C12.38: human declarations keep exact currency and business rate ownership.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { merchantTaxFormValues } from "@/modules/invoicing/merchant-tax-form";
+import { merchantTaxFormValues } from "@/modules/invoicing/tax/merchant-tax-form";
 function form(count = 1) {
   const data = new FormData();
   data.set("rateCount", String(count));

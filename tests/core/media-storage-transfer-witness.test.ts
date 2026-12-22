@@ -3,14 +3,14 @@
 // C1.12/C11.08: pure original-receipt projection, no provider/adoption claim.
 import { describe, expect, it } from "vitest";
 import type { StorageBinding } from "@/adapters/storage/types";
-import type { mediaObjectWrites } from "@/core/media/write-schema";
-import { objectKeyDigest } from "@/core/media/write-ledger";
+import type { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
 import { storageNamespace } from "@/core/media/storage-quota";
 import {
   checkedTransferBinding,
   originalTransferObject,
   transferInventoryDigest,
-} from "@/core/media/transfer-witness";
+} from "@/core/media/transfer/transfer-witness";
 const key = "original/site/immutable.png",
   date = new Date("2026-11-12T00:00:00Z");
 function binding(bucket = "source"): StorageBinding {

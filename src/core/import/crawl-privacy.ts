@@ -13,7 +13,7 @@ import {
 import { registerPendingObjectOwner } from "@/core/media/object-ledger";
 import { registerStorageObservationReconciler } from "@/core/media/observation-hooks";
 import { mediaObjects } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   completeErasureJob,
   registerContactPrivacySource,
@@ -26,7 +26,7 @@ import {
 } from "@/core/privacy/retention-snapshots";
 import { importRuns, importSourceGraphs } from "@/core/plugins/schema";
 import { defineService, ServiceError, type ServiceContext, type Tx } from "@/core/service";
-import { discardUnwrittenObjectReservation } from "@/core/media/write-ledger";
+import { discardUnwrittenObjectReservation } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
 import { boundStorage } from "@/adapters/storage";
 import {

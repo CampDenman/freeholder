@@ -6,7 +6,7 @@ import {
   requireOriginalProviderRequestResult,
   type ActualOriginalProviderObject,
 } from "@/core/media/provider-request-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import type { TransferRequestDescriptor } from "../../scripts/media-transfer.mjs";
 const id = "00000000-0000-4000-8000-000000000001",
   key = "private/original.bin",

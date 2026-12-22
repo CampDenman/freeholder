@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Economic domain is not current bank or loan authority.
 import { describe, expect, it } from "vitest";
-import { originalPartialAtomicEconomicTargets } from "@/modules/invoicing/original-cash-partial-source-v2-policy";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { originalPartialAtomicEconomicTargets } from "@/modules/invoicing/refunds/original-cash-partial-source-v2-policy";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 const big = {
     receiptId: "00000000-0000-4000-8000-000000000001",
     paymentId: "00000000-0000-4000-8000-000000000011",

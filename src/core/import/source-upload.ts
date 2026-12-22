@@ -26,7 +26,7 @@ import {
 } from "@/core/service";
 import { importRuns } from "@/core/plugins/schema";
 import { boundStorage } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { deleteUnownedPendingObjects, reservePendingMediaObject } from "@/core/media/object-ledger";
 import {
   IMPORT_SOURCE_MAX_BYTES,

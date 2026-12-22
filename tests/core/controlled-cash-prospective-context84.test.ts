@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 
 const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const rawContext = read("src/modules/invoicing/controlled-cash-prospective-context.ts");
+const rawContext = read("src/modules/invoicing/controlled/controlled-cash-prospective-context.ts");
 const context = compact(rawContext);
-const policy = compact(read("src/modules/invoicing/controlled-target-raw-policy.ts"));
+const policy = compact(read("src/modules/invoicing/controlled/controlled-target-raw-policy.ts"));
 
 describe("genuine private retained-unapplied prospective source", () => {
   it("installs context only from the actual real-context bank reader, with no caller proof/flag/session setter", () => {
@@ -38,10 +38,10 @@ describe("genuine private retained-unapplied prospective source", () => {
 
   it("avoids eager service import cycles and represents retained receipts without a fictional payment UUID", () => {
     expect(context).toContain(
-      compact('await import("@/modules/subscriptions/controlled-provider-collection-cash")'),
+      compact('await import("@/modules/subscriptions/controlled/controlled-provider-collection-cash")'),
     );
     expect(rawContext).not.toContain(
-      'from "@/modules/subscriptions/controlled-provider-collection-cash"',
+      'from "@/modules/subscriptions/controlled/controlled-provider-collection-cash"',
     );
     const start = context.indexOf(compact("export type RetainedUnappliedControlledCash ="));
     const end = context.indexOf(
@@ -78,7 +78,7 @@ describe("genuine private retained-unapplied prospective source", () => {
     );
     expect(policy).toContain(compact("collectionId: null, collectionIds: listOwners.map"));
     expect(policy).toContain(compact("canonicalRefunds: listOwners.map"));
-    expect(compact(read("src/modules/invoicing/controlled-target-raw-classification.ts"))).toContain(
+    expect(compact(read("src/modules/invoicing/controlled/controlled-target-raw-classification.ts"))).toContain(
       compact("...(prospectiveRevisions.length ? { prospectiveRevisions } : {})"),
     );
     expect(rawContext).not.toContain("defineService(");

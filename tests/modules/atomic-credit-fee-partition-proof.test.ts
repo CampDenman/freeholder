@@ -1,14 +1,14 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. MAC/epoch controls supply no current source or bank authority.
 import { describe, expect, it } from "vitest";
-import type { AtomicCreditFeeEconomicPlan } from "@/modules/invoicing/atomic-credit-fee-partition-contract";
-import { atomicCreditFeeCapacities } from "@/modules/invoicing/atomic-credit-fee-amounts";
+import type { AtomicCreditFeeEconomicPlan } from "@/modules/invoicing/credits/atomic-credit-fee-partition-contract";
+import { atomicCreditFeeCapacities } from "@/modules/invoicing/credits/atomic-credit-fee-amounts";
 import {
   signAtomicCreditFeePartition,
   verifiedAtomicCreditFeePartition,
-} from "@/modules/invoicing/atomic-credit-fee-partition-proof";
-import { ATOMIC_CREDIT_FEE_PROTOCOL } from "@/modules/invoicing/atomic-credit-fee-protocol";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/credits/atomic-credit-fee-partition-proof";
+import { ATOMIC_CREDIT_FEE_PROTOCOL } from "@/modules/invoicing/credits/atomic-credit-fee-protocol";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`,
   sha = "a".repeat(64),
   key = "fictional-original-credit-purpose-key";

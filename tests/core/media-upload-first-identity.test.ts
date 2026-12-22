@@ -6,9 +6,9 @@ import {
   firstOriginalMediaMembership,
   intactOriginalMediaMembership,
   originalMediaReservationCaptured,
-} from "@/core/media/original-erasure-proof";
-import { objectKeyDigest } from "@/core/media/write-ledger";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-erasure-proof";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const id = "00000000-0000-4000-8000-000000000021",
   reservation = "00000000-0000-4000-8000-000000000022",
   other = "00000000-0000-4000-8000-000000000023",

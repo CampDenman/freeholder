@@ -22,7 +22,7 @@ import { dataRequestArtifacts } from "@/core/privacy/schema";
 import { privacyRetentionSourceMembers, privacyRetentionSourceSnapshots } from "@/core/privacy/retention-schema";
 import { retireExpiredCrawls } from "@/core/import/crawl-retirement";
 import { deleteCaptureObjects } from "@/core/media/capture";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { assets } from "@/core/media/schema";
 import { ready } from "@/core/runtime";
 import { advanceCrawl } from "@/core/import/crawl-advance";

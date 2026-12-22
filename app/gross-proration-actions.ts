@@ -7,9 +7,9 @@ import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
-import { quoteGrossProration, quoteMyGrossProration } from "@/modules/subscriptions/proration-quote";
-import { collectProrationCard, collectMyProrationCard } from "@/modules/subscriptions/proration-card-service";
-import { acceptGrossProration, acceptMyGrossProration } from "@/modules/subscriptions/proration-service";
+import { quoteGrossProration, quoteMyGrossProration } from "@/modules/subscriptions/proration/proration-quote";
+import { collectProrationCard, collectMyProrationCard } from "@/modules/subscriptions/proration/proration-card-service";
+import { acceptGrossProration, acceptMyGrossProration } from "@/modules/subscriptions/proration/proration-service";
 function value(form: FormData, name: string) { const field = form.get(name); return typeof field === "string" ? field.trim() : ""; }
 function selection(form: FormData) {
   const locale = value(form, "locale");

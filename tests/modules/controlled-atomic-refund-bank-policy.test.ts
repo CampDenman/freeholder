@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Pure policy inputs are not HMAC or service authorities.
 import { describe, expect, it } from "vitest";
-import { controlledAtomicRefundBankPolicy } from "@/modules/invoicing/controlled-atomic-refund-bank-policy";
+import { controlledAtomicRefundBankPolicy } from "@/modules/invoicing/controlled/controlled-atomic-refund-bank-policy";
 type Input = Parameters<typeof controlledAtomicRefundBankPolicy>[0];
 function original(): Input {
   return {

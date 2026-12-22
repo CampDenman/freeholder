@@ -11,27 +11,27 @@ import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { defineService } from "@/core/service";
-import { currentOriginalCashInspection } from "@/modules/invoicing/merchant-cash-inspection-current";
+import { currentOriginalCashInspection } from "@/modules/invoicing/merchant/merchant-cash-inspection-current";
 import {
   prepareMerchantCashReturnInspection,
   performMerchantCashReturnInspection,
   recordCashReturnPrimaryObservation,
   recordCashReturnObservation,
-} from "@/modules/invoicing/merchant-cash-return-service";
+} from "@/modules/invoicing/merchant/merchant-cash-return-service";
 import {
   originalMerchantRefundCash,
   lockMerchantRefundCash,
-} from "@/modules/invoicing/merchant-refund-origin";
-import { cashInspectionSource } from "@/modules/invoicing/merchant-cash-inspection-evidence";
-import { merchantCashReturnInspections } from "@/modules/invoicing/merchant-refund-schema";
-import { merchantPaymentEvidence } from "@/modules/invoicing/merchant-payment-observations";
-import { recordMerchantRefundObservation } from "@/modules/invoicing/merchant-refund-observations";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { subscriptionControlledCashInspectionLineages } from "@/modules/subscriptions/controlled-cash-inspection-lineage-schema";
+} from "@/modules/invoicing/refunds/merchant-refund-origin";
+import { cashInspectionSource } from "@/modules/invoicing/merchant/merchant-cash-inspection-evidence";
+import { merchantCashReturnInspections } from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { merchantPaymentEvidence } from "@/modules/invoicing/merchant/merchant-payment-observations";
+import { recordMerchantRefundObservation } from "@/modules/invoicing/refunds/merchant-refund-observations";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { subscriptionControlledCashInspectionLineages } from "@/modules/subscriptions/controlled/controlled-cash-inspection-lineage-schema";
 import {
   controlledCashInspectionLineageWitness,
   exportControlledCashInspectionLineages,
-} from "@/modules/subscriptions/controlled-cash-inspection-lineage";
+} from "@/modules/subscriptions/controlled/controlled-cash-inspection-lineage";
 import { partialCashFixture } from "../helpers/original-cash-partial";
 import { closeDb, hasDatabase, truncateSpine } from "../helpers/spine";
 const system = { kind: "system" } as const;

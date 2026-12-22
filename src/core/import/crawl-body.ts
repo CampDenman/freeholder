@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/core/db";
 import { insideServiceTransaction } from "@/core/plugins/context";
-import { originalStoredObject } from "@/core/media/write-ledger";
+import { originalStoredObject } from "@/core/media/writes/write-ledger";
 import { importRuns } from "@/core/plugins/schema";
 import { ServiceError } from "@/core/service";
 import { crawlOriginalFactsSchema } from "./crawl-original";

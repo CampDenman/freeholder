@@ -15,7 +15,7 @@ import {
 import { CONTROLLED_PROJECTION_KEY } from "@/adapters/payments/merchant-controlled-safe-response-contract";
 import type { ControlledIngressContext } from "@/adapters/payments/merchant-controlled-safe-response-contract";
 import { controlledSubscriptionFactsDigest } from "@/adapters/payments/controlled-subscription-digest";
-import { controlledCurrentResultData } from "@/modules/subscriptions/controlled-provider-safe-response-proof";
+import { controlledCurrentResultData } from "@/modules/subscriptions/controlled/controlled-provider-safe-response-proof";
 const context: ControlledIngressContext = {
   binding: {
     operationId: "11111111-1111-4111-8111-111111111111",

@@ -16,7 +16,7 @@ import {
 } from "../../../packages/cli/src/launch/namespace-origin";
 import type { StorageBinding } from "@/adapters/storage/types";
 import { storageNamespace } from "./storage-quota";
-import { transferConflict } from "./transfer-proof";
+import { transferConflict } from "./transfer/transfer-proof";
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/),
   date = z.string().datetime({ offset: true });

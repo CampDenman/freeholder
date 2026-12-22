@@ -9,7 +9,7 @@ const source = (file: string) =>
 
 describe("explicit controlled bank consumption", () => {
   it("uses the genuine controlled wrapper without a fake generic history projection", () => {
-    const text = source("controlled-cash-application-bank.ts");
+    const text = source("controlled/controlled-cash-application-bank.ts");
     expect(text).toContain(compact('from "./controlled-cash-inspection-current"'));
     expect(text).toContain(compact("currentControlledCashInspection(ctx, { collectionId:"));
     expect(text).not.toContain("currentOriginalCashInspection");
@@ -17,7 +17,7 @@ describe("explicit controlled bank consumption", () => {
   });
 
   it("preserves generic legacy source-history and caller predicates", () => {
-    const text = source("merchant-cash-inspection-current.ts");
+    const text = source("merchant/merchant-cash-inspection-current.ts");
     expect(text).toContain("merchantRefundCashHistory");
     expect(text).toContain(compact("history.digest !== inspection.sourceHistoryDigest"));
     expect(text).toContain("!history.creatorsQuiesced");
@@ -25,7 +25,7 @@ describe("explicit controlled bank consumption", () => {
   });
 
   it("keeps actual allocation/fee/recipient policy separate from observational permission", () => {
-    const text = source("controlled-cash-application-bank.ts");
+    const text = source("controlled/controlled-cash-application-bank.ts");
     expect(text).toContain(compact("commercialInvoiceCashHistory(ctx, canonical.invoice)"));
     expect(text).toContain(compact("invoiceCashFeeAllocation(ctx, canonical.invoice"));
     expect(text).toContain("controlledCashBankApplicationEvidence(");
@@ -33,7 +33,7 @@ describe("explicit controlled bank consumption", () => {
   });
 
   it("retains complete pre-write prospective authority and exact canonical-receipt charge binding", () => {
-    const text = source("controlled-receipt-batch-application.ts");
+    const text = source("controlled/controlled-receipt-batch-application.ts");
     expect(text).toContain(compact("admitControlledCashApplication(ctx, input)"));
     expect(text).toContain(
       compact("readControlledCashApplicationStage(ctx, { batchId: batch.id, receiptId: receipt.receiptId })"),

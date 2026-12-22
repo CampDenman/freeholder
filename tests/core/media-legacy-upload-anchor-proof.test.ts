@@ -6,10 +6,10 @@ import {
   firstOriginalMediaMembership,
   intactOriginalMediaMembership,
   originalMediaReservationCaptured,
-} from "@/core/media/original-erasure-proof";
+} from "@/core/media/originals/original-erasure-proof";
 import type { OriginalUploadLegacyAnchor } from "@/core/media/erasure-schema";
-import { objectKeyDigest } from "@/core/media/write-ledger";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const uploadId = "00000000-0000-4000-8000-000000000061",
   reservationId = "00000000-0000-4000-8000-000000000062",
   requestId = "00000000-0000-4000-8000-000000000063",

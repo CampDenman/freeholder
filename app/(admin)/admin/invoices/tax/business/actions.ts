@@ -4,10 +4,10 @@
 "use server";
 import {redirect} from "next/navigation";
 import {ServiceError} from "@/core/service";
-import {merchantTaxFormValues} from "@/modules/invoicing/merchant-tax-form";
-import {saveSiteMerchantTaxProfile} from "@/modules/invoicing/merchant-tax-profiles";
-import {reviewSiteMerchantTaxExemption} from "@/modules/invoicing/merchant-tax-exemptions";
-import {merchantTaxExemptionReviewValues} from "@/modules/invoicing/merchant-tax-exemption-form";
+import {merchantTaxFormValues} from "@/modules/invoicing/tax/merchant-tax-form";
+import {saveSiteMerchantTaxProfile} from "@/modules/invoicing/tax/merchant-tax-profiles";
+import {reviewSiteMerchantTaxExemption} from "@/modules/invoicing/tax/merchant-tax-exemptions";
+import {merchantTaxExemptionReviewValues} from "@/modules/invoicing/tax/merchant-tax-exemption-form";
 import {requireStaffActor} from "../../../guard";
 export async function saveSiteTaxAction(form:FormData):Promise<void>{
  try{

@@ -71,10 +71,10 @@ import { auditLog } from "@/core/events/schema";
 import {
   reconcileTrialSetupDispatch,
   listTrialSetupDispatches,
-} from "@/modules/subscriptions/setup-reconciliation";
+} from "@/modules/subscriptions/provider/setup-reconciliation";
 import { setupRequest, MAX_SETUP_UNDO_RECORDS } from "@/modules/subscriptions/card-setup";
 import { getJob, type JobExecutionContext } from "@/core/jobs";
-import { eraseTrialSetupCustomers } from "@/modules/subscriptions/setup-erasure";
+import { eraseTrialSetupCustomers } from "@/modules/subscriptions/provider/setup-erasure";
 import { erasePaymentProviderCustomer } from "@/modules/invoicing/provider-erasure";
 import { ready } from "@/core/runtime";
 import { closeDb, CUSTOMER, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

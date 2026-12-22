@@ -15,15 +15,15 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/core/http/actor", () => ({ actorFromToken: async () => ({ kind: "anonymous" }) }));
-vi.mock("@/modules/subscriptions/controlled-provider-stop", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-stop", () => ({
   reviewControlledProviderCallerStopped: { call: seam.call },
 }));
-vi.mock("@/modules/subscriptions/controlled-provider-execution", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-execution", () => ({
   recoverControlledProviderOperation: { call: seam.call },
   recoverControlledProviderCalendar: { call: seam.call },
   stopControlledProviderCalendar: { call: seam.call },
 }));
-vi.mock("@/modules/subscriptions/controlled-provider-zero-closure", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-zero-closure", () => ({
   closeControlledZeroProviderResource: { call: seam.call },
 }));
 import { recoverControlledProviderOperationAction } from "../../app/controlled-provider-actions";

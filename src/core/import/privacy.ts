@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, gt, gte, inArray, like, or, sql } from "drizzle-orm";
 import { auditLog } from "@/core/events/schema";
 import { mediaObjects } from "@/core/media/schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   importSourceObjectKeys,
   retainedSourceFromRun,

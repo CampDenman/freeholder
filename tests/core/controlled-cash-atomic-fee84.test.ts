@@ -2,17 +2,17 @@
 // Distinct signed atomic application policy controls.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { controlledCashBatchBody } from "@/modules/invoicing/controlled-cash-application-protocol-proof";
+import { controlledCashBatchBody } from "@/modules/invoicing/controlled/controlled-cash-application-protocol-proof";
 import {
   CONTROLLED_CASH_ATOMIC_PROTOCOL,
   CONTROLLED_CASH_LEGACY_PROTOCOL,
   isControlledCashApplicationProtocol,
-} from "@/modules/invoicing/controlled-cash-application-protocol";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/controlled/controlled-cash-application-protocol";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   signOriginalCashRecovery,
   verifyOriginalCashRecovery,
-} from "@/modules/invoicing/original-cash-recovery-proof";
+} from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 function batch(protocol: string): Parameters<typeof controlledCashBatchBody>[0] {
   const id = "00000000-0000-4000-8000-000000000001",
@@ -112,8 +112,8 @@ describe("distinct signed atomic application policy", () => {
   });
   it("keeps target v1 and legacy exported readers strict while only the internal batch path observes actual per-charge fees", () => {
     const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
-    const bank = compact(read("src/modules/subscriptions/controlled-provider-collection-cash.ts"));
-    const context = compact(read("src/modules/invoicing/controlled-cash-prospective-context.ts"));
+    const bank = compact(read("src/modules/subscriptions/controlled/controlled-provider-collection-cash.ts"));
+    const context = compact(read("src/modules/invoicing/controlled/controlled-cash-prospective-context.ts"));
     expect(bank).toContain(compact("return readControlledCollectionCash(ctx, input, false)"));
     expect(bank).toContain(compact("return readControlledCollectionCash(ctx, input, true)"));
     expect(bank).toContain(compact("protocol: CONTROLLED_COLLECTION_PROTOCOL"));

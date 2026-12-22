@@ -7,8 +7,8 @@ import type {
   MerchantControlledProrationPreviewRequest,
   MerchantControlledProrationPreview,
 } from "@/adapters/payments";
-import { controlledNativeAmounts } from "@/modules/subscriptions/controlled-provider-native-amounts";
-import { controlledIntervalWindow } from "@/modules/subscriptions/controlled-provider-interval";
+import { controlledNativeAmounts } from "@/modules/subscriptions/controlled/controlled-provider-native-amounts";
+import { controlledIntervalWindow } from "@/modules/subscriptions/controlled/controlled-provider-interval";
 function fixture() {
   const start = "2026-11-13T00:00:00.000Z",
     end = "2026-11-14T00:00:00.000Z",

@@ -3,8 +3,8 @@
 // C12.38: exact original source identity, immutable occurrences and safe capacity.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { cashNamespaceKey, exactCashResourceRefs, remainingOriginalCashAuxiliary, signOriginalCashRecovery, verifyOriginalCashRecovery } from "@/modules/invoicing/original-cash-recovery-proof";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { cashNamespaceKey, exactCashResourceRefs, remainingOriginalCashAuxiliary, signOriginalCashRecovery, verifyOriginalCashRecovery } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 function signed() {
   const body = { recoveryId: randomUUID(), operationId: randomUUID(), kind: "resource", evidence: { providerRef: "trr_Actual", amountMinor: 73, currency: "CAD" } };
   const row = { id: randomUUID(), digest: merchantTaxDigest(body), createdAt: new Date("2026-11-13T12:00:00.000Z") };

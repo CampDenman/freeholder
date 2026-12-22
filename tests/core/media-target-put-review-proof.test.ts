@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Fictional scoped proof values are not actual stop acceptance.
 import { describe, expect, it } from "vitest";
-import { requireAppliedOriginalPutReview } from "@/core/media/original-applied-review-proof";
-import { providerInventoryDigest } from "@/core/media/transfer-inventory-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { requireAppliedOriginalPutReview } from "@/core/media/originals/original-applied-review-proof";
+import { providerInventoryDigest } from "@/core/media/transfer/transfer-inventory-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   instance = "00000000-0000-4000-8000-000000000001",
   boot = "00000000-0000-4000-8000-000000000002",

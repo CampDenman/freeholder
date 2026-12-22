@@ -19,7 +19,7 @@ export function withManagedStorageMutations(store: StorageAdapter): StorageAdapt
       throw new Error(
         "Start storage work through its shared upload or recovery service; no original caller is active.",
       );
-    const { requireActualStorageMutation } = await import("@/core/media/transfer-requests");
+    const { requireActualStorageMutation } = await import("@/core/media/transfer/transfer-requests");
     await requireActualStorageMutation(observer, key, kind);
   };
   const multipart = store.directMultipart;

@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   controlledCollectionCashProof,
   type ControlledCollectionCashProof,
-} from "@/modules/subscriptions/controlled-provider-collection-cash-contract";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-contract";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-cash-contract";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-contract";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   sha = "a".repeat(64);
 function proof(): ControlledCollectionCashProof {

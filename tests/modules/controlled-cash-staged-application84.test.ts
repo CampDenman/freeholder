@@ -15,22 +15,22 @@ import {
   subscriptionControlledCollections,
   subscriptionControlledQuotes,
   subscriptionControlledInvoiceProofs,
-} from "@/modules/subscriptions/controlled-provider-collection-schema";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-schema";
 import {
   subscriptionControlledResources,
   subscriptionControlledOperations,
-} from "@/modules/subscriptions/controlled-provider-schema";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-protocol";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
-import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled-cash-inspection-service";
-import { applyControlledCashReceipts } from "@/modules/invoicing/controlled-cash-application-service";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-protocol";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
+import { inspectControlledCashReceipt } from "@/modules/invoicing/controlled/controlled-cash-inspection-service";
+import { applyControlledCashReceipts } from "@/modules/invoicing/controlled/controlled-cash-application-service";
 import {
   controlledCashApplicationBatches,
   controlledCashApplicationReceipts,
   controlledCashApplicationLinks,
-} from "@/modules/invoicing/controlled-cash-application-protocol-schema";
-import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant-agreement-schema";
-import { CONTROLLED_CASH_ATOMIC_PROTOCOL } from "@/modules/invoicing/controlled-cash-application-protocol";
+} from "@/modules/invoicing/controlled/controlled-cash-application-protocol-schema";
+import { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant/merchant-agreement-schema";
+import { CONTROLLED_CASH_ATOMIC_PROTOCOL } from "@/modules/invoicing/controlled/controlled-cash-application-protocol";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { actualControlledOpenInvoice84 } from "../helpers/actual-controlled-open-invoice84";
 import { retainActualControlledManifest84 } from "../helpers/actual-controlled-current-manifest84";

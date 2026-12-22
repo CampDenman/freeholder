@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C9.33/C12.38: accepted trial/calendar decisions differ from actual provider preview.
 import { describe, expect, it } from "vitest";
-import { reviewedProrationCalendar } from "@/modules/subscriptions/proration-contract";
+import { reviewedProrationCalendar } from "@/modules/subscriptions/proration/proration-contract";
 const start = new Date("2026-11-01T00:00:00.000Z"), end = new Date("2026-12-01T00:00:00.000Z"), at = new Date("2026-11-16T00:00:00.000Z");
 const original = { billingMode: "manual" as "manual" | "platform" | "provider", policy: "create_prorations" as "none" | "create_prorations", status: "active" as "active" | "trialing",
   currentPeriodStart: start, currentPeriodEnd: end, trialEndsAt: null as Date | null, at, nextInterval: "year" as const, nextIntervalCount: 1 };

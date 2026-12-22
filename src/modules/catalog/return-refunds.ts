@@ -5,7 +5,7 @@ import legacyReturnBankServices, {
   legacyReturnBankPlan,
   recoverReturnBankRefunds,
 } from "./legacy-return-bank-recovery";
-import { refundIsProvenUnsubmitted } from "@/modules/invoicing/legacy-refund-dispatch";
+import { refundIsProvenUnsubmitted } from "@/modules/invoicing/legacy-bank/legacy-refund-dispatch";
 import { createHash } from "node:crypto";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -25,8 +25,8 @@ import {
   reserveRefundBatch,
   settleRefund,
 } from "@/modules/invoicing/invoice-service";
-import { merchantRefundBasis } from "@/modules/invoicing/merchant-refund-basis";
-import { merchantRefundBankState } from "@/modules/invoicing/merchant-refund-bank-state-service";
+import { merchantRefundBasis } from "@/modules/invoicing/refunds/merchant-refund-basis";
+import { merchantRefundBankState } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
 import { orderCommercialPolicies } from "./order-commercial-schema";
 import { getInvoiceMarketPolicy } from "@/modules/invoicing/market-policy";
 import {

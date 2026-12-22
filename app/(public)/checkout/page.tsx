@@ -38,7 +38,7 @@ import { composeDocumentTitle } from "@/core/seo/meta";
 import { currentBusiness } from "@/core/settings/read";
 import { getModuleConfig } from "@/core/settings/service";
 import { catalogSettingsSchema, checkoutTermsHash } from "@/modules/catalog/checkout-policy";
-import { merchantCheckoutRequirements } from "@/modules/invoicing/merchant-collection";
+import { merchantCheckoutRequirements } from "@/modules/invoicing/merchant/merchant-collection";
 import { quoteMerchantCheckout } from "@/modules/catalog/merchant-checkout-quote";
 import { InvoiceIssuer } from "../../portal/invoices/InvoiceIssuer";
 import { CHECKOUT_RETURN_KEY, fieldsFromQuery, type CheckoutField } from "@/modules/catalog/checkout-fields";

@@ -17,17 +17,17 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt, allowMediaReceiptWrites } from "@/core/media/write-ledger";
+import { putWithReceipt, allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
-import { minimizeOriginalProviderReservation } from "@/core/media/original-provider-minimization";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
+import { minimizeOriginalProviderReservation } from "@/core/media/originals/original-provider-minimization";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls as callers,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
-import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer-inventory-schema";
+} from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
+import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer/transfer-inventory-schema";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const key = "private/applied-retirement.bin",

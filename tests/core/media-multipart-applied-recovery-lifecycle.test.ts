@@ -20,21 +20,21 @@ import {
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
+} from "@/core/media/multipart/multipart-recovery";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
+} from "@/core/media/multipart/multipart-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as facts,
-} from "@/core/media/transfer-request-schema";
-import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer-inventory-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer/transfer-inventory-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { multipartRecoveryProvider } from "../helpers/media-multipart-recovery-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const body = new TextEncoder().encode("%PDF-1.4\nFictional original unknown COMPLETE\n%%EOF\n"),

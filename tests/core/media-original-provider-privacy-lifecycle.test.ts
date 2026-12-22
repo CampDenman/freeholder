@@ -20,13 +20,13 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   originalProviderEvidencePending,
   originalProviderEvidenceVersion,
-} from "@/core/media/original-provider-privacy";
+} from "@/core/media/originals/original-provider-privacy";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 const key = "private/owned-original.bin",

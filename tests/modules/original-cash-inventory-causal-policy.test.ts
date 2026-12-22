@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import {
   originalInventoryComparison,
   ORIGINAL_INVENTORY_CAUSAL_PROTOCOL,
-} from "@/modules/invoicing/original-cash-inventory-causal-contract";
+} from "@/modules/invoicing/refunds/original-cash-inventory-causal-contract";
 import {
   originalInventoryPreimageCollector,
   originalInventoryPreimagesEqual,
-} from "@/modules/invoicing/original-cash-inventory-preimage";
-import { originalInventoryStatesAgree } from "@/modules/invoicing/original-cash-inventory-causal-policy";
-import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant-returned-cash-contract";
+} from "@/modules/invoicing/refunds/original-cash-inventory-preimage";
+import { originalInventoryStatesAgree } from "@/modules/invoicing/refunds/original-cash-inventory-causal-policy";
+import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant/merchant-returned-cash-contract";
 function bank() {
   return merchantReturnedCashEvidenceSchema.parse({
     providerPlatformAccountId: "acct_original",

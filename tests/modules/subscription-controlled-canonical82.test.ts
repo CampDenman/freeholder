@@ -13,18 +13,18 @@ import { recordOfflineRefund } from "@/modules/invoicing/payment-provider-servic
 import {
   invoiceCreditFunding,
   invoiceCreditApplications,
-} from "@/modules/invoicing/credit-application-schema";
+} from "@/modules/invoicing/credits/credit-application-schema";
 import { createListing } from "@/modules/members/listings";
 import { getProductVariants } from "@/modules/catalog/variants";
 import { subscriptions } from "@/modules/subscriptions/schema";
 import { savePlan } from "@/modules/subscriptions/service";
-import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled-provider-execution";
-import { quoteControlledProration } from "@/modules/subscriptions/controlled-provider-proration-quote";
-import { acceptControlledProration } from "@/modules/subscriptions/controlled-provider-proration-acceptance";
+import { prepareControlledProviderCalendar } from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { quoteControlledProration } from "@/modules/subscriptions/controlled/controlled-provider-proration-quote";
+import { acceptControlledProration } from "@/modules/subscriptions/controlled/controlled-provider-proration-acceptance";
 import {
   subscriptionControlledQuotes,
   subscriptionControlledCollections,
-} from "@/modules/subscriptions/controlled-provider-collection-schema";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-schema";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledProrationEdge82 } from "../helpers/merchant-controlled-proration82";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

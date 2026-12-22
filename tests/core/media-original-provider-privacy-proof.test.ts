@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   originalObservationVersion,
   scopeOriginalProviderResources,
-} from "@/core/media/original-provider-privacy";
+} from "@/core/media/originals/original-provider-privacy";
 const original = "a".repeat(64),
   other = "b".repeat(64),
   headers = [

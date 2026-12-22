@@ -2,8 +2,8 @@
 // DTO/security controls; these do not stand in for native financial proof.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { controlledProviderCashObservationAuthority as authority } from "@/modules/invoicing/controlled-cash-observation-authority";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-contract";
+import { controlledProviderCashObservationAuthority as authority } from "@/modules/invoicing/controlled/controlled-cash-observation-authority";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-contract";
 const collectionId = "11111111-1111-4111-8111-111111111111",
   receiptId = "22222222-2222-4222-8222-222222222222",
   inspectionId = "33333333-3333-4333-8333-333333333333";
@@ -46,7 +46,7 @@ describe("private debt-observing authority boundary", () => {
   });
   it("does not import post-application classification/state or call a payment writer", () => {
     const source = readFileSync(
-      new URL("../../src/modules/invoicing/controlled-cash-observation-parent.ts", import.meta.url),
+      new URL("../../src/modules/invoicing/controlled/controlled-cash-observation-parent.ts", import.meta.url),
       "utf8",
     );
     for (const forbidden of [
@@ -67,8 +67,8 @@ describe("private debt-observing authority boundary", () => {
       "utf8",
     );
     expect(source).toContain(
-      'import controlledCashObservationAuthorityServices from "./controlled-cash-observation-authority"',
+      'import controlledCashObservationAuthorityServices from "./controlled/controlled-cash-observation-authority"',
     );
-    expect(source).not.toContain('from "./controlled-cash-application-authority"');
+    expect(source).not.toContain("controlled-cash-application-authority");
   });
 });

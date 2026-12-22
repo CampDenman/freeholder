@@ -8,12 +8,12 @@ import { env } from "@/core/env";
 import { createDataRequest, fulfillDataRequest, verifyDataRequest } from "@/core/privacy/service";
 import { dataRequestArtifacts, dataRequests } from "@/core/privacy/schema";
 import { ready } from "@/core/runtime";
-import { merchantTaxProfiles } from "@/modules/invoicing/merchant-tax-schema";
-import { merchantPaymentDispatches } from "@/modules/invoicing/merchant-payment-recovery-schema";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxProfiles } from "@/modules/invoicing/tax/merchant-tax-schema";
+import { merchantPaymentDispatches } from "@/modules/invoicing/merchant/merchant-payment-recovery-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import { beginPaymentCheckout } from "@/modules/invoicing/payment-provider-service";
-import { reconcileMerchantTaxErasureEvidence } from "@/modules/subscriptions/provider-schedule-erasure";
-import { subscriptionProviderScheduleErasures } from "@/modules/subscriptions/provider-schedule-schema";
+import { reconcileMerchantTaxErasureEvidence } from "@/modules/subscriptions/provider/provider-schedule-erasure";
+import { subscriptionProviderScheduleErasures } from "@/modules/subscriptions/provider/provider-schedule-schema";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 import { seedMerchantCheckout80 } from "../helpers/merchant-checkout80";
 

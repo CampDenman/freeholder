@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   allocateMerchantAmounts,
   type MerchantAllocationLine,
-} from "@/modules/invoicing/merchant-allocation-amounts";
+} from "@/modules/invoicing/merchant/merchant-allocation-amounts";
 
 function line(
   id: string,

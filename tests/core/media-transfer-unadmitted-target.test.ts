@@ -11,14 +11,14 @@ import { contacts } from "@/core/contacts/schema";
 import { createContact } from "@/core/contacts/service";
 import { createDataRequest, verifyDataRequest, fulfillDataRequest } from "@/core/privacy/service";
 import { dataRequests } from "@/core/privacy/schema";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls,
   mediaStorageTransferObjects,
-} from "@/core/media/transfer-schema";
-import { planStorageTransfer } from "@/core/media/transfer-service";
-import { eraseStorageTransferLineage } from "@/core/media/transfer-erasure";
+} from "@/core/media/transfer/transfer-schema";
+import { planStorageTransfer } from "@/core/media/transfer/transfer-service";
+import { eraseStorageTransferLineage } from "@/core/media/transfer/transfer-erasure";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { ready } from "@/core/runtime";

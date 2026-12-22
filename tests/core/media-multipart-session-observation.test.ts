@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Classification inputs are not provider/account acceptance.
 import { describe, expect, it } from "vitest";
-import { originalSessionObservationDecision } from "@/core/media/multipart-session-observation";
+import { originalSessionObservationDecision } from "@/core/media/multipart/multipart-session-observation";
 const namespace = "a".repeat(64),
   uploadId = "actual-first-session";
 function input(): Parameters<typeof originalSessionObservationDecision>[0] {

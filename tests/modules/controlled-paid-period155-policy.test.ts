@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN pure purpose/immutable-approval controls, no money authority.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { signOriginalCashRecovery, verifyOriginalCashRecovery } from "@/modules/invoicing/original-cash-recovery-proof";
-import { CONTROLLED_PAID_PERIOD_PROTOCOL, controlledPaidPeriodBody } from "@/modules/subscriptions/controlled-provider-paid-period-proof";
-import type { subscriptionControlledPaidPeriodReceipts } from "@/modules/subscriptions/controlled-provider-paid-period-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { signOriginalCashRecovery, verifyOriginalCashRecovery } from "@/modules/invoicing/refunds/original-cash-recovery-proof";
+import { CONTROLLED_PAID_PERIOD_PROTOCOL, controlledPaidPeriodBody } from "@/modules/subscriptions/controlled/controlled-provider-paid-period-proof";
+import type { subscriptionControlledPaidPeriodReceipts } from "@/modules/subscriptions/controlled/controlled-provider-paid-period-schema";
 type Receipt = typeof subscriptionControlledPaidPeriodReceipts.$inferSelect;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const key = "actual-pure-purpose-control-key-not-a-site-secret";

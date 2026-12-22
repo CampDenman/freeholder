@@ -3,19 +3,19 @@
 // C12.38/C1.08: actual signatures and exact read authority; no database/provider work.
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   originalProviderReadAdmission,
   providerReaderStopVerdict,
   signProviderReadProof,
   stoppedProviderRead,
   verifiedProviderReadProof,
-} from "@/modules/subscriptions/provider-read-signatures";
+} from "@/modules/subscriptions/provider/provider-read-signatures";
 import {
   originalProviderReadsFinished,
   verifiedScheduleRead,
-} from "@/modules/subscriptions/provider-schedule-read-proof";
-import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider-schedule-schema";
+} from "@/modules/subscriptions/provider/provider-schedule-read-proof";
+import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider/provider-schedule-schema";
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;
 const subscriptionId = "00000000-0000-4000-8000-000000000501",
   operationId = "00000000-0000-4000-8000-000000000502",

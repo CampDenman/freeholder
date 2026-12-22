@@ -6,12 +6,12 @@ import { describe, it, expect } from "vitest";
 import type {
   merchantCashReturnInspections,
   merchantRefundObservations,
-} from "@/modules/invoicing/merchant-refund-schema";
-import { merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
+} from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
 import {
   signCashInspectionRefundCapture,
   verifiedCashInspectionRefundCapture,
-} from "@/modules/invoicing/merchant-cash-inspection-refund-capture";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-refund-capture";
 const key = "synthetic_original_refund_callback_key",
   keys = [key];
 function original() {

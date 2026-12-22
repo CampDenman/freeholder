@@ -6,14 +6,14 @@ import { z } from "zod";
 import { contacts } from "@/core/contacts/schema";
 import { publicMerchantSupport } from "@/core/commerce/merchant-identity";
 import { defineService, getService, ServiceError, type ServiceContext } from "@/core/service";
-import { merchantTaxAddress } from "@/modules/invoicing/merchant-tax-contract";
+import { merchantTaxAddress } from "@/modules/invoicing/tax/merchant-tax-contract";
 import {
   currentMerchantTaxProfile,
   merchantTaxBusinessIdentity,
-} from "@/modules/invoicing/merchant-tax";
-import { previewMerchantTax } from "@/modules/invoicing/merchant-tax-preview";
-import { allocateMerchantGrossFreight } from "@/modules/invoicing/merchant-tax-freight";
-import { merchantTaxConsentDigest } from "@/modules/invoicing/merchant-tax-consent";
+} from "@/modules/invoicing/merchant/merchant-tax";
+import { previewMerchantTax } from "@/modules/invoicing/tax/merchant-tax-preview";
+import { allocateMerchantGrossFreight } from "@/modules/invoicing/tax/merchant-tax-freight";
+import { merchantTaxConsentDigest } from "@/modules/invoicing/tax/merchant-tax-consent";
 import { sumMinor } from "@/modules/invoicing/money";
 import { taxCategories } from "@/modules/invoicing/schema";
 import { getCart } from "./cart";

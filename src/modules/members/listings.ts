@@ -24,7 +24,7 @@ import { applyVariantMatrix, getProductVariants, setVariantShipping } from "@/mo
 import { createPriceList, listPriceLists, setPriceListEntry } from "@/modules/catalog/pricing";
 import { marketListings } from "@/modules/catalog/market";
 import { listProductTaxCategories } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { assertMayMarkAdult } from "./adult";
 import { requireAcceptedPolicy } from "./policy";
 import { memberListings, memberProfiles, memberSettings } from "./schema";

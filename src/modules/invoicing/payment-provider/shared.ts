@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { originalRefundProviderEvent } from "../merchant-refund-provider-events";
+import { originalRefundProviderEvent } from "../refunds/merchant-refund-provider-events";
 import { and, desc, getTableColumns, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { HOSTED_PAYMENT_PROVIDER_IDS } from "@/adapters/payments/providers";
@@ -10,14 +10,14 @@ import { lockContactIdentity } from "@/core/contacts/identity-lock";
 import { contacts } from "@/core/contacts/schema";
 import { env } from "@/core/env";
 import { ServiceError, type Tx } from "@/core/service";
-import { paymentRouting } from "../merchant-charge";
-import { invoiceMerchantCollections, merchantPaymentRoutes } from "../merchant-collection-schema";
+import { paymentRouting } from "../merchant/merchant-charge";
+import { invoiceMerchantCollections, merchantPaymentRoutes } from "../merchant/merchant-collection-schema";
 import {
   invoiceMerchantScopes,
   merchantInvoicePaymentRoutes,
-} from "../merchant-invoice-scope-schema";
-import { merchantAgreementPaymentRoutes } from "../merchant-agreement-schema";
-import { providerPeriodInvoiceEvidence } from "@/modules/subscriptions/provider-period-contract";
+} from "../merchant/merchant-invoice-scope-schema";
+import { merchantAgreementPaymentRoutes } from "../merchant/merchant-agreement-schema";
+import { providerPeriodInvoiceEvidence } from "@/modules/subscriptions/provider/provider-period-contract";
 import { originalProviderPlatform } from "../provider-platform-scope";
 import {
   paymentMethods,

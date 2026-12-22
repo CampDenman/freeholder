@@ -17,18 +17,18 @@ import {
 } from "@/core/media/storage-quota";
 import { storageQuotaObjects } from "@/core/media/storage-quota-schema";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls as callers,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as facts,
-} from "@/core/media/transfer-request-schema";
-import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer-inventory-schema";
+} from "@/core/media/transfer/transfer-request-schema";
+import { mediaStorageProviderInventories as inventories } from "@/core/media/transfer/transfer-inventory-schema";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const key = "private/actual-original.bin",

@@ -14,29 +14,29 @@ import { jobIdempotencyKeys } from "@/core/jobs/schema";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload, abortUpload } from "@/core/media/service";
-import { sealOriginalMultipartRetirement } from "@/core/media/multipart-retirement-certificate";
+import { sealOriginalMultipartRetirement } from "@/core/media/multipart/multipart-retirement-certificate";
 import {
   originalMultipartRetirementAdmission,
   originalMultipartRetirementJobKey,
   ORIGINAL_MULTIPART_RETIREMENT_JOB,
-} from "@/core/media/multipart-retirement-admission";
-import * as retirementJobs from "@/core/media/multipart-retirement-job";
+} from "@/core/media/multipart/multipart-retirement-admission";
+import * as retirementJobs from "@/core/media/multipart/multipart-retirement-job";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
+} from "@/core/media/multipart/multipart-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-request-schema";
 import { mediaObjects } from "@/core/media/schema";
-import { projectOriginalMultipartSessionObservation } from "@/core/media/multipart-session-observation";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { projectOriginalMultipartSessionObservation } from "@/core/media/multipart/multipart-session-observation";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { createContact } from "@/core/contacts/service";
 import {
   addRetentionException,

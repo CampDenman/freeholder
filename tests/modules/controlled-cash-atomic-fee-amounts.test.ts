@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: exact amount policy, not bank ownership/native qualification.
 import { describe, expect, it } from "vitest";
-import { controlledAtomicFeeAmounts } from "@/modules/invoicing/controlled-cash-atomic-fee-amounts";
-import { proportionalFeeCarry } from "@/modules/invoicing/credit-fee-amounts";
+import { controlledAtomicFeeAmounts } from "@/modules/invoicing/controlled/controlled-cash-atomic-fee-amounts";
+import { proportionalFeeCarry } from "@/modules/invoicing/credits/credit-fee-amounts";
 const receipt = (receiptId: string, amountMinor: number, feeMinor: number) => ({
   receiptId,
   amountMinor,

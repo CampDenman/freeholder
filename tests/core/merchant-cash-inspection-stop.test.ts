@@ -6,16 +6,16 @@ import { describe, it, expect } from "vitest";
 import {
   merchantPhysicalCaller,
   merchantCallerLiveness,
-} from "@/modules/invoicing/merchant-physical-caller";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/merchant/merchant-physical-caller";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   cashInspectionStopBody,
   cashInspectionStopVerdict,
   observableCashInspectionBirth,
   signCashInspectionStop,
   verifiedCashInspectionStop,
-} from "@/modules/invoicing/merchant-cash-inspection-stop-proof";
-import type { merchantCashReturnInspections } from "@/modules/invoicing/merchant-refund-schema";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-proof";
+import type { merchantCashReturnInspections } from "@/modules/invoicing/refunds/merchant-refund-schema";
 const original = (): typeof merchantCashReturnInspections.$inferSelect => ({
   id: randomUUID(),
   paymentId: randomUUID(),

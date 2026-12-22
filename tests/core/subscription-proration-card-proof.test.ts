@@ -6,12 +6,12 @@ import { readFileSync } from "node:fs";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { merchantCallerLiveness, merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
-import { PRORATION_CARD_READ_PURPOSE } from "@/modules/subscriptions/proration-card-contract";
-import { originalProrationCardRead, finishedProrationCardRead, stoppedProrationCardRead } from "@/modules/subscriptions/proration-card-read-proof";
-import { providerReaderStopVerdict, signProviderReadProof } from "@/modules/subscriptions/provider-read-signatures";
-import type { subscriptionProrationCardReads, subscriptionProrationCardReadFinishes, subscriptionProrationCardReadStops } from "@/modules/subscriptions/proration-card-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { merchantCallerLiveness, merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
+import { PRORATION_CARD_READ_PURPOSE } from "@/modules/subscriptions/proration/proration-card-contract";
+import { originalProrationCardRead, finishedProrationCardRead, stoppedProrationCardRead } from "@/modules/subscriptions/proration/proration-card-read-proof";
+import { providerReaderStopVerdict, signProviderReadProof } from "@/modules/subscriptions/provider/provider-read-signatures";
+import type { subscriptionProrationCardReads, subscriptionProrationCardReadFinishes, subscriptionProrationCardReadStops } from "@/modules/subscriptions/proration/proration-card-schema";
 function original() {
   const id = randomUUID(), paymentId = randomUUID(), prorationId = randomUUID(), caller = merchantPhysicalCaller();
   const admission = signProviderReadProof("admission", { purpose: PRORATION_CARD_READ_PURPOSE, readId: id, paymentId, prorationId,

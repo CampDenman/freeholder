@@ -8,8 +8,8 @@ import {
   lockTransferInventory,
   requireTransferCapability,
   transferSchemaAvailable,
-} from "./transfer-authority";
-import { transferConflict } from "./transfer-proof";
+} from "./transfer/transfer-authority";
+import { transferConflict } from "./transfer/transfer-proof";
 export type EmptyMediaScope =
   | "media.storageTransfers"
   | "media.storageOperations"

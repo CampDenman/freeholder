@@ -3,21 +3,21 @@
 // PREPARED / UNRUN. Real Ed25519 proofs, no database/provider authority is mocked.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { merchantPhysicalCaller } from "@/modules/invoicing/merchant-physical-caller";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { merchantPhysicalCaller } from "@/modules/invoicing/merchant/merchant-physical-caller";
 import {
   CONTROLLED_CALL_PURPOSE,
   originalControlledCall,
   finishedControlledCall,
   stoppedControlledCall,
-} from "@/modules/subscriptions/controlled-provider-proof";
-import { signProviderReadProof } from "@/modules/subscriptions/provider-read-signatures";
+} from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import { signProviderReadProof } from "@/modules/subscriptions/provider/provider-read-signatures";
 import type {
   subscriptionControlledOperations,
   subscriptionControlledCalls,
   subscriptionControlledFinishes,
   subscriptionControlledStops,
-} from "@/modules/subscriptions/controlled-provider-schema";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
 function original() {
   const caller = merchantPhysicalCaller(),
     request = { scopeDigest: "a".repeat(64), payload: {}, parentFinancialRevision: "b".repeat(64) };

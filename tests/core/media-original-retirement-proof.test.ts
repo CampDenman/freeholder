@@ -9,13 +9,13 @@ import type {
 import type {
   OriginalPhysicalRequest,
   ReturnedOriginalCaller,
-} from "@/core/media/original-request-recovery-proof";
+} from "@/core/media/originals/original-request-recovery-proof";
 import type {
   OriginalAbsenceRead,
   OriginalAbsenceRequest,
-} from "@/core/media/original-retirement-proof";
-import { requireOriginalPutRetirementProof } from "@/core/media/original-retirement-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-retirement-proof";
+import { requireOriginalPutRetirementProof } from "@/core/media/originals/original-retirement-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const key = "private/owned-original.bin",
   namespace = "a".repeat(64),
   instance = "00000000-0000-4000-8000-000000000001",

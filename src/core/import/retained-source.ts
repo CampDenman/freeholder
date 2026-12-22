@@ -9,7 +9,7 @@ import { hasUnknownRetentionSourceHold, retentionSourceMemberIsHeld } from "@/co
 import { importRuns } from "@/core/plugins/schema";
 import { insideServiceTransaction } from "@/core/plugins/context";
 import { ServiceError, type ServiceContext, type Tx } from "@/core/service";
-import { originalStoredObject } from "@/core/media/write-ledger";
+import { originalStoredObject } from "@/core/media/writes/write-ledger";
 import { registerPendingObjectOwner } from "@/core/media/object-ledger";
 
 export const IMPORT_SOURCE_MAX_BYTES = 100 * 1024 * 1024;

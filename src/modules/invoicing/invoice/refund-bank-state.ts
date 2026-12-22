@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { lockMerchantRefundCash } from "../merchant-refund-origin";
-import { allowOriginalMerchantRefundWrites } from "../merchant-refund-store";
-import { merchantRefundRequests } from "../merchant-refund-schema";
-import type { LegacyBankStatus } from "../legacy-bank-current-proof";
-import { legacyBankCurrentReceipts, legacyBankReadFacts } from "../legacy-bank-read-schema";
-import { legacyRefundBankState } from "../legacy-bank-current-state";
-import { merchantRefundCurrentReceipts } from "../merchant-refund-current-schema";
-import { queueMerchantFeeReconciliation } from "../merchant-fee-service";
+import { lockMerchantRefundCash } from "../refunds/merchant-refund-origin";
+import { allowOriginalMerchantRefundWrites } from "../refunds/merchant-refund-store";
+import { merchantRefundRequests } from "../refunds/merchant-refund-schema";
+import type { LegacyBankStatus } from "../legacy-bank/legacy-bank-current-proof";
+import { legacyBankCurrentReceipts, legacyBankReadFacts } from "../legacy-bank/legacy-bank-read-schema";
+import { legacyRefundBankState } from "../legacy-bank/legacy-bank-current-state";
+import { merchantRefundCurrentReceipts } from "../refunds/merchant-refund-current-schema";
+import { queueMerchantFeeReconciliation } from "../merchant/merchant-fee-service";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { defineService, ServiceError, type ServiceContext } from "@/core/service";

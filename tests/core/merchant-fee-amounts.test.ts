@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { remainingMerchantFeeRefund } from "@/modules/invoicing/merchant-fee-amounts";
+import { remainingMerchantFeeRefund } from "@/modules/invoicing/merchant/merchant-fee-amounts";
 
 describe("cumulative original application fee reconciliation", () => {
   it("corrects an actual gross-based fee to the frozen merchandise commission", () => {

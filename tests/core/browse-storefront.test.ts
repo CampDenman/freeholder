@@ -37,7 +37,7 @@ import {
   setProductOptionValues,
   updateCollection,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { updateBusiness } from "@/core/settings/service";
 import { localeDirection } from "@/core/i18n";
 import { LOCALE_HEADER, PATH_HEADER } from "@/core/http/headers";

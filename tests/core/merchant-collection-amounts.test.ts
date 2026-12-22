@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.26/C12.38: monetary conservation across independently collected sellers.
 import { describe, expect, it } from "vitest";
-import { nextMerchantCollectionAmount, type MerchantCollectedAmount } from "@/modules/invoicing/merchant-collection-amounts";
+import { nextMerchantCollectionAmount, type MerchantCollectedAmount } from "@/modules/invoicing/merchant/merchant-collection-amounts";
 
 const allocations = [{ allocationId: "seller-b", totalMinor: 603, feeMinor: 50 }, { allocationId: "site", totalMinor: 1575, feeMinor: 0 }, { allocationId: "seller-a", totalMinor: 2412, feeMinor: 200 }];
 function choose(paidMinor: number, payments: MerchantCollectedAmount[], dueMinor = 4590 - paidMinor, allocationId?: string) {

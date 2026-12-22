@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { formatMoney } from "@/core/i18n";
 import { hasModuleAccess, ServiceError } from "@/core/service";
-import { reviewCommercialPayment } from "@/modules/invoicing/commercial-attestations";
+import { reviewCommercialPayment } from "@/modules/invoicing/merchant/commercial-attestations";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
 import { getLocale, getT } from "../../../../../i18n";
 import { requireStaffActor } from "../../../guard";

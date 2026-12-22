@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   planControlledReceiptBatch,
   type ControlledReceiptCandidate,
-} from "@/modules/invoicing/controlled-receipt-batch-plan";
+} from "@/modules/invoicing/controlled/controlled-receipt-batch-plan";
 function vector(amounts: number[] = [5000]) {
   const collectionId = randomUUID(),
     resourceId = randomUUID(),

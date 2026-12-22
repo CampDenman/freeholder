@@ -10,11 +10,11 @@ import { beginPaymentCheckout } from "@/modules/invoicing/payment-provider-servi
 import { ready } from "@/core/runtime";
 import { AdapterError } from "@/adapters/types";
 import { createPayment, failPayment, getInvoice } from "@/modules/invoicing/invoice-service";
-import { claimMerchantPaymentDispatch, performMerchantPaymentDispatch, reviewMerchantPaymentResourceOrigin } from "@/modules/invoicing/merchant-payment-request";
-import { reconcileMerchantCheckout } from "@/modules/invoicing/merchant-payment-recovery";
-import { merchantPaymentRequests, merchantPaymentDispatches, merchantPaymentCreationRefusals, merchantPaymentRetirementAcks, merchantPaymentTerminalReceipts } from "@/modules/invoicing/merchant-payment-recovery-schema";
+import { claimMerchantPaymentDispatch, performMerchantPaymentDispatch, reviewMerchantPaymentResourceOrigin } from "@/modules/invoicing/merchant/merchant-payment-request";
+import { reconcileMerchantCheckout } from "@/modules/invoicing/merchant/merchant-payment-recovery";
+import { merchantPaymentRequests, merchantPaymentDispatches, merchantPaymentCreationRefusals, merchantPaymentRetirementAcks, merchantPaymentTerminalReceipts } from "@/modules/invoicing/merchant/merchant-payment-recovery-schema";
 import { invoiceMerchantAllocations, invoices, payments } from "@/modules/invoicing/schema";
-import { invoiceMerchantCollections, merchantPaymentObservations, merchantPaymentEventReceipts, merchantFeeObservations } from "@/modules/invoicing/merchant-collection-schema";
+import { invoiceMerchantCollections, merchantPaymentObservations, merchantPaymentEventReceipts, merchantFeeObservations } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 import { seedMerchantCheckout80 } from "../helpers/merchant-checkout80";
 

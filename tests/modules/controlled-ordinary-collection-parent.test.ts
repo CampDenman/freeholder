@@ -6,7 +6,7 @@ import type { Tx } from "@/core/service";
 import {
   lockControlledOrdinaryCollectionParent,
   type ControlledOrdinaryCollectionParent,
-} from "@/modules/invoicing/controlled-ordinary-collection-parent";
+} from "@/modules/invoicing/controlled/controlled-ordinary-collection-parent";
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 function original(): ControlledOrdinaryCollectionParent {
   return {

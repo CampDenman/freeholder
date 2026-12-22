@@ -6,7 +6,7 @@ import { minorToDecimal } from "@/adapters/payments/currency";
 import type { TaxAddress } from "@/adapters/tax";
 import type { PublicMerchantSupport } from "@/core/commerce/merchant-identity";
 import type { Translate } from "@/core/i18n";
-import type { MerchantTaxRuleSnapshot } from "@/modules/invoicing/merchant-tax-contract";
+import type { MerchantTaxRuleSnapshot } from "@/modules/invoicing/tax/merchant-tax-contract";
 import { Button, Callout, Field, Input, Select } from "@/ui/primitives";
 
 export type MerchantTaxFormZone = MerchantTaxRuleSnapshot["zone"] & {

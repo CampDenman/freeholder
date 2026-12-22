@@ -14,8 +14,8 @@ import {
 } from "@/core/service";
 import { importRuns } from "@/core/plugins/schema";
 import { reservePendingMediaObject } from "@/core/media/object-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { objectKeyDigest } from "@/core/media/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { objectKeyDigest } from "@/core/media/writes/write-ledger";
 import { assertCurrentImportAuthority, currentImportAuthority } from "./authority";
 import { assertSourceStageable } from "./source-lifecycle";
 import { assertPublicHttpUrl } from "./contract";

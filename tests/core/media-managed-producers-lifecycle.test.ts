@@ -37,10 +37,10 @@ import { galleryArchives } from "@/modules/galleries/schema";
 import { updateBusiness } from "@/core/settings/service";
 import { doctor, doctorStatus } from "@/core/doctor/service";
 import { auditLog } from "@/core/events/schema";
-import { transferDigest } from "@/core/media/transfer-proof";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import {
   closeDb,

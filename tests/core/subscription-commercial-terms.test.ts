@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from "vitest";
-import { initialMerchantInvoiceAmounts, type SubscriptionCommercialSnapshot } from "@/modules/subscriptions/merchant-terms-contract";
+import { initialMerchantInvoiceAmounts, type SubscriptionCommercialSnapshot } from "@/modules/subscriptions/merchant/merchant-terms-contract";
 
 const offer:SubscriptionCommercialSnapshot={version:1,name:"Original membership",description:null,
   productVariantId:"00000000-0000-4000-8000-000000000081",taxCategoryCode:"standard",requiresShipping:false,

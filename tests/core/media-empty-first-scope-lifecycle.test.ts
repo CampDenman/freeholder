@@ -30,12 +30,12 @@ import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { mediaOriginalErasureScopes } from "@/core/media/erasure-schema";
-import { mediaStorageTransferCalls } from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests } from "@/core/media/transfer-request-schema";
+import { mediaStorageTransferCalls } from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests } from "@/core/media/transfer/transfer-request-schema";
 import {
   captureFirstOriginalMediaScope,
   type OriginalMediaScope,
-} from "@/core/media/original-erasure-scope";
+} from "@/core/media/originals/original-erasure-scope";
 import { lockOriginalMediaScopeCapture } from "@/core/media/empty-scope-authority";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

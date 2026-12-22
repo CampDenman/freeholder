@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Accounting shape alone grants no physical authority.
 import { describe, expect, it } from "vitest";
-import { transferQuotaReleaseDecision } from "@/core/media/transfer-quota-proof";
-import { originalQuotaSettlement } from "@/core/media/original-recovery-quota";
+import { transferQuotaReleaseDecision } from "@/core/media/transfer/transfer-quota-proof";
+import { originalQuotaSettlement } from "@/core/media/originals/original-recovery-quota";
 const token = "00000000-0000-4000-8000-000000000081",
   other = "00000000-0000-4000-8000-000000000082";
 describe("exact original quota token accounting after independent physical proof", () => {

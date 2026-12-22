@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { ready } from "@/core/runtime";
 import { getExternalService, getService } from "@/core/service";
-import { ORIGINAL_PARTIAL_CASH_CONFIRMATION, ORIGINAL_UNASSIGNED_CASH_CONFIRMATION } from "@/modules/invoicing/original-cash-partial-contract";
+import { ORIGINAL_PARTIAL_CASH_CONFIRMATION, ORIGINAL_UNASSIGNED_CASH_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-partial-contract";
 const uuid = "00000000-0000-4000-8000-000000000001";
 describe("original partial cash contract", () => {
   beforeAll(ready, 120000);

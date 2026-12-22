@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // C12.38: actual original fee cash stays separate from an owed target.
 import type { Translate } from "@/core/i18n";
-import type { reviewAtomicFeeReconciliation } from "@/modules/invoicing/controlled-atomic-fee-review";
+import type { reviewAtomicFeeReconciliation } from "@/modules/invoicing/controlled/controlled-atomic-fee-review";
 import { Button, Callout, Card, CardBody, CardHeader } from "@/ui/primitives";
 import { reconcileAtomicFeeAction } from "../atomic-fee-reconciliation-actions";
 type Rows = Awaited<ReturnType<typeof reviewAtomicFeeReconciliation.call>>;

@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   requireLocallyClosedConditionalDelete,
   type ConditionalDeleteClosure,
-} from "@/core/media/original-delete-local-closure";
+} from "@/core/media/originals/original-delete-local-closure";
 import {
   originalDeleteContinuation,
   type EarlierOriginalDelete,
-} from "@/core/media/original-delete-continuation";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-delete-continuation";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 function fixture(): ConditionalDeleteClosure & EarlierOriginalDelete {
   const createdAt = new Date("2026-11-13T00:00:00Z"),

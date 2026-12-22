@@ -4,9 +4,9 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Tx } from "@/core/service";
 import { mediaObjects } from "./schema";
-import { mediaObjectWrites } from "./write-schema";
-import { lockTransferInventory } from "./transfer-authority";
-import { transferConflict } from "./transfer-proof";
+import { mediaObjectWrites } from "./writes/write-schema";
+import { lockTransferInventory } from "./transfer/transfer-authority";
+import { transferConflict } from "./transfer/transfer-proof";
 export async function requireManagedOriginalObject(
   tx: Tx,
   input: {
@@ -54,7 +54,7 @@ export async function requireManagedOriginalObject(
     transferConflict(
       "The original stored file has missing or conflicting byte/owner evidence. Recover that original upload before publishing it.",
     );
-  const { originalInventoryLifecycle } = await import("./original-provider-inventory");
+  const { originalInventoryLifecycle } = await import("./originals/original-provider-inventory");
   const original = await originalInventoryLifecycle.captureFinishedPut(tx, receipt.id);
   if (original.receipt.state !== "accepted" || !original.receipt.providerRevision)
     transferConflict("The original physical upload is not yet proven ready.");

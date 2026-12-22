@@ -49,7 +49,7 @@ import {
   recomputeCollectionMembership,
   updateCollection,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { activateProduct } from "@/modules/catalog/service";
 import { kindFromSlug } from "@/core/seo/classify";
 import { ANONYMOUS, closeDb, CUSTOMER, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

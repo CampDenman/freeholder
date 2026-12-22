@@ -5,20 +5,20 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import { env } from "@/core/env";
 import type { Tx } from "@/core/service";
-import type { merchantPaymentObservations } from "@/modules/invoicing/merchant-collection-schema";
-import type { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant-agreement-schema";
+import type { merchantPaymentObservations } from "@/modules/invoicing/merchant/merchant-collection-schema";
+import type { merchantAgreementPaymentRoutes } from "@/modules/invoicing/merchant/merchant-agreement-schema";
 import type { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/schema";
 import {
   originalChargeFeedbackAncestry,
   chargeOnlyFeedbackMatchesOriginal,
-} from "@/modules/invoicing/original-cash-charge-ancestry";
-import { originalCashFeedbackFinancialWitness } from "@/modules/invoicing/original-cash-feedback-witness";
-import type { legacyBankFeedback } from "@/modules/invoicing/legacy-bank-feedback-schema";
+} from "@/modules/invoicing/refunds/original-cash-charge-ancestry";
+import { originalCashFeedbackFinancialWitness } from "@/modules/invoicing/refunds/original-cash-feedback-witness";
+import type { legacyBankFeedback } from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-schema";
 import {
   normalizeLegacyBankFeedback,
   signLegacyBankFeedback,
-} from "@/modules/invoicing/legacy-bank-feedback-proof";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-proof";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   createdAt = new Date("2026-11-13T00:00:00.000Z"),
   sha = "a".repeat(64);

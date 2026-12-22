@@ -3,8 +3,8 @@
 // PREPARED/UNRUN. Caller-supplied causal lists are never service authority.
 import { randomUUID } from "node:crypto";
 import { describe, it, expect } from "vitest";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-contract";
-import { controlledCashInspectionAncestry } from "@/modules/subscriptions/controlled-provider-cash-inspection-ancestry";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-contract";
+import { controlledCashInspectionAncestry } from "@/modules/subscriptions/controlled/controlled-provider-cash-inspection-ancestry";
 function ancestry() {
   const inspectionId = randomUUID(),
     fingerprint = "1".repeat(64),

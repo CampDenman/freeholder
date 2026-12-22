@@ -16,19 +16,19 @@ import { beginUpload } from "@/core/media/service";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
-import { mediaStorageTransferCalls as calls } from "@/core/media/transfer-schema";
+} from "@/core/media/multipart/multipart-schema";
+import { mediaStorageTransferCalls as calls } from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-request-schema";
 import { mediaObjects } from "@/core/media/schema";
 import {
   projectOriginalMultipartSessionObservation,
   reconcileOriginalMultipartPositivePointer,
-} from "@/core/media/multipart-session-observation";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/multipart/multipart-session-observation";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { multipartAbortRecoveryProvider } from "../helpers/media-multipart-abort-recovery-provider";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const syntheticOrigin = "https://s3.us-east-1.amazonaws.com",

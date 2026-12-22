@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { decimalToMinor } from "@/adapters/payments/currency";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
-import { recordCommercialFee, reviewCommercialPayment } from "@/modules/invoicing/commercial-attestations";
+import { recordCommercialFee, reviewCommercialPayment } from "@/modules/invoicing/merchant/commercial-attestations";
 import { requireStaffActor } from "../../../guard";
 
 export async function recordCommercialFeeAction(form: FormData): Promise<void> {

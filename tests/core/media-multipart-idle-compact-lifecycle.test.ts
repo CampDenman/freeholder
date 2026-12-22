@@ -25,37 +25,37 @@ import { mediaUploads } from "@/core/media/schema";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
+} from "@/core/media/multipart/multipart-schema";
 import { mediaOriginalErasureScopes as scopes } from "@/core/media/erasure-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as facts,
-} from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-request-schema";
 import {
   mediaStorageProviderInventories as inventories,
   mediaStorageProviderInventoryPages as pages,
   mediaStorageProviderInventoryEntries as entries,
-} from "@/core/media/transfer-inventory-schema";
+} from "@/core/media/transfer/transfer-inventory-schema";
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
+} from "@/core/media/multipart/multipart-recovery";
 import {
   projectOriginalMultipartSessionObservation,
   reconcileOriginalMultipartPositivePointer,
-} from "@/core/media/multipart-session-observation";
+} from "@/core/media/multipart/multipart-session-observation";
 import { reconcileMediaErasureCohorts } from "@/core/media/erasure-cohorts";
 import {
   minimizeIdleOriginalMultipart,
   type OriginalMultipartErasureDelivery,
-} from "@/core/media/multipart-idle-minimization";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
-import { allowMediaReceiptWrites } from "@/core/media/write-ledger";
+} from "@/core/media/multipart/multipart-idle-minimization";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
+import { allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { multipartAbortRecoveryProvider } from "../helpers/media-multipart-abort-recovery-provider";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 const eraseJob = "core.eraseMediaMultipartOperations";

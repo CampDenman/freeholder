@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: actual original cash, explicit human money and hosting review.
 import { hasModuleAccess, ServiceError } from "@/core/service";
-import { originalCashReturnRecovery } from "@/modules/invoicing/original-cash-recovery-read";
+import { originalCashReturnRecovery } from "@/modules/invoicing/refunds/original-cash-recovery-read";
 import {
   ORIGINAL_CASH_RETURN_CONFIRMATION,
   ORIGINAL_CASH_STOP_CONFIRMATION,
-} from "@/modules/invoicing/original-cash-recovery-proof";
+} from "@/modules/invoicing/refunds/original-cash-recovery-proof";
 import { Button, Callout, Card, CardBody, Field } from "@/ui/primitives";
 import { getT } from "../../../../i18n";
 import { requireStaffActor } from "../../guard";
@@ -15,16 +15,16 @@ import { originalCashRecoveryAction } from "./actions";
 import {
   ORIGINAL_PARTIAL_CASH_CONFIRMATION,
   ORIGINAL_UNASSIGNED_CASH_CONFIRMATION,
-} from "@/modules/invoicing/original-cash-partial-contract";
+} from "@/modules/invoicing/refunds/original-cash-partial-contract";
 import {
   cashInspectionRecoveryList,
   cashInspectionRecoveryPlan,
-} from "@/modules/invoicing/merchant-cash-inspection-stop-service";
+} from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-service";
 import { CashInspectionRecovery } from "../../../../components/CashInspectionRecovery";
 import {
   merchantFeeInvocationRecoveryList,
   merchantFeeInvocationStopPlan,
-} from "@/modules/invoicing/merchant-fee-invocation-recovery";
+} from "@/modules/invoicing/merchant/merchant-fee-invocation-recovery";
 import { MerchantFeeInvocationRecovery } from "../../../../components/MerchantFeeInvocationRecovery";
 export const dynamic = "force-dynamic";
 export default async function OriginalCashRecoveryPage({

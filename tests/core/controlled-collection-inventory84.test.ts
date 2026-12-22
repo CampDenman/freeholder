@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN. Pure retained-result selection, never native/HMAC acceptance.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   readControlledCollectionInventory,
   originalBootstrapZeroInvoice,
   type ControlledCollectionInventorySource,
-} from "@/modules/subscriptions/controlled-provider-collection-inventory";
+} from "@/modules/subscriptions/controlled/controlled-provider-collection-inventory";
 function fixture() {
   const invoice = {
     id: "in_originalZero",

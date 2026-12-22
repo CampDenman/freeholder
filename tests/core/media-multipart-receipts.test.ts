@@ -19,12 +19,12 @@ import {
   declareUploadParts,
   signUploadParts,
 } from "@/core/media/service";
-import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart/multipart-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
+} from "@/core/media/multipart/multipart-recovery";
 import { createDataRequest, verifyDataRequest, fulfillDataRequest } from "@/core/privacy/service";
 import { dataRequests } from "@/core/privacy/schema";
 import { stopJobs } from "@/core/jobs";

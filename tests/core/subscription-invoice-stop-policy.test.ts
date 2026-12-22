@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38/C1.08: actual unpaid obligations remain distinct from money recovery.
 import { describe, expect, it } from "vitest";
-import { invoiceStopAction, originalProviderInvoice } from "@/modules/subscriptions/provider-invoice-action-contract";
+import { invoiceStopAction, originalProviderInvoice } from "@/modules/subscriptions/provider/provider-invoice-action-contract";
 const original = originalProviderInvoice.parse({ providerInvoiceRef: "in_original", state: "open", currency: "CAD", totalMinor: 100, paidMinor: 0, remainingMinor: 100, complete: true, periodStart: "2027-01-01T00:00:00.000Z",
   paymentIntents: [{ providerPaymentIntentRef: "pi_original", state: "requires_payment_method", amountMinor: 100, receivedMinor: 0, currency: "CAD" }] });
 describe("original invoice stop policy", () => {

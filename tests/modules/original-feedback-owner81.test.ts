@@ -11,23 +11,23 @@ import { db } from "@/core/db";
 import { outboxEvents } from "@/core/events/schema";
 import { stopJobs, reconcileJobDeploymentAdmission } from "@/core/jobs";
 import { ready } from "@/core/runtime";
-import { merchantPaymentObservations } from "@/modules/invoicing/merchant-collection-schema";
+import { merchantPaymentObservations } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import {
   invoiceMerchantDependencyFingerprints,
   exportMerchantRecoveryHistory,
-} from "@/modules/invoicing/merchant-payment-dependencies";
-import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/merchant-refund-dependencies";
-import { legacyBankFeedback } from "@/modules/invoicing/legacy-bank-feedback-schema";
-import { retainLegacyBankFeedback } from "@/modules/invoicing/legacy-bank-feedback-service";
-import { originalBankFeedbackOwner } from "@/modules/invoicing/original-cash-feedback-owner";
+} from "@/modules/invoicing/merchant/merchant-payment-dependencies";
+import { merchantRefundDependencyFingerprints } from "@/modules/invoicing/refunds/merchant-refund-dependencies";
+import { legacyBankFeedback } from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-schema";
+import { retainLegacyBankFeedback } from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-service";
+import { originalBankFeedbackOwner } from "@/modules/invoicing/refunds/original-cash-feedback-owner";
 import {
   originalCashRecoveries,
   originalCashRecoveryOperations,
-} from "@/modules/invoicing/original-cash-recovery-schema";
+} from "@/modules/invoicing/refunds/original-cash-recovery-schema";
 import {
   originalMerchantRefundRepairSource,
   ORIGINAL_REFUND_EVIDENCE_EVENT,
-} from "@/modules/invoicing/merchant-refund-privacy-repair";
+} from "@/modules/invoicing/refunds/merchant-refund-privacy-repair";
 import { retainPaymentProviderEvidence } from "@/modules/invoicing/payment-provider-service";
 import { paymentWebhookRoute } from "@/modules/invoicing/payment-webhook-route";
 import { invoices, payments, refunds } from "@/modules/invoicing/schema";
@@ -35,7 +35,7 @@ import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/sche
 import {
   merchantSubscriptionUndo,
   subscriptionOriginalEvidence,
-} from "@/modules/subscriptions/merchant-scope";
+} from "@/modules/subscriptions/merchant/merchant-scope";
 import { partialCashFixture } from "../helpers/original-cash-partial";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { closeDb, hasDatabase, truncateSpine } from "../helpers/spine";

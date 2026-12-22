@@ -10,7 +10,7 @@ import { ServiceError } from "@/core/service";
 import {
   cartMerchantTaxBusinesses,
   myMerchantTaxExemptions,
-} from "@/modules/invoicing/merchant-tax-exemptions";
+} from "@/modules/invoicing/tax/merchant-tax-exemptions";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
 import { readShopperCart } from "../../../../(public)/shopper-cart";
 import { getLocale, getT } from "../../../../i18n";

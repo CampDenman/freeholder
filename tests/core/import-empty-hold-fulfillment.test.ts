@@ -24,7 +24,7 @@ import { startImport, rollbackImport } from "@/core/import/service";
 import { beginSourceUpload, uploadSourceChunk } from "@/core/import/source-upload";
 import { eraseImportSourceObjects, IMPORT_SOURCE_ERASURE_JOB } from "@/core/import/source-erasure";
 import { getJob, listJobs, stopJobs } from "@/core/jobs";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { resetStorageForTests, storage } from "@/adapters/storage";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

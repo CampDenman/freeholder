@@ -4,20 +4,20 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { defineService, getService, ServiceError, type ServiceContext } from "@/core/service";
-import { merchantTaxDigest } from "./merchant-tax-store";
-import { commercialPaymentRecorded, commercialPrincipalState } from "./commercial-attestations";
-import { commercialFeeAttestations, commercialRefundAttestations } from "./commercial-attestation-schema";
-import { merchantPaymentObservations } from "./merchant-collection-schema";
-import { routingForPayment } from "./merchant-charge";
-import { assertMerchantCreatorsQuiesced } from "./merchant-payment-request";
-import { assertNoUnappliedMerchantCharge } from "./merchant-payment-observations";
-import { originalMerchantRefundDebtShared } from "./merchant-refund-debt";
+import { merchantTaxDigest } from "./tax/merchant-tax-store";
+import { commercialPaymentRecorded, commercialPrincipalState } from "./merchant/commercial-attestations";
+import { commercialFeeAttestations, commercialRefundAttestations } from "./merchant/commercial-attestation-schema";
+import { merchantPaymentObservations } from "./merchant/merchant-collection-schema";
+import { routingForPayment } from "./merchant/merchant-charge";
+import { assertMerchantCreatorsQuiesced } from "./merchant/merchant-payment-request";
+import { assertNoUnappliedMerchantCharge } from "./merchant/merchant-payment-observations";
+import { originalMerchantRefundDebtShared } from "./refunds/merchant-refund-debt";
 import { invoices, paymentDisputes, payments, refunds } from "./schema";
-import { readOriginalCashPrincipalHistory } from "./original-cash-principal";
+import { readOriginalCashPrincipalHistory } from "./refunds/original-cash-principal";
 import { evaluateProviderPrincipal, principalAuthorityResult } from "./principal-authority-contract";
-import { createOriginalCashClosureShare, type OriginalCashClosureShare } from "./original-cash-closure-current";
-import type { ControlledJournalComposition } from "@/modules/subscriptions/controlled-provider-journal-composition";
-import { readMerchantPaymentRecoveryDebt } from "./merchant-payment-debt";
+import { createOriginalCashClosureShare, type OriginalCashClosureShare } from "./refunds/original-cash-closure-current";
+import type { ControlledJournalComposition } from "@/modules/subscriptions/controlled/controlled-provider-journal-composition";
+import { readMerchantPaymentRecoveryDebt } from "./merchant/merchant-payment-debt";
 
 /** Principal evidence is independent of ancillary fee-debt queries. Reusers
  * must not recursively ask the full debt service while proving its sources. */

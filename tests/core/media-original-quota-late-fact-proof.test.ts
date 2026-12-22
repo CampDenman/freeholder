@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { originalQuotaChargeDecision } from "@/core/media/original-quota-evidence";
+import { originalQuotaChargeDecision } from "@/core/media/originals/original-quota-evidence";
 const original = "00000000-0000-4000-8000-000000000001",
   later = "00000000-0000-4000-8000-000000000002";
 describe("C10.32/C11.08 actual late original quota charge authority", () => {

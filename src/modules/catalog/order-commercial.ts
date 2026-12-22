@@ -8,14 +8,14 @@ import { defineService, getService, ServiceError } from "@/core/service";
 import {
   currentMerchantTaxProfile,
   merchantTaxBusinessIdentity,
-} from "@/modules/invoicing/merchant-tax";
-import { merchantTaxAddress } from "@/modules/invoicing/merchant-tax-contract";
-import { allocateMerchantGrossFreight } from "@/modules/invoicing/merchant-tax-freight";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+} from "@/modules/invoicing/merchant/merchant-tax";
+import { merchantTaxAddress } from "@/modules/invoicing/tax/merchant-tax-contract";
+import { allocateMerchantGrossFreight } from "@/modules/invoicing/tax/merchant-tax-freight";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import {
   merchantTaxSourceRequest,
   registerMerchantTaxSourceResolver,
-} from "@/modules/invoicing/merchant-tax-invoice";
+} from "@/modules/invoicing/tax/merchant-tax-invoice";
 import { orders, orderItems } from "./schema";
 import {
   orderCommercialPolicies,

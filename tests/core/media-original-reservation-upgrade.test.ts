@@ -13,7 +13,7 @@ import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { mediaObjects, mediaUploads } from "@/core/media/schema";
 import { beginUpload } from "@/core/media/service";
-import { allowMediaReceiptWrites } from "@/core/media/write-ledger";
+import { allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER } from "../helpers/spine";
 const legacyKey = "upgrade/original-media-birth-before82.bin",

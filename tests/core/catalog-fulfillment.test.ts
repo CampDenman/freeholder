@@ -55,7 +55,7 @@ import {
   processPaymentProviderEvents,
   retainPaymentProviderEvidence,
 } from "@/modules/invoicing/payment-provider-service";
-import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax-service";
+import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax/tax-service";
 import {
   adjustCustomerBalance,
   applyCustomerBalance,
@@ -150,11 +150,11 @@ describe.runIf(hasDatabase)("catalog fulfillment", { timeout: 40_000 }, () => {
         }),
       });
       const { configureMerchantCollection } = await import(
-        "@/modules/invoicing/merchant-collection"
+        "@/modules/invoicing/merchant/merchant-collection"
       );
       await configureMerchantCollection.call({ collectionKind: "direct" }, OWNER);
       const { merchantTaxZoneConfiguration, saveMyMerchantTaxProfile } = await import(
-        "@/modules/invoicing/merchant-tax-profiles"
+        "@/modules/invoicing/tax/merchant-tax-profiles"
       );
       const merchantZone = await createTaxZone.call(
         {
@@ -927,7 +927,7 @@ describe.runIf(hasDatabase)("catalog fulfillment", { timeout: 40_000 }, () => {
       "@/modules/invoicing/schema"
     );
     const { merchantPaymentRoutes, invoiceMerchantCollections } = await import(
-      "@/modules/invoicing/merchant-collection-schema"
+      "@/modules/invoicing/merchant/merchant-collection-schema"
     );
     // Checkout freezes the original seller and exact merchandise fee before
     // issue; refund reconciliation must preserve this complete evidence.

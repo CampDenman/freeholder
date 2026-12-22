@@ -39,7 +39,7 @@ import {
   setProductOptionValues,
   updateCollection,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { updateBusiness } from "@/core/settings/service";
 import { createLocationService } from "@/core/locations/service";
 import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

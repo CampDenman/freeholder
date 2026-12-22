@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Fictional admission/read controls, not provider acceptance.
 import { describe, expect, it } from "vitest";
-import { requireExactTransferReadNonce } from "@/core/media/transfer-read-provenance";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { requireExactTransferReadNonce } from "@/core/media/transfer/transfer-read-provenance";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const namespace = "a".repeat(64),
   instance = "00000000-0000-4000-8000-000000000001",
   writeId = "00000000-0000-4000-8000-000000000002",

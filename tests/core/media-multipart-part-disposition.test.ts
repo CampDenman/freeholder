@@ -6,7 +6,7 @@ import {
   withOriginalPartDisposition,
   requireOriginalPartWithheldAuthority,
   markOriginalPartReturned,
-} from "@/core/media/multipart-part-disposition";
+} from "@/core/media/multipart/multipart-part-disposition";
 const caller = { id: "original-issuer", token: "actual-process-private-original-caller-token" };
 describe("actual original local part response disposition", () => {
   it("refuses an assertion without its owning actual local invocation", () => {

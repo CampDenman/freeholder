@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { retainLegacyBankFeedback } from "../legacy-bank-feedback-service";
+import { retainLegacyBankFeedback } from "../legacy-bank/legacy-bank-feedback-service";
 import {
   originalRefundProviderEvent,
   retainOriginalMerchantRefundEvent,
-} from "../merchant-refund-provider-events";
+} from "../refunds/merchant-refund-provider-events";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { paymentAdapter, paymentAdapters } from "@/adapters/payments";
@@ -24,9 +24,9 @@ import {
 import {
   merchantPaymentEvidence,
   recordMerchantPaymentObservation,
-} from "../merchant-payment-observations";
-import { merchantPaymentEventReceipts } from "../merchant-collection-schema";
-import { retainSubscriptionProviderEvidence } from "../merchant-provider-stage";
+} from "../merchant/merchant-payment-observations";
+import { merchantPaymentEventReceipts } from "../merchant/merchant-collection-schema";
+import { retainSubscriptionProviderEvidence } from "../merchant/merchant-provider-stage";
 import {
   paymentDisputes,
   paymentProviderEvents,

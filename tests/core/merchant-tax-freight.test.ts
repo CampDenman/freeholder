@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: original quote-time freight cents survive mixed business ownership.
 import {describe,expect,it} from "vitest";
-import {allocateMerchantGrossFreight} from "@/modules/invoicing/merchant-tax-freight";
+import {allocateMerchantGrossFreight} from "@/modules/invoicing/tax/merchant-tax-freight";
 const physical=(sellerUserId:string|null,unitAmountMinor:number,quantityMicros=1000000)=>({sellerUserId,unitAmountMinor,quantityMicros,discountMinor:0,requiresShipping:true});
 describe("original per-business quote freight (C12.38)",()=>{
  it("distributes actual freight over discounted physical items and preserves global positions",()=>{

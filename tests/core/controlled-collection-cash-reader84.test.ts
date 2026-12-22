@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: runtime financial projection and exact raw occurrence mappings.
 import { describe, expect, it } from "vitest";
-import { controlledCashManifestBalance } from "@/modules/subscriptions/controlled-provider-collection-cash-manifest";
+import { controlledCashManifestBalance } from "@/modules/subscriptions/controlled/controlled-provider-collection-cash-manifest";
 import {
   controlledProspectiveRawBindings,
   type ControlledProspectiveRawSource,
-} from "@/modules/subscriptions/controlled-provider-cash-prospective-occurrences";
+} from "@/modules/subscriptions/controlled/controlled-provider-cash-prospective-occurrences";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const receipt = {
   id: id(1),

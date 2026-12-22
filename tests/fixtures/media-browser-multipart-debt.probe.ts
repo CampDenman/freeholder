@@ -9,7 +9,7 @@ import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { beginUpload } from "@/core/media/service";
-import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart-schema";
+import { mediaMultipartOperations, mediaMultipartResources } from "@/core/media/multipart/multipart-schema";
 import { multipartBirthProvider } from "../helpers/media-multipart-birth-provider";
 import { closeDb, OWNER } from "../helpers/spine";
 

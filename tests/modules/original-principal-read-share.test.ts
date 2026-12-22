@@ -7,14 +7,14 @@ import type { ServiceContext, Tx } from "@/core/service";
 const { controlledProviderWitnesses } = vi.hoisted(() => ({
   controlledProviderWitnesses: vi.fn(async () => { throw new Error("controlled stop"); }),
 }));
-vi.mock("@/modules/subscriptions/controlled-provider-witnesses", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-witnesses", () => ({
   controlledProviderWitnesses,
   exportControlledProviderHistory: vi.fn(),
 }));
 
-import { createOriginalCashClosureShare } from "@/modules/invoicing/original-cash-closure-current";
-import { originalMerchantRefundDebtShared } from "@/modules/invoicing/merchant-refund-debt";
-import { controlledCashFinancialHistoryShared } from "@/modules/invoicing/controlled-provider-financial-witness";
+import { createOriginalCashClosureShare } from "@/modules/invoicing/refunds/original-cash-closure-current";
+import { originalMerchantRefundDebtShared } from "@/modules/invoicing/refunds/merchant-refund-debt";
+import { controlledCashFinancialHistoryShared } from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 
 describe("per-principal read sharing", () => {
   it("shares refund-debt rejection only for the exact payment and invocation", async () => {
@@ -61,7 +61,7 @@ describe("per-principal read sharing", () => {
     const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
     const source = compact(
       readFileSync(
-        new URL("../../src/modules/invoicing/original-cash-principal.ts", import.meta.url),
+        new URL("../../src/modules/invoicing/refunds/original-cash-principal.ts", import.meta.url),
         "utf8",
       ),
     );

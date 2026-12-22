@@ -10,10 +10,10 @@ import { jobIdempotencyKeys } from "@/core/jobs/schema";
 import { dataRequestArtifacts, dataRequests, privacyRetentionExceptions } from "@/core/privacy/schema";
 import { completeErasureJob, erasureArtifactIsIntact, reopenErasureJob } from "@/core/privacy/service";
 import { defineService, getService, ServiceError, type ServiceContext, type Tx } from "@/core/service";
-import { allowMerchantTaxWrites, merchantTaxDigest } from "./merchant-tax-store";
+import { allowMerchantTaxWrites, merchantTaxDigest } from "./tax/merchant-tax-store";
 import { erasePaymentProviderCustomer, originalProviderCustomersForErasure, originalProviderCustomerKey, queueOriginalPaymentProviderCustomers, providerCustomerErasurePayload } from "./provider-erasure";
 import { buyerMoneyErasurePayload as payload, originalBuyerMoneyInventory } from "./buyer-money-erasure-proof";
-import { routingForPayment } from "./merchant-charge";
+import { routingForPayment } from "./merchant/merchant-charge";
 import { invoices, paymentMethods, paymentProviderCustomers, payments, refunds, taxExemptions } from "./schema";
 
 const SCOPE = "commerce.money";

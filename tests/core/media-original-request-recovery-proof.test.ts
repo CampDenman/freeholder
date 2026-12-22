@@ -10,9 +10,9 @@ import type { ActualOriginalProviderObject } from "@/core/media/provider-request
 import type {
   ReturnedOriginalCaller,
   OriginalPhysicalRequest,
-} from "@/core/media/original-request-recovery-proof";
-import { requireOriginalPutRecoveryProof } from "@/core/media/original-request-recovery-proof";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/originals/original-request-recovery-proof";
+import { requireOriginalPutRecoveryProof } from "@/core/media/originals/original-request-recovery-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 const id = "00000000-0000-4000-8000-000000000001",
   requestId = "00000000-0000-4000-8000-000000000002",
   instance = "00000000-0000-4000-8000-000000000003",

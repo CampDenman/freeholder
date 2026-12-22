@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   controlledAtomicRefundAmounts,
   type AtomicRefundResource,
-} from "@/modules/invoicing/controlled-atomic-refund-amounts";
+} from "@/modules/invoicing/controlled/controlled-atomic-refund-amounts";
 const big: AtomicRefundResource = {
   receiptId: "00000000-0000-4000-8000-000000000001",
   paymentId: "00000000-0000-4000-8000-000000000011",

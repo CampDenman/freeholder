@@ -6,9 +6,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
-import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer-service";
-import { reviewStorageTransferCall } from "@/core/media/transfer-recovery";
-import { queueStorageTransferStep } from "@/core/media/transfer-jobs";
+import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer/transfer-service";
+import { reviewStorageTransferCall } from "@/core/media/transfer/transfer-recovery";
+import { queueStorageTransferStep } from "@/core/media/transfer/transfer-jobs";
 import { getT } from "../i18n";
 export interface TransferActionState {
   error?: string;

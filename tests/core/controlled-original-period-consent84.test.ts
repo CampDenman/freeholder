@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertControlledOriginalConsent,
   type ControlledOriginalConsentReview,
-} from "@/modules/subscriptions/controlled-provider-original-consent";
+} from "@/modules/subscriptions/controlled/controlled-provider-original-consent";
 function fixture() {
   const terms = { id: "00000000-0000-4000-8000-000000000001", acceptedQuoteDigest: "a".repeat(64) };
   const review: Extract<ControlledOriginalConsentReview, { kind: "period" }> = {

@@ -3,7 +3,7 @@
 // C1.12/C11.08: explicit current media entry; permission/audit remain shared.
 import type {z} from "zod";
 import {defineService,type ServiceDef} from "@/core/service";
-import {allowMediaReceiptWrites} from "./write-ledger";
+import {allowMediaReceiptWrites} from "./writes/write-ledger";
 import {assertMediaActorLive} from "./upload-ownership";
 import {lockContactIdentityForRead,lockContactIdentityForRecovery} from "@/core/contacts/identity-lock";
 export function defineMediaService<In extends z.ZodType,Out>(definition:ServiceDef<In,Out>){

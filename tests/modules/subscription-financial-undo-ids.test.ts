@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // C1.08/C12.38: PREPARED/UNRUN strict historical and namespaced undo IDs.
 import { describe, expect, it } from "vitest";
-import { merchantSubscriptionUndo } from "@/modules/subscriptions/merchant-scope-undo";
+import { merchantSubscriptionUndo } from "@/modules/subscriptions/merchant/merchant-scope-undo";
 
 const original = "00000000-0000-4000-8000-000000000001",
   namespace = "a".repeat(64),

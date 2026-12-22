@@ -14,9 +14,9 @@ import { addRetentionException, createDataRequest, verifyDataRequest } from "@/c
 import { ready } from "@/core/runtime";
 import { resetEnvForTests } from "@/core/env";
 import { boundStorage, resetStorageForTests } from "@/adapters/storage";
-import { previewStorageTransfer } from "@/core/media/transfer-preview";
-import { allowMediaReceiptWrites, objectKeyDigest } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { previewStorageTransfer } from "@/core/media/transfer/transfer-preview";
+import { allowMediaReceiptWrites, objectKeyDigest } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { storageNamespace } from "@/core/media/storage-quota";
 import { runMigrationsOnDedicatedSession } from "@/core/migrate-runner.mjs";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER } from "../helpers/spine";

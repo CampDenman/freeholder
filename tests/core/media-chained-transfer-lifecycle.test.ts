@@ -12,16 +12,16 @@ import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
 import { storage } from "@/adapters/storage";
-import { adoptedPhysicalObject } from "@/core/media/transfer-resolver";
-import { mediaStorageTransferReceipts as members } from "@/core/media/transfer-schema";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { adoptedPhysicalObject } from "@/core/media/transfer/transfer-resolver";
+import { mediaStorageTransferReceipts as members } from "@/core/media/transfer/transfer-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferObjects as objects,
   mediaStorageTransferPlans as plans,
-} from "@/core/media/transfer-schema";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
-import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer-service";
+} from "@/core/media/transfer/transfer-schema";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
+import { planStorageTransfer, advanceStorageTransfer } from "@/core/media/transfer/transfer-service";
 import { chainedMediaRetirementProvider } from "../helpers/media-chained-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const key = "original/read-provenance.bin",

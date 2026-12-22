@@ -10,7 +10,7 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { defineService } from "@/core/service";
-import { requireHeldControlledCashResource } from "@/modules/invoicing/controlled-cash-inspection-observation-context";
+import { requireHeldControlledCashResource } from "@/modules/invoicing/controlled/controlled-cash-inspection-observation-context";
 import { closeDb, hasDatabase } from "../helpers/spine";
 const probe = defineService({
   name: "invoicing.testObservationHeldResource83",

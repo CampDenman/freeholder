@@ -11,19 +11,19 @@ import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/sche
 import {
   subscriptionControlledChargeOrigins,
   subscriptionControlledResources,
-} from "@/modules/subscriptions/controlled-provider-schema";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
-import { executeControlledOperation } from "@/modules/subscriptions/controlled-provider-execution";
-import { controlledProviderJournal } from "@/modules/subscriptions/controlled-provider-proof";
-import * as journalApi from "@/modules/subscriptions/controlled-provider-proof";
-import { readControlledReceiptNamespace } from "@/modules/subscriptions/controlled-provider-cash-namespace";
-import * as originApi from "@/modules/subscriptions/controlled-provider-cash-origin";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
+import { executeControlledOperation } from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { controlledProviderJournal } from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import * as journalApi from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import { readControlledReceiptNamespace } from "@/modules/subscriptions/controlled/controlled-provider-cash-namespace";
+import * as originApi from "@/modules/subscriptions/controlled/controlled-provider-cash-origin";
 import {
   controlledCashEvidence,
   readOriginalControlledChargeAuthority,
   readOriginalControlledChargeAuthorities,
-} from "@/modules/subscriptions/controlled-provider-cash-origin";
+} from "@/modules/subscriptions/controlled/controlled-provider-cash-origin";
 import { actualControlledPeriod84 } from "../helpers/actual-controlled-period84";
 import { actualControlledOpenInvoice84 } from "../helpers/actual-controlled-open-invoice84";
 import { runControlledCashOriginPreUpgradeMalformed } from "../helpers/controlled-cash-origin-old-protocol88";

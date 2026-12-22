@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // PREPARED / UNRUN. Manifest selection is not provider or consumption proof.
 import { describe, expect, it } from "vitest";
-import { originalMultipartCompleteManifest } from "@/core/media/multipart-complete-manifest";
-import type { OriginalMultipartPartBodies } from "@/core/media/multipart-part-bodies-proof";
+import { originalMultipartCompleteManifest } from "@/core/media/multipart/multipart-complete-manifest";
+import type { OriginalMultipartPartBodies } from "@/core/media/multipart/multipart-part-bodies-proof";
 const original = (): OriginalMultipartPartBodies => ({
   format: "original-multipart-part-bodies/v1",
   id: "declaration",

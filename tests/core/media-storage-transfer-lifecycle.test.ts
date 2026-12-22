@@ -16,23 +16,23 @@ import {
 } from "@/core/privacy/service";
 import { dataRequests } from "@/core/privacy/schema";
 import { getJob, listJobs } from "@/core/jobs";
-import { TRANSFER_PRIVACY_SCOPE, TRANSFER_ERASURE_JOB } from "@/core/media/transfer-privacy";
-import { eraseStorageTransferLineage } from "@/core/media/transfer-erasure";
+import { TRANSFER_PRIVACY_SCOPE, TRANSFER_ERASURE_JOB } from "@/core/media/transfer/transfer-privacy";
+import { eraseStorageTransferLineage } from "@/core/media/transfer/transfer-erasure";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
 import { ready } from "@/core/runtime";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests, storage } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls,
   mediaStorageTransferObjects,
   mediaStorageTransferPlans,
   mediaStorageTransferErasureScopes,
   mediaStorageTransferErasureMembers,
-} from "@/core/media/transfer-schema";
-import { advanceStorageTransfer, planStorageTransfer } from "@/core/media/transfer-service";
+} from "@/core/media/transfer/transfer-schema";
+import { advanceStorageTransfer, planStorageTransfer } from "@/core/media/transfer/transfer-service";
 import { mediaTransferProvider } from "../helpers/media-transfer-provider";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 const body = new Uint8Array(

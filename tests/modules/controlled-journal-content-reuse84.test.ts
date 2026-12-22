@@ -9,15 +9,15 @@ import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { defineService, type Tx } from "@/core/service";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
 import { invoices, payments } from "@/modules/invoicing/schema";
 import { entitlementGrants } from "@/core/entitlements/schema";
 import {
   controlledProviderJournal,
   assertControlledCallersQuiesced,
   originalControlledCall,
-} from "@/modules/subscriptions/controlled-provider-proof";
-import { requireControlledCurrentVerification } from "@/modules/subscriptions/controlled-provider-safe-response-proof";
+} from "@/modules/subscriptions/controlled/controlled-provider-proof";
+import { requireControlledCurrentVerification } from "@/modules/subscriptions/controlled/controlled-provider-safe-response-proof";
 import {
   subscriptionControlledResources,
   subscriptionControlledOperations,
@@ -28,15 +28,15 @@ import {
   subscriptionControlledVerifications,
   subscriptionControlledChargeOrigins,
   subscriptionControlledClosures,
-} from "@/modules/subscriptions/controlled-provider-schema";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
 import {
   prepareControlledProviderCalendar,
   executeControlledOperation,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { retainControlledProviderResource } from "@/modules/subscriptions/controlled-provider-source";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
-import { collectControlledCollection } from "@/modules/subscriptions/controlled-provider-collection-orchestration";
-import { readControlledReceiptNamespace } from "@/modules/subscriptions/controlled-provider-cash-namespace";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { retainControlledProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-source";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
+import { collectControlledCollection } from "@/modules/subscriptions/controlled/controlled-provider-collection-orchestration";
+import { readControlledReceiptNamespace } from "@/modules/subscriptions/controlled/controlled-provider-cash-namespace";
 import { subscriptionProviderChargeReceipts } from "@/modules/subscriptions/schema";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledPeriodEdge84 } from "../helpers/merchant-controlled-period84";

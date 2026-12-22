@@ -9,17 +9,17 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as facts,
-} from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-request-schema";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import { closeDb, failure, hasDatabase, truncateSpine } from "../helpers/spine";
 const SYSTEM = { kind: "system" } as const,

@@ -11,11 +11,11 @@ import { defineService, ServiceError, type ServiceContext } from "@/core/service
 import { okResult } from "@/core/contract";
 import { bookingCommercialSources, bookings } from "@/core/scheduling/schema";
 import { bookingMarketPolicies } from "./booking-merchant-schema";
-import { invoiceMerchantCollections } from "@/modules/invoicing/merchant-collection-schema";
+import { invoiceMerchantCollections } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import {
   getInvoiceMerchantTaxReceipt,
   getInvoiceSiteMerchantIdentity,
-} from "@/modules/invoicing/merchant-tax";
+} from "@/modules/invoicing/merchant/merchant-tax";
 import {
   invoices,
   invoiceMarketPolicies,
@@ -36,7 +36,7 @@ import {
 import {
   invoiceMerchantLineOwner,
   registerInvoiceMerchantLineResolver,
-} from "@/modules/invoicing/merchant-allocations";
+} from "@/modules/invoicing/merchant/merchant-allocations";
 import { products, orders } from "@/modules/catalog/schema";
 import { orderCommercialTerms } from "@/modules/catalog/order-commercial";
 import { plans, subscriptions } from "@/modules/subscriptions/schema";
@@ -55,7 +55,7 @@ import {
   registerMerchantCollectionResolver,
   registerMerchantCollectionVerifier,
   registerMerchantCheckoutRequirement,
-} from "@/modules/invoicing/merchant-collection";
+} from "@/modules/invoicing/merchant/merchant-collection";
 import { memberPayoutAccounts, memberProfiles, memberSettings } from "./schema";
 
 registerMerchantCheckoutRequirement(async (ctx) => {

@@ -18,10 +18,10 @@ import { mediaOriginalErasureScopes } from "@/core/media/erasure-schema";
 import {
   mediaStorageTransferErasureScopes,
   mediaStorageTransferCalls,
-} from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests } from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests } from "@/core/media/transfer/transfer-request-schema";
 import { lockOriginalMediaScopeCapture } from "@/core/media/empty-scope-authority";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
 import { ordinaryMediaRecoveryProvider } from "../helpers/media-original-provider-recovery";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

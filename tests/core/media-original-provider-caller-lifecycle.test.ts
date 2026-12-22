@@ -15,16 +15,16 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { mediaStorageTransferCalls } from "@/core/media/transfer-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { mediaStorageTransferCalls } from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests,
   mediaStorageTransferRequestObservations,
-} from "@/core/media/transfer-request-schema";
+} from "@/core/media/transfer/transfer-request-schema";
 import { admitOriginalMediaCaller } from "@/core/media/provider-callers";
 import { actualStorageCallerRuntimeIdentity } from "@/core/media/physical-caller-runtime";
-import { transferDigest } from "@/core/media/transfer-proof";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { ordinaryMediaRequestProvider } from "../helpers/media-original-provider-requests";
 import { closeDb, failure, hasDatabase, OWNER, CUSTOMER, truncateSpine } from "../helpers/spine";
 const body = new Uint8Array([0, 255, 13, 10, 128, 0]),

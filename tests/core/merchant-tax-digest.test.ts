@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 import {createHash} from "node:crypto";
 import {describe,expect,it} from "vitest";
-import {merchantTaxDigest} from "@/modules/invoicing/merchant-tax-store";
+import {merchantTaxDigest} from "@/modules/invoicing/tax/merchant-tax-store";
 function originalCanonical(value:unknown):string{
  if(value instanceof Date)return JSON.stringify(value.toISOString());
  if(Array.isArray(value))return`[${value.map(originalCanonical).join(",")}]`;

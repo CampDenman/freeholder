@@ -16,8 +16,8 @@ import {
 } from "@/core/privacy/service";
 import { privacyRetentionExceptions } from "@/core/privacy/schema";
 import { privacyRetentionSourceSnapshots } from "@/core/privacy/retention-schema";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { mediaStorageTransferRequests } from "@/core/media/transfer-request-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { mediaStorageTransferRequests } from "@/core/media/transfer/transfer-request-schema";
 import { importRuns } from "@/core/plugins/schema";
 import { startImport, rollbackImport } from "@/core/import/service";
 import { beginSourceUpload, uploadSourceChunk } from "@/core/import/source-upload";

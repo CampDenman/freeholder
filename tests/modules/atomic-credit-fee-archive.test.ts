@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   atomicCreditFundingArchive,
   atomicCreditReservationArchive,
-} from "@/modules/invoicing/atomic-credit-fee-archive";
+} from "@/modules/invoicing/credits/atomic-credit-fee-archive";
 const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`,
   createdAt = new Date("2026-11-14T00:00:00Z");
 function source() {

@@ -22,7 +22,7 @@ import type { PublicMerchantSupport } from "@/core/commerce/merchant-identity";
 import {
   merchantTaxProfiles,
   merchantTaxProfileVersions,
-} from "@/modules/invoicing/merchant-tax-schema";
+} from "@/modules/invoicing/tax/merchant-tax-schema";
 import { orders, orderItems } from "./schema";
 export const orderCommercialPolicies = pgTable(
   "order_commercial_policies",

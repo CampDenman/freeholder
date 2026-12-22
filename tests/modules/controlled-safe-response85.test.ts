@@ -13,16 +13,16 @@ import {
   prepareControlledProviderCalendar,
   stopControlledProviderCalendar,
   executeControlledOperation,
-} from "@/modules/subscriptions/controlled-provider-execution";
-import { planControlledProviderOperation } from "@/modules/subscriptions/controlled-provider-plan";
-import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled-provider-zero-closure";
-import { controlledProviderJournal } from "@/modules/subscriptions/controlled-provider-proof";
+} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import { planControlledProviderOperation } from "@/modules/subscriptions/controlled/controlled-provider-plan";
+import { closeControlledZeroProviderResource } from "@/modules/subscriptions/controlled/controlled-provider-zero-closure";
+import { controlledProviderJournal } from "@/modules/subscriptions/controlled/controlled-provider-proof";
 import {
   subscriptionControlledResources,
   subscriptionControlledFacts,
   subscriptionControlledFinishes,
   subscriptionControlledVerifications,
-} from "@/modules/subscriptions/controlled-provider-schema";
+} from "@/modules/subscriptions/controlled/controlled-provider-schema";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";
 import { controlledProviderEdge80 } from "../helpers/merchant-controlled-provider80";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

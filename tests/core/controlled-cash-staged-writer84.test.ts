@@ -3,11 +3,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CONTROLLED_CASH_APPLICATION_SHAPE_SHA } from "@/modules/invoicing/controlled-cash-application-complete-proof";
-import { CONTROLLED_CASH_BATCH_MARKER, controlledCashBatchPointer } from "@/modules/subscriptions/controlled-cash-batch-pointer";
+import { CONTROLLED_CASH_APPLICATION_SHAPE_SHA } from "@/modules/invoicing/controlled/controlled-cash-application-complete-proof";
+import { CONTROLLED_CASH_BATCH_MARKER, controlledCashBatchPointer } from "@/modules/subscriptions/controlled/controlled-cash-batch-pointer";
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const admission = read("src/modules/invoicing/controlled-cash-application-admission.ts");
-const writer = read("src/modules/invoicing/controlled-receipt-batch-application.ts");
+const admission = read("src/modules/invoicing/controlled/controlled-cash-application-admission.ts");
+const writer = read("src/modules/invoicing/controlled/controlled-receipt-batch-application.ts");
 const atomic = read("db/migrations/0086_controlled_safe_response.sql");
 const latestStart = atomic.indexOf("CREATE OR REPLACE FUNCTION freeholder_controlled_cash_application_shape(");
 const latestEnd = atomic.indexOf("\nEND $$;", latestStart) + 8;
@@ -53,11 +53,11 @@ describe("genuine staged money source boundaries", () => {
     expect(compactWriter).not.toContain(compact("readControlledCashApplicationBank(ctx"));
   });
   it("keeps lookup primitives free of runtime money/registration dependencies and rejects old scalar authorization", () => {
-    const pointer = read("src/modules/subscriptions/controlled-cash-batch-pointer.ts");
+    const pointer = read("src/modules/subscriptions/controlled/controlled-cash-batch-pointer.ts");
     expect(pointer).not.toMatch(/from .*?(?:stage|service|schema|proof|route)/);
     expect(CONTROLLED_CASH_BATCH_MARKER).toBe("freeholder.controlled_cash_application_batch_v1");
     expect(controlledCashBatchPointer.safeParse({ collectionId: "same-amount", receiptId: "same-amount", revision: "a".repeat(64) }).success).toBe(false);
-    expect(writer).toContain('from "@/modules/subscriptions/controlled-cash-batch-pointer"');
+    expect(writer).toContain('from "@/modules/subscriptions/controlled/controlled-cash-batch-pointer"');
     expect(writer).not.toContain("freeholder.controlled_cash_application_v1");
   });
 });

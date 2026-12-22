@@ -11,21 +11,21 @@ import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";
 import { resetStorageForTests } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferObjects as objects,
   mediaStorageTransferPlans as plans,
   mediaStorageWriterDrains as drains,
-} from "@/core/media/transfer-schema";
-import { mediaStorageTransferRequests as requests } from "@/core/media/transfer-request-schema";
-import { planStorageTransfer } from "@/core/media/transfer-service";
-import { admitTransferCall, transferRuntimeIdentity } from "@/core/media/transfer-callers";
-import { configuredTransferStores } from "@/core/media/transfer-storage";
-import { withTransferRequestScope } from "@/core/media/transfer-requests";
-import { lockTransferInventory } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/transfer/transfer-schema";
+import { mediaStorageTransferRequests as requests } from "@/core/media/transfer/transfer-request-schema";
+import { planStorageTransfer } from "@/core/media/transfer/transfer-service";
+import { admitTransferCall, transferRuntimeIdentity } from "@/core/media/transfer/transfer-callers";
+import { configuredTransferStores } from "@/core/media/transfer/transfer-storage";
+import { withTransferRequestScope } from "@/core/media/transfer/transfer-requests";
+import { lockTransferInventory } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { ordinaryMediaRetirementProvider } from "../helpers/media-original-retirement-provider";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 const key = "original/controller.bin",

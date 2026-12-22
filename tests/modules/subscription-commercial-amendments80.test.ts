@@ -6,11 +6,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { db } from "@/core/db";
 import { getJob, stopJobs } from "@/core/jobs";
 import { ready } from "@/core/runtime";
-import { acceptMerchantAmendment, quoteMerchantAmendment, quoteMyMerchantAmendment, AMENDMENT_JOB } from "@/modules/subscriptions/commercial-amendments";
-import { activateMerchantAmendmentJob } from "@/modules/subscriptions/commercial-amendment-jobs";
-import { subscriptionCommercialAmendments } from "@/modules/subscriptions/commercial-amendment-schema";
-import { subscriptionProviderGenerations } from "@/modules/subscriptions/provider-generation-schema";
-import { subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider-schedule-schema";
+import { acceptMerchantAmendment, quoteMerchantAmendment, quoteMyMerchantAmendment, AMENDMENT_JOB } from "@/modules/subscriptions/merchant/commercial-amendments";
+import { activateMerchantAmendmentJob } from "@/modules/subscriptions/merchant/commercial-amendment-jobs";
+import { subscriptionCommercialAmendments } from "@/modules/subscriptions/merchant/commercial-amendment-schema";
+import { subscriptionProviderGenerations } from "@/modules/subscriptions/provider/provider-generation-schema";
+import { subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider/provider-schedule-schema";
 import { subscriptionCommercialTerms, subscriptions } from "@/modules/subscriptions/schema";
 import { savePlan } from "@/modules/subscriptions/service";
 import { seedActualProviderSubscription80 } from "../helpers/merchant-subscription80";

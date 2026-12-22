@@ -1,17 +1,17 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { getInvoiceMarketPolicy } from "../market-policy";
-import { captureOriginalMerchantRefund } from "../merchant-refund-capture";
-import { assertLegacyBankRefundCapacity } from "../legacy-bank-current-state";
+import { captureOriginalMerchantRefund } from "../refunds/merchant-refund-capture";
+import { assertLegacyBankRefundCapacity } from "../legacy-bank/legacy-bank-current-state";
 import {
   assertOriginalMerchantRefundResult,
   assertOriginalMerchantRefundStart,
   retireOriginalMerchantRefund,
-} from "../merchant-refund-core-guards";
-import { queueMerchantFeeReconciliation } from "../merchant-fee-service";
-import { commercialRefundRecorded } from "../commercial-attestations";
+} from "../refunds/merchant-refund-core-guards";
+import { queueMerchantFeeReconciliation } from "../merchant/merchant-fee-service";
+import { commercialRefundRecorded } from "../merchant/commercial-attestations";
 import { isHostedPaymentProvider } from "@/adapters/payments/providers";
-import { assertLegacyRefundRelease, refundReservationMarker } from "../legacy-refund-dispatch";
+import { assertLegacyRefundRelease, refundReservationMarker } from "../legacy-bank/legacy-refund-dispatch";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { defineService, ServiceError } from "@/core/service";

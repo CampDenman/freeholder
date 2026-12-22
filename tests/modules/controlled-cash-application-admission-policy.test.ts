@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN pure vectors; no caller/HMAC/DB/native qualification claim.
 import { describe, expect, it } from "vitest";
-import type { ControlledCollectionCashProof } from "@/modules/subscriptions/controlled-provider-collection-cash-contract";
-import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled-provider-collection-contract";
-import { controlledCashAdmissionPlan } from "@/modules/invoicing/controlled-cash-application-admission-policy";
-import { controlledCashBankApplicationEvidence } from "@/modules/invoicing/controlled-cash-application-bank-policy";
+import type { ControlledCollectionCashProof } from "@/modules/subscriptions/controlled/controlled-provider-collection-cash-contract";
+import { CONTROLLED_COLLECTION_PROTOCOL } from "@/modules/subscriptions/controlled/controlled-provider-collection-contract";
+import { controlledCashAdmissionPlan } from "@/modules/invoicing/controlled/controlled-cash-application-admission-policy";
+import { controlledCashBankApplicationEvidence } from "@/modules/invoicing/controlled/controlled-cash-application-bank-policy";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   sha = "a".repeat(64);
 function first<T>(rows: readonly T[]): T {

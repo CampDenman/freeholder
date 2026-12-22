@@ -19,18 +19,18 @@ import {
   originalCashRecoveries,
   originalCashRecoveryOperations,
   originalCashRecoveryFacts,
-} from "@/modules/invoicing/original-cash-recovery-schema";
+} from "@/modules/invoicing/refunds/original-cash-recovery-schema";
 import {
   merchantRefundRequests,
   merchantUnappliedChargeResolutions,
-} from "@/modules/invoicing/merchant-refund-schema";
-import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/original-cash-recovery-store";
-import { inspectOriginalCashReturn } from "@/modules/invoicing/original-cash-recovery";
-import { legacyBankFeedback } from "@/modules/invoicing/legacy-bank-feedback-schema";
-import { merchantRefundObservations } from "@/modules/invoicing/merchant-refund-schema";
-import { originalBankFeedbackOwner } from "@/modules/invoicing/original-cash-feedback-owner";
-import { reviewOriginalUnassignedCash } from "@/modules/invoicing/original-cash-unassigned-service";
-import { ORIGINAL_UNASSIGNED_CASH_CONFIRMATION } from "@/modules/invoicing/original-cash-partial-contract";
+} from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { originalCashRecoveryFinancialWitness } from "@/modules/invoicing/refunds/original-cash-recovery-store";
+import { inspectOriginalCashReturn } from "@/modules/invoicing/refunds/original-cash-recovery";
+import { legacyBankFeedback } from "@/modules/invoicing/legacy-bank/legacy-bank-feedback-schema";
+import { merchantRefundObservations } from "@/modules/invoicing/refunds/merchant-refund-schema";
+import { originalBankFeedbackOwner } from "@/modules/invoicing/refunds/original-cash-feedback-owner";
+import { reviewOriginalUnassignedCash } from "@/modules/invoicing/refunds/original-cash-unassigned-service";
+import { ORIGINAL_UNASSIGNED_CASH_CONFIRMATION } from "@/modules/invoicing/refunds/original-cash-partial-contract";
 import { partialCashFixture } from "../helpers/original-cash-partial";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 describe.runIf(hasDatabase)("original partial cash checkpoint81", { timeout: 60000 }, () => {

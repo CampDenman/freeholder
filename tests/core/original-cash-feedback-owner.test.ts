@@ -6,7 +6,7 @@ import {
   uniqueOriginalFeedbackOwner,
   originalFeedbackMatchesFrozenSource,
   type OriginalFeedbackOwnerCandidate,
-} from "@/modules/invoicing/original-cash-feedback-owner";
+} from "@/modules/invoicing/refunds/original-cash-feedback-owner";
 const payment = "00000000-0000-4000-8000-000000000001",
   receipt = "00000000-0000-4000-8000-000000000002",
   foreign = "00000000-0000-4000-8000-000000000003";

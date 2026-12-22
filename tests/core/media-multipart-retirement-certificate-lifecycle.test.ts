@@ -15,27 +15,27 @@ import { beginUpload, abortUpload } from "@/core/media/service";
 import {
   listMultipartOperations,
   reconcileMultipartOperation,
-} from "@/core/media/multipart-recovery";
+} from "@/core/media/multipart/multipart-recovery";
 import {
   sealOriginalMultipartRetirement,
   type OriginalMultipartRetirementAdmission,
-} from "@/core/media/multipart-retirement-certificate";
-import { requireOriginalMultipartRetirementProof } from "@/core/media/multipart-retirement-certificate-proof";
+} from "@/core/media/multipart/multipart-retirement-certificate";
+import { requireOriginalMultipartRetirementProof } from "@/core/media/multipart/multipart-retirement-certificate-proof";
 import {
   mediaMultipartOperations as operations,
   mediaMultipartResources as resources,
-} from "@/core/media/multipart-schema";
+} from "@/core/media/multipart/multipart-schema";
 import {
   mediaStorageTransferCalls as calls,
   mediaStorageTransferReviews as reviews,
-} from "@/core/media/transfer-schema";
+} from "@/core/media/transfer/transfer-schema";
 import {
   mediaStorageTransferRequests as requests,
   mediaStorageTransferRequestObservations as observations,
-} from "@/core/media/transfer-request-schema";
-import { projectOriginalMultipartSessionObservation } from "@/core/media/multipart-session-observation";
-import { requireTransferCapability } from "@/core/media/transfer-authority";
-import { transferDigest } from "@/core/media/transfer-proof";
+} from "@/core/media/transfer/transfer-request-schema";
+import { projectOriginalMultipartSessionObservation } from "@/core/media/multipart/multipart-session-observation";
+import { requireTransferCapability } from "@/core/media/transfer/transfer-authority";
+import { transferDigest } from "@/core/media/transfer/transfer-proof";
 import { createContact } from "@/core/contacts/service";
 import {
   addRetentionException,

@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // C12.38/C9.33. PREPARED/UNRUN: route/ancillary separation and physical union.
 import { describe, expect, it } from "vitest";
-import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant-returned-cash-contract";
-import { controlledCanonicalBankReview, controlledPrincipalPhysicalUnion } from "@/modules/invoicing/controlled-canonical-bank-policy";
+import { merchantReturnedCashEvidenceSchema } from "@/modules/invoicing/merchant/merchant-returned-cash-contract";
+import { controlledCanonicalBankReview, controlledPrincipalPhysicalUnion } from "@/modules/invoicing/controlled/controlled-canonical-bank-policy";
 function evidence() { return merchantReturnedCashEvidenceSchema.parse({ providerPlatformAccountId: "acct_platform", chargeAccountId: null, providerApiVersion: "2026-10-28.endive",
   paymentProviderRef: "pi_original", providerChargeRef: "ch_original", amountMinor: 4200, currency: "CAD", paymentIntentStatus: "succeeded", amountCapturableMinor: 0,
   chargePaymentProviderRef: "pi_original", chargeAmountMinor: 4200, chargeCurrency: "CAD", paid: true, captured: true, refunded: false, amountRefundedMinor: 0, refundsComplete: true, refunds: [],

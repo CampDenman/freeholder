@@ -39,7 +39,7 @@ import {
   uploadSourceChunk,
 } from "@/core/import/source-upload";
 import { resetStorageForTests, storage } from "@/adapters/storage";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { deleteUnownedPendingObjects } from "@/core/media/object-ledger";
 import { eraseImportSourceObjects } from "@/core/jobs/core-jobs";
 import { getJob, stopJobs, type JobExecutionContext } from "@/core/jobs";

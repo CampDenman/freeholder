@@ -10,11 +10,11 @@ import { subscriptionCommercialTerms } from "@/modules/subscriptions/schema";
 import {
   controlledFinancialWitness,
   type ControlledFinancialEntry,
-} from "@/modules/invoicing/controlled-provider-financial-witness";
+} from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 import type {
   ProrationFinancialParents,
   ProrationFinancialTable,
-} from "@/modules/invoicing/proration-financial-witness";
+} from "@/modules/invoicing/proration/proration-financial-witness";
 
 const seams = vi.hoisted(() => ({
   references: new Map<string, ContactReference>(),
@@ -34,7 +34,7 @@ vi.mock("@/core/contacts/service", () => ({
     seams.references.set(reference.table, reference),
 }));
 vi.mock("@/core/privacy/service", () => ({ registerContactPrivacySource: vi.fn() }));
-vi.mock("@/modules/invoicing/merchant-payment-dependencies", () => ({
+vi.mock("@/modules/invoicing/merchant/merchant-payment-dependencies", () => ({
   invoiceMerchantDependencyFingerprints: seams.dependencies,
 }));
 import "@/modules/members/merchant-identity-privacy";

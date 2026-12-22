@@ -14,7 +14,7 @@ globalThis.fetch = async (input, init = {}) => {
 async function readOriginalProduct() {
   try {
     const [{ recoverMerchantPhaseProduct }, { subscriptionProviderReadTickets }, { db }, { eq }] = await Promise.all([
-      import("@/modules/subscriptions/provider-phase-product-recovery"), import("@/modules/subscriptions/provider-read-ownership-schema"), import("@/core/db"), import("drizzle-orm"),
+      import("@/modules/subscriptions/provider/provider-phase-product-recovery"), import("@/modules/subscriptions/provider/provider-read-ownership-schema"), import("@/core/db"), import("drizzle-orm"),
     ]);
     atOriginalGet = async () => {
       const [read] = await db().select({ readId: subscriptionProviderReadTickets.readId }).from(subscriptionProviderReadTickets).where(eq(subscriptionProviderReadTickets.operationId, operationId));
