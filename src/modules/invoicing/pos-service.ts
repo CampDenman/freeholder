@@ -3,8 +3,8 @@
 // In-person collection through the POS adapter family (C5.24).
 // Cash and Terminal takes become ordinary Payment rows on the invoice.
 
-import { lockControlledOrdinaryCollectionParent } from "./controlled-ordinary-collection-parent";
-import { requireControlledOrdinaryCollectionAuthority } from "./controlled-ordinary-collection-authority";
+import { lockControlledOrdinaryCollectionParent } from "./controlled/controlled-ordinary-collection-parent";
+import { requireControlledOrdinaryCollectionAuthority } from "./controlled/controlled-ordinary-collection-authority";
 import { invoiceOutstanding } from "./invoice-balance";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -35,7 +35,7 @@ import {
   recordProviderRefundResult,
   refundNeedsReview,
 } from "./payment-provider-service";
-import { performLegacyRefundDispatch, type legacyRefundObservation } from "./legacy-refund-dispatch";
+import { performLegacyRefundDispatch, type legacyRefundObservation } from "./legacy-bank/legacy-refund-dispatch";
 import { invoices, payments, refunds } from "./schema";
 
 const id = z.string().uuid();

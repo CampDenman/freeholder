@@ -12,19 +12,40 @@ import {
   type Actor,
   type ServiceContext,
 } from "@/core/service";
-import { createPayment, failPayment, settlePayment, startPayment } from "@/modules/invoicing/invoice-service";
-import { assertChargeEvidence, assertProviderAccount, paymentRouting, routingForPayment } from "@/modules/invoicing/merchant-charge";
+import {
+  createPayment,
+  failPayment,
+  settlePayment,
+  startPayment,
+} from "@/modules/invoicing/invoice-service";
+import {
+  assertChargeEvidence,
+  assertProviderAccount,
+  paymentRouting,
+  routingForPayment,
+} from "@/modules/invoicing/merchant/merchant-charge";
 import { getSubscriptionPaymentScope, subscriptionPaymentScope } from "./market-policy";
-import { subscriptionMethodScopeMatches } from "./merchant-scope-contract";
-import { subscriptionProviderInvoiceObservations } from "./provider-period-schema";
-import { proveMerchantProviderPeriod, assertCanonicalProviderPeriod } from "./provider-periods";
-import { commercialBillingStart } from "./commercial-amendment-calendar";
-import { originalMerchantPlan, originalMerchantTerms } from "./merchant-terms-read";
+import { subscriptionMethodScopeMatches } from "./merchant/merchant-scope-contract";
+import { subscriptionProviderInvoiceObservations } from "./provider/provider-period-schema";
+import { proveMerchantProviderPeriod, assertCanonicalProviderPeriod } from "./provider/provider-periods";
+import { commercialBillingStart } from "./merchant/commercial-amendment-calendar";
+import { originalMerchantPlan, originalMerchantTerms } from "./merchant/merchant-terms-read";
 import { invoiceOutstanding, invoiceSettled } from "@/modules/invoicing/invoice-balance";
-import { merchantObservationRef, recordMerchantPaymentObservation } from "@/modules/invoicing/merchant-payment-observations";
+import {
+  merchantObservationRef,
+  recordMerchantPaymentObservation,
+} from "@/modules/invoicing/merchant/merchant-payment-observations";
 import { invoices, paymentMethods, payments } from "@/modules/invoicing/schema";
 import { resolvePrice } from "@/modules/catalog/pricing";
-import { plans, subscriptionEvents, subscriptionMarketPolicies, subscriptionMerchantScopes, subscriptionProviderChargeObservations, subscriptionProviderChargeReceipts, subscriptions } from "./schema";
+import {
+  plans,
+  subscriptionEvents,
+  subscriptionMarketPolicies,
+  subscriptionMerchantScopes,
+  subscriptionProviderChargeObservations,
+  subscriptionProviderChargeReceipts,
+  subscriptions,
+} from "./schema";
 import {
   applyPendingPlan,
   completePaidCommercialAmendment,
@@ -42,15 +63,17 @@ import {
   subscribe,
 } from "./service";
 
-import { proratedDifference } from "./proration-amounts";
-export { proratedDifference } from "./proration-amounts";
+import { proratedDifference } from "./proration/proration-amounts";
+export { proratedDifference } from "./proration/proration-amounts";
 
 function mayChargePlatform(subscription: typeof subscriptions.$inferSelect): boolean {
-  return subscription.billingMode === "platform"
-    && !subscription.signupPending
-    && !subscription.cancelledAt
-    && !subscription.cancelAtPeriodEnd
-    && ["active", "trialing", "past_due"].includes(subscription.status);
+  return (
+    subscription.billingMode === "platform" &&
+    !subscription.signupPending &&
+    !subscription.cancelledAt &&
+    !subscription.cancelAtPeriodEnd &&
+    ["active", "trialing", "past_due"].includes(subscription.status)
+  );
 }
 
 const claimCharge = defineService({
@@ -86,9 +109,19 @@ const claimCharge = defineService({
       .limit(1)
       .for("update");
     if (!subscription) throw new ServiceError("not_found", "There is no such subscription.");
-    const current = mayChargePlatform(subscription) && subscription.merchantScopeVersion !== 1 ? await applyPendingPlan(ctx, subscription) : subscription;
-    const calendar = await commercialBillingStart(ctx, current), billingNow = Date.now();
-    if (!mayChargePlatform(current) || !calendar.ready || current.merchantScopeVersion === 1 && calendar.start.getTime() > billingNow && (current.pendingPlanId || current.currentPeriodStart.getTime() > billingNow)) {
+    const current =
+      mayChargePlatform(subscription) && subscription.merchantScopeVersion !== 1
+        ? await applyPendingPlan(ctx, subscription)
+        : subscription;
+    const calendar = await commercialBillingStart(ctx, current),
+      billingNow = Date.now();
+    if (
+      !mayChargePlatform(current) ||
+      !calendar.ready ||
+      (current.merchantScopeVersion === 1 &&
+        calendar.start.getTime() > billingNow &&
+        (current.pendingPlanId || current.currentPeriodStart.getTime() > billingNow))
+    ) {
       return {
         skip: true,
         subscriptionId: current.id,
@@ -136,14 +169,26 @@ const claimCharge = defineService({
         periodEnd: end,
       });
     }
-    const [invoice] = await ctx.tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
+    const [invoice] = await ctx.tx
+      .select()
+      .from(invoices)
+      .where(eq(invoices.id, invoiceId))
+      .limit(1);
     if (!invoice) throw new ServiceError("not_found", "The period invoice is missing.");
-    if (invoice.contactId !== current.contactId || invoice.currency !== current.currency || invoice.sourceType !== "subscription" || invoice.sourceId?.split(":")[0] !== current.id || !invoice.issuedAt || !["sent", "viewed", "partially_paid", "overdue", "paid"].includes(invoice.status)) {
+    if (
+      invoice.contactId !== current.contactId ||
+      invoice.currency !== current.currency ||
+      invoice.sourceType !== "subscription" ||
+      invoice.sourceId?.split(":")[0] !== current.id ||
+      !invoice.issuedAt ||
+      !["sent", "viewed", "partially_paid", "overdue", "paid"].includes(invoice.status)
+    ) {
       throw new ServiceError("conflict", "That invoice cannot be charged to this membership.");
     }
     const amountMinor = invoiceOutstanding(invoice);
     if (amountMinor <= 0) {
-      if (current.merchantScopeVersion === 1 && current.pendingPlanId) await ctx.callAsSystem(completePaidCommercialAmendment, { invoiceId });
+      if (current.merchantScopeVersion === 1 && current.pendingPlanId)
+        await ctx.callAsSystem(completePaidCommercialAmendment, { invoiceId });
       return {
         skip: true,
         subscriptionId: current.id,
@@ -177,7 +222,11 @@ const claimCharge = defineService({
       idempotencyKey: `subscription-charge:${current.id}:${invoice.id}`,
     });
     const routing = await routingForPayment(ctx, payment.id);
-    if (!subscriptionMethodScopeMatches(routing, method)) throw new ServiceError("conflict", "The stored method belongs to a different original platform or charge account.");
+    if (!subscriptionMethodScopeMatches(routing, method))
+      throw new ServiceError(
+        "conflict",
+        "The stored method belongs to a different original platform or charge account.",
+      );
     return {
       skip: false,
       routing,
@@ -229,17 +278,37 @@ const applyCharge = defineService({
       .limit(1)
       .for("update");
     if (!subscription) throw new ServiceError("not_found", "There is no such subscription.");
-    const [payment] = await ctx.tx.select().from(payments).where(eq(payments.id, input.paymentId)).limit(1);
-    if (!payment || payment.invoiceId !== input.invoiceId || payment.method !== "saved_method") throw new ServiceError("conflict", "This result does not match the original membership payment.");
+    const [payment] = await ctx.tx
+      .select()
+      .from(payments)
+      .where(eq(payments.id, input.paymentId))
+      .limit(1);
+    if (!payment || payment.invoiceId !== input.invoiceId || payment.method !== "saved_method")
+      throw new ServiceError(
+        "conflict",
+        "This result does not match the original membership payment.",
+      );
     const routing = await routingForPayment(ctx, payment.id);
     assertChargeEvidence(routing, input);
-    if ((input.amountMinor !== undefined && input.amountMinor !== payment.amountMinor) || (input.currency && input.currency.toUpperCase() !== payment.currency) || (routing.providerAccountId && input.status === "succeeded" && (input.amountMinor === undefined || !input.currency))) throw new ServiceError("conflict", "The provider did not confirm the membership payment amount and currency.");
+    if (
+      (input.amountMinor !== undefined && input.amountMinor !== payment.amountMinor) ||
+      (input.currency && input.currency.toUpperCase() !== payment.currency) ||
+      (routing.providerAccountId &&
+        input.status === "succeeded" &&
+        (input.amountMinor === undefined || !input.currency))
+    )
+      throw new ServiceError(
+        "conflict",
+        "The provider did not confirm the membership payment amount and currency.",
+      );
     if (input.status === "pending") {
       await ctx.call(startPayment, { id: payment.id, providerRef: input.providerRef });
       return { advanced: false };
     }
     let [currentPlan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
-    let plan = currentPlan ? await originalMerchantPlan(ctx, subscription, currentPlan, subscription.currentPeriodEnd) : undefined;
+    let plan = currentPlan
+      ? await originalMerchantPlan(ctx, subscription, currentPlan, subscription.currentPeriodEnd)
+      : undefined;
     if (input.status === "succeeded") {
       await ctx.call(settlePayment, {
         id: input.paymentId,
@@ -254,8 +323,11 @@ const applyCharge = defineService({
       if (!calendar.ready) return { advanced: false };
       subscription = await applyPendingPlan(ctx, subscription);
       [currentPlan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
-      plan = currentPlan ? await originalMerchantPlan(ctx, subscription, currentPlan, calendar.start) : undefined;
-      if (subscription.merchantScopeVersion === 1 && subscription.pendingPlanId) return { advanced: false };
+      plan = currentPlan
+        ? await originalMerchantPlan(ctx, subscription, currentPlan, calendar.start)
+        : undefined;
+      if (subscription.merchantScopeVersion === 1 && subscription.pendingPlanId)
+        return { advanced: false };
       const now = new Date();
       if (subscription.currentPeriodEnd > now) {
         if (subscription.status === "trialing") {
@@ -265,7 +337,13 @@ const applyCharge = defineService({
             .where(eq(subscriptions.id, subscription.id));
           await record(ctx, subscription.id, "activated");
         }
-        await keepAccess(ctx, subscription, plan?.name ?? "Membership", subscription.currentPeriodEnd, "active");
+        await keepAccess(
+          ctx,
+          subscription,
+          plan?.name ?? "Membership",
+          subscription.currentPeriodEnd,
+          "active",
+        );
         return { advanced: false };
       }
       const start = calendar.start;
@@ -281,7 +359,13 @@ const applyCharge = defineService({
         .where(eq(subscriptions.id, subscription.id));
       if (subscription.status === "trialing") await record(ctx, subscription.id, "activated");
       await record(ctx, subscription.id, "renewed", { invoiceId: input.invoiceId });
-      await keepAccess(ctx, { ...subscription, currentPeriodStart: start, currentPeriodEnd: end }, plan?.name ?? "Membership", end, "active");
+      await keepAccess(
+        ctx,
+        { ...subscription, currentPeriodStart: start, currentPeriodEnd: end },
+        plan?.name ?? "Membership",
+        end,
+        "active",
+      );
       return { advanced: true };
     }
     await ctx.call(failPayment, {
@@ -312,7 +396,13 @@ export const chargePlatformInvoice = defineOrchestratedService({
   output: row({ advanced: z.boolean(), skipped: z.boolean() }),
   handler: async (input, _actor) => {
     const claimed = await claimCharge.call(input, { kind: "system" });
-    if (claimed.skip || !claimed.paymentId || !claimed.methodRef || !claimed.provider || !claimed.invoiceId) {
+    if (
+      claimed.skip ||
+      !claimed.paymentId ||
+      !claimed.methodRef ||
+      !claimed.provider ||
+      !claimed.invoiceId
+    ) {
       return { advanced: false, skipped: true };
     }
     const adapter = paymentAdapter(claimed.provider);
@@ -336,15 +426,25 @@ export const chargePlatformInvoice = defineOrchestratedService({
       // Transport errors can arrive after a successful charge. Preserve the
       // original attempt for same-key recovery or authenticated feedback;
       // an exception is not provider evidence of a decline.
-      throw new ServiceError("conflict", "The provider charge needs reconciliation. Retry this same membership payment before creating another attempt.");
+      throw new ServiceError(
+        "conflict",
+        "The provider charge needs reconciliation. Retry this same membership payment before creating another attempt.",
+      );
     }
-    if (claimed.routing?.providerPlatformAccountId) await recordMerchantPaymentObservation.call({ paymentId, providerEventRef: merchantObservationRef(result), evidence: result }, { kind: "system" });
-    const applied = await applyCharge.call({
-      subscriptionId: claimed.subscriptionId,
-      invoiceId,
-      paymentId,
-      ...result,
-    }, { kind: "system" });
+    if (claimed.routing?.providerPlatformAccountId)
+      await recordMerchantPaymentObservation.call(
+        { paymentId, providerEventRef: merchantObservationRef(result), evidence: result },
+        { kind: "system" },
+      );
+    const applied = await applyCharge.call(
+      {
+        subscriptionId: claimed.subscriptionId,
+        invoiceId,
+        paymentId,
+        ...result,
+      },
+      { kind: "system" },
+    );
     return { advanced: applied.advanced, skipped: false };
   },
 });
@@ -428,22 +528,49 @@ const claimProviderSchedule = defineService({
     if (subscription.billingMode !== "provider") {
       throw new ServiceError("conflict", "That subscription is not on provider billing.");
     }
-    if (subscription.signupPending || subscription.cancelledAt || subscription.cancelAtPeriodEnd || !["active", "trialing"].includes(subscription.status)) {
+    if (
+      subscription.signupPending ||
+      subscription.cancelledAt ||
+      subscription.cancelAtPeriodEnd ||
+      !["active", "trialing"].includes(subscription.status)
+    ) {
       throw new ServiceError("conflict", "That membership cannot start a renewal schedule.");
     }
     const [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
     if (!plan) throw new ServiceError("not_found", "There is no such plan.");
     const [method] = subscription.paymentMethodId
-      ? await ctx.tx.select().from(paymentMethods).where(eq(paymentMethods.id, subscription.paymentMethodId)).limit(1)
+      ? await ctx.tx
+          .select()
+          .from(paymentMethods)
+          .where(eq(paymentMethods.id, subscription.paymentMethodId))
+          .limit(1)
       : [];
-    if (!method?.providerMethodRef || !method.providerCustomerRef || method.status !== "active" || method.contactId !== subscription.contactId) {
-      throw new ServiceError("conflict", "Provider billing needs a stored method with a provider customer.");
+    if (
+      !method?.providerMethodRef ||
+      !method.providerCustomerRef ||
+      method.status !== "active" ||
+      method.contactId !== subscription.contactId
+    ) {
+      throw new ServiceError(
+        "conflict",
+        "Provider billing needs a stored method with a provider customer.",
+      );
     }
     const routing = await subscriptionPaymentScope(ctx, subscription.id, true);
     if (subscription.merchantScopeVersion === 1 && routing.providerPlatformAccountId) {
-      throw new ServiceError("conflict", "Accept the original recurring quotation and use its durable schedule journal before starting this new merchant provider schedule.");
+      throw new ServiceError(
+        "conflict",
+        "Accept the original recurring quotation and use its durable schedule journal before starting this new merchant provider schedule.",
+      );
     }
-    if (method.providerAccountId !== (routing.providerAccountId ?? "") || (routing.providerAccountId && method.provider !== "stripe")) throw new ServiceError("conflict", "Provider billing needs a saved method for the original merchant account.");
+    if (
+      method.providerAccountId !== (routing.providerAccountId ?? "") ||
+      (routing.providerAccountId && method.provider !== "stripe")
+    )
+      throw new ServiceError(
+        "conflict",
+        "Provider billing needs a saved method for the original merchant account.",
+      );
     const priced = (await ctx.callAsSystem(resolvePrice, {
       variantId: subscription.productVariantId,
       currency: subscription.currency,
@@ -466,7 +593,10 @@ const claimProviderSchedule = defineService({
       interval: plan.interval,
       intervalCount: plan.intervalCount,
       description: plan.name,
-      firstBillingAt: subscription.publicRequestKey || subscription.trialEndsAt ? subscription.currentPeriodEnd.toISOString() : undefined,
+      firstBillingAt:
+        subscription.publicRequestKey || subscription.trialEndsAt
+          ? subscription.currentPeriodEnd.toISOString()
+          : undefined,
       idempotencyKey: `subscription-schedule:${subscription.id}`,
       routing,
     };
@@ -489,11 +619,30 @@ const applyProviderSchedule = defineService({
   }),
   output: row({ id: uuidSchema, accepted: z.boolean() }),
   handler: async (input, ctx) => {
-    const [current] = await ctx.tx.select().from(subscriptions).where(eq(subscriptions.id, input.subscriptionId)).limit(1).for("update");
-    if (!current || current.signupPending || current.cancelledAt || current.cancelAtPeriodEnd || !["active", "trialing"].includes(current.status)) return { id: input.subscriptionId, accepted: false };
+    const [current] = await ctx.tx
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.id, input.subscriptionId))
+      .limit(1)
+      .for("update");
+    if (
+      !current ||
+      current.signupPending ||
+      current.cancelledAt ||
+      current.cancelAtPeriodEnd ||
+      !["active", "trialing"].includes(current.status)
+    )
+      return { id: input.subscriptionId, accepted: false };
     const routing = await subscriptionPaymentScope(ctx, current.id);
     assertProviderAccount(routing, input);
-    if (routing.providerAccountId && (input.provider !== "stripe" || routing.applicationFeePercent !== input.applicationFeePercent)) throw new ServiceError("conflict", "The provider did not confirm the original seller schedule fee.");
+    if (
+      routing.providerAccountId &&
+      (input.provider !== "stripe" || routing.applicationFeePercent !== input.applicationFeePercent)
+    )
+      throw new ServiceError(
+        "conflict",
+        "The provider did not confirm the original seller schedule fee.",
+      );
     await ctx.tx
       .update(subscriptions)
       .set({ provider: input.provider, providerRef: input.providerRef })
@@ -513,7 +662,8 @@ export const attachProviderSchedule = defineOrchestratedService({
   output: row({ id: uuidSchema, providerRef: z.string() }),
   handler: async (input, actor) => {
     const claimed = await claimProviderSchedule.call(input, actor);
-    if (claimed.existingRef) return { id: claimed.subscriptionId, providerRef: claimed.existingRef };
+    if (claimed.existingRef)
+      return { id: claimed.subscriptionId, providerRef: claimed.existingRef };
     const created = await paymentAdapter(claimed.provider).createRecurringSchedule({
       ...claimed.routing,
       customerRef: claimed.customerRef,
@@ -542,8 +692,15 @@ export const attachProviderSchedule = defineOrchestratedService({
       actor,
     );
     if (!applied.accepted) {
-      await paymentAdapter(claimed.provider).cancelRecurringSchedule({ providerAccountId: claimed.routing.providerAccountId, providerRef: created.providerRef, idempotencyKey: `subscription-cancel:${created.providerRef}` });
-      throw new ServiceError("conflict", "The membership was cancelled while its schedule was being created.");
+      await paymentAdapter(claimed.provider).cancelRecurringSchedule({
+        providerAccountId: claimed.routing.providerAccountId,
+        providerRef: created.providerRef,
+        idempotencyKey: `subscription-cancel:${created.providerRef}`,
+      });
+      throw new ServiceError(
+        "conflict",
+        "The membership was cancelled while its schedule was being created.",
+      );
     }
     return { id: claimed.subscriptionId, providerRef: created.providerRef };
   },
@@ -569,7 +726,10 @@ export const enroll = defineOrchestratedService({
   }),
   handler: async (input, actor: Actor) => {
     const started = await subscribe.call(input, actor);
-    if (started.subscription.status === "trialing" || started.subscription.billingMode === "manual") {
+    if (
+      started.subscription.status === "trialing" ||
+      started.subscription.billingMode === "manual"
+    ) {
       return {
         subscriptionId: started.subscription.id,
         invoiceId: started.invoiceId,
@@ -644,11 +804,19 @@ const applyPlanChange = defineService({
     if (subscription.status !== "active" && subscription.status !== "trialing") {
       throw new ServiceError("conflict", "Only a running subscription can change plan.");
     }
-    if (await originalMerchantTerms(ctx, subscription)) throw new ServiceError("conflict", "Review an explicit original merchant agreement amendment and stop its remote schedule before changing these accepted terms.");
+    if (await originalMerchantTerms(ctx, subscription))
+      throw new ServiceError(
+        "conflict",
+        "Review an explicit original merchant agreement amendment and stop its remote schedule before changing these accepted terms.",
+      );
     const [fromPlan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
     const [toPlan] = await ctx.tx.select().from(plans).where(eq(plans.id, input.planId));
     if (!fromPlan || !toPlan) throw new ServiceError("not_found", "There is no such plan.");
-    if (await planSeller(ctx, fromPlan.id) !== await planSeller(ctx, toPlan.id)) throw new ServiceError("conflict", "A subscription cannot change to a different seller's plan.");
+    if ((await planSeller(ctx, fromPlan.id)) !== (await planSeller(ctx, toPlan.id)))
+      throw new ServiceError(
+        "conflict",
+        "A subscription cannot change to a different seller's plan.",
+      );
     if (toPlan.status !== "active") throw new ServiceError("conflict", "That plan is not on sale.");
     // One change at a time: a change waiting on its proration invoice must be
     // paid or that invoice voided before another is asked for, so a stale
@@ -667,10 +835,17 @@ const applyPlanChange = defineService({
       )
       .limit(1);
     if (waiting) {
-      throw new ServiceError("conflict", "A plan change is waiting for its invoice. Pay it, or ask us to cancel it, first.");
+      throw new ServiceError(
+        "conflict",
+        "A plan change is waiting for its invoice. Pay it, or ask us to cancel it, first.",
+      );
     }
     const [method] = subscription.paymentMethodId
-      ? await ctx.tx.select().from(paymentMethods).where(eq(paymentMethods.id, subscription.paymentMethodId)).limit(1)
+      ? await ctx.tx
+          .select()
+          .from(paymentMethods)
+          .where(eq(paymentMethods.id, subscription.paymentMethodId))
+          .limit(1)
       : [];
     const schedule = {
       previousProvider: subscription.provider,
@@ -684,7 +859,11 @@ const applyPlanChange = defineService({
       proration: fromPlan.proration,
     };
     const routing = await subscriptionPaymentScope(ctx, subscription.id);
-    if (method && method.providerAccountId !== (routing.providerAccountId ?? "")) throw new ServiceError("conflict", "This plan's stored method belongs to a different merchant account.");
+    if (method && method.providerAccountId !== (routing.providerAccountId ?? ""))
+      throw new ServiceError(
+        "conflict",
+        "This plan's stored method belongs to a different merchant account.",
+      );
     if (toPlan.id === fromPlan.id) {
       return {
         subscriptionId: subscription.id,
@@ -700,12 +879,16 @@ const applyPlanChange = defineService({
       };
     }
     const nextVariantId = await planVariant(ctx, toPlan.productId);
-    if (!nextVariantId) throw new ServiceError("conflict", "That plan has nothing on sale right now.");
+    if (!nextVariantId)
+      throw new ServiceError("conflict", "That plan has nothing on sale right now.");
     const newPrice = await priceFor(ctx, { ...subscription, productVariantId: nextVariantId });
     if ("refused" in newPrice) {
       // Never schedule or prorate against a price of zero standing in for
       // "not priced in this currency".
-      throw new ServiceError("conflict", "That plan is not priced in this subscription's currency.");
+      throw new ServiceError(
+        "conflict",
+        "That plan is not priced in this subscription's currency.",
+      );
     }
     const newMinor = newPrice.amountMinor;
     if (fromPlan.proration === "none") {
@@ -846,11 +1029,27 @@ export const completePaidPlanChange = defineService({
     const [pending] = await ctx.tx
       .select()
       .from(subscriptionEvents)
-      .where(and(eq(subscriptionEvents.kind, "plan_change_pending"), eq(subscriptionEvents.invoiceId, input.invoiceId)))
+      .where(
+        and(
+          eq(subscriptionEvents.kind, "plan_change_pending"),
+          eq(subscriptionEvents.invoiceId, input.invoiceId),
+        ),
+      )
       .limit(1);
     if (!pending?.fromPlanId || !pending.toPlanId || !pending.detail) return { switched: false };
-    const [invoice] = await ctx.tx.select().from(invoices).where(eq(invoices.id, input.invoiceId)).limit(1);
-    if (!invoice || !invoice.issuedAt || invoice.status !== "paid" || !invoiceSettled(invoice) || invoice.refundedMinor !== 0) return { switched: false };
+    const [invoice] = await ctx.tx
+      .select()
+      .from(invoices)
+      .where(eq(invoices.id, input.invoiceId))
+      .limit(1);
+    if (
+      !invoice ||
+      !invoice.issuedAt ||
+      invoice.status !== "paid" ||
+      !invoiceSettled(invoice) ||
+      invoice.refundedMinor !== 0
+    )
+      return { switched: false };
     const [subscription] = await ctx.tx
       .select()
       .from(subscriptions)
@@ -859,7 +1058,10 @@ export const completePaidPlanChange = defineService({
       .for("update");
     if (
       !subscription ||
-      invoice.contactId !== subscription.contactId || invoice.currency !== subscription.currency || invoice.sourceType !== "subscription" || invoice.sourceId?.split(":")[0] !== subscription.id ||
+      invoice.contactId !== subscription.contactId ||
+      invoice.currency !== subscription.currency ||
+      invoice.sourceType !== "subscription" ||
+      invoice.sourceId?.split(":")[0] !== subscription.id ||
       subscription.planId !== pending.fromPlanId ||
       (subscription.status !== "active" && subscription.status !== "trialing")
     ) {
@@ -878,8 +1080,17 @@ async function syncProviderAfterPlanChange(
   actor: Actor,
 ): Promise<void> {
   const stillProvider = applied.billingMode === "provider" || applied.deferred;
-  const routing = await getSubscriptionPaymentScope.call({ subscriptionId: applied.subscriptionId, verify: stillProvider }, { kind: "system", request: actor.request });
-  if (stillProvider && applied.provider && applied.providerRef && applied.methodRef && applied.customerRef) {
+  const routing = await getSubscriptionPaymentScope.call(
+    { subscriptionId: applied.subscriptionId, verify: stillProvider },
+    { kind: "system", request: actor.request },
+  );
+  if (
+    stillProvider &&
+    applied.provider &&
+    applied.providerRef &&
+    applied.methodRef &&
+    applied.customerRef
+  ) {
     const updated = await paymentAdapter(applied.provider).updateRecurringSchedule({
       ...routing,
       providerRef: applied.providerRef,
@@ -892,7 +1103,14 @@ async function syncProviderAfterPlanChange(
       idempotencyKey: `subscription-plan-change:${applied.subscriptionId}:${applied.providerRef}`,
     });
     assertProviderAccount(routing, updated);
-    if (routing.providerAccountId && updated.applicationFeePercent !== routing.applicationFeePercent) throw new ServiceError("conflict", "The provider did not confirm the original seller subscription fee.");
+    if (
+      routing.providerAccountId &&
+      updated.applicationFeePercent !== routing.applicationFeePercent
+    )
+      throw new ServiceError(
+        "conflict",
+        "The provider did not confirm the original seller subscription fee.",
+      );
     return;
   }
   if (applied.billingMode === "provider" && !applied.providerRef) {
@@ -941,7 +1159,11 @@ const assertOwnSubscription = defineService({
       throw new ServiceError("permission", "Sign in to change your plan.");
     }
     const [subscription] = await ctx.tx
-      .select({ id: subscriptions.id, contactId: subscriptions.contactId, planId: subscriptions.planId })
+      .select({
+        id: subscriptions.id,
+        contactId: subscriptions.contactId,
+        planId: subscriptions.planId,
+      })
       .from(subscriptions)
       .where(eq(subscriptions.id, input.id))
       .limit(1);
@@ -988,21 +1210,58 @@ export const changeMyPlan = defineOrchestratedService({
   },
 });
 
-async function attachScheduledCashObservation(ctx: ServiceContext, paymentId: string, subscriptionId: string, options: {
-  providerPlatformAccountId?: string; subscriptionChargeObservationId?: string; paymentProviderRef?: string; amountMinor: number; currency: string;
-}) {
+async function attachScheduledCashObservation(
+  ctx: ServiceContext,
+  paymentId: string,
+  subscriptionId: string,
+  options: {
+    providerPlatformAccountId?: string;
+    subscriptionChargeObservationId?: string;
+    paymentProviderRef?: string;
+    amountMinor: number;
+    currency: string;
+  },
+) {
   if (!options.providerPlatformAccountId) return;
-  if (!options.subscriptionChargeObservationId) throw new ServiceError("conflict", "This renewal needs its retained actual charge observation before applying payment.");
-  const [observed] = await ctx.tx.select().from(subscriptionProviderChargeObservations).where(eq(subscriptionProviderChargeObservations.id, options.subscriptionChargeObservationId));
-  if (!observed || observed.subscriptionId !== subscriptionId || observed.providerPaymentIntentRef !== options.paymentProviderRef
-    || observed.providerPlatformAccountId !== options.providerPlatformAccountId || observed.amountMinor !== options.amountMinor || observed.currency !== options.currency
-    || !observed.customerChargeVerified) throw new ServiceError("conflict", "The retained cash observation does not prove this original renewal payment.");
-  await ctx.callAsSystem(recordMerchantPaymentObservation, { paymentId, providerEventRef: `subscription-cash:${observed.id}`, evidence: {
-    providerRef: observed.providerPaymentIntentRef, status: "succeeded", amountMinor: observed.amountMinor, currency: observed.currency,
-    providerPlatformAccountId: observed.providerPlatformAccountId, providerAccountId: observed.chargeAccountId ?? undefined,
-    destinationAccountId: observed.actualDestinationAccountId ?? undefined, settlementMerchantAccountId: observed.actualSettlementMerchantAccountId ?? undefined,
-    customerChargeVerified: observed.customerChargeVerified, merchantRouteVerified: observed.merchantRouteVerified, providerChargeRef: observed.providerChargeRef ?? undefined,
-  } });
+  if (!options.subscriptionChargeObservationId)
+    throw new ServiceError(
+      "conflict",
+      "This renewal needs its retained actual charge observation before applying payment.",
+    );
+  const [observed] = await ctx.tx
+    .select()
+    .from(subscriptionProviderChargeObservations)
+    .where(eq(subscriptionProviderChargeObservations.id, options.subscriptionChargeObservationId));
+  if (
+    !observed ||
+    observed.subscriptionId !== subscriptionId ||
+    observed.providerPaymentIntentRef !== options.paymentProviderRef ||
+    observed.providerPlatformAccountId !== options.providerPlatformAccountId ||
+    observed.amountMinor !== options.amountMinor ||
+    observed.currency !== options.currency ||
+    !observed.customerChargeVerified
+  )
+    throw new ServiceError(
+      "conflict",
+      "The retained cash observation does not prove this original renewal payment.",
+    );
+  await ctx.callAsSystem(recordMerchantPaymentObservation, {
+    paymentId,
+    providerEventRef: `subscription-cash:${observed.id}`,
+    evidence: {
+      providerRef: observed.providerPaymentIntentRef,
+      status: "succeeded",
+      amountMinor: observed.amountMinor,
+      currency: observed.currency,
+      providerPlatformAccountId: observed.providerPlatformAccountId,
+      providerAccountId: observed.chargeAccountId ?? undefined,
+      destinationAccountId: observed.actualDestinationAccountId ?? undefined,
+      settlementMerchantAccountId: observed.actualSettlementMerchantAccountId ?? undefined,
+      customerChargeVerified: observed.customerChargeVerified,
+      merchantRouteVerified: observed.merchantRouteVerified,
+      providerChargeRef: observed.providerChargeRef ?? undefined,
+    },
+  });
 }
 
 async function settlePeriodInvoice(
@@ -1025,10 +1284,20 @@ async function settlePeriodInvoice(
     applicationFeeMinor?: number;
   },
 ): Promise<string | null> {
-  if (options.providerPlatformAccountId && !options.subscriptionInvoiceObservationId) throw new ServiceError("conflict", "Retain this original period's actual invoice lineage before balance application.");
-  const periodProof = options.providerPlatformAccountId ? await ctx.callAsSystem(proveMerchantProviderPeriod, {
-    observationId: options.subscriptionInvoiceObservationId!, receiptId: options.subscriptionChargeReceiptId, subscriptionId: subscription.id,
-    periodStart: options.periodStart.toISOString(), periodEnd: options.periodEnd.toISOString() }) : null;
+  if (options.providerPlatformAccountId && !options.subscriptionInvoiceObservationId)
+    throw new ServiceError(
+      "conflict",
+      "Retain this original period's actual invoice lineage before balance application.",
+    );
+  const periodProof = options.providerPlatformAccountId
+    ? await ctx.callAsSystem(proveMerchantProviderPeriod, {
+        observationId: options.subscriptionInvoiceObservationId!,
+        receiptId: options.subscriptionChargeReceiptId,
+        subscriptionId: subscription.id,
+        periodStart: options.periodStart.toISOString(),
+        periodEnd: options.periodEnd.toISOString(),
+      })
+    : null;
   const sourceId = `${subscription.id}:${options.periodStart.toISOString()}`;
   const [existing] = await ctx.tx
     .select()
@@ -1058,39 +1327,86 @@ async function settlePeriodInvoice(
       periodStart: options.periodStart,
       periodEnd: options.periodEnd,
     });
-    const [raised] = await ctx.tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
+    const [raised] = await ctx.tx
+      .select()
+      .from(invoices)
+      .where(eq(invoices.id, invoiceId))
+      .limit(1);
     invoice = raised ?? null;
   }
   if (!invoice) return null;
   if (periodProof) await assertCanonicalProviderPeriod(ctx, invoice.id, periodProof.phase);
-  if (options.currency !== invoice.currency) throw new ServiceError("conflict", "The provider payment currency does not match the membership invoice.");
+  if (options.currency !== invoice.currency)
+    throw new ServiceError(
+      "conflict",
+      "The provider payment currency does not match the membership invoice.",
+    );
   if (options.providerPlatformAccountId && options.paymentProviderRef) {
-    const [applied] = await ctx.tx.select().from(payments).where(and(eq(payments.invoiceId, invoice.id), eq(payments.status, "succeeded"), eq(payments.providerRef, options.paymentProviderRef))).limit(1);
+    const [applied] = await ctx.tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.invoiceId, invoice.id),
+          eq(payments.status, "succeeded"),
+          eq(payments.providerRef, options.paymentProviderRef),
+        ),
+      )
+      .limit(1);
     if (applied) {
-      if (applied.amountMinor !== options.amountMinor || applied.currency !== options.currency) throw new ServiceError("conflict", "The original provider payment reference already has different canonical money.");
+      if (applied.amountMinor !== options.amountMinor || applied.currency !== options.currency)
+        throw new ServiceError(
+          "conflict",
+          "The original provider payment reference already has different canonical money.",
+        );
       await attachScheduledCashObservation(ctx, applied.id, subscription.id, options);
-      assertChargeEvidence(await routingForPayment(ctx, applied.id), { ...options, status: "succeeded" }); return invoice.id;
+      assertChargeEvidence(await routingForPayment(ctx, applied.id), {
+        ...options,
+        status: "succeeded",
+      });
+      return invoice.id;
     }
   }
   const outstanding = invoiceOutstanding(invoice);
   if (periodProof && invoice.totalMinor === 0 && options.amountMinor === 0) return invoice.id;
   if (outstanding <= 0) {
-    if (options.providerAccountId || options.providerPlatformAccountId) throw new ServiceError("conflict", "A different original charge already paid this period. Reconcile the extra money.");
+    if (options.providerAccountId || options.providerPlatformAccountId)
+      throw new ServiceError(
+        "conflict",
+        "A different original charge already paid this period. Reconcile the extra money.",
+      );
     return invoice.id;
   }
-  if (options.amountMinor <= 0 || options.amountMinor > outstanding || !options.providerPlatformAccountId && options.amountMinor !== outstanding) throw new ServiceError("conflict", "The provider payment amount does not match this original invoice's remaining balance.");
+  if (
+    options.amountMinor <= 0 ||
+    options.amountMinor > outstanding ||
+    (!options.providerPlatformAccountId && options.amountMinor !== outstanding)
+  )
+    throw new ServiceError(
+      "conflict",
+      "The provider payment amount does not match this original invoice's remaining balance.",
+    );
   const payment = await ctx.call(createPayment, {
     invoiceId: invoice.id,
     provider: options.provider,
     method: "provider_schedule",
     amountMinor: options.amountMinor,
-    idempotencyKey: options.providerPlatformAccountId ? `subscription-provider:${subscription.id}:${invoice.id}:${options.subscriptionChargeReceiptId}` : `subscription-provider:${subscription.id}:${invoice.id}`,
+    idempotencyKey: options.providerPlatformAccountId
+      ? `subscription-provider:${subscription.id}:${invoice.id}:${options.subscriptionChargeReceiptId}`
+      : `subscription-provider:${subscription.id}:${invoice.id}`,
     subscriptionChargeReceiptId: options.subscriptionChargeReceiptId,
   });
   const routing = await routingForPayment(ctx, payment.id);
   await attachScheduledCashObservation(ctx, payment.id, subscription.id, options);
   assertChargeEvidence(routing, { ...options, status: "succeeded" });
-  if ((routing.providerAccountId || routing.providerPlatformAccountId) && !options.paymentProviderRef) throw new ServiceError("conflict", "The seller payment needs its original provider charge reference.");
+  if (
+    (routing.providerAccountId || routing.providerPlatformAccountId) &&
+    !options.paymentProviderRef
+  )
+    throw new ServiceError(
+      "conflict",
+      "The seller payment needs its original provider charge reference.",
+    );
   await ctx.call(settlePayment, {
     id: payment.id,
     providerRef: options.paymentProviderRef ?? `${options.providerRef}:${invoice.id}`,
@@ -1115,7 +1431,11 @@ export const reconcileProviderPeriod = defineService({
     subscriptionInvoiceObservationId: z.uuid().optional(),
     paymentProviderRef: z.string().max(500).optional(),
     applicationFeeMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
-    kind: z.enum(["subscription_period_paid", "subscription_period_failed", "subscription_cancelled"]),
+    kind: z.enum([
+      "subscription_period_paid",
+      "subscription_period_failed",
+      "subscription_cancelled",
+    ]),
     amountMinor: z.number().int().min(0).optional(),
     currency: z.string().length(3).optional(),
     periodStart: z.string().datetime().optional(),
@@ -1123,29 +1443,89 @@ export const reconcileProviderPeriod = defineService({
   }),
   output: row({ applied: z.boolean() }),
   handler: async (input, ctx) => {
-    const [cashSource] = input.providerPlatformAccountId && input.subscriptionChargeReceiptId ? await ctx.tx.select({ subscriptionId: subscriptionProviderChargeReceipts.subscriptionId }).from(subscriptionProviderChargeReceipts).where(eq(subscriptionProviderChargeReceipts.id, input.subscriptionChargeReceiptId)).limit(1) : [];
-    const [invoiceSource] = input.providerPlatformAccountId && input.subscriptionInvoiceObservationId ? await ctx.tx.select({ subscriptionId: subscriptionProviderInvoiceObservations.subscriptionId }).from(subscriptionProviderInvoiceObservations).where(eq(subscriptionProviderInvoiceObservations.id, input.subscriptionInvoiceObservationId)).limit(1) : [];
+    const [cashSource] =
+      input.providerPlatformAccountId && input.subscriptionChargeReceiptId
+        ? await ctx.tx
+            .select({ subscriptionId: subscriptionProviderChargeReceipts.subscriptionId })
+            .from(subscriptionProviderChargeReceipts)
+            .where(eq(subscriptionProviderChargeReceipts.id, input.subscriptionChargeReceiptId))
+            .limit(1)
+        : [];
+    const [invoiceSource] =
+      input.providerPlatformAccountId && input.subscriptionInvoiceObservationId
+        ? await ctx.tx
+            .select({ subscriptionId: subscriptionProviderInvoiceObservations.subscriptionId })
+            .from(subscriptionProviderInvoiceObservations)
+            .where(
+              eq(
+                subscriptionProviderInvoiceObservations.id,
+                input.subscriptionInvoiceObservationId,
+              ),
+            )
+            .limit(1)
+        : [];
     const originalSubscriptionId = cashSource?.subscriptionId ?? invoiceSource?.subscriptionId;
     const candidates = await ctx.tx
-      .select({ subscription: subscriptions, scope: subscriptionMerchantScopes, policy: subscriptionMarketPolicies })
+      .select({
+        subscription: subscriptions,
+        scope: subscriptionMerchantScopes,
+        policy: subscriptionMarketPolicies,
+      })
       .from(subscriptions)
-      .leftJoin(subscriptionMerchantScopes, eq(subscriptionMerchantScopes.subscriptionId, subscriptions.id))
-      .leftJoin(subscriptionMarketPolicies, eq(subscriptionMarketPolicies.subscriptionId, subscriptions.id))
-      .where(and(eq(subscriptions.provider, input.provider), originalSubscriptionId ? eq(subscriptions.id, originalSubscriptionId) : eq(subscriptions.providerRef, input.providerRef)))
-      .limit(100).for("update", { of: subscriptions });
+      .leftJoin(
+        subscriptionMerchantScopes,
+        eq(subscriptionMerchantScopes.subscriptionId, subscriptions.id),
+      )
+      .leftJoin(
+        subscriptionMarketPolicies,
+        eq(subscriptionMarketPolicies.subscriptionId, subscriptions.id),
+      )
+      .where(
+        and(
+          eq(subscriptions.provider, input.provider),
+          originalSubscriptionId
+            ? eq(subscriptions.id, originalSubscriptionId)
+            : eq(subscriptions.providerRef, input.providerRef),
+        ),
+      )
+      .limit(100)
+      .for("update", { of: subscriptions });
     if (!candidates.length) return { applied: false };
-    const matching = candidates.filter(row => input.providerPlatformAccountId
-      ? row.scope?.providerPlatformAccountId === input.providerPlatformAccountId && row.scope.chargeAccountId === (input.providerAccountId || null)
-      : !row.scope && (row.policy?.providerAccountId ?? "") === input.providerAccountId);
-    if (matching.length !== 1 || candidates.length === 100) throw new ServiceError("conflict", "Reconcile this provider event against its exact original subscription namespace.");
+    const matching = candidates.filter((row) =>
+      input.providerPlatformAccountId
+        ? row.scope?.providerPlatformAccountId === input.providerPlatformAccountId &&
+          row.scope.chargeAccountId === (input.providerAccountId || null)
+        : !row.scope && (row.policy?.providerAccountId ?? "") === input.providerAccountId,
+    );
+    if (matching.length !== 1 || candidates.length === 100)
+      throw new ServiceError(
+        "conflict",
+        "Reconcile this provider event against its exact original subscription namespace.",
+      );
     const found = matching[0]!.subscription;
     const routing = await subscriptionPaymentScope(ctx, found.id);
-    assertProviderAccount({ providerAccountId: routing.providerAccountId, providerPlatformAccountId: routing.providerPlatformAccountId }, { providerAccountId: input.providerAccountId || undefined, providerPlatformAccountId: input.providerPlatformAccountId });
+    assertProviderAccount(
+      {
+        providerAccountId: routing.providerAccountId,
+        providerPlatformAccountId: routing.providerPlatformAccountId,
+      },
+      {
+        providerAccountId: input.providerAccountId || undefined,
+        providerPlatformAccountId: input.providerPlatformAccountId,
+      },
+    );
     let subscription = found;
     let [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
-    if (plan) plan = await originalMerchantPlan(ctx, subscription, plan, input.periodStart ? new Date(input.periodStart) : subscription.currentPeriodStart);
+    if (plan)
+      plan = await originalMerchantPlan(
+        ctx,
+        subscription,
+        plan,
+        input.periodStart ? new Date(input.periodStart) : subscription.currentPeriodStart,
+      );
     if (input.kind === "subscription_cancelled") {
-      if (subscription.status === "cancelled" || subscription.status === "expired") return { applied: false };
+      if (subscription.status === "cancelled" || subscription.status === "expired")
+        return { applied: false };
       const now = new Date();
       await ctx.tx
         .update(subscriptions)
@@ -1160,14 +1540,43 @@ export const reconcileProviderPeriod = defineService({
       await beginDunning(ctx, subscription, { detail: "provider" });
       return { applied: true };
     }
-    if (input.amountMinor === undefined || !input.currency) throw new ServiceError("validation", "A membership payment needs provider amount and currency evidence.");
+    if (input.amountMinor === undefined || !input.currency)
+      throw new ServiceError(
+        "validation",
+        "A membership payment needs provider amount and currency evidence.",
+      );
     if (routing.providerPlatformAccountId) {
-      if (!input.subscriptionInvoiceObservationId) throw new ServiceError("conflict", "Retain complete admitted invoice/price lineage before applying this original provider period.");
-      if (input.amountMinor > 0 && !input.subscriptionChargeReceiptId) throw new ServiceError("conflict", "Retain this automatic renewal's original charge before applying its invoice.");
-      const [receipt] = input.subscriptionChargeReceiptId ? await ctx.tx.select().from(subscriptionProviderChargeReceipts).where(eq(subscriptionProviderChargeReceipts.id, input.subscriptionChargeReceiptId)) : [];
-      if (input.amountMinor > 0 && (!receipt || receipt.subscriptionId !== found.id || receipt.providerSubscriptionRef !== input.providerRef || receipt.providerPaymentIntentRef !== input.paymentProviderRef
-        || receipt.amountMinor !== input.amountMinor || receipt.currency !== input.currency || receipt.providerPlatformAccountId !== routing.providerPlatformAccountId
-        || receipt.chargeAccountId !== (routing.providerAccountId ?? null))) throw new ServiceError("conflict", "This scheduled payment differs from its committed original charge receipt.");
+      if (!input.subscriptionInvoiceObservationId)
+        throw new ServiceError(
+          "conflict",
+          "Retain complete admitted invoice/price lineage before applying this original provider period.",
+        );
+      if (input.amountMinor > 0 && !input.subscriptionChargeReceiptId)
+        throw new ServiceError(
+          "conflict",
+          "Retain this automatic renewal's original charge before applying its invoice.",
+        );
+      const [receipt] = input.subscriptionChargeReceiptId
+        ? await ctx.tx
+            .select()
+            .from(subscriptionProviderChargeReceipts)
+            .where(eq(subscriptionProviderChargeReceipts.id, input.subscriptionChargeReceiptId))
+        : [];
+      if (
+        input.amountMinor > 0 &&
+        (!receipt ||
+          receipt.subscriptionId !== found.id ||
+          receipt.providerSubscriptionRef !== input.providerRef ||
+          receipt.providerPaymentIntentRef !== input.paymentProviderRef ||
+          receipt.amountMinor !== input.amountMinor ||
+          receipt.currency !== input.currency ||
+          receipt.providerPlatformAccountId !== routing.providerPlatformAccountId ||
+          receipt.chargeAccountId !== (routing.providerAccountId ?? null))
+      )
+        throw new ServiceError(
+          "conflict",
+          "This scheduled payment differs from its committed original charge receipt.",
+        );
     }
     const now = new Date();
     const start = input.periodStart ? new Date(input.periodStart) : subscription.currentPeriodStart;
@@ -1176,23 +1585,58 @@ export const reconcileProviderPeriod = defineService({
       : periodEnd(start, plan?.interval ?? "month", plan?.intervalCount ?? 1);
     const calendar = await commercialBillingStart(ctx, subscription);
     const renewing = end > subscription.currentPeriodEnd && subscription.currentPeriodEnd <= now;
-    if (renewing && (!calendar.ready || calendar.start > now)) throw new ServiceError("conflict", "The accepted future period is not ready or has not begun; retained cash cannot advance its calendar early.");
+    if (renewing && (!calendar.ready || calendar.start > now))
+      throw new ServiceError(
+        "conflict",
+        "The accepted future period is not ready or has not begun; retained cash cannot advance its calendar early.",
+      );
     if (renewing) {
       subscription = await applyPendingPlan(ctx, subscription);
       [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
       if (plan) plan = await originalMerchantPlan(ctx, subscription, plan, start);
     }
     if (routing.providerAccountId || routing.providerPlatformAccountId) {
-      if (input.provider !== "stripe" || input.amountMinor > 0 && !input.paymentProviderRef || (!routing.providerPlatformAccountId && input.applicationFeeMinor === undefined) || !input.periodStart || !input.periodEnd) throw new ServiceError("conflict", "The provider must prove this seller period's actual charge and dates; legacy fees retain their original evidence contract.");
+      if (
+        input.provider !== "stripe" ||
+        (input.amountMinor > 0 && !input.paymentProviderRef) ||
+        (!routing.providerPlatformAccountId && input.applicationFeeMinor === undefined) ||
+        !input.periodStart ||
+        !input.periodEnd
+      )
+        throw new ServiceError(
+          "conflict",
+          "The provider must prove this seller period's actual charge and dates; legacy fees retain their original evidence contract.",
+        );
       const expectedStart = renewing ? calendar.start : subscription.currentPeriodStart;
-      const expectedEnd = renewing ? periodEnd(expectedStart, plan?.interval ?? "month", plan?.intervalCount ?? 1) : subscription.currentPeriodEnd;
-      if (Math.floor(start.getTime()/1000) !== Math.floor(expectedStart.getTime()/1000) || Math.floor(end.getTime()/1000) !== Math.floor(expectedEnd.getTime()/1000)) throw new ServiceError("conflict", "The seller payment dates do not match the original membership period.");
+      const expectedEnd = renewing
+        ? periodEnd(expectedStart, plan?.interval ?? "month", plan?.intervalCount ?? 1)
+        : subscription.currentPeriodEnd;
+      if (
+        Math.floor(start.getTime() / 1000) !== Math.floor(expectedStart.getTime() / 1000) ||
+        Math.floor(end.getTime() / 1000) !== Math.floor(expectedEnd.getTime() / 1000)
+      )
+        throw new ServiceError(
+          "conflict",
+          "The seller payment dates do not match the original membership period.",
+        );
     }
     const invoiceId = await settlePeriodInvoice(ctx, subscription, {
       amountMinor: input.amountMinor,
       currency: input.currency,
-      periodStart: routing.providerPlatformAccountId ? start : renewing ? subscription.currentPeriodEnd : subscription.currentPeriodStart,
-      periodEnd: routing.providerPlatformAccountId ? end : renewing ? periodEnd(subscription.currentPeriodEnd, plan?.interval ?? "month", plan?.intervalCount ?? 1) : subscription.currentPeriodEnd,
+      periodStart: routing.providerPlatformAccountId
+        ? start
+        : renewing
+          ? subscription.currentPeriodEnd
+          : subscription.currentPeriodStart,
+      periodEnd: routing.providerPlatformAccountId
+        ? end
+        : renewing
+          ? periodEnd(
+              subscription.currentPeriodEnd,
+              plan?.interval ?? "month",
+              plan?.intervalCount ?? 1,
+            )
+          : subscription.currentPeriodEnd,
       provider: input.provider,
       providerRef: input.providerRef,
       providerAccountId: routing.providerAccountId,
@@ -1204,9 +1648,22 @@ export const reconcileProviderPeriod = defineService({
       paymentProviderRef: input.paymentProviderRef,
       applicationFeeMinor: input.applicationFeeMinor,
     });
-    if (routing.providerPlatformAccountId && !invoiceId) throw new ServiceError("conflict", "The original paid renewal is retained; reconcile its pinned invoice before advancing access.");
+    if (routing.providerPlatformAccountId && !invoiceId)
+      throw new ServiceError(
+        "conflict",
+        "The original paid renewal is retained; reconcile its pinned invoice before advancing access.",
+      );
     if (routing.providerPlatformAccountId && invoiceId) {
-      const [paid] = await ctx.tx.select({ status: invoices.status, paidMinor: invoices.paidMinor, creditedMinor: invoices.creditedMinor, totalMinor: invoices.totalMinor }).from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
+      const [paid] = await ctx.tx
+        .select({
+          status: invoices.status,
+          paidMinor: invoices.paidMinor,
+          creditedMinor: invoices.creditedMinor,
+          totalMinor: invoices.totalMinor,
+        })
+        .from(invoices)
+        .where(eq(invoices.id, invoiceId))
+        .limit(1);
       if (!paid || paid.status !== "paid" || !invoiceSettled(paid)) return { applied: true }; // Partial actual cash/owned credit grants no next-period access.
     }
     if (subscription.status === "cancelled" || subscription.status === "expired") {
@@ -1216,7 +1673,8 @@ export const reconcileProviderPeriod = defineService({
       subscription = await applyPendingPlan(ctx, subscription);
       [plan] = await ctx.tx.select().from(plans).where(eq(plans.id, subscription.planId));
       if (plan) plan = await originalMerchantPlan(ctx, subscription, plan, start);
-      if (subscription.merchantScopeVersion === 1 && subscription.pendingPlanId) return { applied: true };
+      if (subscription.merchantScopeVersion === 1 && subscription.pendingPlanId)
+        return { applied: true };
     }
     if (!renewing) {
       if (subscription.status === "trialing") {
@@ -1253,10 +1711,13 @@ export const reconcileProviderPeriod = defineService({
   },
 });
 
-async function stopProviderSchedule(subscription: {
-  provider: string | null;
-  providerRef: string | null;
-}, subscriptionId: string): Promise<void> {
+async function stopProviderSchedule(
+  subscription: {
+    provider: string | null;
+    providerRef: string | null;
+  },
+  subscriptionId: string,
+): Promise<void> {
   if (!subscription.provider || !subscription.providerRef) return;
   const routing = await getSubscriptionPaymentScope.call({ subscriptionId }, { kind: "system" });
   await paymentAdapter(subscription.provider).cancelRecurringSchedule({

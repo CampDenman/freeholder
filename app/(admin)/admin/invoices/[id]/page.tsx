@@ -25,17 +25,17 @@ import {
 import { scheduleRemindersAction } from "../../../recurring-actions";
 import { listInvoiceReminders } from "@/modules/invoicing/recurring-service";
 import { getPaymentPlan } from "@/modules/invoicing/advanced-money-service";
-import { listInvoiceMerchantPayments } from "@/modules/invoicing/merchant-payment-review";
-import { invoiceRefundStates } from "@/modules/invoicing/merchant-refund-bank-state-service";
+import { listInvoiceMerchantPayments } from "@/modules/invoicing/merchant/merchant-payment-review";
+import { invoiceRefundStates } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
 import { RefundStatusList } from "../../../../portal/invoices/RefundStatusList";
-import { LEGACY_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/legacy-bank-replacement-proof";
-import { LEGACY_READER_STOP_CONFIRMATION, legacyBankReaderRecoveryPlan } from "@/modules/invoicing/legacy-bank-reader-recovery";
-import { BANK_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/merchant-bank-replacement-proof";
+import { LEGACY_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-proof";
+import { LEGACY_READER_STOP_CONFIRMATION, legacyBankReaderRecoveryPlan } from "@/modules/invoicing/legacy-bank/legacy-bank-reader-recovery";
+import { BANK_REPLACEMENT_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-bank-replacement-proof";
 import { requireStaffActor } from "../../guard";
 import { formatPpm, invoiceLineAmounts, invoiceTone, money, quantityFromMicros } from "../format";
 import { domainOrNull } from "../../../read-helpers";
 
-import {reviewAtomicFeeReconciliation} from "@/modules/invoicing/controlled-atomic-fee-review";
+import {reviewAtomicFeeReconciliation} from "@/modules/invoicing/controlled/controlled-atomic-fee-review";
 import {AtomicFeeReconciliation} from "../../../../components/AtomicFeeReconciliation";
 export const dynamic = "force-dynamic";
 

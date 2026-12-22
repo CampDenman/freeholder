@@ -9,7 +9,7 @@ import { actorFromToken } from "@/core/http/actor";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
 import { quoteMerchantAmendment, quoteMyMerchantAmendment, acceptMerchantAmendment, acceptMyMerchantAmendment,
-  retryMerchantAmendment, retryMyMerchantAmendment } from "@/modules/subscriptions/commercial-amendments";
+  retryMerchantAmendment, retryMyMerchantAmendment } from "@/modules/subscriptions/merchant/commercial-amendments";
 function text(form: FormData, name: string) { const value = form.get(name); return typeof value === "string" ? value.trim() : ""; }
 async function actor() { return { ...await actorFromToken((await cookies()).get(SESSION_COOKIE)?.value), request: requestMetadataFromHeaders(await headers()) }; }
 function selection(form: FormData) {

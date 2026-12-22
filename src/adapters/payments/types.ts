@@ -2,11 +2,39 @@
 // SPDX-License-Identifier: Apache-2.0
 // Provider-neutral payment boundary (MASTER.md §12, C5.01).
 
-import type { MerchantCashAuxiliaryRequest, MerchantCashAuxiliaryEvidence } from "./merchant-cash-auxiliary-types";
-import type { MerchantControlledBootstrapRequest, MerchantControlledSubscriptionPauseRequest, MerchantControlledSubscriptionReadRequest,
-  MerchantControlledSubscriptionAcknowledgment, MerchantControlledBootstrapInventory, MerchantControlledProrationPreviewRequest, MerchantControlledProrationPreview, MerchantControlledInvoiceReadRequest, MerchantControlledInvoiceInventory, MerchantControlledProductRequest, MerchantControlledProductReadRequest, MerchantControlledBootstrapDiscoveryRequest, MerchantControlledCalendarUpdateRequest, MerchantControlledCalendarInventory, MerchantControlledCalendarCancelRequest, MerchantControlledInvoiceListInventory, MerchantControlledCustomerFinancialInventory } from "./merchant-controlled-subscription-types";
+import type {
+  MerchantCashAuxiliaryRequest,
+  MerchantCashAuxiliaryEvidence,
+} from "./merchant-cash-auxiliary-types";
+import type {
+  MerchantControlledBootstrapRequest,
+  MerchantControlledSubscriptionPauseRequest,
+  MerchantControlledSubscriptionReadRequest,
+  MerchantControlledSubscriptionAcknowledgment,
+  MerchantControlledBootstrapInventory,
+  MerchantControlledProrationPreviewRequest,
+  MerchantControlledProrationPreview,
+  MerchantControlledInvoiceReadRequest,
+  MerchantControlledInvoiceInventory,
+  MerchantControlledProductRequest,
+  MerchantControlledProductReadRequest,
+  MerchantControlledBootstrapDiscoveryRequest,
+  MerchantControlledCalendarUpdateRequest,
+  MerchantControlledCalendarInventory,
+  MerchantControlledCalendarCancelRequest,
+  MerchantControlledInvoiceListInventory,
+  MerchantControlledCustomerFinancialInventory,
+} from "./merchant-controlled-subscription-types";
 export * from "./merchant-controlled-subscription-types";
-import type { MerchantControlledDraftRequest,MerchantControlledDraftAcknowledgment,MerchantControlledInvoiceComponentRequest,MerchantControlledItemAcknowledgment,MerchantControlledInvoiceActionRequest,MerchantControlledInvoiceActionAcknowledgment,MerchantControlledInvoiceManifestProof } from "./merchant-controlled-collection-types";
+import type {
+  MerchantControlledDraftRequest,
+  MerchantControlledDraftAcknowledgment,
+  MerchantControlledInvoiceComponentRequest,
+  MerchantControlledItemAcknowledgment,
+  MerchantControlledInvoiceActionRequest,
+  MerchantControlledInvoiceActionAcknowledgment,
+  MerchantControlledInvoiceManifestProof,
+} from "./merchant-controlled-collection-types";
 export * from "./merchant-controlled-collection-types";
 import type { MerchantReturnedCashEvidence } from "./merchant-returned-cash-types";
 import type { AdapterStatus, RawProviderRequest } from "../types";
@@ -226,7 +254,8 @@ export interface MerchantRefundRecoveryRequest extends MerchantChargeScope {
 }
 /** Read-only actual return evidence; independent caller/inventory proof is required. */
 export interface MerchantReturnedCashInspectionRequest extends PaymentAccountScope {
-  providerPlatformAccountId: string; paymentProviderRef: string;
+  providerPlatformAccountId: string;
+  paymentProviderRef: string;
   onOriginalCashObserved: (evidence: CheckoutCaptureResult) => Promise<void>;
   onRefundObserved: (evidence: MerchantRefundObservation) => Promise<void>;
   onReturnStateObserved: (evidence: MerchantReturnedCashEvidence) => Promise<void>;
@@ -280,8 +309,12 @@ export interface LegacyBankCashReadEvidence extends LegacyBankFreshReadContext {
 export interface LegacyBankCashReadRequest {
   originalPaymentRef: string;
   originalChargeAccountId: string | null;
-  onPrimaryObserved: (evidence: LegacyBankFreshReadContext & { actual: CheckoutCaptureResult }) => Promise<void>;
-  onRefundObserved: (evidence: LegacyBankFreshReadContext & { actual: MerchantRefundObservation }) => Promise<void>;
+  onPrimaryObserved: (
+    evidence: LegacyBankFreshReadContext & { actual: CheckoutCaptureResult },
+  ) => Promise<void>;
+  onRefundObserved: (
+    evidence: LegacyBankFreshReadContext & { actual: MerchantRefundObservation },
+  ) => Promise<void>;
   onInventoryObserved: (evidence: LegacyBankCashReadEvidence) => Promise<void>;
 }
 
@@ -345,8 +378,17 @@ export interface MerchantScheduleLocator extends MerchantChargeScope {
   providerSubscriptionRef: string;
 }
 export interface MerchantScheduleCashObservation extends MerchantChargeScope {
-  providerSubscriptionRef: string; providerInvoiceRef: string; providerPaymentIntentRef: string; providerCustomerRef: string; providerChargeRef?: string;
-  subscriptionId: string; providerScheduleOperationId?: string; amountMinor: number; currency: string; customerChargeVerified: boolean; merchantRouteVerified: boolean;
+  providerSubscriptionRef: string;
+  providerInvoiceRef: string;
+  providerPaymentIntentRef: string;
+  providerCustomerRef: string;
+  providerChargeRef?: string;
+  subscriptionId: string;
+  providerScheduleOperationId?: string;
+  amountMinor: number;
+  currency: string;
+  customerChargeVerified: boolean;
+  merchantRouteVerified: boolean;
 }
 export interface MerchantScheduleResource extends MerchantScheduleLocator {
   providerCustomerRef: string;
@@ -357,13 +399,42 @@ export interface MerchantScheduleResource extends MerchantScheduleLocator {
   onPaidIntentObserved?: (actual: MerchantScheduleCashObservation) => Promise<void>;
 }
 export interface MerchantProviderPeriodLineEvidence {
-  providerLineRef: string; providerPriceRef: string | null; providerProductRef: string | null; quantity: number | null; quantityDecimal: string | null; amountMinor: number | null; currency: string | null;
-  periodStart: string | null; periodEnd: string | null; subscriptionLine: boolean; proration: boolean | null; unadjusted: boolean;
-  priceAmountMinor: number | null; priceCurrency: string | null; priceInterval: string | null; priceIntervalCount: number | null; licensed: boolean; perUnit: boolean; inclusive: boolean; noTransform: boolean;
+  providerLineRef: string;
+  providerPriceRef: string | null;
+  providerProductRef: string | null;
+  quantity: number | null;
+  quantityDecimal: string | null;
+  amountMinor: number | null;
+  currency: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  subscriptionLine: boolean;
+  proration: boolean | null;
+  unadjusted: boolean;
+  priceAmountMinor: number | null;
+  priceCurrency: string | null;
+  priceInterval: string | null;
+  priceIntervalCount: number | null;
+  licensed: boolean;
+  perUnit: boolean;
+  inclusive: boolean;
+  noTransform: boolean;
 }
 export interface MerchantProviderPeriodInvoiceEvidence {
-  providerInvoiceRef: string; providerSubscriptionRef: string; providerCustomerRef: string | null; providerOperationId: string | null; phaseDigest: string | null; termsId: string | null;
-  currency: string | null; subtotalMinor: number | null; totalMinor: number | null; paidMinor: number | null; remainingMinor: number | null; paid: boolean; unadjusted: boolean; complete: true;
+  providerInvoiceRef: string;
+  providerSubscriptionRef: string;
+  providerCustomerRef: string | null;
+  providerOperationId: string | null;
+  phaseDigest: string | null;
+  termsId: string | null;
+  currency: string | null;
+  subtotalMinor: number | null;
+  totalMinor: number | null;
+  paidMinor: number | null;
+  remainingMinor: number | null;
+  paid: boolean;
+  unadjusted: boolean;
+  complete: true;
   lines: MerchantProviderPeriodLineEvidence[];
 }
 export interface MerchantScheduleWebhookScope extends MerchantScheduleLocator {
@@ -384,11 +455,23 @@ export interface PaymentWebhookRequest extends RawProviderRequest {
 /** A fully accepted, dated original period; adapters verify the actual price
  * and calendar rather than accepting provider metadata as monetary proof. */
 export interface MerchantProviderPhase {
-  termsId: string; profileId: string; profileVersion: number;
-  start: string; end: string; taxOccurredAt: string;
-  currency: string; interval: "day" | "week" | "month" | "year"; intervalCount: number;
-  periodAmountMinor: number; setupFeeMinor: number; taxMinor: number; totalMinor: number;
-  applicationFeeMinor: number; siteFeeBps: number; taxQuoteDigest: string; phaseDigest: string;
+  termsId: string;
+  profileId: string;
+  profileVersion: number;
+  start: string;
+  end: string;
+  taxOccurredAt: string;
+  currency: string;
+  interval: "day" | "week" | "month" | "year";
+  intervalCount: number;
+  periodAmountMinor: number;
+  setupFeeMinor: number;
+  taxMinor: number;
+  totalMinor: number;
+  applicationFeeMinor: number;
+  siteFeeBps: number;
+  taxQuoteDigest: string;
+  phaseDigest: string;
 }
 export interface MerchantPhaseScheduleScope extends MerchantChargeScope {
   providerPlatformAccountId: string;
@@ -403,41 +486,68 @@ export interface MerchantPhaseScheduleAcknowledgment {
   providerCustomerRef?: string | null;
 }
 export interface MerchantPhaseScheduleInventory extends MerchantPhaseScheduleAcknowledgment {
-  providerSubscriptionRef: string | null; providerCustomerRef: string;
-  operationId: string; requestDigest: string;
-  providerPlatformAccountId: string; chargeAccountId: string | null;
-  recipientAccountId: string; settlementMerchantAccountId: string;
+  providerSubscriptionRef: string | null;
+  providerCustomerRef: string;
+  operationId: string;
+  requestDigest: string;
+  providerPlatformAccountId: string;
+  chargeAccountId: string | null;
+  recipientAccountId: string;
+  settlementMerchantAccountId: string;
   providerApiVersion: "2026-10-28.endive";
   status: "active" | "not_started" | "completed" | "canceled" | "released";
-  endBehavior: "cancel"; complete: true; currentPhaseStart: string | null;
+  endBehavior: "cancel";
+  complete: true;
+  currentPhaseStart: string | null;
   phases: Array<MerchantProviderPhase & { providerPriceRef: string }>;
 }
 export interface MerchantPhaseScheduleRequest extends MerchantPhaseScheduleScope {
-  operationId: string; requestDigest: string; idempotencyKey: string;
-  providerMethodRef: string; providerProductRef: string;
+  operationId: string;
+  requestDigest: string;
+  idempotencyKey: string;
+  providerMethodRef: string;
+  providerProductRef: string;
   phases: MerchantProviderPhase[];
   /** The original caller commits this physical ACK before any auxiliary GET. */
   onResourceAcknowledged: (actual: MerchantPhaseScheduleAcknowledgment) => Promise<void>;
 }
 export interface MerchantPhaseScheduleUpdateRequest extends MerchantPhaseScheduleRequest {
-  providerScheduleRef: string; previous: MerchantPhaseScheduleReadRequest;
+  providerScheduleRef: string;
+  previous: MerchantPhaseScheduleReadRequest;
 }
 export interface MerchantPhaseScheduleReadRequest extends MerchantPhaseScheduleScope {
   onResourceAcknowledged?: (actual: MerchantPhaseScheduleAcknowledgment) => Promise<void>;
-  operationId: string; requestDigest: string; providerScheduleRef: string;
-  providerMethodRef: string; providerProductRef: string; phases: MerchantProviderPhase[];
+  operationId: string;
+  requestDigest: string;
+  providerScheduleRef: string;
+  providerMethodRef: string;
+  providerProductRef: string;
+  phases: MerchantProviderPhase[];
 }
 
-export interface MerchantPhaseProductRequest extends Omit<MerchantPhaseScheduleScope, "providerCustomerRef"> {
-  operationId: string; name: string; idempotencyKey: string;
+export interface MerchantPhaseProductRequest
+  extends Omit<MerchantPhaseScheduleScope, "providerCustomerRef"> {
+  operationId: string;
+  name: string;
+  idempotencyKey: string;
   onProductAcknowledged: (actual: { providerProductRef: string }) => Promise<void>;
 }
-export interface MerchantPhaseProductReadRequest extends Omit<MerchantPhaseProductRequest, "idempotencyKey" | "onProductAcknowledged"> { providerProductRef: string; }
+export interface MerchantPhaseProductReadRequest
+  extends Omit<MerchantPhaseProductRequest, "idempotencyKey" | "onProductAcknowledged"> {
+  providerProductRef: string;
+}
 
-export interface MerchantPhaseScheduleNeverStartedProof { originalFirstPhaseStart: string; providerCreatedAt: string; providerCanceledAt: string; }
+export interface MerchantPhaseScheduleNeverStartedProof {
+  originalFirstPhaseStart: string;
+  providerCreatedAt: string;
+  providerCanceledAt: string;
+}
 export interface MerchantPhaseScheduleStopped {
-  providerScheduleRef: string; providerSubscriptionRefs: string[]; linkedInventoryComplete: boolean;
-  state: "canceled" | "completed" | "released"; source: "readback" | "cancel_ack";
+  providerScheduleRef: string;
+  providerSubscriptionRefs: string[];
+  linkedInventoryComplete: boolean;
+  state: "canceled" | "completed" | "released";
+  source: "readback" | "cancel_ack";
   neverStartedProof: MerchantPhaseScheduleNeverStartedProof | null;
 }
 export interface MerchantPhaseScheduleStopRequest extends MerchantPhaseScheduleScope {
@@ -447,20 +557,46 @@ export interface MerchantPhaseScheduleStopRequest extends MerchantPhaseScheduleS
 }
 
 export type MerchantScheduleInvoiceActionAcknowledgment =
-  | { action: "cancel_intent"; providerInvoiceRef: string; providerPaymentIntentRef: string; state: "canceled" }
+  | {
+      action: "cancel_intent";
+      providerInvoiceRef: string;
+      providerPaymentIntentRef: string;
+      state: "canceled";
+    }
   | { action: "void_invoice"; providerInvoiceRef: string; state: "void" }
-  | { action: "finalize_draft"; providerInvoiceRef: string; state: "open" | "paid" | "void"; autoAdvance: false };
+  | {
+      action: "finalize_draft";
+      providerInvoiceRef: string;
+      state: "open" | "paid" | "void";
+      autoAdvance: false;
+    };
 export interface MerchantScheduleInvoiceActionRequest extends MerchantScheduleResource {
-  providerInvoiceRef: string; action: "cancel_intent" | "void_invoice" | "finalize_draft"; providerPaymentIntentRef?: string;
+  providerInvoiceRef: string;
+  action: "cancel_intent" | "void_invoice" | "finalize_draft";
+  providerPaymentIntentRef?: string;
   admittedPhase?: MerchantProviderPhase & { providerPriceRef: string };
   onAcknowledged: (actual: MerchantScheduleInvoiceActionAcknowledgment) => Promise<void>;
 }
 
 export interface MerchantScheduleInvoiceInventory {
   state: "paused" | "cancelled";
-  invoices: Array<{ providerInvoiceRef: string; state: "paid" | "void" | "draft" | "open" | "uncollectible";
-    currency: string; totalMinor: number; paidMinor: number; remainingMinor: number; periodStart: string; complete: true;
-    paymentIntents: Array<{ providerPaymentIntentRef: string; state: string; amountMinor: number; receivedMinor: number; currency: string }> }>;
+  invoices: Array<{
+    providerInvoiceRef: string;
+    state: "paid" | "void" | "draft" | "open" | "uncollectible";
+    currency: string;
+    totalMinor: number;
+    paidMinor: number;
+    remainingMinor: number;
+    periodStart: string;
+    complete: true;
+    paymentIntents: Array<{
+      providerPaymentIntentRef: string;
+      state: string;
+      amountMinor: number;
+      receivedMinor: number;
+      currency: string;
+    }>;
+  }>;
 }
 
 export interface RecurringScheduleResult extends PaymentAccountScope {
@@ -494,7 +630,11 @@ export interface SavedPaymentMethodEvidence {
 
 /** Exact frozen commission refund, independent of a customer refund's result. */
 export interface MerchantFeeObservation {
-  providerRef: string; applicationFeeRef: string; amountMinor: number; currency: string; bindingVerified: boolean;
+  providerRef: string;
+  applicationFeeRef: string;
+  amountMinor: number;
+  currency: string;
+  bindingVerified: boolean;
 }
 
 export interface MerchantFeeRefundRequest extends MerchantChargeScope {
@@ -504,8 +644,10 @@ export interface MerchantFeeRefundRequest extends MerchantChargeScope {
   expectedFeeRefundedMinor?: number;
   /** Internal real caller wrapper. The SDK supplies the actual bank GET;
    * shared-service DTOs never accept a function or substitute bank response. */
-  performFeeSourceRead?: (read:()=>Promise<Record<string,unknown>>)=>Promise<Record<string,unknown>>;
-  beforeFeePost?: ()=>Promise<void>;
+  performFeeSourceRead?: (
+    read: () => Promise<Record<string, unknown>>,
+  ) => Promise<Record<string, unknown>>;
+  beforeFeePost?: () => Promise<void>;
   onFeeRefundObserved?: (observation: MerchantFeeObservation) => Promise<void>;
   providerPlatformAccountId: string;
   applicationFeeRef: string;
@@ -536,7 +678,11 @@ export interface MerchantPaymentRecoveryRequest extends MerchantChargeScope {
   /** Commit each positive read before another page/provider operation can fail. */
   onPaymentObserved?: (checkoutRef: string, evidence: CheckoutCaptureResult) => Promise<void>;
   /** Commit the actual physical cancellation acknowledgement before further I/O. */
-  onRetirementAcknowledged?: (fact: { checkoutRef: string; paymentRef?: string; kind: "session_expired" | "intent_canceled" }) => Promise<void>;
+  onRetirementAcknowledged?: (fact: {
+    checkoutRef: string;
+    paymentRef?: string;
+    kind: "session_expired" | "intent_canceled";
+  }) => Promise<void>;
 }
 
 export type MerchantPaymentRecovery =
@@ -544,13 +690,30 @@ export type MerchantPaymentRecovery =
   | { state: "ambiguous"; checkoutRefs: readonly string[] }
   | { state: "open"; checkout: CheckoutSession }
   | { state: "pending" | "paid"; checkoutRef: string; evidence: CheckoutCaptureResult }
-  | { state: "not_paid"; checkoutRef: string; paymentRef?: string; sessionStatus: "expired" | "complete"; intentStatus: string | null; amountReceivedMinor: 0 };
+  | {
+      state: "not_paid";
+      checkoutRef: string;
+      paymentRef?: string;
+      sessionStatus: "expired" | "complete";
+      intentStatus: string | null;
+      amountReceivedMinor: 0;
+    };
 
 export interface MerchantIntentRecoveryRequest extends MerchantChargeScope {
-  providerPlatformAccountId: string; paymentAttemptId: string; invoiceId: string; contactId: string;
-  amountMinor: number; currency: string; createdAt: string; idempotencyKey: string; paymentRef?: string;
+  providerPlatformAccountId: string;
+  paymentAttemptId: string;
+  invoiceId: string;
+  contactId: string;
+  amountMinor: number;
+  currency: string;
+  createdAt: string;
+  idempotencyKey: string;
+  paymentRef?: string;
   onPaymentObserved?: (evidence: CheckoutCaptureResult) => Promise<void>;
-  onRetirementAcknowledged?: (fact: { paymentRef: string; kind: "intent_canceled" }) => Promise<void>;
+  onRetirementAcknowledged?: (fact: {
+    paymentRef: string;
+    kind: "intent_canceled";
+  }) => Promise<void>;
 }
 export type MerchantIntentRecovery =
   | { state: "unresolved" }
@@ -558,101 +721,114 @@ export type MerchantIntentRecovery =
   | { state: "pending" | "paid"; paymentRef: string; evidence: CheckoutCaptureResult }
   | { state: "not_paid"; paymentRef: string; intentStatus: "canceled"; amountReceivedMinor: 0 };
 
-export type PaymentProviderEvent = MerchantChargeScope & (
-  | {
-      id: string;
-      kind: "payment_processing" | "payment_succeeded" | "payment_failed" | "payment_cancelled";
-      providerRef: string;
-      checkoutRef?: string;
-      paymentAttemptId?: string;
-      customerChargeVerified?: boolean;
-      merchantRouteVerified?: boolean;
-      providerChargeRef?: string;
-      applicationFeeRef?: string;
-      transferRef?: string;
-      amountMinor?: number;
-      currency?: string;
-      occurredAt: string;
-      invoiceId?: string;
-      contactId?: string;
-      providerCustomerRef?: string;
-      savedMethod?: SavedPaymentMethodEvidence;
-      applicationFeeMinor?: number;
-    }
-  | {
-      id: string;
-      kind: "refund_processing" | "refund_succeeded" | "refund_failed";
-      providerRef: string;
-      paymentProviderRef: string | null;
-      observedPaymentIntentRef?: string | null;
-      providerChargeRef?: string;
-      /** Preserve signed raw bank state separately from its logical category. */
-      providerStatus?: "pending" | "requires_action" | "succeeded" | "failed" | "canceled" | null;
-      rawProviderStatus?: string | null;
-      observedProviderApiVersion?: string | null;
-      failureReason?: string;
-      failureBalanceTransactionRef?: string;
-      failureCode?: "provider_cancelled";
-      amountMinor?: number;
-      currency?: string;
-      occurredAt: string;
-    }
-  | {
-      id: string;
-      kind: "dispute_opened" | "dispute_won" | "dispute_lost";
-      providerRef: string;
-      paymentProviderRef: string;
-      amountMinor?: number;
-      currency?: string;
-      occurredAt: string;
-      reason?: string;
-      evidenceDueAt?: string;
-    }
-  | {
-      id: string;
-      kind: "saved_method_added" | "saved_method_removed";
-      setup?: { attemptId: string; subscriptionId: string; checkoutRef: string; setupIntentRef: string; settlementMerchantAccountId?: string };
-      providerCustomerRef?: string;
-      contactId?: string;
-      method: SavedPaymentMethodEvidence;
-      occurredAt: string;
-    }
-  | {
-      id: string;
-      kind: "payout_pending" | "payout_in_transit" | "payout_paid" | "payout_failed" | "payout_cancelled";
-      providerRef: string;
-      amountMinor: number;
-      currency: string;
-      occurredAt: string;
-      expectedAt?: string;
-      statementRef?: string;
-      failureReason?: string;
-    }
-  | {
-      id: string;
-      kind: "subscription_period_paid" | "subscription_period_failed" | "subscription_cancelled";
-      providerRef: string;
-      occurredAt: string;
-      amountMinor?: number;
-      currency?: string;
-      periodStart?: string;
-      periodEnd?: string;
-      invoiceProviderRef?: string;
-      paymentProviderRef?: string;
-      applicationFeeMinor?: number;
-      subscriptionChargeReceiptId?: string;
-      subscriptionChargeObservationId?: string;
-      subscriptionId?: string;
-      providerScheduleOperationId?: string;
-      providerCustomerRef?: string;
-      customerChargeVerified?: boolean;
-      merchantRouteVerified?: boolean;
-      providerChargeRef?: string;
-      observedApplicationFeeMinor?: number;
-      applicationFeeCurrency?: string;
-      subscriptionInvoiceEvidence?: MerchantProviderPeriodInvoiceEvidence;
-      subscriptionInvoiceObservationId?: string;
-    });
+export type PaymentProviderEvent = MerchantChargeScope &
+  (
+    | {
+        id: string;
+        kind: "payment_processing" | "payment_succeeded" | "payment_failed" | "payment_cancelled";
+        providerRef: string;
+        checkoutRef?: string;
+        paymentAttemptId?: string;
+        customerChargeVerified?: boolean;
+        merchantRouteVerified?: boolean;
+        providerChargeRef?: string;
+        applicationFeeRef?: string;
+        transferRef?: string;
+        amountMinor?: number;
+        currency?: string;
+        occurredAt: string;
+        invoiceId?: string;
+        contactId?: string;
+        providerCustomerRef?: string;
+        savedMethod?: SavedPaymentMethodEvidence;
+        applicationFeeMinor?: number;
+      }
+    | {
+        id: string;
+        kind: "refund_processing" | "refund_succeeded" | "refund_failed";
+        providerRef: string;
+        paymentProviderRef: string | null;
+        observedPaymentIntentRef?: string | null;
+        providerChargeRef?: string;
+        /** Preserve signed raw bank state separately from its logical category. */
+        providerStatus?: "pending" | "requires_action" | "succeeded" | "failed" | "canceled" | null;
+        rawProviderStatus?: string | null;
+        observedProviderApiVersion?: string | null;
+        failureReason?: string;
+        failureBalanceTransactionRef?: string;
+        failureCode?: "provider_cancelled";
+        amountMinor?: number;
+        currency?: string;
+        occurredAt: string;
+      }
+    | {
+        id: string;
+        kind: "dispute_opened" | "dispute_won" | "dispute_lost";
+        providerRef: string;
+        paymentProviderRef: string;
+        amountMinor?: number;
+        currency?: string;
+        occurredAt: string;
+        reason?: string;
+        evidenceDueAt?: string;
+      }
+    | {
+        id: string;
+        kind: "saved_method_added" | "saved_method_removed";
+        setup?: {
+          attemptId: string;
+          subscriptionId: string;
+          checkoutRef: string;
+          setupIntentRef: string;
+          settlementMerchantAccountId?: string;
+        };
+        providerCustomerRef?: string;
+        contactId?: string;
+        method: SavedPaymentMethodEvidence;
+        occurredAt: string;
+      }
+    | {
+        id: string;
+        kind:
+          | "payout_pending"
+          | "payout_in_transit"
+          | "payout_paid"
+          | "payout_failed"
+          | "payout_cancelled";
+        providerRef: string;
+        amountMinor: number;
+        currency: string;
+        occurredAt: string;
+        expectedAt?: string;
+        statementRef?: string;
+        failureReason?: string;
+      }
+    | {
+        id: string;
+        kind: "subscription_period_paid" | "subscription_period_failed" | "subscription_cancelled";
+        providerRef: string;
+        occurredAt: string;
+        amountMinor?: number;
+        currency?: string;
+        periodStart?: string;
+        periodEnd?: string;
+        invoiceProviderRef?: string;
+        paymentProviderRef?: string;
+        applicationFeeMinor?: number;
+        subscriptionChargeReceiptId?: string;
+        subscriptionChargeObservationId?: string;
+        subscriptionId?: string;
+        providerScheduleOperationId?: string;
+        providerCustomerRef?: string;
+        customerChargeVerified?: boolean;
+        merchantRouteVerified?: boolean;
+        providerChargeRef?: string;
+        observedApplicationFeeMinor?: number;
+        applicationFeeCurrency?: string;
+        subscriptionInvoiceEvidence?: MerchantProviderPeriodInvoiceEvidence;
+        subscriptionInvoiceObservationId?: string;
+      }
+  );
 
 export interface PaymentAdapter {
   readonly id: string;
@@ -660,22 +836,36 @@ export interface PaymentAdapter {
   capabilities(): PaymentAdapterCapabilities;
   /** Provider read outside business transactions; never an owner attestation. */
   platformAccountIdentity?(): Promise<{ providerPlatformAccountId: string }>;
-  createMerchantCashAuxiliary?(request: MerchantCashAuxiliaryRequest): Promise<MerchantCashAuxiliaryEvidence>;
-  recoverMerchantCashAuxiliary?(request: MerchantCashAuxiliaryRequest): Promise<MerchantCashAuxiliaryEvidence | null>;
+  createMerchantCashAuxiliary?(
+    request: MerchantCashAuxiliaryRequest,
+  ): Promise<MerchantCashAuxiliaryEvidence>;
+  recoverMerchantCashAuxiliary?(
+    request: MerchantCashAuxiliaryRequest,
+  ): Promise<MerchantCashAuxiliaryEvidence | null>;
   refundMerchantFee?(request: MerchantFeeRefundRequest): Promise<MerchantFeeRefundResult>;
   /** A missing lookup is unresolved, never evidence that a timed-out refund did not happen. */
-  recoverMerchantFeeRefund?(request: MerchantFeeRefundRequest): Promise<MerchantFeeRefundResult | null>;
-  recoverMerchantPayment?(request: MerchantPaymentRecoveryRequest): Promise<MerchantPaymentRecovery>;
-  inspectMerchantPayment?(request: MerchantPaymentInspectionRequest): Promise<CheckoutCaptureResult>;
+  recoverMerchantFeeRefund?(
+    request: MerchantFeeRefundRequest,
+  ): Promise<MerchantFeeRefundResult | null>;
+  recoverMerchantPayment?(
+    request: MerchantPaymentRecoveryRequest,
+  ): Promise<MerchantPaymentRecovery>;
+  inspectMerchantPayment?(
+    request: MerchantPaymentInspectionRequest,
+  ): Promise<CheckoutCaptureResult>;
   /** Expires only the authenticated original session; never a new charge or a manual absence claim. */
   retireMerchantPayment?(request: MerchantPaymentRecoveryRequest): Promise<MerchantPaymentRecovery>;
   recoverMerchantIntent?(request: MerchantIntentRecoveryRequest): Promise<MerchantIntentRecovery>;
   retireMerchantIntent?(request: MerchantIntentRecoveryRequest): Promise<MerchantIntentRecovery>;
-  inspectMerchantReturnedCash?(request: MerchantReturnedCashInspectionRequest): Promise<MerchantReturnedCashEvidence>;
+  inspectMerchantReturnedCash?(
+    request: MerchantReturnedCashInspectionRequest,
+  ): Promise<MerchantReturnedCashEvidence>;
   createMerchantRefund?(request: MerchantRefundCreationRequest): Promise<MerchantRefundObservation>;
   recoverMerchantRefund?(request: MerchantRefundRecoveryRequest): Promise<MerchantRefundRecovery>;
   /** Exact-resource GET only; creates no merchant request, payment or refund. */
-  inspectLegacyBankRefund?(request: LegacyBankRefundReadRequest): Promise<LegacyBankRefundReadEvidence>;
+  inspectLegacyBankRefund?(
+    request: LegacyBankRefundReadRequest,
+  ): Promise<LegacyBankRefundReadEvidence>;
   /** Bounded primary-first cash/refund/fee/recipient/dispute GET inventory. */
   inspectLegacyBankCash?(request: LegacyBankCashReadRequest): Promise<LegacyBankCashReadEvidence>;
   supportedCurrencies(): Promise<readonly string[]>;
@@ -690,52 +880,156 @@ export interface PaymentAdapter {
    * a charge. Callers must check before offering a zero-fee card trial.
    */
   /** Create the customer separately so its actual reference commits before Checkout I/O. */
-  createSetupCustomer?(request: MethodSetupRequest): Promise<PaymentAccountScope & { providerCustomerRef: string }>;
+  createSetupCustomer?(
+    request: MethodSetupRequest,
+  ): Promise<PaymentAccountScope & { providerCustomerRef: string }>;
   createMethodSetup?(request: MethodSetupRequest): Promise<MethodSetupSession>;
-  recoverMethodSetup?(request: MethodSetupRequest & { createdAt: string; providerRef?: string; verifyCustomerCreation?: boolean }): Promise<MethodSetupRecovery>;
+  recoverMethodSetup?(
+    request: MethodSetupRequest & {
+      createdAt: string;
+      providerRef?: string;
+      verifyCustomerCreation?: boolean;
+    },
+  ): Promise<MethodSetupRecovery>;
   captureCheckout(request: CheckoutCaptureRequest): Promise<CheckoutCaptureResult>;
   refund(request: RefundRequest): Promise<RefundResult>;
   /** Erase the merchant-owned customer and its saved methods on the original account. */
-  eraseCustomer?(request: PaymentAccountScope & {providerCustomerRef:string;idempotencyKey:string}):Promise<void>;
+  eraseCustomer?(
+    request: PaymentAccountScope & { providerCustomerRef: string; idempotencyKey: string },
+  ): Promise<void>;
   revokeSavedMethod(request: SavedMethodRevocationRequest): Promise<void>;
   chargeSavedMethod(request: OffSessionChargeRequest): Promise<OffSessionChargeResult>;
   createRecurringSchedule(request: RecurringScheduleRequest): Promise<RecurringScheduleResult>;
-  resolveMerchantScheduleResource?(request: MerchantScheduleLocator): Promise<MerchantScheduleResource>;
-  pauseMerchantSchedule?(request: MerchantScheduleResource & { idempotencyKey: string; onPaused: (actual: { providerSubscriptionRef: string; state: "paused" }) => Promise<void> }): Promise<void>;
-  cancelMerchantSchedule?(request: MerchantScheduleLocator & { providerCustomerRef?: string; onCancelled: (actual: { providerSubscriptionRef: string; state: "cancelled"; source: "readback" | "delete_ack" }) => Promise<void> }): Promise<void>;
-  inspectMerchantScheduleInvoices?(request: MerchantScheduleResource): Promise<MerchantScheduleInvoiceInventory>;
+  resolveMerchantScheduleResource?(
+    request: MerchantScheduleLocator,
+  ): Promise<MerchantScheduleResource>;
+  pauseMerchantSchedule?(
+    request: MerchantScheduleResource & {
+      idempotencyKey: string;
+      onPaused: (actual: { providerSubscriptionRef: string; state: "paused" }) => Promise<void>;
+    },
+  ): Promise<void>;
+  cancelMerchantSchedule?(
+    request: MerchantScheduleLocator & {
+      providerCustomerRef?: string;
+      onCancelled: (actual: {
+        providerSubscriptionRef: string;
+        state: "cancelled";
+        source: "readback" | "delete_ack";
+      }) => Promise<void>;
+    },
+  ): Promise<void>;
+  inspectMerchantScheduleInvoices?(
+    request: MerchantScheduleResource,
+  ): Promise<MerchantScheduleInvoiceInventory>;
   stopMerchantScheduleInvoice?(request: MerchantScheduleInvoiceActionRequest): Promise<void>;
   inspectMerchantScheduleInvoiceStop?(request: MerchantScheduleInvoiceActionRequest): Promise<void>;
   /** NEW original phase protocol; optional until its durable admission is enabled. */
-  prepareMerchantControlledDraft?(request:MerchantControlledDraftRequest):Promise<MerchantControlledDraftAcknowledgment>;
-  addMerchantControlledComponent?(request:MerchantControlledInvoiceComponentRequest):Promise<MerchantControlledItemAcknowledgment>;
-  setMerchantControlledInvoiceFee?(request:MerchantControlledInvoiceActionRequest):Promise<MerchantControlledInvoiceActionAcknowledgment>;
-  inspectMerchantControlledInvoiceManifest?(request:MerchantControlledInvoiceActionRequest):Promise<MerchantControlledInvoiceManifestProof>;
-  finalizeMerchantControlledInvoice?(request:MerchantControlledInvoiceActionRequest):Promise<MerchantControlledInvoiceActionAcknowledgment>;
-  payMerchantControlledInvoice?(request:MerchantControlledInvoiceActionRequest):Promise<MerchantControlledInvoiceActionAcknowledgment>;
-  inspectMerchantControlledCustomerFinancials?(request:MerchantControlledSubscriptionReadRequest):Promise<MerchantControlledCustomerFinancialInventory>;
-  inspectMerchantControlledCalendar?(request:MerchantControlledSubscriptionReadRequest):Promise<MerchantControlledCalendarInventory>;
-  cancelMerchantControlledCalendar?(request:MerchantControlledCalendarCancelRequest):Promise<{providerSubscriptionRef:string;requiresIndependentRead:true}>;
-  listMerchantControlledInvoices?(request:MerchantControlledSubscriptionReadRequest):Promise<MerchantControlledInvoiceListInventory>;
-  updateMerchantControlledCalendar?(request:MerchantControlledCalendarUpdateRequest):Promise<{providerSubscriptionRef:string;providerInvoiceRef:string|null;prorationSuppressed:true;pauseRequested:true;requiresIndependentRead:true}>;
-  discoverMerchantControlledBootstrap?(request: MerchantControlledBootstrapDiscoveryRequest): Promise<{complete:true;matches:Array<{providerSubscriptionRef:string;providerInvoiceRef:string|null}>}>;
-  createMerchantControlledTaxProduct?(request: MerchantControlledProductRequest): Promise<{createdProductRef:string}>;
-  inspectMerchantControlledTaxProduct?(request: MerchantControlledProductReadRequest): Promise<{createdProductRef:string;component:"merchant_declared_tax_collection";taxAuthority:"canonical_merchant_tax_ledger"}>;
-  inspectMerchantControlledInvoice?(request: MerchantControlledInvoiceReadRequest): Promise<MerchantControlledInvoiceInventory>;
-  previewMerchantControlledCalendarUpdate?(request:MerchantControlledProrationPreviewRequest):Promise<MerchantControlledProrationPreview>;
-  previewMerchantControlledProration?(request: MerchantControlledProrationPreviewRequest): Promise<MerchantControlledProrationPreview>;
-  createMerchantControlledBootstrap?(request: MerchantControlledBootstrapRequest): Promise<MerchantControlledSubscriptionAcknowledgment>;
-  pauseMerchantControlledBootstrap?(request: MerchantControlledSubscriptionPauseRequest): Promise<MerchantControlledSubscriptionAcknowledgment>;
-  inspectMerchantControlledBootstrap?(request: MerchantControlledSubscriptionReadRequest): Promise<MerchantControlledBootstrapInventory>;
-  createMerchantPhaseProduct?(request: MerchantPhaseProductRequest): Promise<{ providerProductRef: string }>;
-  inspectMerchantPhaseProduct?(request: MerchantPhaseProductReadRequest): Promise<{ providerProductRef: string }>;
-  createMerchantPhaseSchedule?(request: MerchantPhaseScheduleRequest): Promise<MerchantPhaseScheduleInventory>;
-  updateMerchantPhaseSchedule?(request: MerchantPhaseScheduleUpdateRequest): Promise<MerchantPhaseScheduleInventory>;
-  inspectMerchantPhaseSchedule?(request: MerchantPhaseScheduleReadRequest): Promise<MerchantPhaseScheduleInventory>;
+  prepareMerchantControlledDraft?(
+    request: MerchantControlledDraftRequest,
+  ): Promise<MerchantControlledDraftAcknowledgment>;
+  addMerchantControlledComponent?(
+    request: MerchantControlledInvoiceComponentRequest,
+  ): Promise<MerchantControlledItemAcknowledgment>;
+  setMerchantControlledInvoiceFee?(
+    request: MerchantControlledInvoiceActionRequest,
+  ): Promise<MerchantControlledInvoiceActionAcknowledgment>;
+  inspectMerchantControlledInvoiceManifest?(
+    request: MerchantControlledInvoiceActionRequest,
+  ): Promise<MerchantControlledInvoiceManifestProof>;
+  finalizeMerchantControlledInvoice?(
+    request: MerchantControlledInvoiceActionRequest,
+  ): Promise<MerchantControlledInvoiceActionAcknowledgment>;
+  payMerchantControlledInvoice?(
+    request: MerchantControlledInvoiceActionRequest,
+  ): Promise<MerchantControlledInvoiceActionAcknowledgment>;
+  inspectMerchantControlledCustomerFinancials?(
+    request: MerchantControlledSubscriptionReadRequest,
+  ): Promise<MerchantControlledCustomerFinancialInventory>;
+  inspectMerchantControlledCalendar?(
+    request: MerchantControlledSubscriptionReadRequest,
+  ): Promise<MerchantControlledCalendarInventory>;
+  cancelMerchantControlledCalendar?(
+    request: MerchantControlledCalendarCancelRequest,
+  ): Promise<{ providerSubscriptionRef: string; requiresIndependentRead: true }>;
+  listMerchantControlledInvoices?(
+    request: MerchantControlledSubscriptionReadRequest,
+  ): Promise<MerchantControlledInvoiceListInventory>;
+  updateMerchantControlledCalendar?(
+    request: MerchantControlledCalendarUpdateRequest,
+  ): Promise<{
+    providerSubscriptionRef: string;
+    providerInvoiceRef: string | null;
+    prorationSuppressed: true;
+    pauseRequested: true;
+    requiresIndependentRead: true;
+  }>;
+  discoverMerchantControlledBootstrap?(
+    request: MerchantControlledBootstrapDiscoveryRequest,
+  ): Promise<{
+    complete: true;
+    matches: Array<{ providerSubscriptionRef: string; providerInvoiceRef: string | null }>;
+  }>;
+  createMerchantControlledTaxProduct?(
+    request: MerchantControlledProductRequest,
+  ): Promise<{ createdProductRef: string }>;
+  inspectMerchantControlledTaxProduct?(
+    request: MerchantControlledProductReadRequest,
+  ): Promise<{
+    createdProductRef: string;
+    component: "merchant_declared_tax_collection";
+    taxAuthority: "canonical_merchant_tax_ledger";
+  }>;
+  inspectMerchantControlledInvoice?(
+    request: MerchantControlledInvoiceReadRequest,
+  ): Promise<MerchantControlledInvoiceInventory>;
+  previewMerchantControlledCalendarUpdate?(
+    request: MerchantControlledProrationPreviewRequest,
+  ): Promise<MerchantControlledProrationPreview>;
+  previewMerchantControlledProration?(
+    request: MerchantControlledProrationPreviewRequest,
+  ): Promise<MerchantControlledProrationPreview>;
+  createMerchantControlledBootstrap?(
+    request: MerchantControlledBootstrapRequest,
+  ): Promise<MerchantControlledSubscriptionAcknowledgment>;
+  pauseMerchantControlledBootstrap?(
+    request: MerchantControlledSubscriptionPauseRequest,
+  ): Promise<MerchantControlledSubscriptionAcknowledgment>;
+  inspectMerchantControlledBootstrap?(
+    request: MerchantControlledSubscriptionReadRequest,
+  ): Promise<MerchantControlledBootstrapInventory>;
+  createMerchantPhaseProduct?(
+    request: MerchantPhaseProductRequest,
+  ): Promise<{ providerProductRef: string }>;
+  inspectMerchantPhaseProduct?(
+    request: MerchantPhaseProductReadRequest,
+  ): Promise<{ providerProductRef: string }>;
+  createMerchantPhaseSchedule?(
+    request: MerchantPhaseScheduleRequest,
+  ): Promise<MerchantPhaseScheduleInventory>;
+  updateMerchantPhaseSchedule?(
+    request: MerchantPhaseScheduleUpdateRequest,
+  ): Promise<MerchantPhaseScheduleInventory>;
+  inspectMerchantPhaseSchedule?(
+    request: MerchantPhaseScheduleReadRequest,
+  ): Promise<MerchantPhaseScheduleInventory>;
   inspectMerchantPhaseScheduleStop?(request: MerchantPhaseScheduleStopRequest): Promise<void>;
-  inspectMerchantScheduleCancellation?(request: MerchantScheduleLocator & { providerCustomerRef?: string; onCancelled: (actual: { providerSubscriptionRef: string; state: "cancelled"; source: "readback" }) => Promise<void> }): Promise<void>;
+  inspectMerchantScheduleCancellation?(
+    request: MerchantScheduleLocator & {
+      providerCustomerRef?: string;
+      onCancelled: (actual: {
+        providerSubscriptionRef: string;
+        state: "cancelled";
+        source: "readback";
+      }) => Promise<void>;
+    },
+  ): Promise<void>;
   cancelMerchantPhaseSchedule?(request: MerchantPhaseScheduleStopRequest): Promise<void>;
-  updateRecurringSchedule(request: RecurringScheduleUpdateRequest): Promise<RecurringScheduleResult>;
-  cancelRecurringSchedule(request: PaymentAccountScope & { providerRef: string; idempotencyKey: string }): Promise<void>;
+  updateRecurringSchedule(
+    request: RecurringScheduleUpdateRequest,
+  ): Promise<RecurringScheduleResult>;
+  cancelRecurringSchedule(
+    request: PaymentAccountScope & { providerRef: string; idempotencyKey: string },
+  ): Promise<void>;
   verifyWebhook(request: PaymentWebhookRequest): Promise<readonly PaymentProviderEvent[]>;
 }

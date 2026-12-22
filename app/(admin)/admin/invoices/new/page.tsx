@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import { listContacts } from "@/core/contacts/service";
 import { currentBusiness } from "@/core/settings/read";
-import { listTaxConfiguration } from "@/modules/invoicing/tax-service";
+import { listTaxConfiguration } from "@/modules/invoicing/tax/tax-service";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
 import { getLocale, getT } from "../../../../i18n";
 import { OptionSelect, currencyOptions } from "@/ui/pickers";

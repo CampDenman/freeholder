@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { forgetLocalMerchantCallFinish, localMerchantCallFinish, merchantCallerLiveness, merchantPhysicalCaller, retainLocalMerchantCallFinish } from "@/modules/invoicing/merchant-physical-caller";
+import { forgetLocalMerchantCallFinish, localMerchantCallFinish, merchantCallerLiveness, merchantPhysicalCaller, retainLocalMerchantCallFinish } from "@/modules/invoicing/merchant/merchant-physical-caller";
 
 describe("physical merchant caller evidence", () => {
   it("keeps one actual process birth across repeated access without using age as absence", () => {

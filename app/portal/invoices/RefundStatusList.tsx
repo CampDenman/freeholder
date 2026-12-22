@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import type { z } from "zod";
-import type { publicRefundState } from "@/modules/invoicing/merchant-refund-bank-state-service";
+import type { publicRefundState } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
 import { formatMoney, type Translate } from "@/core/i18n";
 
 export function RefundStatusList({ refunds, t, locale }: {

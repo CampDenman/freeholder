@@ -14,8 +14,8 @@ import {
 import {
   calculateTaxQuote,
   type TaxRuleSet,
-} from "@/modules/invoicing/tax-engine";
-import { taxTemplates } from "@/modules/invoicing/tax-templates";
+} from "@/modules/invoicing/tax/tax-engine";
+import { taxTemplates } from "@/modules/invoicing/tax/tax-templates";
 
 const request: TaxQuoteRequest = {
   currency: "CAD",

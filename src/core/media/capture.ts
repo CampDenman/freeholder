@@ -17,7 +17,7 @@ import {
   type Actor,
 } from "@/core/service";
 import {defineMediaService as defineService} from "./guarded-service";
-import {putWithReceipt,originalStoredObject} from "./write-ledger";
+import {putWithReceipt,originalStoredObject} from "./writes/write-ledger";
 import {assertOriginalUploadWritable} from "./upload-ownership";
 import { siteOrigin } from "@/core/seo/origin";
 import { deleteUnownedPendingObjects, reservePendingMediaObject as reserveObject,registerPendingObjectOwner } from "./object-ledger";

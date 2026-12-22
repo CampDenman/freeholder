@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeDb, db } from "@/core/db";
-import { merchantTaxProfiles, merchantTaxProfileVersions } from "@/modules/invoicing/merchant-tax-schema";
+import { merchantTaxProfiles, merchantTaxProfileVersions } from "@/modules/invoicing/tax/merchant-tax-schema";
 
 const hasDatabase = Boolean(process.env.TEST_DATABASE_URL);
 

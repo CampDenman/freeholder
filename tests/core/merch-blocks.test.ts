@@ -47,7 +47,7 @@ import {
   setProductOptionValues,
   updateCollection,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { updateBusiness } from "@/core/settings/service";
 import { eq } from "drizzle-orm";
 import { db } from "@/core/db";

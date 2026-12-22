@@ -44,7 +44,7 @@ import {
   shopperOrder,
 } from "@/modules/catalog/service";
 import { createContact } from "@/core/contacts/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { ANONYMOUS, closeDb, CUSTOMER, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 
 describe.runIf(hasDatabase)("storefront commerce services", { timeout: 60_000 }, () => {

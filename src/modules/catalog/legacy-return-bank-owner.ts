@@ -7,9 +7,9 @@ import { defineService, ServiceError } from "@/core/service";
 import { providerPaymentSource } from "@/modules/invoicing/payment-provider-service";
 import { getInvoice } from "@/modules/invoicing/invoice-service";
 import { creditNoteLines, refunds } from "@/modules/invoicing/schema";
-import { merchantRefundBankState } from "@/modules/invoicing/merchant-refund-bank-state-service";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { legacyReturnBankOwnerResult, legacyReturnKeyOwnsAllocation } from "@/modules/invoicing/legacy-bank-return-contract";
+import { merchantRefundBankState } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { legacyReturnBankOwnerResult, legacyReturnKeyOwnsAllocation } from "@/modules/invoicing/legacy-bank/legacy-bank-return-contract";
 import { QUANTITY_SCALE } from "@/modules/invoicing/money";
 import { orderItems, orders, returnItems, returnRefundAllocations, returnRequests } from "./schema";
 export const legacyReturnBankRefundOwner = defineService({

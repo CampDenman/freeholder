@@ -88,7 +88,7 @@ describe("migration S3 transport", () => {
 });
 
 describe("plain HTTP is permitted only for a loopback endpoint (C1.12)", () => {
-  // src/core/media/transfer-storage.ts passes *_S3_ALLOW_LOOPBACK_HTTP for
+  // src/core/media/transfer/transfer-storage.ts passes *_S3_ALLOW_LOOPBACK_HTTP for
   // every store it builds, rather than only when NODE_ENV is "test". That is
   // narrow because createS3Store ANDs the flag with a loopback hostname: these
   // assert both halves, so a future change that drops the host check cannot

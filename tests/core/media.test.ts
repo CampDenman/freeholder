@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import type { AddressInfo } from "node:net";
 import { db } from "@/core/db";
-import { allowMediaReceiptWrites } from "@/core/media/write-ledger";
+import { allowMediaReceiptWrites } from "@/core/media/writes/write-ledger";
 import { GET as serveMedia } from "../../app/media/[...key]/route";
 import { GET as downloadMedia } from "../../app/media/download/[id]/route";
 import { GET as discover } from "../../app/.well-known/freeholder/route";

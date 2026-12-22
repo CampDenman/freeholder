@@ -4,7 +4,7 @@
 // freeholder.config.ts, the credentials from env. Instantiated once at first
 // use, like the database pool — importing this module connects to nothing.
 import {withManagedStorageMutations} from "./managed";
-import {withAdoptedStorageReads} from "@/core/media/transfer-resolver";
+import {withAdoptedStorageReads} from "@/core/media/transfer/transfer-resolver";
 import config from "../../../freeholder.config";
 import { resolve } from "node:path";
 import { env } from "@/core/env";

@@ -7,7 +7,7 @@ import { db } from "@/core/db";
 import { env } from "@/core/env";
 import { createDataRequest, fulfillDataRequest, verifyDataRequest } from "@/core/privacy/service";
 import { ready } from "@/core/runtime";
-import { merchantTaxProfiles } from "@/modules/invoicing/merchant-tax-schema";
+import { merchantTaxProfiles } from "@/modules/invoicing/tax/merchant-tax-schema";
 import { beginPaymentCheckout } from "@/modules/invoicing/payment-provider-service";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 import { seedMerchantCheckout80 } from "../helpers/merchant-checkout80";

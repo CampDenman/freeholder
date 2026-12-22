@@ -12,9 +12,9 @@ import { createContact, mergeContacts, undoContactMerge } from "@/core/contacts/
 import { beginPaymentCheckout, completePaymentCheckout } from "@/modules/invoicing/payment-provider-service";
 import { createRefund } from "@/modules/invoicing/invoice-service";
 import { invoiceMerchantAllocations } from "@/modules/invoicing/schema";
-import { merchantPaymentRoutes } from "@/modules/invoicing/merchant-collection-schema";
-import { merchantTaxProfiles } from "@/modules/invoicing/merchant-tax-schema";
-import { merchantRefundRequests } from "@/modules/invoicing/merchant-refund-schema";
+import { merchantPaymentRoutes } from "@/modules/invoicing/merchant/merchant-collection-schema";
+import { merchantTaxProfiles } from "@/modules/invoicing/tax/merchant-tax-schema";
+import { merchantRefundRequests } from "@/modules/invoicing/refunds/merchant-refund-schema";
 import { closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 import { seedMerchantCheckout80 } from "../helpers/merchant-checkout80";
 

@@ -9,7 +9,7 @@ import { db } from "@/core/db";
 import { env } from "@/core/env";
 import { ready } from "@/core/runtime";
 import { beginPaymentCheckout, completePaymentCheckout } from "@/modules/invoicing/payment-provider-service";
-import { merchantSettlement } from "@/modules/invoicing/merchant-settlement";
+import { merchantSettlement } from "@/modules/invoicing/merchant/merchant-settlement";
 import { getInvoice } from "@/modules/invoicing/invoice-service";
 import { invoiceMerchantAllocations } from "@/modules/invoicing/schema";
 import { memberPayouts } from "@/modules/members/schema";

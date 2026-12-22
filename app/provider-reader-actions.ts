@@ -9,7 +9,7 @@ import { SESSION_COOKIE } from "@/core/auth/sessions";
 import { actorFromToken } from "@/core/http/actor";
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { ServiceError } from "@/core/service";
-import { recoverProviderReader, reviewProviderReaderStopped } from "@/modules/subscriptions/provider-reader-recovery";
+import { recoverProviderReader, reviewProviderReaderStopped } from "@/modules/subscriptions/provider/provider-reader-recovery";
 function text(form: FormData, key: string) { const value = form.get(key); return typeof value === "string" ? value.trim() : ""; }
 async function actor() { return { ...await actorFromToken((await cookies()).get(SESSION_COOKIE)?.value), request: requestMetadataFromHeaders(await headers()) }; }
 async function perform(form: FormData, review: boolean) {

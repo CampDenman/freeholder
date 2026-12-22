@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // C9.33/C12.38/C1.08. PREPARED/UNRUN: exact selection and physical identity controls.
 import { describe, expect, it } from "vitest";
-import { controlledPaidTargetScopes, mergeControlledPaidEntries } from "@/modules/invoicing/controlled-paid-financial";
+import { controlledPaidTargetScopes, mergeControlledPaidEntries } from "@/modules/invoicing/controlled/controlled-paid-financial";
 
 const graph = {
   quotes: [{ id: "old-quote", profileId: "merchant-a" }, { id: "new-quote", profileId: "merchant-a" }, { id: "other-quote", profileId: "merchant-b" }],

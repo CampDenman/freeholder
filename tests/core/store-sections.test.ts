@@ -46,7 +46,7 @@ import {
   updateCollection,
 } from "@/modules/catalog/service";
 import { productVariants } from "@/modules/catalog/schema";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { updateBusiness } from "@/core/settings/service";
 import { localizeCustomerHref } from "@/core/i18n/customer";
 import { hasDatabase, closeDb, OWNER, truncateSpine } from "../helpers/spine";

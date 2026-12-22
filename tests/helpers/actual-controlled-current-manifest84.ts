@@ -4,9 +4,9 @@ import {eq} from "drizzle-orm";
 import {expect} from "vitest";
 import {db} from "@/core/db";
 import {invoices,payments} from "@/modules/invoicing/schema";
-import {planControlledCollectionOperation} from "@/modules/subscriptions/controlled-provider-collection-plan";
-import {executeControlledOperation} from "@/modules/subscriptions/controlled-provider-execution";
-import {retainControlledInvoiceProof} from "@/modules/subscriptions/controlled-provider-collection-retention";
+import {planControlledCollectionOperation} from "@/modules/subscriptions/controlled/controlled-provider-collection-plan";
+import {executeControlledOperation} from "@/modules/subscriptions/controlled/controlled-provider-execution";
+import {retainControlledInvoiceProof} from "@/modules/subscriptions/controlled/controlled-provider-collection-retention";
 import type {actualControlledPeriod84} from "./actual-controlled-period84";
 import {OWNER} from "./spine";
 /** The public producer deliberately returns retained money without application.

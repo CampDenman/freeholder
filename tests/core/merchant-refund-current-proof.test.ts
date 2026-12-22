@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C5.19/C12.38: current bank states cannot inherit old positive proof.
 import { describe, expect, it } from "vitest";
-import { originalRefundCurrentReadVerdict, type OriginalRefundCurrentFact } from "@/modules/invoicing/merchant-refund-current-proof";
+import { originalRefundCurrentReadVerdict, type OriginalRefundCurrentFact } from "@/modules/invoicing/refunds/merchant-refund-current-proof";
 
 const original = { providerPlatformAccountId: "acct_originalPlatform", chargeAccountId: "acct_originalSeller",
   providerApiVersion: "2026-02-25.clover", providerRef: "re_original", paymentProviderRef: "pi_original", amountMinor: 1000, currency: "CAD" };

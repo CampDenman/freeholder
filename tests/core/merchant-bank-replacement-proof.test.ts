@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { BANK_REPLACEMENT_PROTOCOL, BANK_REPLACEMENT_REASON, BANK_REPLACEMENT_STATE,
-  signBankReplacement, verifyBankReplacement, type BankReplacementBody } from "@/modules/invoicing/merchant-bank-replacement-proof";
+  signBankReplacement, verifyBankReplacement, type BankReplacementBody } from "@/modules/invoicing/merchant/merchant-bank-replacement-proof";
 
 const currentKey = "replacement-current-test-only-key", previousKey = "replacement-previous-test-only-key";
 function fixture() {

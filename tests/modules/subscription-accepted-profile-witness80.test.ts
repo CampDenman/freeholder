@@ -17,12 +17,12 @@ import { createDataRequest, fulfillDataRequest, verifyDataRequest } from "@/core
 import { ready } from "@/core/runtime";
 import { cartItems, productVariants } from "@/modules/catalog/schema";
 import { BUYER_MONEY_ERASURE_JOB, finishBuyerMoneyErasure } from "@/modules/invoicing/buyer-money-erasure";
-import { requestMerchantTaxExemption, reviewMemberMerchantTaxExemption } from "@/modules/invoicing/merchant-tax-exemptions";
-import { merchantTaxProfiles, merchantTaxProfileVersions } from "@/modules/invoicing/merchant-tax-schema";
+import { requestMerchantTaxExemption, reviewMemberMerchantTaxExemption } from "@/modules/invoicing/tax/merchant-tax-exemptions";
+import { merchantTaxProfiles, merchantTaxProfileVersions } from "@/modules/invoicing/tax/merchant-tax-schema";
 import { taxExemptions } from "@/modules/invoicing/schema";
 import { memberListings } from "@/modules/members/schema";
-import { quoteNewAgreement } from "@/modules/subscriptions/merchant-terms-quote";
-import { subscriptionCommercialSnapshot } from "@/modules/subscriptions/merchant-terms-contract";
+import { quoteNewAgreement } from "@/modules/subscriptions/merchant/merchant-terms-quote";
+import { subscriptionCommercialSnapshot } from "@/modules/subscriptions/merchant/merchant-terms-contract";
 import { subscriptionCommercialTerms } from "@/modules/subscriptions/schema";
 import { getSubscription, savePlan, subscribe } from "@/modules/subscriptions/service";
 import { seedMerchantCheckout80 } from "../helpers/merchant-checkout80";

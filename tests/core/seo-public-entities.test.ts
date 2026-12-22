@@ -5,7 +5,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { updateBusiness } from "@/core/settings/service";
 import { publishedPaths } from "@/modules/cms/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { activateProduct, createProduct } from "@/modules/catalog/service";
 import { createEvent, publishEvent } from "@/modules/events/service";
 import { createIssue, createNewsletter, publishIssue } from "@/modules/newsletters/service";

@@ -16,9 +16,9 @@ import { erasureArtifactIsIntact } from "@/core/privacy/service";
 import { ready } from "@/core/runtime";
 import { BUYER_MONEY_ERASURE_JOB, buyerMoneyErasureInventory } from "@/modules/invoicing/buyer-money-erasure";
 import { erasePaymentProviderCustomer } from "@/modules/invoicing/provider-erasure";
-import { subscriptionMerchantScope } from "@/modules/subscriptions/merchant-scope-contract";
-import { reconcileMerchantScheduleErasure } from "@/modules/subscriptions/provider-schedule-erasure";
-import { subscriptionProviderScheduleErasures, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider-schedule-schema";
+import { subscriptionMerchantScope } from "@/modules/subscriptions/merchant/merchant-scope-contract";
+import { reconcileMerchantScheduleErasure } from "@/modules/subscriptions/provider/provider-schedule-erasure";
+import { subscriptionProviderScheduleErasures, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider/provider-schedule-schema";
 import { subscriptionMerchantScopes, subscriptions } from "@/modules/subscriptions/schema";
 
 const TABLES = [["public", "data_requests"], ["public", "data_request_artifacts"], ["public", "privacy_retention_exceptions"],

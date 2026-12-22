@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: PREPARED/UNRUN original policy authority and cumulative residuals.
 import { describe, expect, it } from "vitest";
-import { authoritativeOriginalLineFees, originalCumulativeResourceShare, originalPartialCashTargets } from "@/modules/invoicing/original-cash-partial-amounts";
-import { merchantRefundCapacity } from "@/modules/invoicing/merchant-refund-capacity";
+import { authoritativeOriginalLineFees, originalCumulativeResourceShare, originalPartialCashTargets } from "@/modules/invoicing/refunds/original-cash-partial-amounts";
+import { merchantRefundCapacity } from "@/modules/invoicing/refunds/merchant-refund-capacity";
 const targets = (change: Partial<Parameters<typeof originalPartialCashTargets>[0]> = {}) => originalPartialCashTargets({ principalMinor: 7, principalCurrency: "CAD", customerReturnedMinor: 2,
   acceptedFeeMinor: 3, acceptedFeeRetainedMinor: 2, fee: { originalMinor: 3, returnedMinor: 0, currency: "CAD" }, recipient: { originalMinor: 5, returnedMinor: 0, currency: "USD" }, ...change });
 describe("original partial-return cumulative targets", () => {

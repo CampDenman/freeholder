@@ -9,10 +9,10 @@ import { lockContactIdentityForPhysicalWrite } from "@/core/contacts/identity-lo
 import { actualStorageCallerRuntimeIdentity, mediaWriterRuntimeId } from "@/core/media/physical-caller-runtime";
 import { admitOriginalMediaCaller } from "@/core/media/provider-callers";
 import { mediaObjects } from "@/core/media/schema";
-import { mediaStorageTransferCalls } from "@/core/media/transfer-schema";
-import { allowMediaReceiptWrites, objectKeyDigest } from "@/core/media/write-ledger";
-import { mediaObjectWrites } from "@/core/media/write-schema";
-import { withTransferRequestScope } from "@/core/media/transfer-requests";
+import { mediaStorageTransferCalls } from "@/core/media/transfer/transfer-schema";
+import { allowMediaReceiptWrites, objectKeyDigest } from "@/core/media/writes/write-ledger";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
+import { withTransferRequestScope } from "@/core/media/transfer/transfer-requests";
 import { OWNER } from "./spine";
 
 const local = new AsyncLocalStorage<{ namespace: string; key: string; bytes: number }>();

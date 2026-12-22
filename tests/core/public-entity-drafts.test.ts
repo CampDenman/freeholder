@@ -12,7 +12,7 @@ import {
   updateProduct,
   updateProductDescription,
 } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import {
   createEvent,
   publishEvent,

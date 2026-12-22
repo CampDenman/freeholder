@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38 PREPARED/UNRUN: bank principal facts never come from callback amounts.
 import { describe, expect, it } from "vitest";
-import { currentBankPrincipalMatches } from "@/modules/invoicing/original-cash-principal";
-import type { MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant-returned-cash-proof";
+import { currentBankPrincipalMatches } from "@/modules/invoicing/refunds/original-cash-principal";
+import type { MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant/merchant-returned-cash-proof";
 const original = { amountMinor: 1500, currency: "CAD", refundedMinor: 0, apiVersion: "2026-10-28.endive", platform: "acct_originalPlatform", account: null, paymentRef: "pi_originalPrincipal", chargeRef: "ch_originalPrincipal" };
 const bank = (): MerchantReturnedCashEvidence => ({ providerPlatformAccountId: original.platform, chargeAccountId: original.account, providerApiVersion: original.apiVersion,
   paymentProviderRef: original.paymentRef, providerChargeRef: original.chargeRef, amountMinor: original.amountMinor, currency: original.currency,

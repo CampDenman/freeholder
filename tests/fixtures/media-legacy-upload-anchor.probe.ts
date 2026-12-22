@@ -15,7 +15,7 @@ import { users } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
 import { createContact } from "@/core/contacts/service";
 import { beginUpload, uploadAsset } from "@/core/media/service";
-import { mediaObjectWrites } from "@/core/media/write-schema";
+import { mediaObjectWrites } from "@/core/media/writes/write-schema";
 import { ready } from "@/core/runtime";
 import { stopJobs } from "@/core/jobs";
 import { resetEnvForTests } from "@/core/env";

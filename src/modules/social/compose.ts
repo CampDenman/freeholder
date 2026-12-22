@@ -11,7 +11,7 @@ import { socialAdapters } from "@/adapters/social";
 import { decryptSecret } from "@/core/connections/crypto";
 import { assets } from "@/core/media/schema";
 import { registerStoredOriginal } from "@/core/media/service";
-import {putWithReceipt} from "@/core/media/write-ledger";
+import {putWithReceipt} from "@/core/media/writes/write-ledger";
 import { sniffRasterImage, sniffVideo } from "@/core/media/validation";
 import {
   defineOrchestratedService,

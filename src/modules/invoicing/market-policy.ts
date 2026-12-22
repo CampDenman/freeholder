@@ -7,9 +7,9 @@ import { publicMerchantSupport } from "@/core/commerce/merchant-identity";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { defineService, ServiceError, type ServiceContext } from "@/core/service";
 import { invoiceMarketPolicies, invoices } from "./schema";
-import { captureInvoiceMerchantScope } from "./merchant-invoice-scope";
-import { captureInvoiceMerchantAllocations } from "./merchant-allocations";
-import { captureMerchantCollections, verifyNextMerchantCollection } from "./merchant-collection";
+import { captureInvoiceMerchantScope } from "./merchant/merchant-invoice-scope";
+import { captureInvoiceMerchantAllocations } from "./merchant/merchant-allocations";
+import { captureMerchantCollections, verifyNextMerchantCollection } from "./merchant/merchant-collection";
 
 export const invoiceMarketPolicy = z.object({
   collectionVersion: z.number().int().min(0).max(1).default(0),

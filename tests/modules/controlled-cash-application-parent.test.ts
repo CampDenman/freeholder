@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
 // PREPARED/UNRUN: prospective arithmetic, not a bank/DB authority fixture.
 import { describe,expect,it } from "vitest";
-import { controlledCashApplicationCapacity,controlledCashApplicationBatchCapacity } from "@/modules/invoicing/controlled-provider-cash-application-parent";
+import { controlledCashApplicationCapacity,controlledCashApplicationBatchCapacity } from "@/modules/invoicing/controlled/controlled-provider-cash-application-parent";
 import { randomUUID } from "node:crypto";
 const invoice={totalMinor:12600,creditedMinor:4200,paidMinor:4200,refundedMinor:0,status:"partially_paid" as const};
 describe("controlled prospective cash application capacity",()=>{

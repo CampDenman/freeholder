@@ -10,7 +10,7 @@ import { collectSitemapEntries } from "@/core/seo/sitemap";
 import { updateBusiness } from "@/core/settings/service";
 import { pages } from "@/modules/cms/schema";
 import { activateProduct, createProduct } from "@/modules/catalog/service";
-import { createTaxCategory } from "@/modules/invoicing/tax-service";
+import { createTaxCategory } from "@/modules/invoicing/tax/tax-service";
 import { createProject, updateProject } from "@/modules/projects/service";
 import {
   publishCaseStudy,

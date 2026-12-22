@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { merchantReturnedCashProof, type MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant-returned-cash-proof";
+import { merchantReturnedCashProof, type MerchantReturnedCashEvidence } from "@/modules/invoicing/merchant/merchant-returned-cash-proof";
 const original = { providerPlatformAccountId: "acct_platform", chargeAccountId: null, providerApiVersion: "2026-10-28.endive", paymentProviderRef: "pi_original", amountMinor: 1000, currency: "CAD" };
 const evidence = (): MerchantReturnedCashEvidence => ({ ...original, providerChargeRef: "ch_original", paymentIntentStatus: "succeeded", amountCapturableMinor: 0, chargePaymentProviderRef: "pi_original", chargeAmountMinor: 1000, chargeCurrency: "CAD", paid: true, captured: true, refunded: true, amountRefundedMinor: 1000,
   refundsComplete: true, refunds: [{ providerRef: "re_original", paymentProviderRef: "pi_original", chargeRef: "ch_original", amountMinor: 1000, currency: "CAD", status: "succeeded" }],

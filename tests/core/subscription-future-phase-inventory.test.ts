@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: declared future inventory never invents a provider subscription.
 import { expect, it } from "vitest";
-import { freezeProviderPhase, providerPhaseInventory, originalPhaseCustomerMatches } from "@/modules/subscriptions/provider-phase-contract";
+import { freezeProviderPhase, providerPhaseInventory, originalPhaseCustomerMatches } from "@/modules/subscriptions/provider/provider-phase-contract";
 const phase = freezeProviderPhase({ termsId: "00000000-0000-4000-8000-000000000401", profileId: "00000000-0000-4000-8000-000000000402", profileVersion: 1,
   start: "2027-06-01T00:00:00.000Z", end: "2027-07-01T00:00:00.000Z", taxOccurredAt: "2027-06-01T00:00:00.000Z", currency: "CAD", interval: "month", intervalCount: 1,
   periodAmountMinor: 4000, setupFeeMinor: 500, taxMinor: 225, totalMinor: 4725, applicationFeeMinor: 450, siteFeeBps: 1000, taxQuoteDigest: "a".repeat(64) });

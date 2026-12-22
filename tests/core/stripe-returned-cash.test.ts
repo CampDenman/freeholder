@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createStripePayments } from "@/adapters/payments/stripe";
 import type { MerchantReturnedCashEvidence } from "@/adapters/payments/merchant-returned-cash-types";
-import { merchantReturnedCashProof } from "@/modules/invoicing/merchant-returned-cash-proof";
+import { merchantReturnedCashProof } from "@/modules/invoicing/merchant/merchant-returned-cash-proof";
 const original = { providerPlatformAccountId: "acct_platform", chargeAccountId: null, providerApiVersion: "2026-10-28.endive", paymentProviderRef: "pi_original", amountMinor: 1000, currency: "CAD" };
 const refund = { id: "re_original", payment_intent: "pi_original", charge: "ch_original", amount: 1000, currency: "cad", status: "succeeded" };
 function provider(kind: "direct" | "destination" = "destination", override?: (url: URL) => Record<string, unknown> | Response | undefined) {

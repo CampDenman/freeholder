@@ -19,8 +19,8 @@ import {
   updateAssetDetails,
 } from "@/core/media/service";
 import { ServiceError } from "@/core/service";
-import { reconcileStorageOperation } from "@/core/media/write-recovery";
-import { reconcileMultipartOperation } from "@/core/media/multipart-recovery";
+import { reconcileStorageOperation } from "@/core/media/writes/write-recovery";
+import { reconcileMultipartOperation } from "@/core/media/multipart/multipart-recovery";
 import { getT } from "../i18n";
 
 export interface MediaActionState {

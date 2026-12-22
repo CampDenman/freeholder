@@ -20,7 +20,7 @@ import {
   quoteTax,
   setTaxExemption,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/tax-service";
 import {
   cancelPayment,
   cancelRefund,

@@ -13,12 +13,17 @@ import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { listed, okResult, row, uuid } from "@/core/contract";
-import { defineOrchestratedService, defineService, ServiceError, type ServiceContext } from "@/core/service";
-import {putWithReceipt,discardUnwrittenObjectReservation} from "@/core/media/write-ledger";
-import {deleteWithReceipt} from "@/core/media/delete-with-receipt";
-import {lockContactIdentityForRead} from "@/core/contacts/identity-lock";
-import {reservePendingMediaObject,registerPendingObjectOwner} from "@/core/media/object-ledger";
-import {requireManagedOriginalObject} from "@/core/media/managed-object-proof";
+import {
+  defineOrchestratedService,
+  defineService,
+  ServiceError,
+  type ServiceContext,
+} from "@/core/service";
+import { putWithReceipt, discardUnwrittenObjectReservation } from "@/core/media/writes/write-ledger";
+import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
+import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
+import { reservePendingMediaObject, registerPendingObjectOwner } from "@/core/media/object-ledger";
+import { requireManagedOriginalObject } from "@/core/media/managed-object-proof";
 import { activeSelf, participant } from "./messages";
 import { memberMessages, memberMlsGroups, memberSealedBlobs } from "./schema";
 
@@ -29,10 +34,18 @@ const ABANDONED_MS = 24 * 3600 * 1000;
 // This is the module's existing live/abandoned lifetime, read through the same
 // transaction as cleanup. A pending physical pointer is not an orphan while
 // its genuine encrypted-message owner still retains it.
-registerPendingObjectOwner("member-sealed/",async(key,now,tx)=>{
- const executor=tx??(await import("@/core/db")).db();
- const[blob]=await executor.select().from(memberSealedBlobs).where(eq(memberSealedBlobs.storageKey,key)).limit(1);
- return Boolean(blob&&!blob.deletedAt&&(blob.messageId!==null||blob.createdAt.getTime()>now.getTime()-ABANDONED_MS));
+registerPendingObjectOwner("member-sealed/", async (key, now, tx) => {
+  const executor = tx ?? (await import("@/core/db")).db();
+  const [blob] = await executor
+    .select()
+    .from(memberSealedBlobs)
+    .where(eq(memberSealedBlobs.storageKey, key))
+    .limit(1);
+  return Boolean(
+    blob &&
+      !blob.deletedAt &&
+      (blob.messageId !== null || blob.createdAt.getTime() > now.getTime() - ABANDONED_MS),
+  );
 });
 
 export const claimSealedBlob = defineService({
@@ -49,18 +62,48 @@ export const claimSealedBlob = defineService({
     await lockContactIdentityForRead(ctx.tx);
     const me = await activeSelf(ctx);
     const seat = await participant(ctx, input.conversationId, me.userId);
-    if (seat.state !== "active") throw new ServiceError("permission", "Accept this conversation before sending files.");
-    const [group] = await ctx.tx.select().from(memberMlsGroups).where(eq(memberMlsGroups.conversationId, input.conversationId));
-    if (!group) throw new ServiceError("validation", "Encrypted files need an end-to-end encrypted conversation.");
+    if (seat.state !== "active")
+      throw new ServiceError("permission", "Accept this conversation before sending files.");
+    const [group] = await ctx.tx
+      .select()
+      .from(memberMlsGroups)
+      .where(eq(memberMlsGroups.conversationId, input.conversationId));
+    if (!group)
+      throw new ServiceError(
+        "validation",
+        "Encrypted files need an end-to-end encrypted conversation.",
+      );
     const [{ pending } = { pending: 0 }] = await ctx.tx
       .select({ pending: sql<number>`count(*)::int` })
       .from(memberSealedBlobs)
-      .where(and(eq(memberSealedBlobs.ownerId, me.userId), isNull(memberSealedBlobs.messageId), isNull(memberSealedBlobs.deletedAt)));
-    if (pending >= MAX_PENDING) throw new ServiceError("validation", "Send or discard the files you already added first.");
+      .where(
+        and(
+          eq(memberSealedBlobs.ownerId, me.userId),
+          isNull(memberSealedBlobs.messageId),
+          isNull(memberSealedBlobs.deletedAt),
+        ),
+      );
+    if (pending >= MAX_PENDING)
+      throw new ServiceError("validation", "Send or discard the files you already added first.");
     const id = randomUUID();
     const storageKey = `member-sealed/${input.conversationId}/${id}`;
-    const birth=await reservePendingMediaObject(ctx,{key:storageKey,role:"original",contentType:"application/octet-stream",bytes:input.size,requireNewBirth:true});
-    await ctx.tx.insert(memberSealedBlobs).values({ id, ownerId: me.userId, conversationId: input.conversationId, storageKey, originalReservationId:birth.reservationId,size: input.size });
+    const birth = await reservePendingMediaObject(ctx, {
+      key: storageKey,
+      role: "original",
+      contentType: "application/octet-stream",
+      bytes: input.size,
+      requireNewBirth: true,
+    });
+    await ctx.tx
+      .insert(memberSealedBlobs)
+      .values({
+        id,
+        ownerId: me.userId,
+        conversationId: input.conversationId,
+        storageKey,
+        originalReservationId: birth.reservationId,
+        size: input.size,
+      });
     return { id, storageKey };
   },
 });
@@ -78,13 +121,36 @@ export const confirmSealedBlob = defineService({
   handler: async (input, ctx) => {
     await lockContactIdentityForRead(ctx.tx);
     const me = await activeSelf(ctx);
-    const[original]=await ctx.tx.select().from(memberSealedBlobs).where(and(eq(memberSealedBlobs.id,input.id),eq(memberSealedBlobs.ownerId,me.userId),eq(memberSealedBlobs.state,"pending"),isNull(memberSealedBlobs.deletedAt))).limit(1).for("update");
-    if(!original)throw new ServiceError("not_found","That file is not available.");
-    await requireManagedOriginalObject(ctx.tx,{key:original.storageKey,bytes:original.size,reservationId:original.originalReservationId,actor:`user:${me.userId}`});
+    const [original] = await ctx.tx
+      .select()
+      .from(memberSealedBlobs)
+      .where(
+        and(
+          eq(memberSealedBlobs.id, input.id),
+          eq(memberSealedBlobs.ownerId, me.userId),
+          eq(memberSealedBlobs.state, "pending"),
+          isNull(memberSealedBlobs.deletedAt),
+        ),
+      )
+      .limit(1)
+      .for("update");
+    if (!original) throw new ServiceError("not_found", "That file is not available.");
+    await requireManagedOriginalObject(ctx.tx, {
+      key: original.storageKey,
+      bytes: original.size,
+      reservationId: original.originalReservationId,
+      actor: `user:${me.userId}`,
+    });
     const [done] = await ctx.tx
       .update(memberSealedBlobs)
       .set({ state: "ready" })
-      .where(and(eq(memberSealedBlobs.id, input.id), eq(memberSealedBlobs.ownerId, me.userId), eq(memberSealedBlobs.state, "pending")))
+      .where(
+        and(
+          eq(memberSealedBlobs.id, input.id),
+          eq(memberSealedBlobs.ownerId, me.userId),
+          eq(memberSealedBlobs.state, "pending"),
+        ),
+      )
       .returning({ id: memberSealedBlobs.id });
     if (!done) throw new ServiceError("not_found", "That file is not available.");
     return { ok: true as const };
@@ -99,20 +165,44 @@ export const uploadSealedBlob = defineOrchestratedService({
   permission: "authenticated",
   agentCallable: false,
   writeClass: "write",
-  rateLimit: { limit: 200, windowSeconds: 3600, message: "You are sending files very quickly. Please slow down.", subject: (_i, actor) => (actor.kind === "user" ? actor.userId : undefined) },
+  rateLimit: {
+    limit: 200,
+    windowSeconds: 3600,
+    message: "You are sending files very quickly. Please slow down.",
+    subject: (_i, actor) => (actor.kind === "user" ? actor.userId : undefined),
+  },
   input: z.object({ conversationId: uuid, bytes: z.instanceof(Uint8Array) }),
   output: z.object({ id: uuid }),
   handler: async (input, actor) => {
-    if (input.bytes.length === 0 || input.bytes.length > MAX_SEALED_BYTES) throw new ServiceError("validation", "That file is empty or too large.");
-    const claimed = await claimSealedBlob.call({ conversationId: input.conversationId, size: input.bytes.length }, actor);
-    await putWithReceipt({key:claimed.storageKey,body:new Uint8Array(input.bytes),contentType:"application/octet-stream",role:"original",requiresReservation:true},actor);
+    if (input.bytes.length === 0 || input.bytes.length > MAX_SEALED_BYTES)
+      throw new ServiceError("validation", "That file is empty or too large.");
+    const claimed = await claimSealedBlob.call(
+      { conversationId: input.conversationId, size: input.bytes.length },
+      actor,
+    );
+    await putWithReceipt(
+      {
+        key: claimed.storageKey,
+        body: new Uint8Array(input.bytes),
+        contentType: "application/octet-stream",
+        role: "original",
+        requiresReservation: true,
+      },
+      actor,
+    );
     await confirmSealedBlob.call({ id: claimed.id }, actor);
     return { id: claimed.id };
   },
 });
 
 /** Attach the sender's own stored files to the message they just sent. */
-export async function attachSealedBlobs(ctx: ServiceContext, ownerId: string, conversationId: string, messageId: string, ids: string[]): Promise<void> {
+export async function attachSealedBlobs(
+  ctx: ServiceContext,
+  ownerId: string,
+  conversationId: string,
+  messageId: string,
+  ids: string[],
+): Promise<void> {
   if (!ids.length) return;
   const attached = await ctx.tx
     .update(memberSealedBlobs)
@@ -128,7 +218,11 @@ export async function attachSealedBlobs(ctx: ServiceContext, ownerId: string, co
       ),
     )
     .returning({ id: memberSealedBlobs.id });
-  if (attached.length !== new Set(ids).size) throw new ServiceError("validation", "Only your own uploaded files, each sent once, can be attached.");
+  if (attached.length !== new Set(ids).size)
+    throw new ServiceError(
+      "validation",
+      "Only your own uploaded files, each sent once, can be attached.",
+    );
 }
 
 export const sealedBlobAccess = defineService({
@@ -143,10 +237,20 @@ export const sealedBlobAccess = defineService({
     if (ctx.actor.kind !== "user") return null;
     const me = ctx.actor.userId;
     const [blob] = await ctx.tx
-      .select({ storageKey: memberSealedBlobs.storageKey, conversationId: memberSealedBlobs.conversationId, removed: memberMessages.deletedAt })
+      .select({
+        storageKey: memberSealedBlobs.storageKey,
+        conversationId: memberSealedBlobs.conversationId,
+        removed: memberMessages.deletedAt,
+      })
       .from(memberSealedBlobs)
       .innerJoin(memberMessages, eq(memberMessages.id, memberSealedBlobs.messageId))
-      .where(and(eq(memberSealedBlobs.id, input.id), eq(memberSealedBlobs.state, "ready"), isNull(memberSealedBlobs.deletedAt)));
+      .where(
+        and(
+          eq(memberSealedBlobs.id, input.id),
+          eq(memberSealedBlobs.state, "ready"),
+          isNull(memberSealedBlobs.deletedAt),
+        ),
+      );
     if (!blob || blob.removed) return null;
     try {
       await participant(ctx, blob.conversationId, me);
@@ -168,7 +272,15 @@ export const dueSealedBlobs = defineService({
     const blobs = await ctx.tx
       .select({ id: memberSealedBlobs.id, storageKey: memberSealedBlobs.storageKey })
       .from(memberSealedBlobs)
-      .where(or(isNotNull(memberSealedBlobs.deletedAt), and(isNull(memberSealedBlobs.messageId), lt(memberSealedBlobs.createdAt, new Date(Date.now() - ABANDONED_MS)))))
+      .where(
+        or(
+          isNotNull(memberSealedBlobs.deletedAt),
+          and(
+            isNull(memberSealedBlobs.messageId),
+            lt(memberSealedBlobs.createdAt, new Date(Date.now() - ABANDONED_MS)),
+          ),
+        ),
+      )
       .limit(input.limit);
     return { blobs };
   },
@@ -184,10 +296,23 @@ export const forgetSealedBlobs = defineService({
   output: okResult,
   handler: async (input, ctx) => {
     await lockContactIdentityForRead(ctx.tx);
-    if(input.ids.length){
-      const originals=await ctx.tx.select().from(memberSealedBlobs).where(inArray(memberSealedBlobs.id,input.ids)).for("update");
-      for(const original of originals){const[proof]=await ctx.tx.execute<{removed:boolean}>(sql`select freeholder_member_sealed_removal_proven(${original.id}::uuid) as removed`);if(proof?.removed!==true)throw new ServiceError("conflict","Keep this encrypted file record until its original upload is safely removed or its unused reservation is abandoned.");}
-      await ctx.tx.delete(memberSealedBlobs).where(inArray(memberSealedBlobs.id,input.ids));
+    if (input.ids.length) {
+      const originals = await ctx.tx
+        .select()
+        .from(memberSealedBlobs)
+        .where(inArray(memberSealedBlobs.id, input.ids))
+        .for("update");
+      for (const original of originals) {
+        const [proof] = await ctx.tx.execute<{ removed: boolean }>(
+          sql`select freeholder_member_sealed_removal_proven(${original.id}::uuid) as removed`,
+        );
+        if (proof?.removed !== true)
+          throw new ServiceError(
+            "conflict",
+            "Keep this encrypted file record until its original upload is safely removed or its unused reservation is abandoned.",
+          );
+      }
+      await ctx.tx.delete(memberSealedBlobs).where(inArray(memberSealedBlobs.id, input.ids));
     }
     return { ok: true as const };
   },
@@ -199,7 +324,11 @@ export async function purgeSealedBlobs(): Promise<{ purged: number }> {
   const gone: string[] = [];
   for (const blob of blobs) {
     try {
-      if(await discardUnwrittenObjectReservation(blob.storageKey)||await deleteWithReceipt(blob.storageKey))gone.push(blob.id);
+      if (
+        (await discardUnwrittenObjectReservation(blob.storageKey)) ||
+        (await deleteWithReceipt(blob.storageKey))
+      )
+        gone.push(blob.id);
     } catch {
       // Tried again on the next run.
     }
@@ -208,4 +337,11 @@ export async function purgeSealedBlobs(): Promise<{ purged: number }> {
   return { purged: gone.length };
 }
 
-export default [claimSealedBlob, confirmSealedBlob, uploadSealedBlob, sealedBlobAccess, dueSealedBlobs, forgetSealedBlobs];
+export default [
+  claimSealedBlob,
+  confirmSealedBlob,
+  uploadSealedBlob,
+  sealedBlobAccess,
+  dueSealedBlobs,
+  forgetSealedBlobs,
+];

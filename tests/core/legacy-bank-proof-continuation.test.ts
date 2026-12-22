@@ -2,7 +2,7 @@
 // C5.19/C12.38: a typed creator continuation never substitutes for bank proof.
 import { describe, expect, it } from "vitest";
 import { ServiceError } from "@/core/service";
-import { LegacyBankProofPendingError, matchesLegacyBankProofContinuation } from "@/modules/invoicing/legacy-bank-proof-pending";
+import { LegacyBankProofPendingError, matchesLegacyBankProofContinuation } from "@/modules/invoicing/legacy-bank/legacy-bank-proof-pending";
 const refund = { id: "00000000-0000-4000-8000-000000000001", providerRef: "pyr_ActualFinishedChild", status: "processing" };
 describe("actual legacy creator bank-proof continuation", () => {
   it("retains a refusal for public callers while matching only its exact retained child ACK", () => {

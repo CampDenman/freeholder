@@ -20,11 +20,7 @@ import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { markReaderOwnershipWriter } from "@/core/import/reader-ownership-key";
 import { blogReaderComments } from "./blog-comments-schema";
 import { entityTranslations } from "@/core/i18n/schema";
-import {
-  clipSnippet,
-  matchesIlike,
-  registerSearchSource,
-} from "@/core/search/registry";
+import { clipSnippet, matchesIlike, registerSearchSource } from "@/core/search/registry";
 import { isUniqueViolation } from "@/core/db";
 import { businessLocations } from "@/core/locations/schema";
 import { businessProfile } from "@/core/settings/schema";
@@ -72,11 +68,7 @@ import {
   requestReview,
   resolveThread,
 } from "./collaboration";
-import {
-  submitQuoteRequest,
-  submitSiteChat,
-  submitTipIntent,
-} from "./inbound";
+import { submitQuoteRequest, submitSiteChat, submitTipIntent } from "./inbound";
 export {
   createSection,
   deleteSection,
@@ -109,18 +101,8 @@ import {
   resetTemplate,
   updateTemplate,
 } from "./template-service";
-export {
-  attachLayout,
-  detachLayout,
-  getLayout,
-  rejoinLayout,
-} from "./layout-service";
-import {
-  attachLayout,
-  detachLayout,
-  getLayout,
-  rejoinLayout,
-} from "./layout-service";
+export { attachLayout, detachLayout, getLayout, rejoinLayout } from "./layout-service";
+import { attachLayout, detachLayout, getLayout, rejoinLayout } from "./layout-service";
 export { draftPageTranslation, pageTranslationReport } from "./translation-workflow";
 import {
   draftPageTranslation,
@@ -200,9 +182,7 @@ const slug = z
  * where the honest answer is "no such page". Any string is a legitimate
  * question; the answer is simply null.
  */
-const lookupSlug = z
-  .string()
-  .transform((value) => value.replace(/^\/+|\/+$/g, ""));
+const lookupSlug = z.string().transform((value) => value.replace(/^\/+|\/+$/g, ""));
 
 const seo = z
   .object({
@@ -212,7 +192,14 @@ const seo = z
     preserveDescription: z.boolean().optional(),
     noindex: z.boolean().optional(),
     nofollow: z.boolean().optional(),
-    canonical: z.string().max(2000).refine(value => /^\/(?!\/)/.test(value) || /^https?:\/\//.test(value), "use a site path or HTTP URL").optional(),
+    canonical: z
+      .string()
+      .max(2000)
+      .refine(
+        (value) => /^\/(?!\/)/.test(value) || /^https?:\/\//.test(value),
+        "use a site path or HTTP URL",
+      )
+      .optional(),
     ogTitle: z.string().max(1000).optional(),
     ogDescription: z.string().max(1000).optional(),
     ogImage: z.string().url().optional(),
@@ -489,7 +476,12 @@ export const listPages = defineService({
     ctx.tx
       .select()
       .from(pages)
-      .where(and(input.trashedOnly ? isNotNull(pages.trashedAt) : isNull(pages.trashedAt), input.slugs ? inArray(pages.slug, input.slugs) : undefined))
+      .where(
+        and(
+          input.trashedOnly ? isNotNull(pages.trashedAt) : isNull(pages.trashedAt),
+          input.slugs ? inArray(pages.slug, input.slugs) : undefined,
+        ),
+      )
       .orderBy(desc(pages.updatedAt)),
 });
 
@@ -519,7 +511,11 @@ export const publishedPaths = defineService({
       .where(and(eq(pages.status, "published"), isNull(pages.trashedAt), visibleLocationPage))
       .orderBy(pages.slug);
 
-    const markedPosts = new Set((await ctx.tx.select({ pageId: blogPosts.pageId }).from(blogPosts)).map(post => post.pageId));
+    const markedPosts = new Set(
+      (await ctx.tx.select({ pageId: blogPosts.pageId }).from(blogPosts)).map(
+        (post) => post.pageId,
+      ),
+    );
 
     // A sitemap advertises what may render. Registered vetoes re-derive that
     // from the owning ledger (C8.16), so a case study whose consent was
@@ -539,10 +535,7 @@ export const publishedPaths = defineService({
       .from(businessProfile)
       .limit(1);
 
-    const toEntry = (
-      slug: string,
-      page: (typeof published)[number],
-    ) => {
+    const toEntry = (slug: string, page: (typeof published)[number]) => {
       const fields = (page.seo ?? {}) as {
         title?: string;
         description?: string;
@@ -553,7 +546,7 @@ export const publishedPaths = defineService({
         title: fields.title ?? page.title,
         description: fields.description,
         imageUrl: fields.ogImage ?? null,
-        kind: markedPosts.has(page.id) ? "article" as const : kindFromSlug(page.slug),
+        kind: markedPosts.has(page.id) ? ("article" as const) : kindFromSlug(page.slug),
         priority: priorityFromSlug(page.slug),
         updatedAt: page.updatedAt,
       };
@@ -769,11 +762,7 @@ export const deleteDraftPage = defineService({
   handler: async (input, ctx) => {
     await lockContactIdentityForRead(ctx.tx);
     await markReaderOwnershipWriter(ctx.tx);
-    const [page] = await ctx.tx
-      .select()
-      .from(pages)
-      .where(eq(pages.id, input.id))
-      .limit(1);
+    const [page] = await ctx.tx.select().from(pages).where(eq(pages.id, input.id)).limit(1);
     if (!page) throw new ServiceError("not_found", `no page with id ${input.id}`);
     if (page.status !== "draft") {
       throw new ServiceError(
@@ -781,16 +770,52 @@ export const deleteDraftPage = defineService({
         "A published page must be taken offline before it can be removed.",
       );
     }
-    const [unheld] = await ctx.tx.select({ id: pages.id }).from(pages).where(and(eq(pages.id, page.id), withoutHoldCascade(blogReaderComments, blogReaderComments.pageId, sql`${pages.id}`, blogReaderComments.contactId, "cms.readerComments"))).limit(1);
-    if (!unheld) throw new ServiceError("conflict", "This page contains reader evidence under a retention hold. Take it offline and retain it privately.");
-    await ctx.tx.delete(contentRevisions).where(
-      and(
-        eq(contentRevisions.subjectType, "page"),
-        eq(contentRevisions.subjectId, page.id),
-      ),
-    );
-    const [removed] = await ctx.tx.delete(pages).where(and(eq(pages.id, page.id), withoutHoldCascade(blogReaderComments, blogReaderComments.pageId, sql`${pages.id}`, blogReaderComments.contactId, "cms.readerComments"))).returning({ id: pages.id });
-    if (!removed) throw new ServiceError("conflict", "This page contains reader evidence under a retention hold. Take it offline and retain it privately.");
+    const [unheld] = await ctx.tx
+      .select({ id: pages.id })
+      .from(pages)
+      .where(
+        and(
+          eq(pages.id, page.id),
+          withoutHoldCascade(
+            blogReaderComments,
+            blogReaderComments.pageId,
+            sql`${pages.id}`,
+            blogReaderComments.contactId,
+            "cms.readerComments",
+          ),
+        ),
+      )
+      .limit(1);
+    if (!unheld)
+      throw new ServiceError(
+        "conflict",
+        "This page contains reader evidence under a retention hold. Take it offline and retain it privately.",
+      );
+    await ctx.tx
+      .delete(contentRevisions)
+      .where(
+        and(eq(contentRevisions.subjectType, "page"), eq(contentRevisions.subjectId, page.id)),
+      );
+    const [removed] = await ctx.tx
+      .delete(pages)
+      .where(
+        and(
+          eq(pages.id, page.id),
+          withoutHoldCascade(
+            blogReaderComments,
+            blogReaderComments.pageId,
+            sql`${pages.id}`,
+            blogReaderComments.contactId,
+            "cms.readerComments",
+          ),
+        ),
+      )
+      .returning({ id: pages.id });
+    if (!removed)
+      throw new ServiceError(
+        "conflict",
+        "This page contains reader evidence under a retention hold. Take it offline and retain it privately.",
+      );
     ctx.setSubject("page", page.id);
     ctx.queueEvent("cms.pageDeleted", { pageId: page.id, slug: page.slug });
     return { id: page.id, slug: page.slug };
@@ -830,19 +855,32 @@ const trash = makeTrashServices<typeof pages.$inferSelect>({
   rowSchema: pageRow,
   subjectKind: "page",
   gone: "That page is not here.",
-  beforePurge: async tx => { await lockContactIdentityForRead(tx); await markReaderOwnershipWriter(tx); },
-  holdGuard: withoutHoldCascade(blogReaderComments, blogReaderComments.pageId, sql`${pages.id}`, blogReaderComments.contactId, "cms.readerComments"),
+  beforePurge: async (tx) => {
+    await lockContactIdentityForRead(tx);
+    await markReaderOwnershipWriter(tx);
+  },
+  holdGuard: withoutHoldCascade(
+    blogReaderComments,
+    blogReaderComments.pageId,
+    sql`${pages.id}`,
+    blogReaderComments.contactId,
+    "cms.readerComments",
+  ),
   purgeChildren: async (tx, ids) => {
     await tx
       .delete(contentRevisions)
-      .where(and(eq(contentRevisions.subjectType, "page"), inArray(contentRevisions.subjectId, ids)));
+      .where(
+        and(eq(contentRevisions.subjectType, "page"), inArray(contentRevisions.subjectId, ids)),
+      );
     await tx.delete(contentLayouts).where(inArray(contentLayouts.pageId, ids));
     await tx.delete(contentPreviewLinks).where(inArray(contentPreviewLinks.pageId, ids));
     await tx.delete(contentPresence).where(inArray(contentPresence.pageId, ids));
     await tx.delete(contentComments).where(inArray(contentComments.pageId, ids));
     await tx
       .delete(entityTranslations)
-      .where(and(eq(entityTranslations.entityType, "page"), inArray(entityTranslations.entityId, ids)));
+      .where(
+        and(eq(entityTranslations.entityType, "page"), inArray(entityTranslations.entityId, ids)),
+      );
   },
   restoreCheck: async (tx, restored) => {
     const [clash] = await tx
@@ -998,9 +1036,7 @@ export const verifyDemoCms = defineService({
       outcomes: [
         {
           key: cmsDemoOutcome(input.scenarioKey),
-          achieved:
-            page?.slug === "freeholder-demo-project" &&
-            page.title.startsWith("[Demo]"),
+          achieved: page?.slug === "freeholder-demo-project" && page.title.startsWith("[Demo]"),
           detail: page?.title,
         },
       ],
@@ -1192,7 +1228,10 @@ export const publishPage = defineService({
   }),
   output: pageRow,
   handler: async (input, ctx) => {
-    if (input.publishedAt && (!input.published || new Date(input.publishedAt).getTime() > Date.now())) {
+    if (
+      input.publishedAt &&
+      (!input.published || new Date(input.publishedAt).getTime() > Date.now())
+    ) {
       throw new ServiceError(
         "validation",
         "An original publication date applies only when publishing, and cannot be in the future.",
@@ -1206,7 +1245,10 @@ export const publishPage = defineService({
       .for("update");
     if (!before) throw new ServiceError("not_found", `no page with id ${input.id}`);
     if (input.expectedVersion !== undefined && before.version !== input.expectedVersion) {
-      throw new ServiceError("conflict", "This page changed after you reviewed it. Reload before publishing again.");
+      throw new ServiceError(
+        "conflict",
+        "This page changed after you reviewed it. Reload before publishing again.",
+      );
     }
     if (input.published && before.approvalState === "pending") {
       throw new ServiceError(
@@ -1239,7 +1281,9 @@ export const publishPage = defineService({
       .set({
         status: input.published ? "published" : "draft",
         publishedAt: input.published
-          ? (input.publishedAt ? new Date(input.publishedAt) : before.publishedAt ?? sql`now()`)
+          ? input.publishedAt
+            ? new Date(input.publishedAt)
+            : (before.publishedAt ?? sql`now()`)
           : null,
         ...(input.published
           ? {
@@ -1262,7 +1306,10 @@ export const publishPage = defineService({
       .returning();
     if (!page) throw new ServiceError("not_found", `no page with id ${input.id}`);
     if (input.published && before.status === "published" && !input.publishedAt) {
-      await ctx.tx.update(blogPosts).set({ sourceModifiedAt: sql`now()` }).where(eq(blogPosts.pageId, page.id));
+      await ctx.tx
+        .update(blogPosts)
+        .set({ sourceModifiedAt: sql`now()` })
+        .where(eq(blogPosts.pageId, page.id));
     }
     ctx.setSubject("page", page.id);
     ctx.queueEvent(input.published ? "cms.pagePublished" : "cms.pageUnpublished", {
@@ -1310,16 +1357,13 @@ export const getSection = defineService({
       .select({ defaultLocale: businessProfile.defaultLocale })
       .from(businessProfile)
       .limit(1);
-    const [source] = business ? await ctx.tx
-      .select()
-      .from(sections)
-      .where(
-        and(
-          eq(sections.key, input.key),
-          eq(sections.locale, business.defaultLocale),
-        ),
-      )
-      .limit(1) : [];
+    const [source] = business
+      ? await ctx.tx
+          .select()
+          .from(sections)
+          .where(and(eq(sections.key, input.key), eq(sections.locale, business.defaultLocale)))
+          .limit(1)
+      : [];
     if (source) return source;
 
     // A business may change its default after the original seed. Until the
@@ -1342,8 +1386,7 @@ export const listSections = defineService({
   permission: "scoped",
   input: z.object({}),
   output: listed(sectionRow),
-  handler: (_input, ctx) =>
-    ctx.tx.select().from(sections).orderBy(sections.kind, sections.name),
+  handler: (_input, ctx) => ctx.tx.select().from(sections).orderBy(sections.kind, sections.name),
 });
 
 export const updateSection = defineService({
@@ -1437,19 +1480,16 @@ export const createSectionLocale = defineService({
     const [defaultSource] = await ctx.tx
       .select()
       .from(sections)
-      .where(
-        and(
-          eq(sections.key, input.key),
-          eq(sections.locale, business.defaultLocale),
-        ),
-      )
+      .where(and(eq(sections.key, input.key), eq(sections.locale, business.defaultLocale)))
       .limit(1);
-    const [anySource] = defaultSource ? [] : await ctx.tx
-      .select()
-      .from(sections)
-      .where(eq(sections.key, input.key))
-      .orderBy(asc(sections.locale))
-      .limit(1);
+    const [anySource] = defaultSource
+      ? []
+      : await ctx.tx
+          .select()
+          .from(sections)
+          .where(eq(sections.key, input.key))
+          .orderBy(asc(sections.locale))
+          .limit(1);
     const source = defaultSource ?? anySource;
     if (!source) throw new ServiceError("not_found", `no section named "${input.key}"`);
     try {
@@ -1579,11 +1619,7 @@ export const pageAuthorSummary = defineService({
         label: event.authorLabel,
       });
     }
-    const credit = (
-      event:
-        | (typeof events)[number]
-        | undefined,
-    ) =>
+    const credit = (event: (typeof events)[number] | undefined) =>
       event
         ? {
             at: event.createdAt,
@@ -1660,9 +1696,7 @@ export const restoreRevision = defineService({
           workingTitle: restoredTitle,
           workingBlocks: restoredBlocks,
           workingSeo: restoredSeo,
-          ...(published
-            ? {}
-            : { title: restoredTitle, blocks: restoredBlocks, seo: restoredSeo }),
+          ...(published ? {} : { title: restoredTitle, blocks: restoredBlocks, seo: restoredSeo }),
           version: before.version + 1,
         })
         .where(eq(pages.id, before.id))
@@ -1832,9 +1866,44 @@ export const ensureDefaults = defineService({
       .returning({ id: pages.id });
     if (insertedHome.length > 0) created.push("page:home");
 
-    const blog = await ctx.tx.insert(pages).values({ slug: "blog", locale: input.locale, title: "Blog", blocks: parseBlockTree([{ id: "blog-title", type: "heading", props: { text: "Blog", level: 1 } }, { id: "blog-index", type: "blogIndex", props: {} }], "page"), status: "published", publishedAt: sql`now()` }).onConflictDoNothing({ target: [pages.slug, pages.locale] }).returning({ id: pages.id });
+    const blog = await ctx.tx
+      .insert(pages)
+      .values({
+        slug: "blog",
+        locale: input.locale,
+        title: "Blog",
+        blocks: parseBlockTree(
+          [
+            { id: "blog-title", type: "heading", props: { text: "Blog", level: 1 } },
+            { id: "blog-index", type: "blogIndex", props: {} },
+          ],
+          "page",
+        ),
+        status: "published",
+        publishedAt: sql`now()`,
+      })
+      .onConflictDoNothing({ target: [pages.slug, pages.locale] })
+      .returning({ id: pages.id });
     if (blog.length) created.push("page:blog");
-    const archive = await ctx.tx.insert(pages).values({ slug: "newsletters", locale: input.locale, title: "Newsletters", blocks: parseBlockTree([{ id: "newsletters-title", type: "heading", props: { text: "Newsletters", level: 1 } }, { id: "newsletters-archive", type: "newsletterArchive", props: {} }, { id: "newsletters-subscribe", type: "newsletterSubscribe", props: {} }], "page"), status: "published", publishedAt: sql`now()` }).onConflictDoNothing({ target: [pages.slug, pages.locale] }).returning({ id: pages.id });
+    const archive = await ctx.tx
+      .insert(pages)
+      .values({
+        slug: "newsletters",
+        locale: input.locale,
+        title: "Newsletters",
+        blocks: parseBlockTree(
+          [
+            { id: "newsletters-title", type: "heading", props: { text: "Newsletters", level: 1 } },
+            { id: "newsletters-archive", type: "newsletterArchive", props: {} },
+            { id: "newsletters-subscribe", type: "newsletterSubscribe", props: {} },
+          ],
+          "page",
+        ),
+        status: "published",
+        publishedAt: sql`now()`,
+      })
+      .onConflictDoNothing({ target: [pages.slug, pages.locale] })
+      .returning({ id: pages.id });
     if (archive.length) created.push("page:newsletters");
     const templates = await ctx.call(ensureTemplates, { locale: input.locale });
     created.push(...templates.created);
@@ -1852,11 +1921,7 @@ export const ensureDefaults = defineService({
  * responds without either module importing the other (§11 — "modules
  * communicate only via the event bus and core services").
  */
-export {
-  onLocationCreated,
-  onLocationDeleted,
-  onLocationUpdated,
-} from "./locations";
+export { onLocationCreated, onLocationDeleted, onLocationUpdated } from "./locations";
 
 export async function onSetupCompleted(): Promise<void> {
   await ensureDefaults.call({}, { kind: "system" });

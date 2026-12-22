@@ -2,7 +2,7 @@
 // C12.38/C1.08. PREPARED/UNRUN: actual birth namespace and old read surface.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { controlledCanonicalLegacyEmpty } from "@/modules/invoicing/controlled-canonical-bank-policy";
+import { controlledCanonicalLegacyEmpty } from "@/modules/invoicing/controlled/controlled-canonical-bank-policy";
 const empty = { paymentMethod: "saved_method", paymentIdempotencyKey: "original-checkout-key", receiptIds: [], controlledReceiptIds: [], routes: [] };
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 describe("controlled principal legacy empty surface", () => {
@@ -35,7 +35,7 @@ describe("controlled principal legacy empty surface", () => {
     expect(() => controlledCanonicalLegacyEmpty({ ...empty, controlledReceiptIds: ["not-selected"] })).toThrow();
   });
   it("returns genuine empty legacy before the future query and preserves independent same-transaction refusal", () => {
-    const reader = source("src/modules/invoicing/controlled-canonical-bank-principal.ts");
+    const reader = source("src/modules/invoicing/controlled/controlled-canonical-bank-principal.ts");
     const early = reader.indexOf("if (controlledCanonicalLegacyEmpty("), future = reader.indexOf("from(controlledCashApplicationLinks)");
     expect(early).toBeGreaterThan(0); expect(future).toBeGreaterThan(early);
     expect(reader).toContain('if(payment.idempotencyKey.startsWith("controlled-receipt:"))refuse()');

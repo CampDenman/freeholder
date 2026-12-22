@@ -7,7 +7,7 @@
 // (`src/adapters/storage/managed.ts`), whose `delete` refuses unconditionally:
 // "Use the shared original-file removal service so its exact physical bytes and
 // caller can be verified." Physical removal now runs through
-// `retireOriginalMediaObject` (`src/core/media/original-retirement.ts`), which
+// `retireOriginalMediaObject` (`src/core/media/originals/original-retirement.ts`), which
 // resolves the privately configured original provider with
 // `configuredOriginalRequestStore` and calls `deleteVersioned` inside an
 // admitted transfer-call scope.

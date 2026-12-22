@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { recordedCommercialFeeTarget } from "@/modules/invoicing/commercial-attestation-amounts";
+import { recordedCommercialFeeTarget } from "@/modules/invoicing/merchant/commercial-attestation-amounts";
 describe("recorded external commercial money preserves the original nonallocation fee epoch", () => {
   it("retains an original fee through no refund, a partial refund and full return", () => {
     expect(recordedCommercialFeeTarget(4200, 80, 0)).toBe(80);

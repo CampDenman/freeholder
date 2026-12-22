@@ -3,8 +3,8 @@
 // C5.19/C12.38: immutable exact lineage and actual reader-stop policy.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { LEGACY_REPLACEMENT_PROTOCOL, LEGACY_REPLACEMENT_REASON, LEGACY_REPLACEMENT_STATE, signLegacyReplacement, verifyLegacyReplacement, type LegacyReplacementBody } from "@/modules/invoicing/legacy-bank-replacement-proof";
-import { legacyReaderStopVerdict } from "@/modules/invoicing/legacy-bank-reader-recovery";
+import { LEGACY_REPLACEMENT_PROTOCOL, LEGACY_REPLACEMENT_REASON, LEGACY_REPLACEMENT_STATE, signLegacyReplacement, verifyLegacyReplacement, type LegacyReplacementBody } from "@/modules/invoicing/legacy-bank/legacy-bank-replacement-proof";
+import { legacyReaderStopVerdict } from "@/modules/invoicing/legacy-bank/legacy-bank-reader-recovery";
 function fixture() {
   const body: LegacyReplacementBody = { protocol: LEGACY_REPLACEMENT_PROTOCOL, evidenceId: randomUUID(), rootRefundId: randomUUID(), rootOriginalDigest: "a".repeat(64),
     parentRefundId: randomUUID(), parentOriginalDigest: "b".repeat(64), replacementRefundId: randomUUID(), replacementRequestHash: "c".repeat(64), paymentId: randomUUID(), invoiceId: randomUUID(),

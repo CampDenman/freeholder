@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import type { z } from "zod";
-import type { publicInvoiceIssuer } from "@/modules/invoicing/merchant-identity";
+import type { publicInvoiceIssuer } from "@/modules/invoicing/merchant/merchant-identity";
 import type { Translate } from "@/core/i18n";
 
 export function InvoiceIssuer({issuer,businessName,locale,t}:{issuer:z.infer<typeof publicInvoiceIssuer>;businessName:string;locale:string;t:Translate}){

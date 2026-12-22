@@ -40,7 +40,9 @@ import { consentRecords } from "@/core/privacy/schema";
 
 type ConsentRecord = typeof consentRecords.$inferSelect;
 
-const DIRECT_PERMISSION_METHODS: Partial<Record<ConsentRecord["method"], MarketingConsentEvidence["method"]>> = {
+const DIRECT_PERMISSION_METHODS: Partial<
+  Record<ConsentRecord["method"], MarketingConsentEvidence["method"]>
+> = {
   double_opt_in: "double_opt_in",
   preference_center: "unchecked_checkbox",
   written: "signed_form",
@@ -65,7 +67,10 @@ function wording(evidence: unknown): string | undefined {
  * what the record is rather than reconstructing wording nobody kept.
  */
 export function consentEvidenceFromRecord(
-  record: Pick<ConsentRecord, "id" | "state" | "method" | "termsVersion" | "sourceUrl" | "ip" | "evidence" | "occurredAt">,
+  record: Pick<
+    ConsentRecord,
+    "id" | "state" | "method" | "termsVersion" | "sourceUrl" | "ip" | "evidence" | "occurredAt"
+  >,
   appUrl: string,
 ): MarketingConsentEvidence | null {
   if (record.state !== "granted") return null;
@@ -101,7 +106,9 @@ export function consentEvidenceFromRecord(
 }
 
 /** The current marketing-email grant for a contact, as provider evidence. */
-export async function marketingEvidence(contactId: string): Promise<MarketingConsentEvidence | null> {
+export async function marketingEvidence(
+  contactId: string,
+): Promise<MarketingConsentEvidence | null> {
   const { canContact } = await import("@/core/privacy/service");
   const consent = await canContact.call(
     { contactId, purpose: "marketing", channel: "email" },
@@ -135,39 +142,112 @@ export async function rememberProviderGrant(
   if (!UUID.test(consentRecordId)) return;
   await executor
     .insert(mailProviderGrants)
-    .values({ provider, email: grant.email.trim().toLowerCase(), consentRecordId, resourceDigest: grant.resourceDigest, resourceBaseUrl: grant.resourceBaseUrl })
+    .values({
+      provider,
+      email: grant.email.trim().toLowerCase(),
+      consentRecordId,
+      resourceDigest: grant.resourceDigest,
+      resourceBaseUrl: grant.resourceBaseUrl,
+    })
     .onConflictDoNothing();
 }
 
 /** Detached grants remain pending until a positive original-resource withdrawal. */
 export async function grantsAwaitingWithdrawal(): Promise<number> {
-  const [row] = await db().select({ count: sql<number>`count(*)::int` }).from(mailProviderGrants).where(and(sql`(${mailProviderGrants.consentRecordId} is null or ${mailProviderGrants.withdrawalError} is not null)`, or(isNull(mailProviderGrants.withdrawnAt), eq(mailProviderGrants.recoveryPending, true))));
+  const [row] = await db()
+    .select({ count: sql<number>`count(*)::int` })
+    .from(mailProviderGrants)
+    .where(
+      and(
+        sql`(${mailProviderGrants.consentRecordId} is null or ${mailProviderGrants.withdrawalError} is not null)`,
+        or(isNull(mailProviderGrants.withdrawnAt), eq(mailProviderGrants.recoveryPending, true)),
+      ),
+    );
   return row?.count ?? 0;
 }
 
 /** One physical withdrawal. Neither errors nor elapsed time authorize another. */
 async function withdrawGrant(grantId: string): Promise<boolean> {
-  const site = paradiseSite(), id = randomUUID();
-  let email = "", coveredIds: string[] = [];
-  const claimed = await db().transaction(async tx => {
-    const resource = await carrierResource(tx, site), receipts = await mailReceipts(tx);
-    const [original] = await tx.select().from(mailProviderGrants).where(eq(mailProviderGrants.id, grantId));
+  const site = paradiseSite(),
+    id = randomUUID();
+  let email = "",
+    coveredIds: string[] = [];
+  const claimed = await db().transaction(async (tx) => {
+    const resource = await carrierResource(tx, site),
+      receipts = await mailReceipts(tx);
+    const [original] = await tx
+      .select()
+      .from(mailProviderGrants)
+      .where(eq(mailProviderGrants.id, grantId));
     if (!original) return "missing";
     await lockCarrierAddress(tx, resource.resourceDigest, original.email);
-    const [grant] = await tx.select().from(mailProviderGrants).where(eq(mailProviderGrants.id, grantId)).for("update");
+    const [grant] = await tx
+      .select()
+      .from(mailProviderGrants)
+      .where(eq(mailProviderGrants.id, grantId))
+      .for("update");
     if (!grant) return "missing";
     if (grant.recoveryPending) return "pending";
     if (grant.withdrawnAt) return "done";
-    if (!grant.resourceDigest || !grant.resourceBaseUrl || grant.resourceDigest !== resource.resourceDigest || grant.resourceBaseUrl !== site.baseUrl) throw new ServiceError("conflict", "The original carrier account is unavailable or unproven. Restore and review the original resource; a replacement account cannot withdraw its grants.");
+    if (
+      !grant.resourceDigest ||
+      !grant.resourceBaseUrl ||
+      grant.resourceDigest !== resource.resourceDigest ||
+      grant.resourceBaseUrl !== site.baseUrl
+    )
+      throw new ServiceError(
+        "conflict",
+        "The original carrier account is unavailable or unproven. Restore and review the original resource; a replacement account cannot withdraw its grants.",
+      );
     // Reserve the complete currently known set, not grants created later.
     // An uncertain physical request on one sibling blocks automatic repeats
     // through another grant row for this same original provider resource.
-    const related = await tx.select().from(mailProviderGrants).where(and(eq(mailProviderGrants.provider, "paradise"), eq(mailProviderGrants.email, grant.email), eq(mailProviderGrants.resourceDigest, resource.resourceDigest), isNull(mailProviderGrants.withdrawnAt))).orderBy(mailProviderGrants.id).for("update");
-    if (related.some(row => row.carrierOperations.some(op => op.kind === "consent" && op.state === "running"))) throw new ServiceError("conflict", "The original carrier consent caller is still running. Its withdrawal waits for that exact outcome.");
-    if (related.some(row => row.carrierOperations.some(op => op.kind === "withdraw" || op.state === "running" || op.state === "unknown"))) return "pending";
-    email = grant.email; coveredIds = related.map(row => row.id);
-    const operation: CarrierOperation = { id, kind: "withdraw", key: "withdraw", resourceDigest: resource.resourceDigest, payloadDigest: receipts.digest("dispatch-payload", JSON.stringify({ email })), coveredGrantIds: coveredIds, state: "running" };
-    for (const row of related) await tx.update(mailProviderGrants).set({ carrierOperations: [...row.carrierOperations, operation], updatedAt: new Date() }).where(eq(mailProviderGrants.id, row.id));
+    const related = await tx
+      .select()
+      .from(mailProviderGrants)
+      .where(
+        and(
+          eq(mailProviderGrants.provider, "paradise"),
+          eq(mailProviderGrants.email, grant.email),
+          eq(mailProviderGrants.resourceDigest, resource.resourceDigest),
+          isNull(mailProviderGrants.withdrawnAt),
+        ),
+      )
+      .orderBy(mailProviderGrants.id)
+      .for("update");
+    if (
+      related.some((row) =>
+        row.carrierOperations.some((op) => op.kind === "consent" && op.state === "running"),
+      )
+    )
+      throw new ServiceError(
+        "conflict",
+        "The original carrier consent caller is still running. Its withdrawal waits for that exact outcome.",
+      );
+    if (
+      related.some((row) =>
+        row.carrierOperations.some(
+          (op) => op.kind === "withdraw" || op.state === "running" || op.state === "unknown",
+        ),
+      )
+    )
+      return "pending";
+    email = grant.email;
+    coveredIds = related.map((row) => row.id);
+    const operation: CarrierOperation = {
+      id,
+      kind: "withdraw",
+      key: "withdraw",
+      resourceDigest: resource.resourceDigest,
+      payloadDigest: receipts.digest("dispatch-payload", JSON.stringify({ email })),
+      coveredGrantIds: coveredIds,
+      state: "running",
+    };
+    for (const row of related)
+      await tx
+        .update(mailProviderGrants)
+        .set({ carrierOperations: [...row.carrierOperations, operation], updatedAt: new Date() })
+        .where(eq(mailProviderGrants.id, row.id));
     return "claimed";
   });
   if (claimed === "done") return true;
@@ -175,18 +255,58 @@ async function withdrawGrant(grantId: string): Promise<boolean> {
   let outcome: Pick<CarrierOperation, "state" | "httpStatus" | "providerCode">;
   let reply: unknown;
   try {
-    const response = await paradiseRequest("/api/site-self/email/consent/withdraw", { body: { email }, site });
+    const response = await paradiseRequest("/api/site-self/email/consent/withdraw", {
+      body: { email },
+      site,
+    });
     assertParadiseWithdrawalReply(response);
     reply = response;
     outcome = { state: "confirmed", httpStatus: response.status };
-  } catch (error) { outcome = carrierOperationOutcome(error); }
-  await db().transaction(async tx => {
+  } catch (error) {
+    outcome = carrierOperationOutcome(error);
+  }
+  await db().transaction(async (tx) => {
     await carrierResource(tx, site);
     const receipts = await mailReceipts(tx);
-    const grants = await tx.select().from(mailProviderGrants).where(inArray(mailProviderGrants.id, coveredIds)).orderBy(mailProviderGrants.id).for("update");
-    if (grants.length !== coveredIds.length) throw new ServiceError("conflict", "Restore the original carrier grant witnesses.");
+    const grants = await tx
+      .select()
+      .from(mailProviderGrants)
+      .where(inArray(mailProviderGrants.id, coveredIds))
+      .orderBy(mailProviderGrants.id)
+      .for("update");
+    if (grants.length !== coveredIds.length)
+      throw new ServiceError("conflict", "Restore the original carrier grant witnesses.");
     const completed = outcome.state === "confirmed";
-    for (const grant of grants) await tx.update(mailProviderGrants).set({ carrierOperations: grant.carrierOperations.map(op => op.id === id ? { ...op, ...outcome, ...(reply !== undefined ? { responseDigest: receipts.digest("dispatch-resolution", JSON.stringify(reply)) } : {}) } : op), ...(!grant.withdrawnAt ? completed ? { withdrawnAt: new Date(), withdrawalError: null } : { withdrawalError: `Original carrier withdrawal ${outcome.state}; review this exact operation before any replacement.` } : {}), updatedAt: new Date() }).where(eq(mailProviderGrants.id, grant.id));
+    for (const grant of grants)
+      await tx
+        .update(mailProviderGrants)
+        .set({
+          carrierOperations: grant.carrierOperations.map((op) =>
+            op.id === id
+              ? {
+                  ...op,
+                  ...outcome,
+                  ...(reply !== undefined
+                    ? {
+                        responseDigest: receipts.digest(
+                          "dispatch-resolution",
+                          JSON.stringify(reply),
+                        ),
+                      }
+                    : {}),
+                }
+              : op,
+          ),
+          ...(!grant.withdrawnAt
+            ? completed
+              ? { withdrawnAt: new Date(), withdrawalError: null }
+              : {
+                  withdrawalError: `Original carrier withdrawal ${outcome.state}; review this exact operation before any replacement.`,
+                }
+            : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(mailProviderGrants.id, grant.id));
   });
   return outcome.state === "confirmed";
 }
@@ -212,7 +332,17 @@ export async function mirrorMarketingWithdrawal(payload: unknown): Promise<void>
   if (event.state !== "withdrawn") return;
   if (!event.contactId) return;
   if (playgroundBlocksExternalDelivery(env()) || !env().PARADISEMODERN_API_KEY) return;
-  const grants = await db().select({ id: mailProviderGrants.id }).from(mailProviderGrants).innerJoin(consentRecords, eq(consentRecords.id, mailProviderGrants.consentRecordId)).where(and(eq(consentRecords.contactId, event.contactId), eq(mailProviderGrants.provider, "paradise"), or(isNull(mailProviderGrants.withdrawnAt), eq(mailProviderGrants.recoveryPending, true))));
+  const grants = await db()
+    .select({ id: mailProviderGrants.id })
+    .from(mailProviderGrants)
+    .innerJoin(consentRecords, eq(consentRecords.id, mailProviderGrants.consentRecordId))
+    .where(
+      and(
+        eq(consentRecords.contactId, event.contactId),
+        eq(mailProviderGrants.provider, "paradise"),
+        or(isNull(mailProviderGrants.withdrawnAt), eq(mailProviderGrants.recoveryPending, true)),
+      ),
+    );
   for (const grant of grants) await withdrawGrant(grant.id);
 }
 
@@ -257,24 +387,46 @@ export async function withdrawDetachedGrants(
       ),
     );
   if (grants.length === 0) return { removed: 0, waiting: 0 };
-  const receipts = await db().transaction(tx => mailReceipts(tx));
-  const covered = (grant: typeof grants[number]) => !grant.recoveryPending || carrierRecoveryCovered(grant, receipts);
+  const receipts = await db().transaction((tx) => mailReceipts(tx));
+  const covered = (grant: (typeof grants)[number]) =>
+    !grant.recoveryPending || carrierRecoveryCovered(grant, receipts);
   const open = grants.filter((grant) => !grant.withdrawnAt || !covered(grant));
   let waiting = 0;
   const finishable = grants.filter((grant) => grant.withdrawnAt && covered(grant));
   for (const grant of open) {
-    if (grant.recoveryPending || grant.redactedAt || playgroundBlocksExternalDelivery(env()) || !env().PARADISEMODERN_API_KEY) { waiting++; continue; }
+    if (
+      grant.recoveryPending ||
+      grant.redactedAt ||
+      playgroundBlocksExternalDelivery(env()) ||
+      !env().PARADISEMODERN_API_KEY
+    ) {
+      waiting++;
+      continue;
+    }
     if (await withdrawGrant(grant.id)) finishable.push(grant);
     else waiting++;
   }
-  if (waiting && !env().PARADISEMODERN_API_KEY) console.warn(`[mail] ${waiting} original carrier grant(s) await withdrawal. Restore the original account credentials or review their final outcomes.`);
+  if (waiting && !env().PARADISEMODERN_API_KEY)
+    console.warn(
+      `[mail] ${waiting} original carrier grant(s) await withdrawal. Restore the original account credentials or review their final outcomes.`,
+    );
   if (finishable.length === 0) return { removed: 0, waiting };
-  const removed = await db().transaction(tx => minimizeCarrierGrants(tx, finishable.map(grant => grant.id)));
-  waiting += finishable.filter(grant => !grant.redactedAt).length - removed;
+  const removed = await db().transaction((tx) =>
+    minimizeCarrierGrants(
+      tx,
+      finishable.map((grant) => grant.id),
+    ),
+  );
+  waiting += finishable.filter((grant) => !grant.redactedAt).length - removed;
   const { settleCarrierErasure } = await import("./carrier-recovery");
-  for (const requestId of new Set(finishable.flatMap(grant => grant.erasureRequestId ? [grant.erasureRequestId] : []))) {
+  for (const requestId of new Set(
+    finishable.flatMap((grant) => (grant.erasureRequestId ? [grant.erasureRequestId] : [])),
+  )) {
     const result = await settleCarrierErasure.call({ requestId }, { kind: "system" });
-    if (!result.settled) waiting += finishable.filter(grant => grant.erasureRequestId === requestId && grant.redactedAt).length;
+    if (!result.settled)
+      waiting += finishable.filter(
+        (grant) => grant.erasureRequestId === requestId && grant.redactedAt,
+      ).length;
   }
   return { removed, waiting };
 }

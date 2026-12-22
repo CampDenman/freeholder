@@ -21,7 +21,7 @@ globalThis.fetch = async (input, init = {}) => {
 async function readOriginalInChild() {
   try {
     const [{ inspectLegacyBankRefund }, { db }, { legacyBankReads }, { eq }] = await Promise.all([
-      import("@/modules/invoicing/legacy-bank-read-service"), import("@/core/db"), import("@/modules/invoicing/legacy-bank-read-schema"), import("drizzle-orm"),
+      import("@/modules/invoicing/legacy-bank/legacy-bank-read-service"), import("@/core/db"), import("@/modules/invoicing/legacy-bank/legacy-bank-read-schema"), import("drizzle-orm"),
     ]);
     sendPaused = async () => {
       const [read] = await db().select({ id: legacyBankReads.id }).from(legacyBankReads).where(eq(legacyBankReads.refundId, refundId));

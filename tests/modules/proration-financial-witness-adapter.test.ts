@@ -4,7 +4,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Tx } from "@/core/service";
-import { prorationFinancialWitness, type ProrationFinancialParents, type ProrationFinancialTable } from "@/modules/invoicing/proration-financial-witness";
+import { prorationFinancialWitness, type ProrationFinancialParents, type ProrationFinancialTable } from "@/modules/invoicing/proration/proration-financial-witness";
 
 const id = (value: number) => `00000000-0000-4000-8000-${value.toString().padStart(12, "0")}`;
 type Row = { id: string; parents: ProrationFinancialParents; fingerprint: string; valid: boolean };

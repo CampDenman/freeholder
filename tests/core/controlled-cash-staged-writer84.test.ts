@@ -3,11 +3,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CONTROLLED_CASH_APPLICATION_SHAPE_SHA } from "@/modules/invoicing/controlled-cash-application-complete-proof";
-import { CONTROLLED_CASH_BATCH_MARKER, controlledCashBatchPointer } from "@/modules/subscriptions/controlled-cash-batch-pointer";
+import { CONTROLLED_CASH_APPLICATION_SHAPE_SHA } from "@/modules/invoicing/controlled/controlled-cash-application-complete-proof";
+import { CONTROLLED_CASH_BATCH_MARKER, controlledCashBatchPointer } from "@/modules/subscriptions/controlled/controlled-cash-batch-pointer";
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const admission = read("src/modules/invoicing/controlled-cash-application-admission.ts");
-const writer = read("src/modules/invoicing/controlled-receipt-batch-application.ts");
+const admission = read("src/modules/invoicing/controlled/controlled-cash-application-admission.ts");
+const writer = read("src/modules/invoicing/controlled/controlled-receipt-batch-application.ts");
 const atomic = read("db/migrations/0086_controlled_safe_response.sql");
 const latestStart = atomic.indexOf("CREATE OR REPLACE FUNCTION freeholder_controlled_cash_application_shape(");
 const latestEnd = atomic.indexOf("\nEND $$;", latestStart) + 8;
@@ -23,31 +23,41 @@ describe("genuine staged money source boundaries", () => {
     expect(latestComplete).not.toContain("current_setting(");
   });
   it("requires every real immediate/deferred protocol guard and original route capability before the first admission mutation", () => {
+    const compact = (text: string) => text.replace(/\s+/g, "");
+    const compactAdmission = compact(admission);
     expect(admission).toContain("count(*)=13 and bool_and(coalesce(");
     expect(admission).toContain("t.tgfoid=to_regprocedure(e.fn_signature)");
     expect(admission).toContain("t.tgdeferrable=e.is_deferrable and t.tginitdeferred=e.is_deferred");
     expect(admission).toContain("p.prosrc");
     expect(admission).toContain("CONTROLLED_CASH_APPLICATION_SHAPE_SHA");
-    expect(admission.indexOf("requireControlledCashApplicationRuntime(ctx)")).toBeLessThan(admission.indexOf(".insert(controlledCashApplicationBatches)"));
-    expect(admission).toContain("const final=await readControlledCashApplicationEvaluation(ctx,request)");
+    expect(admission.indexOf("requireControlledCashApplicationRuntime(ctx)")).toBeLessThan(
+      admission.indexOf(".insert(controlledCashApplicationBatches)"),
+    );
+    expect(compactAdmission).toContain(
+      compact("const final = await readControlledCashApplicationEvaluation(ctx, request)"),
+    );
   });
   it("takes actual original observation FKs and exact PG before timestamps without manufacturing a payment UUID", () => {
+    const compact = (text: string) => text.replace(/\s+/g, "");
+    const compactWriter = compact(writer);
     expect(admission).toContain("inspection.subscriptionChargeObservationId");
     expect(admission).toContain("to_jsonb(i)->>'updated_at'");
     expect(admission).toContain("signControlledCashBatch(batch)");
     expect(admission).toContain("signControlledCashReceipt(body)");
     expect(writer).not.toContain("randomUUID");
-    expect(writer).toContain("paymentId:created.id");
+    expect(compactWriter).toContain(compact("paymentId: created.id"));
     expect(writer).toContain("freeholder_controlled_cash_before_settlement");
-    expect(writer).toContain("readControlledCashApplicationStage(ctx,{batchId:batch.id})");
-    expect(writer).not.toContain("readControlledCashApplicationBank(ctx");
+    expect(compactWriter).toContain(
+      compact("readControlledCashApplicationStage(ctx, { batchId: batch.id })"),
+    );
+    expect(compactWriter).not.toContain(compact("readControlledCashApplicationBank(ctx"));
   });
   it("keeps lookup primitives free of runtime money/registration dependencies and rejects old scalar authorization", () => {
-    const pointer = read("src/modules/subscriptions/controlled-cash-batch-pointer.ts");
+    const pointer = read("src/modules/subscriptions/controlled/controlled-cash-batch-pointer.ts");
     expect(pointer).not.toMatch(/from .*?(?:stage|service|schema|proof|route)/);
     expect(CONTROLLED_CASH_BATCH_MARKER).toBe("freeholder.controlled_cash_application_batch_v1");
     expect(controlledCashBatchPointer.safeParse({ collectionId: "same-amount", receiptId: "same-amount", revision: "a".repeat(64) }).success).toBe(false);
-    expect(writer).toContain('from "@/modules/subscriptions/controlled-cash-batch-pointer"');
+    expect(writer).toContain('from "@/modules/subscriptions/controlled/controlled-cash-batch-pointer"');
     expect(writer).not.toContain("freeholder.controlled_cash_application_v1");
   });
 });

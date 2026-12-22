@@ -4,8 +4,8 @@
 import {sql} from "drizzle-orm";
 import {boolean,check,index,jsonb,pgTable,primaryKey,text,timestamp,uniqueIndex,uuid} from "drizzle-orm/pg-core";
 import {dataRequests} from "@/core/privacy/schema";
-import {mediaObjectWrites} from "./write-schema";
-import {mediaMultipartResources} from "./multipart-schema";
+import {mediaObjectWrites} from "./writes/write-schema";
+import {mediaMultipartResources} from "./multipart/multipart-schema";
 export const mediaErasureCohorts=pgTable("media_erasure_cohorts",{
  id:uuid("id").primaryKey().defaultRandom(),requestId:uuid("request_id").notNull().references(()=>dataRequests.id,{onDelete:"restrict"}),
  scope:text("scope").notNull(),objectReceiptId:uuid("object_receipt_id").references(()=>mediaObjectWrites.id,{onDelete:"restrict"}),

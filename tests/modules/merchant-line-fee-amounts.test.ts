@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { creditedOriginalLineFee, originalFeeResourceTargets } from "@/modules/invoicing/merchant-line-fee-amounts";
+import { creditedOriginalLineFee, originalFeeResourceTargets } from "@/modules/invoicing/merchant/merchant-line-fee-amounts";
 describe("original line commission credits", () => {
   it("retains the last original unit's commission rounding remainder", () => {
     expect(creditedOriginalLineFee(10, 3_000_000, 1_000_000)).toBe(3);

@@ -3,7 +3,7 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { describe, expect, it } from "vitest";
 import type { Tx } from "@/core/service";
-import { exportProrationMoney } from "@/modules/invoicing/proration-money-export";
+import { exportProrationMoney } from "@/modules/invoicing/proration/proration-money-export";
 
 describe("buyer original consideration export adapter", () => {
   it("retains principal and fee receipt identities without merchant fee amounts or private evidence", async () => {

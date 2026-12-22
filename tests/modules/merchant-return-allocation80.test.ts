@@ -11,7 +11,7 @@ import { ready } from "@/core/runtime";
 import { beginPaymentCheckout, completePaymentCheckout } from "@/modules/invoicing/payment-provider-service";
 import { getInvoice } from "@/modules/invoicing/invoice-service";
 import { invoiceMerchantAllocations } from "@/modules/invoicing/schema";
-import { merchantPaymentRoutes } from "@/modules/invoicing/merchant-collection-schema";
+import { merchantPaymentRoutes } from "@/modules/invoicing/merchant/merchant-collection-schema";
 import { orderItems, returnRefundAllocations } from "@/modules/catalog/schema";
 import { requestReturn, decideReturn, receiveReturn } from "@/modules/catalog/fulfillment";
 import { prepareReturnRefund } from "@/modules/catalog/return-refunds";

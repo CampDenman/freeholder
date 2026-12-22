@@ -9,7 +9,7 @@ import { AdapterError } from "@/adapters/types";
 import { ServiceError } from "@/core/service";
 import { processPaymentProviderEvents, retainPaymentProviderEvidence } from "./payment-provider-service";
 import { readBoundedBytes, RequestBodyError } from "@/core/http/body";
-import { observeSubscriptionProviderCharge, resolveSubscriptionProviderScope, type SubscriptionProviderScopeInput } from "./merchant-provider-stage";
+import { observeSubscriptionProviderCharge, resolveSubscriptionProviderScope, type SubscriptionProviderScopeInput } from "./merchant/merchant-provider-stage";
 
 const MAX_WEBHOOK_BYTES = 1_048_576;
 

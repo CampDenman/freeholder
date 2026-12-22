@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38/C9.38: actual consent chooses an exact future start; no clock repair/backdating.
 import { describe, expect, it } from "vitest";
-import { reviewedResumptionStart } from "@/modules/subscriptions/commercial-amendment-calendar";
+import { reviewedResumptionStart } from "@/modules/subscriptions/merchant/commercial-amendment-calendar";
 const original = new Date("2026-12-01T00:00:00.000Z"), previous = new Date("2026-11-01T00:00:00.000Z"), now = new Date("2026-12-02T12:00:00.000Z");
 describe("explicit replacement calendar consent", () => {
   it("keeps an unmissed original next-period boundary exactly", () => { expect(reviewedResumptionStart(undefined, original, previous, new Date("2026-11-30T00:00:00.000Z"))).toBe(original); });

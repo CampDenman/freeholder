@@ -5,7 +5,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMoney, translator } from "@/core/i18n";
-import type { MerchantAmendmentReview, MerchantAmendmentStatus } from "@/modules/subscriptions/commercial-amendments";
+import type { MerchantAmendmentReview, MerchantAmendmentStatus } from "@/modules/subscriptions/merchant/commercial-amendments";
 import { Button, Callout, Field, Input, Select } from "@/ui/primitives";
 import { InvoiceIssuer } from "../portal/invoices/InvoiceIssuer";
 import { reviewCommercialAmendment, acceptCommercialAmendment, retryCommercialAmendment } from "../commercial-amendment-actions";

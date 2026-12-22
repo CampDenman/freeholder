@@ -7,7 +7,7 @@ import {redirect} from "next/navigation";
 import {SESSION_COOKIE} from "@/core/auth/sessions";
 import {actorFromToken} from "@/core/http/actor";
 import {ServiceError} from "@/core/service";
-import {requestMerchantTaxExemption,withdrawMerchantTaxExemption} from "@/modules/invoicing/merchant-tax-exemptions";
+import {requestMerchantTaxExemption,withdrawMerchantTaxExemption} from "@/modules/invoicing/tax/merchant-tax-exemptions";
 import {readShopperCart} from "../../../../(public)/shopper-cart";
 const path="/portal/purchases/tax";
 function text(form:FormData,name:string){const value=form.get(name);return typeof value==="string"?value.trim():"";}

@@ -7,14 +7,14 @@ import type { ServiceContext, Tx } from "@/core/service";
 const { controlledProviderWitnesses } = vi.hoisted(() => ({
   controlledProviderWitnesses: vi.fn(async () => { throw new Error("controlled stop"); }),
 }));
-vi.mock("@/modules/subscriptions/controlled-provider-witnesses", () => ({
+vi.mock("@/modules/subscriptions/controlled/controlled-provider-witnesses", () => ({
   controlledProviderWitnesses,
   exportControlledProviderHistory: vi.fn(),
 }));
 
-import { createOriginalCashClosureShare } from "@/modules/invoicing/original-cash-closure-current";
-import { originalMerchantRefundDebtShared } from "@/modules/invoicing/merchant-refund-debt";
-import { controlledCashFinancialHistoryShared } from "@/modules/invoicing/controlled-provider-financial-witness";
+import { createOriginalCashClosureShare } from "@/modules/invoicing/refunds/original-cash-closure-current";
+import { originalMerchantRefundDebtShared } from "@/modules/invoicing/refunds/merchant-refund-debt";
+import { controlledCashFinancialHistoryShared } from "@/modules/invoicing/controlled/controlled-provider-financial-witness";
 
 describe("per-principal read sharing", () => {
   it("shares refund-debt rejection only for the exact payment and invocation", async () => {
@@ -58,9 +58,23 @@ describe("per-principal read sharing", () => {
   });
 
   it("keeps the final controlled-history fence on a fresh direct read", () => {
-    const source = readFileSync(new URL("../../src/modules/invoicing/original-cash-principal.ts", import.meta.url), "utf8");
-    expect(source).toContain("const [controlled,witness,history] = await Promise.all([");
-    expect(source).toContain("controlledCashFinancialHistoryShared(ctx.tx, receiptIds, controlledParents.map(row => row.id), share, composition)");
-    expect(source).toContain(":controlledCashFinancialHistory(ctx.tx, receiptIds, controlledParents.map(row => row.id))]);");
+    const compact = (text: string) => text.replace(/\s+/g, "").replace(/,(?=[)\]}])/g, "");
+    const source = compact(
+      readFileSync(
+        new URL("../../src/modules/invoicing/refunds/original-cash-principal.ts", import.meta.url),
+        "utf8",
+      ),
+    );
+    expect(source).toContain(compact("const [controlled, witness, history] = await Promise.all(["));
+    expect(source).toContain(
+      compact(
+        "controlledCashFinancialHistoryShared(ctx.tx, receiptIds, controlledParents.map((row) => row.id), share, composition)",
+      ),
+    );
+    expect(source).toContain(
+      compact(
+        ": controlledCashFinancialHistory(ctx.tx, receiptIds, controlledParents.map((row) => row.id))",
+      ),
+    );
   });
 });

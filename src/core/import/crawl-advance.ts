@@ -4,7 +4,7 @@
 // Runtime registration requires the matching guarded migration81 schema.
 import { z } from "zod";
 import { boundStorage } from "@/adapters/storage";
-import { putWithReceipt } from "@/core/media/write-ledger";
+import { putWithReceipt } from "@/core/media/writes/write-ledger";
 import { defineOrchestratedService, ServiceError } from "@/core/service";
 import { readCrawlOriginalBody } from "./crawl-body";
 import { acceptCrawlObject, admitCrawlFetch, applyCrawlDiscovery, authorizeCrawlFetch, claimCrawlCapture, recordCrawlResponse, rememberCrawlCaptureFailure, sealOriginalCrawl } from "./crawl-capture";

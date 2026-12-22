@@ -19,7 +19,7 @@ import { setPriceListEntry } from "@/modules/catalog/pricing";
 import { products } from "@/modules/catalog/schema";
 import { invoices } from "@/modules/invoicing/schema";
 import { getInvoiceMarketPolicy, marketFeeMinor } from "@/modules/invoicing/market-policy";
-import { merchantSettlement } from "@/modules/invoicing/merchant-settlement";
+import { merchantSettlement } from "@/modules/invoicing/merchant/merchant-settlement";
 import { savePlan } from "@/modules/subscriptions/service";
 import { publicMembershipPlans } from "@/modules/subscriptions/public-signup";
 import { plans, subscriptions } from "@/modules/subscriptions/schema";

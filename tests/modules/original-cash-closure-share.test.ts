@@ -6,9 +6,9 @@ import type { ServiceContext } from "@/core/service";
 const { boundOriginalCashRecovery } = vi.hoisted(() => ({
   boundOriginalCashRecovery: vi.fn(async () => { throw new Error("closure stop"); }),
 }));
-vi.mock("@/modules/invoicing/original-cash-recovery-current", () => ({ boundOriginalCashRecovery }));
+vi.mock("@/modules/invoicing/refunds/original-cash-recovery-current", () => ({ boundOriginalCashRecovery }));
 
-import { createOriginalCashClosureShare, currentOriginalCashClosureShared } from "@/modules/invoicing/original-cash-closure-current";
+import { createOriginalCashClosureShare, currentOriginalCashClosureShared } from "@/modules/invoicing/refunds/original-cash-closure-current";
 
 describe("per-invocation original cash closure sharing", () => {
   it("reuses only the exact recovery and closure promise within one supplied share", async () => {

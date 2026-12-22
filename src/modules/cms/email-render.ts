@@ -70,7 +70,13 @@ function inlinesToHtml(nodes: unknown[], vars: EmailVariables): string {
   return nodes
     .map((node) => {
       if (!node || typeof node !== "object") return "";
-      const record = node as { type?: string; text?: string; href?: string; children?: unknown[]; marks?: string[] };
+      const record = node as {
+        type?: string;
+        text?: string;
+        href?: string;
+        children?: unknown[];
+        marks?: string[];
+      };
       if (record.type === "link" && record.href) {
         return `<a href="${escapeHtml(record.href)}">${inlinesToHtml(record.children ?? [], vars)}</a>`;
       }
@@ -114,9 +120,7 @@ export function renderEmailHtml(nodes: BlockNode[], vars: EmailVariables = {}): 
 function renderNodeHtml(node: BlockNode, vars: EmailVariables): string {
   if (node.type === "heading") {
     const text = escapeHtml(fillSlots(propString(node.props.text), vars));
-    const level = [1, 2, 3, 4].includes(Number(node.props.level))
-      ? Number(node.props.level)
-      : 1;
+    const level = [1, 2, 3, 4].includes(Number(node.props.level)) ? Number(node.props.level) : 1;
     const size = { 1: 24, 2: 20, 3: 18, 4: 16 }[level];
     return cell(`<h${level} style="margin:0;font-size:${size}px;">${text}</h${level}>`);
   }

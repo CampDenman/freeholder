@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: original job snapshots distinguish a real empty set from lost children.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { originalMerchantScheduleInventoryCovers } from "@/modules/subscriptions/provider-schedule-cohorts";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { originalMerchantScheduleInventoryCovers } from "@/modules/subscriptions/provider/provider-schedule-cohorts";
 
 const id = "00000000-0000-4000-8000-000000000080";
 const other = "00000000-0000-4000-8000-000000000081";

@@ -44,7 +44,7 @@ import {
   createTaxCategory,
   createTaxZone,
   setTaxRegistration,
-} from "@/modules/invoicing/tax-service";
+} from "@/modules/invoicing/tax/tax-service";
 import { createPayment, getInvoice, settlePayment } from "@/modules/invoicing/invoice-service";
 import { closeDb, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";
 

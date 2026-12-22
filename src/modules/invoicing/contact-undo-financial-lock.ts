@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { lockContactIdentity } from "@/core/contacts/identity-lock";
 import { ServiceError, type Tx } from "@/core/service";
-import { merchantTaxDigest } from "./merchant-tax-store";
+import { merchantTaxDigest } from "./tax/merchant-tax-store";
 
 const nodeSchema = z.object({ kind: z.enum(["subscription", "resource", "invoice", "payment", "note", "receipt", "proration", "funding", "reservation", "collection"]), id: z.uuid() }).strict();
 const namespaceSchema = z.object({ platform: z.string().min(1), account: z.string().nullable(), intent: z.string().min(1) }).strict();

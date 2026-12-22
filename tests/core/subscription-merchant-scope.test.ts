@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: frozen new-agreement scope cannot borrow another account or tax profile.
 import { describe, expect, it } from "vitest";
-import { originalSubscriptionTaxDestination, subscriptionChargeScope, subscriptionMerchantScope, subscriptionMethodScopeMatches, type SubscriptionMerchantScope } from "@/modules/subscriptions/merchant-scope-contract";
+import { originalSubscriptionTaxDestination, subscriptionChargeScope, subscriptionMerchantScope, subscriptionMethodScopeMatches, type SubscriptionMerchantScope } from "@/modules/subscriptions/merchant/merchant-scope-contract";
 const original: SubscriptionMerchantScope = {
   subscriptionId: "00000000-0000-4000-8000-000000000080", agreementRoutingVersion: 1,
   providerScheduleApiVersion: "2026-10-28.endive",

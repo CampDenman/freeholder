@@ -185,9 +185,7 @@ export const dispatchOutbox = defineJob({
   handler: async () => {
     const result = await redeliverPending();
     if (result.redelivered > 0) {
-      console.log(
-        `[outbox] redelivered ${result.redelivered} event(s) a crash had stranded`,
-      );
+      console.log(`[outbox] redelivered ${result.redelivered} event(s) a crash had stranded`);
     }
     return result;
   },
@@ -243,10 +241,7 @@ export const sweepTwoFactorChallenges = defineJob({
     const deleted = await db()
       .delete(twoFactorChallenges)
       .where(
-        or(
-          isNotNull(twoFactorChallenges.usedAt),
-          lt(twoFactorChallenges.expiresAt, sql`now()`),
-        ),
+        or(isNotNull(twoFactorChallenges.usedAt), lt(twoFactorChallenges.expiresAt, sql`now()`)),
       )
       .returning({ id: twoFactorChallenges.id });
     return { deleted: deleted.length };
@@ -261,12 +256,7 @@ export const sweepCustomerMagicLinks = defineJob({
   handler: async () => {
     const deleted = await db()
       .delete(customerMagicLinks)
-      .where(
-        or(
-          isNotNull(customerMagicLinks.usedAt),
-          lt(customerMagicLinks.expiresAt, sql`now()`),
-        ),
-      )
+      .where(or(isNotNull(customerMagicLinks.usedAt), lt(customerMagicLinks.expiresAt, sql`now()`)))
       .returning({ id: customerMagicLinks.id });
     return { deleted: deleted.length };
   },
@@ -285,10 +275,7 @@ export const expireStaffInvitations = defineJob({
       .update(staffInvitations)
       .set({ status: "expired", updatedAt: new Date() })
       .where(
-        and(
-          eq(staffInvitations.status, "pending"),
-          lt(staffInvitations.expiresAt, sql`now()`),
-        ),
+        and(eq(staffInvitations.status, "pending"), lt(staffInvitations.expiresAt, sql`now()`)),
       )
       .returning({ id: staffInvitations.id });
     return { expired: expired.length };
@@ -441,9 +428,11 @@ export const eraseImportSourceObjects = defineJob({
 export const reconcileImportSourceErasure = defineJob({
   name: "core.reconcileImportSourceErasure",
   summary: "Reopen retained uploaded erasure tasks that lack their original initial scope.",
-  schedule: "*/5 * * * *", concurrency: 1,
+  schedule: "*/5 * * * *",
+  concurrency: 1,
   handler: async (data, context) => {
-    if (!context) throw new Error("Import-source reconciliation requires a durable worker identity.");
+    if (!context)
+      throw new Error("Import-source reconciliation requires a durable worker identity.");
     await context.throwIfCancelled();
     const { reconcileOriginalSourceErasure } = await import("@/core/import/source-erasure-history");
     return reconcileOriginalSourceErasure.call(data, { kind: "system" });
@@ -473,19 +462,38 @@ export const eraseMediaStorageOperations = defineJob({
   handler: async (data, context) => {
     if (!context) throw new Error("Media-operation erasure requires a durable worker identity.");
     await context.throwIfCancelled();
-    const { eraseMediaStorageOperations: erase } = await import("@/core/media/write-privacy");
+    const { eraseMediaStorageOperations: erase } = await import("@/core/media/writes/write-privacy");
     return erase(data);
   },
 });
-export const eraseMediaMultipartOperations=defineJob({
- name:"core.eraseMediaMultipartOperations",summary:"Finish original upload erasure only after verified physical retirement.",retry:{limit:40,delaySeconds:60,backoff:true,maxDelaySeconds:3600},concurrency:1,
- handler:async(data,context)=>{if(!context)throw new Error("Original upload erasure requires a durable worker identity.");await context.throwIfCancelled();const{eraseMultipartOperations}=await import("@/core/media/multipart-privacy");return eraseMultipartOperations(data,context);},
+export const eraseMediaMultipartOperations = defineJob({
+  name: "core.eraseMediaMultipartOperations",
+  summary: "Finish original upload erasure only after verified physical retirement.",
+  retry: { limit: 40, delaySeconds: 60, backoff: true, maxDelaySeconds: 3600 },
+  concurrency: 1,
+  handler: async (data, context) => {
+    if (!context) throw new Error("Original upload erasure requires a durable worker identity.");
+    await context.throwIfCancelled();
+    const { eraseMultipartOperations } = await import("@/core/media/multipart/multipart-privacy");
+    return eraseMultipartOperations(data, context);
+  },
 });
 
 /** Certificate catch-up consumes only the actual retirement's fixed safe job. */
-export const sealOriginalMultipartRetirement=defineJob({
- name:"core.sealOriginalMultipartRetirement",summary:"Seal the exact captured original upload retirement after its owning transaction commits.",retry:{limit:40,delaySeconds:60,backoff:true,maxDelaySeconds:3600},concurrency:1,
- handler:async(data,context)=>{if(!context)throw new Error("Original retirement sealing requires its actual durable worker identity.");const{executeOriginalMultipartRetirementJob}=await import("@/core/media/multipart-retirement-job");return executeOriginalMultipartRetirementJob(data,context);},
+export const sealOriginalMultipartRetirement = defineJob({
+  name: "core.sealOriginalMultipartRetirement",
+  summary:
+    "Seal the exact captured original upload retirement after its owning transaction commits.",
+  retry: { limit: 40, delaySeconds: 60, backoff: true, maxDelaySeconds: 3600 },
+  concurrency: 1,
+  handler: async (data, context) => {
+    if (!context)
+      throw new Error("Original retirement sealing requires its actual durable worker identity.");
+    const { executeOriginalMultipartRetirementJob } = await import(
+      "@/core/media/multipart/multipart-retirement-job"
+    );
+    return executeOriginalMultipartRetirementJob(data, context);
+  },
 });
 
 /** Unconfirmed recordings and leftover chunks must not outlive the session. */
@@ -765,7 +773,8 @@ export const applyRetentionPoliciesJob = defineJob({
 export const purgeExpiredWorkRecords = defineJob({
   name: "core.purgeExpiredWorkRecords",
   summary: "Purge expired note, task, page, form, popup, segment and saved-view trash.",
-  schedule: "17 5 * * *", concurrency: 1,
+  schedule: "17 5 * * *",
+  concurrency: 1,
   handler: async () => {
     const { purgeExpiredNotes } = await import("@/core/notes/service");
     const { purgeExpiredTasks } = await import("@/core/tasks/service");
@@ -1088,17 +1097,17 @@ export const escalateSecurityUpdates = defineJob({
   concurrency: 1,
   leaseSeconds: 2 * 60,
   handler: async () => {
-    const { escalateOutstandingSecurityUpdates } = await import(
-      "@/core/update/escalate-job"
-    );
+    const { escalateOutstandingSecurityUpdates } = await import("@/core/update/escalate-job");
     return escalateOutstandingSecurityUpdates();
   },
 });
 
 /** Original lead copies remain pending until provider evidence and local minimization settle. */
 export const eraseFormLeadCopies = defineJob({
-  name: "core.eraseFormLeadCopies", summary: "Minimize original lead copies after verified provider erasure.",
-  retry: { limit: 40, delaySeconds: 60, backoff: true, maxDelaySeconds: 3_600 }, concurrency: 1,
+  name: "core.eraseFormLeadCopies",
+  summary: "Minimize original lead copies after verified provider erasure.",
+  retry: { limit: 40, delaySeconds: 60, backoff: true, maxDelaySeconds: 3_600 },
+  concurrency: 1,
   handler: async (data, context) => {
     if (!context) throw new Error("Lead-copy erasure requires a durable worker identity.");
     await context.throwIfCancelled();
@@ -1109,9 +1118,16 @@ export const eraseFormLeadCopies = defineJob({
 
 /** Repair the crash window after a durable late lead reply, even while forms is disabled. */
 export const reconcileFormLeadErasure = defineJob({
-  name: "core.reconcileFormLeadErasure", summary: "Reconcile original lead erasure receipts against durable provider evidence.",
-  schedule: "* * * * *", concurrency: 1,
-  handler: async () => { const { reconcileFormLeadErasure: reconcile } = await import("@/modules/forms/lead-copy-privacy"); return reconcile(); },
+  name: "core.reconcileFormLeadErasure",
+  summary: "Reconcile original lead erasure receipts against durable provider evidence.",
+  schedule: "* * * * *",
+  concurrency: 1,
+  handler: async () => {
+    const { reconcileFormLeadErasure: reconcile } = await import(
+      "@/modules/forms/lead-copy-privacy"
+    );
+    return reconcile();
+  },
 });
 
 const coreJobs = [
@@ -1184,18 +1200,53 @@ const coreJobs = [
 ];
 
 /** Original transfer phases never automatically repeat an uncertain I/O. */
-export const advanceMediaStorageTransfer=defineJob({
- name:"core.advanceMediaStorageTransfer",summary:"Run one immutable original transfer object/phase with actual caller receipts.",retry:{limit:0},concurrency:1,
- handler:async(data,context)=>{if(!context)throw Error("Storage transfer requires its actual durable worker identity.");const{executeQueuedStorageTransfer}=await import("@/core/media/transfer-jobs");return executeQueuedStorageTransfer(data,context);},
+export const advanceMediaStorageTransfer = defineJob({
+  name: "core.advanceMediaStorageTransfer",
+  summary: "Run one immutable original transfer object/phase with actual caller receipts.",
+  retry: { limit: 0 },
+  concurrency: 1,
+  handler: async (data, context) => {
+    if (!context) throw Error("Storage transfer requires its actual durable worker identity.");
+    const { executeQueuedStorageTransfer } = await import("@/core/media/transfer/transfer-jobs");
+    return executeQueuedStorageTransfer(data, context);
+  },
 });
-export const eraseMediaStorageTransfer=defineJob({
- name:"core.eraseMediaStorageTransfer",summary:"Finish exact original transfer erasure only after every copy and caller is retired.",retry:{limit:40,delaySeconds:60,backoff:true,maxDelaySeconds:3600},concurrency:1,
- handler:async(data,context)=>{if(!context)throw Error("Transfer erasure requires its actual durable worker identity.");await context.throwIfCancelled();const{withStorageTransferJob}=await import("@/core/media/transfer-job-scope");const{eraseMediaStorageTransfer:erase}=await import("@/core/media/transfer-privacy");return withStorageTransferJob(context,()=>erase(data,context));},
+export const eraseMediaStorageTransfer = defineJob({
+  name: "core.eraseMediaStorageTransfer",
+  summary: "Finish exact original transfer erasure only after every copy and caller is retired.",
+  retry: { limit: 40, delaySeconds: 60, backoff: true, maxDelaySeconds: 3600 },
+  concurrency: 1,
+  handler: async (data, context) => {
+    if (!context) throw Error("Transfer erasure requires its actual durable worker identity.");
+    await context.throwIfCancelled();
+    const { withStorageTransferJob } = await import("@/core/media/transfer/transfer-job-scope");
+    const { eraseMediaStorageTransfer: erase } = await import("@/core/media/transfer/transfer-privacy");
+    return withStorageTransferJob(context, () => erase(data, context));
+  },
 });
-let transferErasureCursor:string|undefined;
-export const reconcileMediaStorageTransfer=defineJob({
- name:"core.reconcileMediaStorageTransfer",summary:"Reconcile late original physical facts against immutable transfer erasure membership.",schedule:"*/5 * * * *",concurrency:1,
- handler:async(_data,context)=>{if(!context)throw Error("Transfer reconciliation requires an actual durable worker identity.");await context.throwIfCancelled();const{reconcileStorageTransferErasure}=await import("@/core/media/transfer-privacy");const result=await reconcileStorageTransferErasure.call({after:transferErasureCursor},{kind:"system"});transferErasureCursor=result.next??undefined;return result;},
+let transferErasureCursor: string | undefined;
+export const reconcileMediaStorageTransfer = defineJob({
+  name: "core.reconcileMediaStorageTransfer",
+  summary: "Reconcile late original physical facts against immutable transfer erasure membership.",
+  schedule: "*/5 * * * *",
+  concurrency: 1,
+  handler: async (_data, context) => {
+    if (!context)
+      throw Error("Transfer reconciliation requires an actual durable worker identity.");
+    await context.throwIfCancelled();
+    const { reconcileStorageTransferErasure } = await import("@/core/media/transfer/transfer-privacy");
+    const result = await reconcileStorageTransferErasure.call(
+      { after: transferErasureCursor },
+      { kind: "system" },
+    );
+    transferErasureCursor = result.next ?? undefined;
+    return result;
+  },
 });
 
-export default [...coreJobs,advanceMediaStorageTransfer,eraseMediaStorageTransfer,reconcileMediaStorageTransfer];
+export default [
+  ...coreJobs,
+  advanceMediaStorageTransfer,
+  eraseMediaStorageTransfer,
+  reconcileMediaStorageTransfer,
+];

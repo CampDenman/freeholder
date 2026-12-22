@@ -7,7 +7,7 @@ import type { ServiceContext, Tx } from "@/core/service";
 import {actorString} from "@/core/service";
 import {lockContactIdentityForRead} from "@/core/contacts/identity-lock";
 import {originalUploadContact,assertOriginalUploadWritable} from "./upload-ownership";
-import {allowMediaReceiptWrites} from "./write-ledger";
+import {allowMediaReceiptWrites} from "./writes/write-ledger";
 
 const owners = new Map<string, (key: string, now: Date, tx?: Tx) => Promise<boolean>>();
 export function registerPendingObjectOwner(prefix: string, owns: (key: string, now: Date, tx?: Tx) => Promise<boolean>): void {
@@ -21,7 +21,7 @@ export async function pendingObjectIsOwned(key: string, now = new Date(), tx?: T
 /** A queued deletion never overrides later, explicitly retained ownership. */
 export async function deleteUnownedPendingObjects(keys: readonly string[]): Promise<{ deleted: number }> {
   let deleted = 0;
-  const{discardUnwrittenObjectReservation}=await import("./write-ledger");
+  const{discardUnwrittenObjectReservation}=await import("./writes/write-ledger");
   const{deleteWithReceipt}=await import("./delete-with-receipt");
   for (const key of keys) if (!await pendingObjectIsOwned(key)&&(await discardUnwrittenObjectReservation(key)||await deleteWithReceipt(key))) deleted += 1;
   return { deleted };

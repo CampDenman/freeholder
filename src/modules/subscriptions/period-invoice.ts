@@ -9,7 +9,7 @@ import { products, productVariants } from "@/modules/catalog/schema";
 import { createDraftInvoice, issueInvoice } from "@/modules/invoicing/invoice-service";
 import { invoices } from "@/modules/invoicing/schema";
 import { subscriptions } from "./schema";
-import { originalMerchantInvoiceShape } from "./merchant-terms-invoice";
+import { originalMerchantInvoiceShape } from "./merchant/merchant-terms-invoice";
 
 /** Quantity is fixed-point in `invoicing`; one of something is this. */
 const QUANTITY_SCALE = 1_000_000;

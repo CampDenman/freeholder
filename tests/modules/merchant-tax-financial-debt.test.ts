@@ -10,7 +10,7 @@ vi.mock("@/core/service", async importOriginal => ({
   ...await importOriginal<typeof CoreServices>(),
   getService: (name: string) => name === "invoicing.merchantTaxPaymentDebt" && recovery.available ? recovery.service : undefined,
 }));
-import { merchantTaxScheduleState } from "@/modules/subscriptions/merchant-tax-quiescence";
+import { merchantTaxScheduleState } from "@/modules/subscriptions/merchant/merchant-tax-quiescence";
 
 describe("original merchant financial debt before schedule erasure", () => {
   beforeEach(() => { recovery.available = true; recovery.call.mockReset(); });

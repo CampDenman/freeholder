@@ -794,7 +794,7 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F08** — `tests/browser/agent-launch.spec.ts` runs real-browser accessibility checks in both themes; UI uses shared semantic tokens and form controls.
 - **F09** — `deploy/agent-launch.md` documents password/factor fallback, domain changes, connection revocation and ownership of recovery material.
 - **F10** — N/A — no new provider integration or plugin package; existing identity services and ordinary connection settings are reused.
-- **F11** — `MASTER.md` §43 C1.39 and `.changeset/owner-agent-launch.md` record the scope and owner-visible change.
+- **F11** — `MASTER.md` §43 C1.39 and `CHANGELOG.md` (`scripts/generate-changelog.mjs`) record the scope and owner-visible change.
 - **F12** — `tests/browser/agent-launch.spec.ts` composes claim, enrollment, recovery, passwordless sign-in, key issuance, actual MCP publishing/public rendering and refusal. Actual Replit/Lovable accounts remain C3.28.
 
 ## C2.01 — Separate working drafts from published revisions for every
@@ -1184,7 +1184,7 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F08** — Database regressions: `tests/modules/customer-surfaces.test.ts`; browser forms: `tests/browser/customer-surfaces.spec.ts`.
 - **F09** — Provider and deployment limitations remain explicit: `deploy/customer-surfaces-2026-10-07.md`; no mocked live-provider acceptance is claimed.
 - **F10** — Configuration and customer entry points: `deploy/customer-surfaces-2026-10-07.md`.
-- **F11** — Beta release notes: `.changeset/customer-self-service.md`; scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
+- **F11** — Beta release notes: `CHANGELOG.md` (`scripts/generate-changelog.mjs`); scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — Composed software journeys: `tests/browser/customer-surfaces.spec.ts`, `tests/modules/customer-surfaces.test.ts`; actual provider acceptance remains open in `MASTER.md`.
 
 ## C2.27 — Blog categories and tags
@@ -1199,7 +1199,7 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F08** — Migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
 - **F09** — Explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
 - **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
-- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
+- **F11** — Release notes and qualified claims: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `deploy/blog-wordpress-2026-11-07.md`.
 - **F12** — Native import/privacy regressions: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; the production-build browser and ten hosted demo checks passed, including the single 301. Production and actual source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
 
 ## C2.28 — Blog author profiles
@@ -1214,7 +1214,7 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F08** — Migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
 - **F09** — Explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
 - **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
-- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
+- **F11** — Release notes and qualified claims: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `deploy/blog-wordpress-2026-11-07.md`.
 - **F12** — Native import/privacy regressions: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; the production-build browser and ten hosted demo checks passed, including the single 301. Production and actual source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
 
 ## C2.29 — Moderated public reader comments
@@ -1229,7 +1229,7 @@ this addendum also includes C10.33 instead of weakening either gate.
 - **F08** — Legacy reader cleanup/quarantine and prior-image cutover refusal: `db/migrations/0069_import_reader_privacy.sql`, `tests/core/import-source-privacy.test.ts`; migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
 - **F09** — `tests/core/import-raw-source-erasure.test.ts` covers raw-byte pending acknowledgement, provider failure, holds, historical audit cleanup and snapshot races; `deploy/import-source-storage.md` records the original-task recovery boundary. Reader cache export/erasure, named holds and source recovery: `deploy/import-reader-privacy.md`; explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
 - **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
-- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
+- **F11** — Release notes and qualified claims: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `deploy/blog-wordpress-2026-11-07.md`.
 - **F12** — Native import/privacy regressions: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; the production-build browser and ten hosted demo checks passed, including the single 301. Production and actual source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
 
 
@@ -1241,7 +1241,7 @@ receipt ownership and the child's operation checkpoint. The before SQL55000
 and unchanged after9.00s are recorded in `deploy/import-reader-privacy.md`.
 The repair adds only73 graph-writer ABI admission after existing checks in
 `reader-ownership.ts`; API/schema/locale surfaces remain unchanged. Changeset:
-`.changeset/graph-reader-owner-review.md`. No complete C2.29/C3.46 acceptance
+`CHANGELOG.md` (`scripts/generate-changelog.mjs`). No complete C2.29/C3.46 acceptance
 or new production/browser/provider qualification is claimed by this fix.
 
 ## C3.01 — Add required output schemas to every service and validate
@@ -1637,7 +1637,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — N/A — no new visual primitive; browser accessibility for the associated setup/connection flows is C1.39.
 - **F09** — `deploy/agent-launch.md` requires durable provider Secrets, database/object recovery, same encryption keys across restarts, and independent runtime API credentials.
 - **F10** — `packages/create-freeholder/scripts/build.mjs` includes agent instructions in the integrity-manifested source template; private launch state and env files are excluded from generated source and production artifacts.
-- **F11** — `MASTER.md` §43 C3.27 and `.changeset/owner-agent-launch.md`; C3.28 explicitly tracks actual provider acceptance separately.
+- **F11** — `MASTER.md` §43 C3.27 and `CHANGELOG.md` (`scripts/generate-changelog.mjs`); C3.28 explicitly tracks actual provider acceptance separately.
 - **F12** — `scripts/package-artifact-gate.mjs` proves packed scaffolding, frozen install and typecheck outside the workspace; `tests/core/agent-launch.test.ts` runs preparation against real temporary files.
 
 ## C3.30 — Launch a new hosted site with one command
@@ -1654,7 +1654,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/launch-cli.test.ts` against fakes of DigitalOcean, Spaces' S3, the registry, DNS and SSH.
 - **F09** — `packages/cli/README.md`: resumable state, nightly backups confirmed at launch, cutover, teardown, costs (Spaces billing continues after `--destroy` until cancelled) and safe storage of the env file holding `CREDENTIAL_KEY`.
 - **F10** — N/A — a one-off provisioning command; the installed site's performance is the recipe's (`deploy/digitalocean-droplet/README.md`).
-- **F11** — `packages/cli/README.md`, `deploy/digitalocean-droplet/README.md`, changesets `.changeset/cli-launch.md` and `.changeset/cli-launch-hardening.md`.
+- **F11** — `packages/cli/README.md`, `deploy/digitalocean-droplet/README.md`, changesets `CHANGELOG.md` (`scripts/generate-changelog.mjs`) and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `packages/cli/scripts/copy-recipe.mjs` ships exactly the repository's `deploy/digitalocean-droplet/infra` recipe, asserted byte-for-byte in `tests/core/launch-cli.test.ts`.
 
 ## C3.40 — Enforce a plugin's declared permissions at runtime
@@ -1669,7 +1669,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/plugin-permissions-postgres.test.ts`: 81 native PostgreSQL cases passed across consent, outbox, signature lifecycle and first-party/Paradise/Daily flows; 24 final callback/outbox cases and 27 final scope/provider cases also passed. CI exposed the automatic Shopify credit path; 17 imported-refund/permission cases and 19 discovery/audit/context controls passed after its narrow internal bridge was supplied. Explicit fixture review approves exact bundled scopes rather than wildcard privileges. Current manifest grants include actual shared-service dependencies.
 - **F09** — `src/core/plugins/runtime.ts`: Server widget/schema/resolve failures show a generic localized unavailable widget and disable for owner review; core content and JSON-LD continue. Client React boundaries contain client render failures without an anonymous privileged endpoint. Jobs/events retain accepted work while paused; events created while inactive exclude the listener even after approval/replay. Expected transport/provider errors retain retry semantics.
 - **F10** — `src/core/plugins/permission-policy.ts`: Grant authorization remains pure. Current consent/revocation intentionally uses bounded primary-key reads at entry, reusing the current transaction; no stale grant cache. No provider I/O in mutations. Production build and standalone leakage gate passed.
-- **F11** — MASTER §26, S11, this matrix, `.changeset/plugin-permission-runtime.md`, `deploy/plugin-publisher-trust.md` and `security/independent-review-packet.md` describe actual controls and trusted in-process limits. C11.10 independent review remains open.
+- **F11** — MASTER §26, S11, this matrix, `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `deploy/plugin-publisher-trust.md` and `security/independent-review-packet.md` describe actual controls and trusted in-process limits. C11.10 independent review remains open.
 - **F12** — `tests/browser/plugin-runtime-recovery.spec.ts`: Two actual Chromium journeys passed: signed install → refused enable → owner scope approval → enable → changed-scope update invalidation/review; and corrupt server widget → healthy page/generic disable → repair still paused → owner review → restored widget. Synthetic demo consent cannot authorize a real site.
 
 ## C3.41 — Route plugin egress through a `network:external` fetch wrapper
@@ -1684,7 +1684,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/plugin-egress.test.ts` proves 13 boundary/default controls. Existing Daily/Paradise/Printify/Shopify adapter tests, plus PostgreSQL flow/recovery tests, pass; scope disclosure is covered by the owner-browser journey.
 - **F09** — N/A — no data, credentials, jobs or retained response is added. Provider credentials/recovery remain in their existing shared services; actual provider acceptance stays open separately.
 - **F10** — `src/core/plugins/fetch.ts` captures the capability once, adds no permission database lookup and uses the existing DNS resolution cost. API bodies/responses cap at 1/2 MiB and twenty seconds; recording downloads cap at 512 MiB/sixty seconds. Caller cancellation is honored.
-- **F11** — `deploy/first-party-plugins.md`, MASTER §26 and `.changeset/plugin-network-boundary.md` describe methods, identity encoding, bounds, provider-default inventory and trusted-code limits. S11 remains narrowed for trusted in-process limits and C11.10 independent review remains open.
+- **F11** — `deploy/first-party-plugins.md`, MASTER §26 and `CHANGELOG.md` (`scripts/generate-changelog.mjs`) describe methods, identity encoding, bounds, provider-default inventory and trusted-code limits. S11 remains narrowed for trusted in-process limits and C11.10 independent review remains open.
 - **F12** — `tests/core/plugin-egress.test.ts`: shared service → allowed/refused wrapper → transport and actual pinned socket controls. `tests/core/paradise-flow.test.ts` and existing Daily/Shopify/Printify PostgreSQL flows retain provider recovery; owner browser covers network disclosure and signed-update changes.
 
 ## C3.42 — Publisher Ed25519 signatures for plugins and registry indexes
@@ -1699,7 +1699,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/plugin-publisher-trust.test.ts`, `tests/core/plugin-publisher-trust-postgres.test.ts`, `tests/core/plugins-lifecycle.test.ts`: real keys, offline CLI and PostgreSQL refusals, rotation, retry/rollback and concurrency. Owner-browser journey and live SDK schema verification supplement production build/artifact checks.
 - **F09** — `src/core/doctor/index.ts` checks enabled artifact bytes and cached registry trust. Public keys, pins and revocations are normal core backup/restore tables. Keep retiring keys during supported-release overlap; revoke compromised keys immediately. No publisher private key, customer erasure data or job is added.
 - **F10** — `app/(admin)/admin/plugins/PluginForms.tsx`: existing Plugins screen supplies key, registry and artifact setup, contextual help and fresh-verification recovery; migration leaves legacy installations disabled for explicit review. Hashing is streamed and bounded; verification makes no provider request or seed change.
-- **F11** — `deploy/plugin-publisher-trust.md`, MASTER §26, `.changeset/plugin-publisher-keys.md`, SDK and independent-review packet describe the implemented boundary. S11 remains narrowed for trusted in-process limits, and C11.10 independent review remains open.
+- **F11** — `deploy/plugin-publisher-trust.md`, MASTER §26, `CHANGELOG.md` (`scripts/generate-changelog.mjs`), SDK and independent-review packet describe the implemented boundary. S11 remains narrowed for trusted in-process limits, and C11.10 independent review remains open.
 - **F12** — `tests/browser/plugin-publisher-trust.spec.ts`: owner-browser proof: trust → verify catalogue → signed install/update → rotate registry key → refresh → revoke → refused rollback/enable. The actual previous artifact and preserved history are also exercised on PostgreSQL.
 
 ## C4.01 — Build the work board, task tree/dependency view, assignment
@@ -2404,7 +2404,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/calculators.test.ts` plus `tests/browser/calculators.spec.ts` — unit, service, database, permission, browser and accessibility coverage.
 - **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared participation: `tests/core/record-participation.test.ts`.
 - **F10** — Partial, honestly labelled: site-wide demo and defaults ride `tests/core/seed-demo.test.ts`; this item ships no demo fixture of its own.
-- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `.changeset/calculators-and-coverage.md`.
+- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/calculators.spec.ts` — a published rate, a figure, and the page falling silent when the rate is withdrawn.
 
 ## C6.01 — Build calendars for business, users and resources with timezone
@@ -2674,7 +2674,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/coverage.test.ts` plus `tests/browser/calculators.spec.ts` — unit, service, database, permission, browser and accessibility coverage.
 - **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared participation: `tests/core/record-participation.test.ts`.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; this item ships no demo fixture of its own.
-- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `.changeset/calculators-and-coverage.md`.
+- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/calculators.spec.ts` — a listed postcode, one outside, on a real page.
 
 ## C6.19 — Public self-serve booking
@@ -2689,7 +2689,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — Database regressions: `tests/modules/customer-surfaces.test.ts`; browser forms: `tests/browser/customer-surfaces.spec.ts`.
 - **F09** — Provider and deployment limitations remain explicit: `deploy/customer-surfaces-2026-10-07.md`; no mocked live-provider acceptance is claimed.
 - **F10** — Configuration and customer entry points: `deploy/customer-surfaces-2026-10-07.md`.
-- **F11** — Beta release notes: `.changeset/customer-self-service.md`; scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
+- **F11** — Beta release notes: `CHANGELOG.md` (`scripts/generate-changelog.mjs`); scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — Composed software journeys: `tests/browser/customer-surfaces.spec.ts`, `tests/modules/customer-surfaces.test.ts`; actual provider acceptance remains open in `MASTER.md`.
 
 ## C7.01 — Build configurable lifecycle and deal pipelines, stages
@@ -3154,7 +3154,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/assessments.test.ts` plus `tests/browser/assessments.spec.ts` — unit, service, database, permission, browser and accessibility coverage.
 - **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared participation: `tests/core/record-participation.test.ts`.
 - **F10** — `src/modules/assessments/onboarding.ts` ships a demo heating check in en/fr/es, loaded, verified and purged by the tracked demo run.
-- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `.changeset/owner-authored-assessments.md`.
+- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/assessments.spec.ts` — refused for a gap, fixed, published, answered, escalated.
 
 ## C8.15 — Build as-of dated published facts with a correction ledger
@@ -3169,7 +3169,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/attestations.test.ts` plus `tests/browser/facts.spec.ts` — unit, service, database, permission, browser and accessibility coverage.
 - **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared participation: `tests/core/record-participation.test.ts`.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; this item ships no demo fixture of its own.
-- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `.changeset/attested-facts-and-corrections.md`.
+- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/facts.spec.ts` — published, corrected, withdrawn, with the page falling silent.
 
 ## C8.16 — Build consent-gated progress and comparison media
@@ -3184,7 +3184,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/media-consent.test.ts` plus `tests/browser/media-consent.spec.ts` — unit, service, database, permission, browser and accessibility coverage.
 - **F09** — N/A as C11.14 — this item uses the shared audit/outbox; product-wide export/restore/retention/erasure proof is still open. Shared participation: `tests/core/record-participation.test.ts`.
 - **F10** — Partial, honestly labelled: site-wide demo, defaults and first-run guidance ride `tests/core/seed-demo.test.ts`; this item ships no demo fixture of its own.
-- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `.changeset/consent-is-evidence.md`.
+- **F11** — `deploy/spec-reconciliation.md` — the §-mapping for MASTER.md §4.18 and this item's §43 annotation; release note in `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/media-consent.test.ts` — the hourly sweep takes published work offline when its permission stops standing.
 
 ## C8.17 — Session-bound customer records
@@ -3199,7 +3199,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — Database regressions: `tests/modules/customer-surfaces.test.ts`; browser forms: `tests/browser/customer-surfaces.spec.ts`.
 - **F09** — Provider and deployment limitations remain explicit: `deploy/customer-surfaces-2026-10-07.md`; no mocked live-provider acceptance is claimed.
 - **F10** — Configuration and customer entry points: `deploy/customer-surfaces-2026-10-07.md`.
-- **F11** — Beta release notes: `.changeset/customer-self-service.md`; scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
+- **F11** — Beta release notes: `CHANGELOG.md` (`scripts/generate-changelog.mjs`); scope and remaining acceptance: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — Composed software journeys: `tests/browser/customer-surfaces.spec.ts`, `tests/modules/customer-surfaces.test.ts`; actual provider acceptance remains open in `MASTER.md`.
 
 ## C9.01 — Build visual trigger → condition → action automations over the
@@ -3709,7 +3709,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/broadcasts.test.ts`, `tests/core/newsletters.test.ts`, `tests/core/mail-ui.test.ts`, `tests/core/seed-demo.test.ts`, `tests/browser/newsletters.spec.ts`.
 - **F09** — `assertMailReady` in `src/core/mail/service.ts` refuses a campaign with no delivering verified bulk sender. SMTP/HTTP doubles prove behavior; live inbox placement stays owner acceptance in `deploy/customer-surfaces-2026-10-07.md`. Product-wide export/restore/retention remains C11.14; shared audit/outbox participation: `tests/core/record-participation.test.ts`.
 - **F10** — Demo letter, published issue and campaign template via ordinary services: `seed/demo/content.ts`, `src/modules/seed/service.ts`, `tests/core/seed-demo.test.ts`. Sender guidance is on the settings card: `app/(admin)/admin/settings/MailSettingsCard.tsx`.
-- **F11** — Changeset `.changeset/c9-37-newsletter-journey.md`. Annotation in `MASTER.md`. Reconciliation row in `deploy/spec-reconciliation.md`. Acceptance boundary: `deploy/customer-surfaces-2026-10-07.md`.
+- **F11** — Changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`). Annotation in `MASTER.md`. Reconciliation row in `deploy/spec-reconciliation.md`. Acceptance boundary: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — `tests/modules/broadcasts.test.ts` composes preview, freeze, consent and suppression. Owner path: `tests/browser/newsletters.spec.ts` (jobs off, so the batch itself stays in the vitest proof). Demo site: `tests/core/seed-demo.test.ts`.
 
 ## C9.38 — Public membership signup
@@ -3724,7 +3724,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/subscription-billing.test.ts`, `tests/core/payment-adapters.test.ts`, `tests/browser/customer-surfaces.spec.ts`.
 - **F09** — The adapter double proves the handoff. Live recurring settlement stays owner acceptance in `deploy/customer-surfaces-2026-10-07.md`. Product-wide export/restore/retention remains C11.14; shared audit/outbox participation: `tests/core/record-participation.test.ts`.
 - **F10** — What the customer is promised, and what a manual adapter cannot do: `deploy/customer-surfaces-2026-10-07.md`, `app/(public)/memberships/page.tsx`.
-- **F11** — Changeset `.changeset/c9-38-card-trial.md`. Annotation in `MASTER.md`. Reconciliation row in `deploy/spec-reconciliation.md`. Acceptance boundary: `deploy/customer-surfaces-2026-10-07.md`.
+- **F11** — Changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`). Annotation in `MASTER.md`. Reconciliation row in `deploy/spec-reconciliation.md`. Acceptance boundary: `deploy/customer-surfaces-2026-10-07.md`.
 - **F12** — `tests/modules/subscription-billing.test.ts` composes signup, consent, the saved card and the grant. The browser path in `tests/browser/customer-surfaces.spec.ts` proves an incapable adapter keeps the plan unavailable; the server default is manual, so that run does not render the save-card form.
 
 ## C9.32 — Build scheduled exports and the accounting export shapes
@@ -4339,7 +4339,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/members.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background jobs; membership is ordinary rows in the one database and rides existing backup and export.
 - **F10** — N/A — demo members arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/members-join.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: join under an approval rule, edit the profile, approve, suspend with a reason, and the member sees the suspension.
 ## C12.02 — Ship public member profiles at /@handle
 
@@ -4353,7 +4353,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-graph.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work; profile state is ordinary rows in the one database.
 - **F10** — N/A — demo members and profiles arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-graph.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a private profile hides the bio from strangers and shows it once the follow is approved.
 ## C12.03 — Build the social graph
 
@@ -4367,7 +4367,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-graph.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work; edges are ordinary rows in the one database.
 - **F10** — N/A — a seeded demo graph arrives with C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-graph.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: request a follow and a friendship, approve both, then block and confirm the profile disappears.
 ## C12.04 — Build posts and feeds
 
@@ -4381,7 +4381,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-posts.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work; posts are ordinary rows in the one database.
 - **F10** — N/A — seeded demo posts arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-posts.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: post with a hashtag and a mention, follow, react, comment, and open the hashtag page.
 ## C12.05 — Let members offer paid subscriptions to their own content
 
@@ -4395,7 +4395,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-subscriptions.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/subscriptions/jobs.ts`: renewals and dunning bill member plans; each paid invoice records its payout.
 - **F10** — N/A — demo subscriptions arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-subscriptions.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: offer, subscribe, pay, and see subscriber-only posts.
 
 ## C12.06 — Build direct messages
@@ -4410,7 +4410,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-messages.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/messages.ts`: new-message notifications use core delivery and skip requests and muted conversations.
 - **F10** — N/A — seeded demo conversations arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-messages.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a stranger's message arrives as a request, is accepted and answered, and one message is unsent.
 ## C12.07 — Build private WebRTC voice and video calls between two members
 
@@ -4424,7 +4424,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-calls.test.ts` + `tests/browser/member-calls.spec.ts`.
 - **F09** — `src/core/env.ts`: `TURN_URLS`, `TURN_SECRET` and `STUN_URLS` configure the site's own relay; missed calls notify through core delivery.
 - **F10** — N/A — calls need two live people; the starter seed in C12.16 adds members who can be called (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-calls.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/member-calls.spec.ts`: two real browser contexts ring, answer, connect peer to peer, mute and hang up.
 ## C12.08 — Build the member marketplace listings
 
@@ -4438,7 +4438,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-listings.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work; listings are catalog rows plus a review row.
 - **F10** — N/A — demo listings arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-listings.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: list, review, approve, browse the market and shop, and confirm the listing cannot be added to a cart.
 ## C12.09 — Build multi-seller checkout and payouts
 
@@ -4452,7 +4452,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-payouts.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/jobs.ts`: `members.releaseDuePayouts` every 15 minutes; idempotent ledger rows from `catalog.orderPaid` and `refund.succeeded`.
 - **F10** — N/A — demo sales and payouts arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-payouts.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/member-payouts.test.ts` buys from two sellers through checkout and settlement; `tests/browser/members.spec.ts` turns a listing buyable by confirming payout details.
 ## C12.10 — Build buyer protection
 
@@ -4466,7 +4466,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-protection.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no new background work; `members.releaseDuePayouts` skips disputed sales (`src/modules/members/payouts.ts`).
 - **F10** — N/A — demo sales arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-protection.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: the seller ships, both talk, and the buyer confirms delivery so the payout becomes due.
 ## C12.11 — Build reputation: buyer and seller reviews only after a
 
@@ -4480,7 +4480,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-reputation.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — reveal is compared at read time (`src/modules/members/reputation.ts`), so there is no background work.
 - **F10** — N/A — demo reviews arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-reviews.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: buyer and seller review each other, both reveal, the seller replies, and a visitor reads it on the profile.
 
 ## C12.12 — Build trust and safety: report anything into one moderation queue
@@ -4495,7 +4495,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-reports.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — decisions are synchronous; there is no background work (`src/modules/members/reports.ts`).
 - **F10** — N/A — demo reports arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-reports.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a member reports a spam post, staff remove it with a reason, and it is gone.
 
 ## C12.13 — Build member notifications
@@ -4510,7 +4510,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-notifications.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/core/notifications/service.ts`: delivery, digests and retries use the existing notification outbox.
 - **F10** — N/A — seeded demo activity arrives with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-notifications.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: follow and friend requests appear as notifications and a topic's email mode is changed.
 ## C12.14 — Expose every member capability and let members issue keys for their own agents
 
@@ -4524,7 +4524,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/personal-keys.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`src/core/apikeys/personal.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-vibe-coding.md` and `.changeset/personal-agent-keys.md`.
+- **F11** — `deploy/members-vibe-coding.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: make a key, list its MCP tools, stop it.
 
 ## C12.15 — Guarantee member data rights
@@ -4539,7 +4539,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-data-rights.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — runs inside the existing privacy request (`src/core/privacy/service.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-data-rights.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: member pages request nothing from other origins, and data rights are one click from member settings.
 
 ## C12.16 — Make it a starter
@@ -4554,7 +4554,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-demo.test.ts` + `tests/core/demo-scenarios.test.ts`.
 - **F09** — N/A — loads through the existing demo run (`src/core/demo/service.ts`).
 - **F10** — `src/modules/members/onboarding.ts`: the community joins the Creator and Everything scenarios.
-- **F11** — `deploy/members-vibe-coding.md` and `.changeset/member-demo-community.md`.
+- **F11** — `deploy/members-vibe-coding.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/member-demo.test.ts`: the Everything scenario loads the community into the feed, market and messages, then purges.
 
 ## C12.17 — Prove the whole member journey end to end
@@ -4569,7 +4569,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/member-journey.spec.ts` + `tests/load/members-load.test.ts`.
 - **F09** — `tests/browser/member-journey.spec.ts`: payouts recorded by the events after payment.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-calls-cross-browser.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/member-journey.spec.ts`: join, connect, message, call across Chromium and Firefox, sell, pay out, review and moderate.
 
 ## C12.18 — Offer opt-in ActivityPub federation so members can follow
@@ -4584,7 +4584,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/jobs.ts`: `members.deliverFederation` every minute with backoff and an eight-attempt cap.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-federation.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/member-federation.test.ts`: a local fake remote server follows, receives signed deliveries and verifies them.
 
 ## C12.19 — Offer members passkey-first sign-in
@@ -4599,7 +4599,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`app/portal/passkey-actions.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-passkeys.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: add a passkey, sign out, and sign back in with it.
 
 ## C12.20 — Give member profiles an avatar and optional profile sections
@@ -4614,7 +4614,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-profile-sections.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`src/modules/members/profile.ts`).
 - **F10** — N/A — demo profiles arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-profile-sections.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: upload a picture, add a followers-only section, pin a post, and check what a visitor sees.
 
 ## C12.21 — Let members attach images and video to posts, comments and messages
@@ -4629,7 +4629,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-attachments.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`app/member-files/[id]/route.ts`).
 - **F10** — N/A — demo photos arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-attachments.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a followers-only photo is served to its owner and followers only.
 
 ## C12.22 — Add web push for member notifications and quiet hours
@@ -4644,7 +4644,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/web-push.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/core/jobs/core-jobs.ts`: `core.deliverNotifications` releases held deliveries each minute.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-web-push.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: the service worker loads and quiet hours are set and kept.
 
 ## C12.23 — Make member messages end-to-end encrypted by default with MLS
@@ -4659,7 +4659,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work; devices replenish their own key packages (`src/modules/members/e2ee/engine.ts`).
 - **F10** — N/A — demo conversations stay encrypted at rest until members open them on a device (`src/modules/members/demo.ts`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-e2ee.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: three browsers exchange, report, and add a late device.
 
 ## C12.24 — Add group voice and video calls through a self-hostable open-source SFU adapter
@@ -4674,7 +4674,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/member-group-calls.spec.ts`.
 - **F09** — N/A — no background work; calls end when everyone leaves (`src/modules/members/group-calls.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-group-calls.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/member-group-calls.spec.ts`: three browsers through a real LiveKit SFU.
 
 ## C12.25 — Let members offer bookable services on their own calendar
@@ -4689,7 +4689,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-services.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — `src/core/scheduling/reminders.ts`: booking reminders apply to members' bookings.
 - **F10** — N/A — demo services arrive with the starter seed in C12.16 (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-bookings.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: list a service, open it for booking, and find times from the profile.
 
 ## C12.28 — Publish a prohibited-items policy
@@ -4704,7 +4704,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-listings.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`src/modules/members/policy.ts`).
 - **F10** — N/A — seeds use the starter policy (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-market-policy.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a visitor reads the starter policy, staff publish a new one, and the seller is asked to accept it.
 
 ## C12.29 — Make adult content opt-in for adults and never shown to minors
@@ -4719,7 +4719,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/modules/member-adult.test.ts` + `tests/browser/members.spec.ts`.
 - **F09** — N/A — filtering happens on every read; there is no background work (`src/modules/members/adult.ts`).
 - **F10** — N/A — the switch is off in seeds and demos (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-adult-content.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: the owner allows it, an adult posts, a minor and a visitor never see it, and another adult sees it after opting in.
 
 ## C12.31 — Add a community new-site preset
@@ -4734,7 +4734,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/templates.test.ts`.
 - **F09** — N/A — no background work (`src/modules/seed/preset-install.ts`).
 - **F10** — `packages/create-freeholder/src/index.ts`: `--preset community` for new sites.
-- **F11** — `deploy/members-vibe-coding.md` and `.changeset/community-preset.md`.
+- **F11** — `deploy/members-vibe-coding.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/templates.test.ts`: install and check the home links to join, the feed and the market.
 
 ## C12.32 — Let members follow fediverse accounts from here
@@ -4749,7 +4749,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/jobs.ts`: Follow and Undo through `members.deliverFederation`.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-follow-fediverse.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/member-federation.test.ts`: a local fake fediverse server end to end.
 
 ## C12.33 — Let members take their audience elsewhere and bring it here
@@ -4764,7 +4764,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/jobs.ts`: Move, Follow and Undo through `members.deliverFederation`.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-fediverse-moves.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/member-federation.test.ts`: a fake fediverse server end to end.
 
 ## C12.34 — Bring earlier end-to-end encrypted history to a member's newly added device
@@ -4779,7 +4779,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`src/modules/members/e2ee/history.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-history-transfer.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: two browsers of one member move history after approval.
 
 ## C12.35 — Let members verify the devices in an encrypted conversation
@@ -4794,7 +4794,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — N/A — no background work (`src/modules/members/e2ee/engine.ts`).
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-device-verification.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: two browsers show the same number after a device joins.
 
 ## C12.36 — Encrypt attachments end to end in encrypted conversations
@@ -4809,7 +4809,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/members.spec.ts`.
 - **F09** — `src/modules/members/jobs.ts`: `members.purgeSealedBlobs` every ten minutes.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-sealed-attachments.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/members.spec.ts`: a photo encrypted in one browser and opened in another.
 
 ## C12.37 — When someone leaves a conversation during its group call, remove them from the SFU room
@@ -4824,7 +4824,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/browser/member-group-calls.spec.ts`.
 - **F09** — `src/modules/members/manifest.ts`: `member.callSeatLost` handled after commit by `onCallSeatLost`.
 - **F10** — N/A — no seed changes (`deploy/members-platform.md`).
-- **F11** — `deploy/members-platform.md` and `.changeset/member-call-removal.md`.
+- **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/member-group-calls.spec.ts`: a member leaves mid-call through a real LiveKit SFU.
 
 ## C10.17 — v2-deferred (§43.18) — C10.17
@@ -4966,7 +4966,7 @@ or new production/browser/provider qualification is claimed by this fix.
 
 - **F01** — `db/migrations/0000_reviewed-baseline.sql` — reviewed baseline (C10.19) folding the item's migration tag `0029_closed_rockslide.sql`; table invariants asserted in `tests/core/media.test.ts`.
 - **F02** — `tests/core/media.test.ts` — typed media service boundary: validation, quarantine, controlled downloads and refusal assertions against the live registry.
-- **F03** — Physical operation ownership follows existing unified contacts. `src/core/media/write-ownership.ts` records bounded pointer/hash merge witnesses; `write-privacy.ts` exports receipts and keeps original cleanup pending. New controls in `tests/core/media-write-recovery.test.ts` are in qualification.
+- **F03** — Physical operation ownership follows existing unified contacts. `src/core/media/writes/write-ownership.ts` records bounded pointer/hash merge witnesses; `write-privacy.ts` exports receipts and keeps original cleanup pending. New controls in `tests/core/media-write-recovery.test.ts` are in qualification.
 - **F04** — /admin/media upload, trash, restore, purge (`app/(admin)/admin/media/page.tsx`) and /admin/media/recovery original-operation review (`app/(admin)/admin/media/recovery/page.tsx`). `tests/browser/media-storage-recovery.spec.ts` passes four local production-browser journeys: fresh verification, actual local absence, replacement multipart namespace refusal and keyboard confirmation; no live provider account acceptance is claimed.
 - **F05** — `media.upload`/`beginUpload`/`completeUpload`/`abortUpload`/`trash`/`restore`/`purge` at /api/v1/media.* and /api/media/uploads; OpenAPI/SDK, MCP `media_*`. — surface equivalence: `tests/core/api.test.ts` (every service has an endpoint, spec schema is the validator), `tests/core/sdk-schema.test.ts` (generated client contract) and `tests/core/mcp.test.ts` (registry-derived MCP tools)..
 - **F06** — `tests/browser/media-storage-recovery.spec.ts` checks the recovery screen in en/es/fr/ar at 320px in both themes, selected Axe WCAG rules, no horizontal overflow and Arabic RTL. Shared locale gates remain `tests/core/i18n-gate.test.ts` and `tests/core/locale-quality.test.ts`; this does not qualify every media surface.
@@ -5092,7 +5092,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/measurement-provider.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` for the conversion endpoint and its request body. No real-browser run against a live edge host yet.
 - **F09** — N/A — no data is kept to export, back up or erase: Freeholder stores none of what it forwards, and the setting is listed in `src/core/portability/ownership-export.mjs`.
 - **F10** — `app/(public)/form-actions.ts` — the conversion runs with `after()`, once the visitor's response is sent, and planning it can never delay or fail the enquiry; `tests/core/measurement-form-action.test.ts`.
-- **F11** — `deploy/paradise-modern.md`, `deploy/analytics-governance.md`, `deploy/content-security-policy.md`, changeset `.changeset/measurement-provider.md`.
+- **F11** — `deploy/paradise-modern.md`, `deploy/analytics-governance.md`, `deploy/content-security-policy.md`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/measurement-provider.test.ts` composes consent → layout scripts → CSP → form submission → hashed lead conversion; `tests/core/measurement-form-action.test.ts` composes the form action's wiring.
 
 ## C3.33 — Add a form-screening category
@@ -5107,7 +5107,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (allow, block, 503, malformed, unreachable); `tests/core/form-intake-screening.test.ts` covers the intake path. No live assessment against the provider yet.
 - **F09** — N/A — screening keeps no state of its own: the per-client budget is an ordinary expiring `rate_limit_counters` row, and outcomes live in submissions the existing export and erasure already cover.
 - **F10** — `src/adapters/form-screening/paradise.ts` — one call per anonymous site-form submission, a 4-second limit, skipped entirely when the traps fire or the client is over budget; asserted in `tests/core/form-screening-lead-sink.test.ts`.
-- **F11** — `deploy/paradise-modern.md` (what is sent, why, fail-closed rules), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
+- **F11** — `deploy/paradise-modern.md` (what is sent, why, fail-closed rules), `.env.example`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → quarantine queue and `forms.submitted` provenance; `tests/core/form-intake-screening.test.ts` composes the intake form with the same seal.
 
 ## C3.34 — Add a lead-sink category
@@ -5122,7 +5122,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/form-screening-lead-sink.test.ts`: Pending — the provider is faked at `setParadiseFetchForTests` (accept, 400, 503). No live lead copy against the provider yet.
 - **F09** — `src/core/events/outbox.ts` — a failed copy retries with backoff and then dead-letters for 90 days, replayable from Jobs → Outbox; the submission itself is always kept in Freeholder.
 - **F10** — N/A — the copy runs in the outbox worker after commit, never on the visitor's request; one HTTP call per accepted site-form submission.
-- **F11** — `deploy/paradise-modern.md` (what is copied, why, failure handling), `.env.example`, changeset `.changeset/form-screening-lead-sink.md`.
+- **F11** — `deploy/paradise-modern.md` (what is copied, why, failure handling), `.env.example`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/form-screening-lead-sink.test.ts` composes site form seal → `forms.submit` → `forms.submitted` → `copySubmissionToLeadSink` → provider request.
 
 ## C3.35 — Ship a launch template and a private preview mode
@@ -5137,7 +5137,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/launch-template.test.ts`: Pending — §5 shape of the installed pages, required status copy, reserved slugs refused, install on real PostgreSQL. No hosted preview checked yet.
 - **F09** — N/A — a launched site is an ordinary site: its pages, forms and submissions are covered by the existing export and erasure.
 - **F10** — `src/core/preview/private-preview.ts` — the gate is one synchronous HMAC per request at the edge; installing is one transaction at boot.
-- **F11** — `deploy/launch-template.md`, `.env.example`, `seed/launch/example.json`, changeset `.changeset/launch-template-private-preview.md`.
+- **F11** — `deploy/launch-template.md`, `.env.example`, `seed/launch/example.json`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/launch-template.test.ts` composes spec → `launch.install` → published pages → `forms.submit`; `tests/core/private-preview.test.ts` composes operator link (`scripts/preview-link.mjs`) → proxy exchange → cookie → served page.
 
 ## C3.36 — Preview mail
@@ -5152,7 +5152,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/preview-mail.test.ts`: Pending — the delivering route is SMTP to an unresolvable host and no delivery job runs, so no provider is contacted. No live delivery through Paradise Modern on a hosted preview yet.
 - **F09** — `src/core/mail/service.ts` — a held body lives only in the encrypted `mail_outbox` and `pruneExpiredMailOutbox` removes it after 30 days, keeping the held row (`readable: false`); covered in `tests/core/preview-mail.test.ts`.
 - **F10** — `src/core/mail/preview.ts` — one indexed contact lookup and one counted query under a transaction-scoped advisory lock per preview message; nothing runs when `FREEHOLDER_PREVIEW_KEY` is unset.
-- **F11** — `deploy/launch-template.md` ("Preview mail"), `.env.example`, changeset `.changeset/preview-mail.md`.
+- **F11** — `deploy/launch-template.md` ("Preview mail"), `.env.example`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/preview-mail.test.ts` composes anonymous `portal.requestSignIn` → `requestCustomerMagicLink` → `sendMail` (held) → `mail.listHeld` → audited `mail.openHeld` returning the sign-in link.
 
 ## C3.37 — Service intake and delivery
@@ -5167,7 +5167,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/service-intake-delivery.test.ts`: Pending — intake, spam, idempotency, portal labels, delivery and download, permission refusals and the launch template on real PostgreSQL. No browser run on a hosted preview yet.
 - **F09** — N/A — projects, documents and notifications keep their existing export, erasure (the delivery note is cleared with the other client fields) and merge repointing; no new job.
 - **F10** — `src/modules/seed/launch.ts` — a launched site's offer request is an intake by default, so the working flow needs no setup.
-- **F11** — `deploy/launch-template.md` (intake and delivery section), changeset `.changeset/service-intake-delivery.md`.
+- **F11** — `deploy/launch-template.md` (intake and delivery section), changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/service-intake-delivery.test.ts` composes `launch.install` → `forms.submit` → project → `projects.update` → `projects.deliver` → portal record → `documents.myDownload`.
 
 ## C3.38 — File fields in forms
@@ -5182,7 +5182,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/modules/form-file-fields.test.ts`: field config validation, accepted upload, wrong type, oversize, anonymous, another user's asset, scoped project reads, owner-only open and export on real PostgreSQL. `tests/browser/intake-project-files.spec.ts` qualifies the production build's owner view and private download; browser E2E against a hosted preview remains open.
 - **F09** — `src/modules/forms/service.ts` — the `forms.submissions` privacy source covers `form_submission_files`: export lists each file's facts, erasure trashes the asset for immediate purge and removes the link; covered in `tests/modules/form-file-fields.test.ts`.
 - **F10** — N/A — no setup step: a file question is added in the existing form builder, and a form without one behaves exactly as before.
-- **F11** — `deploy/media-lifecycle.md` (limits, sign-in, privacy, owner/project access), changesets `.changeset/form-file-fields.md` and `.changeset/intake-files-on-projects.md`.
+- **F11** — `deploy/media-lifecycle.md` (limits, sign-in, privacy, owner/project access), changesets `CHANGELOG.md` (`scripts/generate-changelog.mjs`) and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/modules/form-file-fields.test.ts` composes customer upload (`media.upload`) → `forms.submit` → project intake files → staff `forms.openSubmissionFile` → `forms.submissions` export and erasure. `tests/browser/intake-project-files.spec.ts` checks the owner link/download, anonymous refusal, quarantine and both themes.
 
 ## C3.39 — Launch spec version 2 for a working preview
@@ -5197,7 +5197,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/launch-template.test.ts`: Pending — installing a version 2 spec on real PostgreSQL opens the onboarding intake. No hosted preview checked yet.
 - **F09** — N/A — a launched site's records are ordinary forms, projects and documents, covered by the existing export and erasure.
 - **F10** — N/A — installing is one transaction at boot; nothing runs per request.
-- **F11** — `deploy/launch-template.md`, `seed/launch/example-v2.json`, changeset `.changeset/launch-spec-v2.md`.
+- **F11** — `deploy/launch-template.md`, `seed/launch/example-v2.json`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/core/launch-template.test.ts` composes a version 2 spec → `launch.install` → `/start` page and onboarding intake form.
 
 ## C3.44 — WordPress-easy manual install on any host, native first, Docker optional
@@ -5227,7 +5227,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/modules/preview-assistant.test.ts`, existing `tests/modules/assistant.test.ts`, `tests/core/launch-template.test.ts`; native PostgreSQL and pinned shared transport/codec hashes.
 - **F09** — `src/core/messaging/chat.ts`, `src/modules/assistant/preview.ts`: existing messaging privacy/retention spine applies; no separate transcript store. Pending — real call lifecycle and full product export/erase acceptance.
 - **F10** — `deploy/managed-preview-assistant.md`; scoped server-side integration and explicit text fallback. No unrelated page opens worker origins.
-- **F11** — `MASTER.md` C3.45 and `.changeset/managed-preview-assistant.md`; coordinated backend/consumer release order is documented.
+- **F11** — `MASTER.md` C3.45 and `CHANGELOG.md` (`scripts/generate-changelog.mjs`); coordinated backend/consumer release order is documented.
 - **F12** — `deploy/managed-preview-assistant.md`: Pending — protected exact-head CI, deployed compatible consumer/backend, text fallback, owner controls, approved media readiness, ordinary End, worker stop and one settlement. Sienna listening/asset clearance is still required.
 ## C3.46 — SEO-safe WordPress migration
 
@@ -5241,7 +5241,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — Migration/rollback regressions: `tests/core/wordpress-import-flow.test.ts`; parser regressions: `tests/core/wordpress-import.test.ts`; redirect projection: `tests/core/legacy-redirect-proxy.test.ts`.
 - **F09** — Explicit operational limits, source crawl and cutover review: `deploy/blog-wordpress-2026-11-07.md`.
 - **F10** — Bounded redirect lookup, no cookie forwarding and outage fallback: `src/core/seo/legacy-proxy.ts`, `tests/core/legacy-redirect-proxy.test.ts`; scale acceptance remains pending.
-- **F11** — Release notes and qualified claims: `.changeset/blog-wordpress-structure.md`, `deploy/blog-wordpress-2026-11-07.md`.
+- **F11** — Release notes and qualified claims: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `deploy/blog-wordpress-2026-11-07.md`.
 - **F12** — Partial software evidence: `tests/core/wordpress-import-flow.test.ts`, `tests/core/blog-structure-comments.test.ts`; deployment and source URL acceptance remain open in `deploy/blog-wordpress-2026-11-07.md`.
 
 ## C3.47 — Durable large-source import phases
@@ -5256,7 +5256,7 @@ inside a carrier consent/retry protocol, nor live carrier acceptance.
 - **F08** — `tests/core/wxr-index.test.ts`, `tests/core/wxr-source-offsets.test.ts`, `tests/core/import-resumption-flow.test.ts`, `tests/core/import-resumption-media.test.ts` and `tests/core/import-resumption-privacy.test.ts` exercise bounded parsing, independent processes, recovery and reversal. Corrected ownership and populated-upgrade controls pass on the composed schema, alongside 380 static contracts; exact results and earlier failures are recorded in `deploy/import-source-graph.md`. Protected qualification remains required.
 - **F09** — `src/core/import/graph-read-recovery.ts` releases only a proven failed source-read lease. `src/core/import/media-receipts.ts` commits Asset, receipt and shared mapping atomically; uncertain physical PUT ownership and original storage namespace recovery remain required in the separate core-media lane.
 - **F10** — `app/(admin)/admin/imports/GraphImportControls.tsx` explains saved progress, source restoration and total source/file budgets. A fresh authenticated request advances each phase; no stored credential or fabricated unattended actor is introduced.
-- **F11** — `.changeset/resumable-wordpress-source.md` and `deploy/import-source-graph.md` identify the WXR increment, completed local qualification and required other adapters, protected checks, physical writes and actual acceptance. MASTER remains the sole product/status authority.
+- **F11** — `CHANGELOG.md` (`scripts/generate-changelog.mjs`) and `deploy/import-source-graph.md` identify the WXR increment, completed local qualification and required other adapters, protected checks, physical writes and actual acceptance. MASTER remains the sole product/status authority.
 - **F12** — Actual local 501-page publication/rollback, cross-process indexing, media/menu recovery, stale review refusal and privacy/hold evidence are recorded in `deploy/import-source-graph.md`. This partial WXR evidence closes neither C3.22 nor C3.47 and supplies no independent review or stable release signature.
 
 
@@ -5268,7 +5268,7 @@ indexing processes, shared media, explicit publication, recoverable rollback and
 public image delivery refusal. The prepared-child identical-restore before/after
 proof also passes on fresh normal0–79 while preserving its original checkpoint.
 `deploy/import-source-graph.md` records the exact sources, failed attempts and
-limits; `.changeset/durable-static-zip-source.md` supplies the feature note. ZIP
+limits; `CHANGELOG.md` (`scripts/generate-changelog.mjs`) supplies the feature note. ZIP
 privacy/hold/namespace controls now pass on normal0–79, including late erasure
 refusal, exact named holds and same-key replacement-store refusal. Its current
 Node22 production artifact passes the standard scrub, and all four actual
@@ -5335,7 +5335,7 @@ remain required.
 - **F08** — `tests/modules/linkinbio.test.ts` and `tests/modules/linkinbio-links.test.ts`: Pending — service, database, permission, MCP, rendering, scheduling, analytics and axe on real PostgreSQL; the browser journey and accessibility pass run in CI. No phone on a hosted site yet.
 - **F09** — N/A — no job and no new store: links ride page rows and revisions, and clicks ride the analytics ledger, which already participate in export, retention and erasure (`tests/core/record-participation.test.ts`).
 - **F10** — `seed/demo/content.ts` — the demo installs `/links` with six smart links, asserted live in `tests/core/seed-demo.test.ts`; the `page.link-in-bio` template is in `src/modules/cms/templates.ts`.
-- **F11** — `deploy/link-in-bio.md`, changeset `.changeset/link-in-bio.md`, `MASTER.md` §1, §3, §32 and the C9.39 annotation, reconciliation row in `deploy/spec-reconciliation.md`.
+- **F11** — `deploy/link-in-bio.md`, changeset `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `MASTER.md` §1, §3, §32 and the C9.39 annotation, reconciliation row in `deploy/spec-reconciliation.md`.
 - **F12** — `tests/modules/linkinbio.test.ts` composes `linkinbio.setup` → `linkinbio.addLink` → `cms.publishPage` → `linkinbio.follow` → `analytics.track` → `linkinbio.report`; `tests/browser/journeys.spec.ts` follows a link from `/links` to a published page and hides it again.
 
 ## C10.32 — Optional hosted storage byte quotas
@@ -5350,7 +5350,7 @@ remain required.
 - **F08** — Real PostgreSQL concurrent reservation, rollback, restart and provider-failure controls: `tests/core/storage-quota.test.ts`.
 - **F09** — Apache-2.0 source and the existing license gate: `LICENSING.md`, `scripts/license-headers.mjs`.
 - **F10** — Opt-in host configuration preserves ordinary unmetered storage and seed behavior; it does not provision a bucket or key. `.env.example`, `deploy/hosted-storage-quotas.md`.
-- **F11** — Changeset input and generated release-note output: `.changeset/hosted-storage-quota.md`, `CHANGELOG.md`; operator contract: `deploy/hosted-storage-quotas.md`.
+- **F11** — Changeset input and generated release-note output: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `CHANGELOG.md`; operator contract: `deploy/hosted-storage-quotas.md`.
 - **F12** — OPEN: hosted build and actual upload/derived-object/delete/over-quota acceptance are required; source tests are not deployed acceptance. `MASTER.md`, `deploy/hosted-storage-quotas.md`.
 
 ## C10.33 — Durable deployment admission and resident jobs drain
@@ -5365,7 +5365,7 @@ remain required.
 - **F08** — Actual PostgreSQL admission/cron races and canonical pg-boss long-handler, dynamic queue, cold startup and resume controls: `tests/core/deployment-cron-postgres.test.ts`, `tests/core/jobs-deployment-pgboss.test.ts`, `tests/core/jobs-deployment-drain.test.ts`, `tests/core/jobs-cold-producer-postgres.test.ts`.
 - **F09** — Apache-2.0 source, deterministic operator contract and normal license gate: `LICENSING.md`, `tests/core/deployment-operator.test.ts`, `scripts/license-headers.mjs`.
 - **F10** — The resident module graph prepares its producer before a service transaction; an unprepared transactional queue caller refuses. Seed/manual preparation is explicit. `src/core/jobs/index.ts`, `deploy/hosted-deployment-admission.md`.
-- **F11** — Changeset input and generated release-note output: `.changeset/deployment-admission-safety.md`, `CHANGELOG.md`; operator guidance: `deploy/hosted-deployment-admission.md`.
+- **F11** — Changeset input and generated release-note output: `CHANGELOG.md` (`scripts/generate-changelog.mjs`), `CHANGELOG.md`; operator guidance: `deploy/hosted-deployment-admission.md`.
 - **F12** — OPEN: normal hosted build, actual owned private/public cutover, accepted End/signaling continuity and healthy job resumption remain required. `MASTER.md`, `deploy/hosted-deployment-admission.md`.
 
 ## C11.05 — Prove subscription/pass/retainer → entitlement → server-side
@@ -5459,16 +5459,16 @@ remain required.
 ## C12.38 — Let sellers be the merchant of record
 
 - **F01** — Partial — `db/migrations/0067_seller_merchant_policy.sql` preserves platform collection, separates transfer/charge readiness and adds private immutable invoice/agreement/payment routing; `db/migrations/0077_invoice_merchant_allocations.sql` adds original per-seller/site portions and normalized line bindings. Explicit77 rehearsal and missing predecessor/full-upgrade limits are in `deploy/merchant-invoice-portions-2026-11-11.md`; original provider integration limits remain in `deploy/seller-merchant-source-2026-11-10.md`.
-- **F02** — Partial — `src/modules/invoicing/market-policy.ts`, `src/modules/invoicing/merchant-allocations.ts`, `src/modules/subscriptions/market-policy.ts` and `src/modules/members/market-merchant.ts` compose through shared services in the issuing/signup transaction; the full model remains disabled.
+- **F02** — Partial — `src/modules/invoicing/market-policy.ts`, `src/modules/invoicing/merchant/merchant-allocations.ts`, `src/modules/subscriptions/market-policy.ts` and `src/modules/members/market-merchant.ts` compose through shared services in the issuing/signup transaction; the full model remains disabled.
 - **F03** — Partial — `tests/modules/member-merchant-policy.test.ts` and `tests/core/payment-provider-service.test.ts` retain canonical contacts, bind trial cards to the original account/provider and prevent duplicate direct earnings; `tests/modules/member-invoice-allocations.test.ts` proves one discounted buyer invoice with two original sellers/site and contact merge/undo. Original seller/shipping and anonymous settled-sale controls are in `tests/modules/member-payouts.test.ts` and `tests/modules/member-data-rights.test.ts`; `deploy/original-order-seller-2026-11-11.md` records their qualification. Complete buyer surfaces remain pending.
 - **F04** — Partial — `tests/core/internal-services.test.ts` inventories private policy and orchestration phases; `src/modules/members/payouts.ts` still refuses owner activation of the incomplete model.
 - **F05** — Partial — `tests/core/sdk.test.ts` checks live external discovery; private routing is not a buyer-selectable API field. Full direct payment flows remain pending in `deploy/seller-merchant-source-2026-11-10.md`.
 - **F06** — Pending — seller invoice identity and complete four-locale/both-theme owner/buyer journeys are required by `deploy/seller-merchant-source-2026-11-10.md` before activation.
 - **F07** — Partial — `tests/core/payment-provider-service.test.ts` exercises account/fee mismatch refusal, refund/dispute binding and ordinary response privacy; `tests/modules/member-merchant-policy.test.ts` covers scoped trials, actual recurring charge evidence and changed accounts. Signed Connect forwarding is covered in `tests/adapters/payout-providers.test.ts`. Independent review remains open.
-- **F08** — Partial — `tests/modules/subscription-billing.test.ts` keeps pending and unknown charges unresolved for same-key recovery; `src/modules/invoicing/merchant-charge.ts` refuses unsupported methods and overlapping attempts. Full recovery journeys remain pending.
+- **F08** — Partial — `tests/modules/subscription-billing.test.ts` keeps pending and unknown charges unresolved for same-key recovery; `src/modules/invoicing/merchant/merchant-charge.ts` refuses unsupported methods and overlapping attempts. Full recovery journeys remain pending.
 - **F09** — Partial — focused PostgreSQL and provider-edge commands and their limits are recorded in `deploy/seller-merchant-source-2026-11-10.md`; no live provider acceptance is claimed.
 - **F10** — Pending — exact integer fee arithmetic is covered in `tests/adapters/payout-providers.test.ts`; direct-mode operating/load qualification remains open in `deploy/seller-merchant-source-2026-11-10.md`.
-- **F11** — Partial — `.changeset/seller-invoice-policy.md` and `.changeset/seller-account-integration.md` describe the delivered protection and the disabled model; `deploy/seller-merchant-source-2026-11-10.md` lists the remaining full integration without new deferrals.
+- **F11** — Partial — `CHANGELOG.md` (`scripts/generate-changelog.mjs`) and `CHANGELOG.md` (`scripts/generate-changelog.mjs`) describe the delivered protection and the disabled model; `deploy/seller-merchant-source-2026-11-10.md` lists the remaining full integration without new deferrals.
 - **F12** — Partial — `tests/browser/merchant-trial.spec.ts` covers original-account card selection, keyboard submission, 320px, English/Spanish/French/Arabic RTL and both-theme accessibility with seeded setup. Complete seller/buyer invoice, refund, recurring and dispute browser/provider journeys remain required in `deploy/seller-merchant-source-2026-11-10.md`; internal controls do not close C12.38.
 
 ## C12.39 — Move end-to-end encryption from ts-mls to OpenMLS
@@ -5483,7 +5483,7 @@ remain required.
 - **F08** — Partial — fourteen native tests, `tests/core/openmls-legacy.test.ts`, `tests/core/openmls-wire.test.ts`, `tests/core/csp.test.ts`, `tests/modules/member-e2ee.test.ts` and `tests/modules/member-group-calls.test.ts` supply protocol/service evidence. Twenty-five actual browser/SFU journeys pass; final protected checks remain required in `deploy/openmls-migration-2026-11-11.md`.
 - **F09** — `native/openmls/build.mjs` and `.github/workflows/ci.yml` gate pinned byte-identical runtime/license artifacts and RustSec. Existing public directory/ciphertext records retain site backup/erasure behavior; private client state stays local and history moves only through approval. `deploy/openmls-migration-2026-11-11.md` explains recovery and limits.
 - **F10** — `deploy/members-platform.md` explains automatic identity-preserving upgrades, local-state loss and the unchanged compromised-server warning; the engine refuses corrupt state or unsupported cross-tab coordination instead of resetting an identity. `tests/core/openmls-wire.test.ts` and `tests/modules/member-e2ee.test.ts` cover these boundaries.
-- **F11** — `deploy/openmls-migration-2026-11-11.md`, `native/openmls/README.md`, `deploy/members-platform.md`, `deploy/content-security-policy.md` and `.changeset/openmls-device-migration.md` describe the same delivered boundary and remaining acceptance.
+- **F11** — `deploy/openmls-migration-2026-11-11.md`, `native/openmls/README.md`, `deploy/members-platform.md`, `deploy/content-security-policy.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`) describe the same delivered boundary and remaining acceptance.
 - **F12** — `tests/modules/member-e2ee.test.ts` composes devices, moderated messages, sealed files and approved history; `tests/modules/member-group-calls.test.ts` composes rekeyed call control. `tests/browser/member-openmls.spec.ts`, `tests/browser/members.spec.ts` and `tests/browser/member-group-calls.spec.ts` pass actual browser/SFU integration. `deploy/openmls-migration-2026-11-11.md` retains the independent/protected acceptance limits.
 
 ## C12.40 — Renewal alerts
@@ -5498,7 +5498,7 @@ remain required.
 - **F08** — `tests/modules/renewal-alerts.test.ts`, 28 cases: renewal arithmetic (calendar months not 30-day strides, anchor independence, annual, custom interval, a nonsense interval that would otherwise hang, strict forward progress), the message (mandatory text part, "tomorrow" wording, HTML escaping, no advertising slot), the room (a section key the action route's `^[a-z]+$` will accept, the add link, active-only loading, cycle in the status slot, alert history answered from rows, the conditional interval and notes fields, the single offered action, refusal of an unoffered action, redirect to the room rather than the record that just left it) and the service contracts (declared outputs, self-service never on a mutation, no mutation accepting a contact id, notes excluded from audit input, non-integer minor units refused, lower-case currency normalised). `tests/core/merge-completeness.test.ts`, `registry-completeness`, `i18n-gate` and `locale-quality` all pass. Negative control recorded: deleting `import "./portal"` from `service.ts` fails 10 of the 28, so the registration is genuinely exercised rather than assumed. **Still not covered:** the database-backed path — the suite skips database tests when `TEST_DATABASE_URL` is unset rather than failing, so the look-ahead pass itself, the claim/suppression race and the staged send have no integration test, and the three new screens have no browser test.
 - **F09** — Partial: `src/modules/renewal-alerts/jobs.ts` registers the pass with `defineJob` from `src/core/jobs/index.ts`, so it inherits that registry's retries, leases, dead-letter redrive and admin run views rather than adding a second scheduler, and it returns counts (`examined`, `rolledForward`, `alerted`, `failed`, `suppressed`) so a stalled pass is visible rather than silent. Both tables participate in export and erasure via `src/modules/renewal-alerts/service.ts`. Not proven: one observed real run, and participation in the backup/restore drill for the new tables.
 - **F10** — Partial: the column defaults in `src/modules/renewal-alerts/schema.ts` and `db/migrations/0111_renewal_alerts.sql` (`alert_days` 3, `currency` USD, `cycle` monthly, `status` active) are now reachable without thinking about them — `app/portal/(account)/renewals/RenewalForm.tsx` pre-fills them and `tests/modules/renewal-alerts.test.ts` asserts the parsed defaults. Contextual help exists where the two non-obvious fields are (`renewals.form.intervalHint`, `renewals.form.firstChargeHint`, `renewals.form.alertDaysHint`). Still absent: any seed or demo data in `src/modules/seed/`, so a fresh instance shows an empty room until somebody adds a charge.
-- **F11** — `.changeset/renewal-alerts.md` and `MASTER.md` C12.40 agree with the code, including on what is still unfinished: the absent database-backed test, the absent browser test, and the fact that **no alert has been delivered by this code**. No separate operator doc is added, because the only operator-facing surface is the job in the existing pg-boss admin views (`src/core/jobs/index.ts`).
+- **F11** — `CHANGELOG.md` (`scripts/generate-changelog.mjs`) and `MASTER.md` C12.40 agree with the code, including on what is still unfinished: the absent database-backed test, the absent browser test, and the fact that **no alert has been delivered by this code**. No separate operator doc is added, because the only operator-facing surface is the job in the existing pg-boss admin views (`src/core/jobs/index.ts`).
 - **F12** — Partial: the member-facing journey now exists in code — add a charge (`app/portal/(account)/renewals/new/page.tsx`), see it with its next renewal (`src/modules/renewal-alerts/portal.ts`), correct it, and stop being warned — composed with the contact spine (`src/modules/renewal-alerts/service.ts`), the portal section registry (`src/core/portal/sections.ts`) and the mail outbox (`src/modules/renewal-alerts/jobs.ts` staging through `src/core/mail/service.ts` rather than reaching a provider). **It is not proven end to end, and no alert has been delivered by this code.** What that owes is named in F08: a database-backed test of the pass, and one observed real run.
 
 ## packages/cli — @freeholder/cli — freeholder update (check/preflight/apply/rollback)

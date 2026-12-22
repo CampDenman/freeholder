@@ -10,7 +10,7 @@
 // list, stock) was never walked end to end. Walking it here keeps it walkable.
 import type { ServiceContext } from "@/core/service";
 import { zonedDate, zonedInstant } from "@/core/i18n/zoned";
-import { installTaxTemplate, setTaxRegistration } from "@/modules/invoicing/tax-service";
+import { installTaxTemplate, setTaxRegistration } from "@/modules/invoicing/tax/tax-service";
 import {
   activateProduct,
   createProduct,

@@ -36,7 +36,7 @@ import {
 import { beginCustomerCheckout, getCustomerInvoice } from "@/modules/invoicing/customer-service";
 import { invoiceAccessToken } from "@/modules/invoicing/customer-tokens";
 import { invoices } from "@/modules/invoicing/schema";
-import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax-service";
+import { addTaxRate, createTaxZone, setTaxRegistration } from "@/modules/invoicing/tax/tax-service";
 import { createLocationService } from "@/core/locations/service";
 import { contacts } from "@/core/contacts/schema";
 import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, truncateSpine } from "../helpers/spine";

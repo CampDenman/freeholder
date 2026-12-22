@@ -9,12 +9,12 @@ import { enqueueJob } from "@/core/jobs";
 import { dataRequestArtifacts, dataRequests, privacyRetentionExceptions } from "@/core/privacy/schema";
 import { completeErasureJob, erasureArtifactIsIntact, reopenErasureJob } from "@/core/privacy/service";
 import { defineService, getService, ServiceError, type Tx } from "@/core/service";
-import { merchantAgreementScheduleState } from "./merchant-agreement-schedule-state";
-import { merchantScheduleCohortInventoryCovers } from "./provider-schedule-cohorts";
-import { originalScheduleCohortAuthority } from "./provider-schedule-cohort-authority";
-import { subscriptionProviderScheduleErasures, subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "./provider-schedule-schema";
+import { merchantAgreementScheduleState } from "./merchant/merchant-agreement-schedule-state";
+import { merchantScheduleCohortInventoryCovers } from "./provider/provider-schedule-cohorts";
+import { originalScheduleCohortAuthority } from "./provider/provider-schedule-cohort-authority";
+import { subscriptionProviderScheduleErasures, subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "./provider/provider-schedule-schema";
 import { subscriptionCommercialTerms, subscriptionMerchantScopes, subscriptions } from "./schema";
-import { subscriptionProrations } from "./proration-schema";
+import { subscriptionProrations } from "./proration/proration-schema";
 
 const SCOPE = "subscriptions.agreements";
 const JOB = "subscriptions.quiesceMerchantSchedules";

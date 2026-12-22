@@ -5,7 +5,12 @@
 // the whole reason C10.13 was written down.
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
-import { SCREENS, TAB_ORDER, OWNER_TAB_ORDER, tabFileName } from "../../packages/mobile-app/src/screens";
+import {
+  SCREENS,
+  TAB_ORDER,
+  OWNER_TAB_ORDER,
+  tabFileName,
+} from "../../packages/mobile-app/src/screens";
 
 const read = (path: string) => readFileSync(`apps/mobile/${path}`, "utf8");
 
@@ -23,27 +28,40 @@ const code = (path: string) =>
 
 describe("the Expo application (C10.23)", () => {
   it("keeps the write-contract assertion in the shared write helper (C10.24)", () => {
-    const paths = ["app", "src"].flatMap((directory) => readdirSync(`apps/mobile/${directory}`, { recursive: true })
-      .map((entry) => `${directory}/${String(entry).replace(/\\/g, "/")}`).filter((path) => /\.tsx?$/.test(path)));
+    const paths = ["app", "src"].flatMap((directory) =>
+      readdirSync(`apps/mobile/${directory}`, { recursive: true })
+        .map((entry) => `${directory}/${String(entry).replace(/\\/g, "/")}`)
+        .filter((path) => /\.tsx?$/.test(path)),
+    );
     const callers = paths.filter((path) => /assertOnContract\([^)]*,\s*true\)/.test(code(path)));
     expect(callers.sort()).toEqual(["src/lib/capture.ts", "src/lib/screen-data.ts"]);
     const helper = code("src/lib/screen-data.ts");
     expect(helper).toContain("export function useScreenWrite");
     expect(helper).toContain("await writeThrough({ service, online }");
-    for (const path of paths.filter((path) => path.startsWith("app/") || path.startsWith("src/screens/"))) {
+    for (const path of paths.filter(
+      (path) => path.startsWith("app/") || path.startsWith("src/screens/"),
+    )) {
       expect(code(path), path).not.toMatch(/\bcallService\b|\bfetch\s*\(|assertOnContract\s*\(/);
     }
   });
 
   it("resolves contract copy and keeps read dependencies stable (C10.24)", () => {
-    for (const file of ["app/(tabs)/index.tsx", "app/(tabs)/catalog.tsx", "app/(tabs)/_layout.tsx"]) {
+    for (const file of [
+      "app/(tabs)/index.tsx",
+      "app/(tabs)/catalog.tsx",
+      "app/(tabs)/_layout.tsx",
+    ]) {
       expect(code(file), file).toContain("useAppText");
       expect(code(file), file).not.toMatch(/message=\{SCREENS\./);
     }
     const data = code("src/lib/screen-data.ts");
-    expect(data).toContain("[screen, service, instanceUrl, token, scopedCache, privateCache, serialized, enabled, visible, identity, reload]");
+    expect(data).toContain(
+      "[screen, service, instanceUrl, token, scopedCache, privateCache, serialized, enabled, visible, identity, reload]",
+    );
     expect(data).toContain("useSyncExternalStore(privateCaches.subscribe");
-    expect(data).toContain("state.identity !== identity || state.cache !== scopedCache || state.scope !== privateCache || !visible");
+    expect(data).toContain(
+      "state.identity !== identity || state.cache !== scopedCache || state.scope !== privateCache || !visible",
+    );
     expect(data).toContain("maxAgeMs: PRIVATE_CACHE_LEASE_MS");
     expect(data).toContain("result.expiresAt - Date.now()");
   });
@@ -99,7 +117,37 @@ describe("the Expo application (C10.23)", () => {
   it("renders no colour of its own", () => {
     // Colours come from the instance's semantic tokens. A literal here is a
     // colour that cannot be rebranded without a store review.
-    for (const file of ["src/lib/ui.tsx", "src/screens/sign-in.tsx", "app/(tabs)/index.tsx", "app/(tabs)/catalog.tsx", "app/(tabs)/bookings.tsx", "app/booking/[token].tsx", "app/(tabs)/invoices.tsx", "app/invoice/[id].tsx", "app/(tabs)/galleries.tsx", "app/gallery/[slug].tsx", "src/lib/gallery-image.ts", "app/(tabs)/account.tsx", "app/messages.tsx", "app/message/[id].tsx", "app/newsletters.tsx", "app/(tabs)/today.tsx", "app/(tabs)/owner-invoices.tsx", "app/owner-invoice/[id].tsx", "app/(tabs)/inbox.tsx", "app/inbox-thread/[id].tsx", "app/(tabs)/reviews.tsx", "app/approvals.tsx", "app/agents.tsx", "app/(tabs)/alerts.tsx", "app/capture.tsx", "app/(tabs)/staff-account.tsx", "src/lib/capture.ts", "src/lib/capture-store.ts", "src/lib/staff.tsx"]) {
+    for (const file of [
+      "src/lib/ui.tsx",
+      "src/screens/sign-in.tsx",
+      "app/(tabs)/index.tsx",
+      "app/(tabs)/catalog.tsx",
+      "app/(tabs)/bookings.tsx",
+      "app/booking/[token].tsx",
+      "app/(tabs)/invoices.tsx",
+      "app/invoice/[id].tsx",
+      "app/(tabs)/galleries.tsx",
+      "app/gallery/[slug].tsx",
+      "src/lib/gallery-image.ts",
+      "app/(tabs)/account.tsx",
+      "app/messages.tsx",
+      "app/message/[id].tsx",
+      "app/newsletters.tsx",
+      "app/(tabs)/today.tsx",
+      "app/(tabs)/owner-invoices.tsx",
+      "app/owner-invoice/[id].tsx",
+      "app/(tabs)/inbox.tsx",
+      "app/inbox-thread/[id].tsx",
+      "app/(tabs)/reviews.tsx",
+      "app/approvals.tsx",
+      "app/agents.tsx",
+      "app/(tabs)/alerts.tsx",
+      "app/capture.tsx",
+      "app/(tabs)/staff-account.tsx",
+      "src/lib/capture.ts",
+      "src/lib/capture-store.ts",
+      "src/lib/staff.tsx",
+    ]) {
       const source = read(file).replace(/^\s*\/\/.*$/gm, "");
       expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     }
@@ -107,7 +155,31 @@ describe("the Expo application (C10.23)", () => {
 
   it("gives every built screen a loading, empty and error state", () => {
     // F04: a screen that renders nothing while it waits looks broken.
-    for (const file of ["app/(tabs)/index.tsx", "app/(tabs)/catalog.tsx", "app/(tabs)/bookings.tsx", "app/booking/[token].tsx", "app/(tabs)/invoices.tsx", "app/invoice/[id].tsx", "app/(tabs)/galleries.tsx", "app/gallery/[slug].tsx", "app/(tabs)/account.tsx", "app/messages.tsx", "app/message/[id].tsx", "app/newsletters.tsx", "app/(tabs)/today.tsx", "app/(tabs)/owner-invoices.tsx", "app/owner-invoice/[id].tsx", "app/(tabs)/inbox.tsx", "app/inbox-thread/[id].tsx", "app/(tabs)/reviews.tsx", "app/approvals.tsx", "app/agents.tsx", "app/(tabs)/alerts.tsx", "app/capture.tsx", "app/(tabs)/staff-account.tsx"]) {
+    for (const file of [
+      "app/(tabs)/index.tsx",
+      "app/(tabs)/catalog.tsx",
+      "app/(tabs)/bookings.tsx",
+      "app/booking/[token].tsx",
+      "app/(tabs)/invoices.tsx",
+      "app/invoice/[id].tsx",
+      "app/(tabs)/galleries.tsx",
+      "app/gallery/[slug].tsx",
+      "app/(tabs)/account.tsx",
+      "app/messages.tsx",
+      "app/message/[id].tsx",
+      "app/newsletters.tsx",
+      "app/(tabs)/today.tsx",
+      "app/(tabs)/owner-invoices.tsx",
+      "app/owner-invoice/[id].tsx",
+      "app/(tabs)/inbox.tsx",
+      "app/inbox-thread/[id].tsx",
+      "app/(tabs)/reviews.tsx",
+      "app/approvals.tsx",
+      "app/agents.tsx",
+      "app/(tabs)/alerts.tsx",
+      "app/capture.tsx",
+      "app/(tabs)/staff-account.tsx",
+    ]) {
       const source = read(file);
       expect(source, file).toContain("Loading");
       expect(source, file).toMatch(/Empty|emptyKey/);
@@ -130,7 +202,9 @@ describe("the Expo application (C10.23)", () => {
     expect(proof).toContain('service: "galleries.submitRound"');
     expect(proof).toContain("usePrivateImage");
     expect(proof).toContain("useScreenWrite");
-    expect(code("app/gallery/[slug].tsx")).not.toMatch(/\bgalleries\.list\b|\bgalleries\.listSelections\b/);
+    expect(code("app/gallery/[slug].tsx")).not.toMatch(
+      /\bgalleries\.list\b|\bgalleries\.listSelections\b/,
+    );
     expect(code("app/gallery/[slug].tsx")).toContain("held?.identity === identity");
     expect(code("app/gallery/[slug].tsx")).toContain("request !== generation.current");
     expect(code("app/gallery/[slug].tsx")).toContain("opening.current = false");
@@ -142,14 +216,17 @@ describe("the Expo application (C10.23)", () => {
     expect(images).toContain("/view/");
     expect(images).toContain("authorization");
     expect(images).toContain('assertHttpReadOnContract("gallery", GALLERY_IMAGE_ROUTE)');
-    expect(images.indexOf('assertHttpReadOnContract("gallery", GALLERY_IMAGE_ROUTE)'))
-      .toBeLessThan(images.indexOf("return readThrough"));
+    expect(images.indexOf('assertHttpReadOnContract("gallery", GALLERY_IMAGE_ROUTE)')).toBeLessThan(
+      images.indexOf("return readThrough"),
+    );
     expect(images).not.toContain('assertOnContract("gallery", "galleries.viewItem")');
     expect(images).toContain("maxAgeMs: PRIVATE_CACHE_LEASE_MS");
     expect(images).toContain("result.expiresAt - Date.now()");
     expect(images).not.toMatch(/\/api\/v1\/galleries\.viewItem/);
     expect(code("src/lib/transport.ts")).toContain("status: response.status");
-    expect(readFileSync("packages/mobile-app/src/transport.ts", "utf8")).toContain("export async function decodeGalleryImageResponse");
+    expect(readFileSync("packages/mobile-app/src/transport.ts", "utf8")).toContain(
+      "export async function decodeGalleryImageResponse",
+    );
     expect(code("src/lib/gallery-image.ts")).toContain("decodeGalleryImageResponse");
   });
 
@@ -220,7 +297,19 @@ describe("the Expo application (C10.23)", () => {
     expect(code("src/lib/capture.ts")).toContain("captureStartService");
     expect(code("src/lib/capture.ts")).not.toMatch(/\/api\/mobile/);
     expect(read("src/lib/staff.tsx")).toContain('audience !== "staff"');
-    for (const file of ["app/(tabs)/today.tsx", "app/(tabs)/owner-invoices.tsx", "app/owner-invoice/[id].tsx", "app/(tabs)/inbox.tsx", "app/inbox-thread/[id].tsx", "app/(tabs)/reviews.tsx", "app/approvals.tsx", "app/agents.tsx", "app/(tabs)/alerts.tsx", "app/capture.tsx", "app/(tabs)/staff-account.tsx"]) {
+    for (const file of [
+      "app/(tabs)/today.tsx",
+      "app/(tabs)/owner-invoices.tsx",
+      "app/owner-invoice/[id].tsx",
+      "app/(tabs)/inbox.tsx",
+      "app/inbox-thread/[id].tsx",
+      "app/(tabs)/reviews.tsx",
+      "app/approvals.tsx",
+      "app/agents.tsx",
+      "app/(tabs)/alerts.tsx",
+      "app/capture.tsx",
+      "app/(tabs)/staff-account.tsx",
+    ]) {
       expect(read(file), file).toContain("StaffScreen");
       expect(read(file), file).toContain('audience === "staff"');
     }

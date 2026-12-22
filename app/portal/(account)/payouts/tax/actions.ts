@@ -7,10 +7,10 @@ import {redirect} from "next/navigation";
 import {SESSION_COOKIE} from "@/core/auth/sessions";
 import {actorFromToken} from "@/core/http/actor";
 import {ServiceError} from "@/core/service";
-import {merchantTaxFormValues} from "@/modules/invoicing/merchant-tax-form";
-import {saveMyMerchantTaxProfile} from "@/modules/invoicing/merchant-tax-profiles";
-import {reviewMemberMerchantTaxExemption} from "@/modules/invoicing/merchant-tax-exemptions";
-import {merchantTaxExemptionReviewValues} from "@/modules/invoicing/merchant-tax-exemption-form";
+import {merchantTaxFormValues} from "@/modules/invoicing/tax/merchant-tax-form";
+import {saveMyMerchantTaxProfile} from "@/modules/invoicing/tax/merchant-tax-profiles";
+import {reviewMemberMerchantTaxExemption} from "@/modules/invoicing/tax/merchant-tax-exemptions";
+import {merchantTaxExemptionReviewValues} from "@/modules/invoicing/tax/merchant-tax-exemption-form";
 export async function saveMemberTaxAction(form:FormData):Promise<void>{
  try{
   const parsed=saveMyMerchantTaxProfile.def.input.safeParse({...merchantTaxFormValues(form),liability:"seller"});

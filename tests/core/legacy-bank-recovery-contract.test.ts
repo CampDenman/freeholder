@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ready } from "@/core/runtime";
 import { getExternalService, getService } from "@/core/service";
 import { buildOpenApi } from "@/core/api/openapi";
-import { publicRefundState } from "@/modules/invoicing/merchant-refund-bank-state-service";
+import { publicRefundState } from "@/modules/invoicing/refunds/merchant-refund-bank-state-service";
 describe("original legacy recovery contract", () => {
   beforeAll(ready, 120000);
   it.each(["invoicing.reviewLegacyBankReaderStopped", "invoicing.replaceLegacyReturnedBankRefund"])("keeps %s a fresh signed-in human money action", name => {

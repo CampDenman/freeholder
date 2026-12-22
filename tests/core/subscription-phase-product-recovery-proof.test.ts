@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: declared prior product facts never let a GET invent creator shutdown.
 import { describe, expect, it } from "vitest";
-import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
-import { recoverableOriginalPhaseProduct } from "@/modules/subscriptions/provider-phase-product-proof";
-import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider-schedule-schema";
+import { merchantTaxDigest } from "@/modules/invoicing/tax/merchant-tax-store";
+import { recoverableOriginalPhaseProduct } from "@/modules/subscriptions/provider/provider-phase-product-proof";
+import type { subscriptionProviderScheduleOperations } from "@/modules/subscriptions/provider/provider-schedule-schema";
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;
 function declared(): Operation {
   const id = "00000000-0000-4000-8000-000000000301", subscriptionId = "00000000-0000-4000-8000-000000000302";

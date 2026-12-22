@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: receipt coverage complements authenticated HTTP and money application.
 import { describe, expect, it } from "vitest";
-import type { subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider-schedule-schema";
-import { scheduleCallerHasStopped, scheduleKnownResources, scheduleOperationDigest, scheduleQuiescenceCovers } from "@/modules/subscriptions/provider-schedule-proof";
+import type { subscriptionProviderScheduleOperations, subscriptionProviderScheduleResources } from "@/modules/subscriptions/provider/provider-schedule-schema";
+import { scheduleCallerHasStopped, scheduleKnownResources, scheduleOperationDigest, scheduleQuiescenceCovers } from "@/modules/subscriptions/provider/provider-schedule-proof";
 
 type Resource = typeof subscriptionProviderScheduleResources.$inferSelect;
 type Operation = typeof subscriptionProviderScheduleOperations.$inferSelect;

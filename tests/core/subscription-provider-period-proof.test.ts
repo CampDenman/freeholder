@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38: synthetic authenticated provider facts must bind the exact admitted offer.
 import { describe, expect, it } from "vitest";
-import { freezeProviderPhase } from "@/modules/subscriptions/provider-phase-contract";
-import { providerInvoiceMatchesPhase, type ProviderPeriodInvoiceEvidence } from "@/modules/subscriptions/provider-period-contract";
+import { freezeProviderPhase } from "@/modules/subscriptions/provider/provider-phase-contract";
+import { providerInvoiceMatchesPhase, type ProviderPeriodInvoiceEvidence } from "@/modules/subscriptions/provider/provider-period-contract";
 const phase = freezeProviderPhase({ termsId: "00000000-0000-4000-8000-000000000001", profileId: "00000000-0000-4000-8000-000000000002", profileVersion: 1,
   start: "2026-12-01T00:00:00.000Z", end: "2027-01-01T00:00:00.000Z", taxOccurredAt: "2026-12-01T00:00:00.000Z", currency: "CAD", interval: "month", intervalCount: 1,
   periodAmountMinor: 4500, setupFeeMinor: 0, taxMinor: 225, totalMinor: 4725, applicationFeeMinor: 450, siteFeeBps: 1000, taxQuoteDigest: "a".repeat(64) });

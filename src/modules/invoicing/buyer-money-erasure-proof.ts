@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38/C1.08: a restored queue row cannot invent an empty buyer inventory.
 import { z } from "zod";
-import { merchantTaxDigest } from "./merchant-tax-store";
+import { merchantTaxDigest } from "./tax/merchant-tax-store";
 export const buyerMoneyErasurePayload = z.object({ requestId: z.uuid(), originalJobId: z.uuid(), originalAgreementIds: z.array(z.uuid()).max(5000), originalPaymentIds: z.array(z.uuid()).max(5000) }).strict();
 export function originalBuyerMoneyInventory(data: unknown, payloadHash: string | undefined, expected: { requestId: string; originalJobId: string }): z.infer<typeof buyerMoneyErasurePayload> | null {
   const parsed = buyerMoneyErasurePayload.safeParse(data);

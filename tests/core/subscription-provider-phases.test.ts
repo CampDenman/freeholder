@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from "vitest";
-import { assertPhaseHorizon, exactProviderDate, freezeProviderPhase, originalPhaseFee } from "@/modules/subscriptions/provider-phase-contract";
+import { assertPhaseHorizon, exactProviderDate, freezeProviderPhase, originalPhaseFee } from "@/modules/subscriptions/provider/provider-phase-contract";
 import { newProviderCalendarStart } from "@/modules/subscriptions/calendar";
 
 const input={termsId:"00000000-0000-4000-8000-000000000081",profileId:"00000000-0000-4000-8000-000000000082",profileVersion:1,

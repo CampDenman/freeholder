@@ -15,7 +15,7 @@ import { db } from "@/core/db";
 import { ready } from "@/core/runtime";
 import { updateBusiness } from "@/core/settings/service";
 import { assets } from "@/core/media/schema";
-import {putWithReceipt} from "@/core/media/write-ledger";
+import {putWithReceipt} from "@/core/media/writes/write-ledger";
 import {
   backfillWatermarks,
   registerStoredOriginal,

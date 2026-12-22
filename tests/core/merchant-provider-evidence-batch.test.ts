@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it, vi } from "vitest";
 import { retainPaymentProviderEvidence } from "@/modules/invoicing/payment-provider-service";
-import { registerSubscriptionProviderEvidenceRetainer } from "@/modules/invoicing/merchant-provider-stage";
+import { registerSubscriptionProviderEvidenceRetainer } from "@/modules/invoicing/merchant/merchant-provider-stage";
 import type { PaymentProviderEvent } from "@/adapters/payments";
 
 it("retains every authenticated subscription cash event before returning a later application failure", async () => {

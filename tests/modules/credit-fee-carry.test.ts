@@ -3,7 +3,7 @@
 // C9.33/C12.38: fixed independent examples for original fee epochs and residuals.
 // PREPARED/UNRUN: these controls supply no native ledger or provider acceptance.
 import { describe, expect, it } from "vitest";
-import { compareCreditSources, proportionalFeeCarry, remainingCashFeeBudget } from "@/modules/invoicing/credit-fee-amounts";
+import { compareCreditSources, proportionalFeeCarry, remainingCashFeeBudget } from "@/modules/invoicing/credits/credit-fee-amounts";
 
 describe("original fee carry without repricing or fictional collection", () => {
   it("keeps the original 17% duty across three allocations and gives the rounding residual to the final original principal", () => {

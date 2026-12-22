@@ -8,7 +8,7 @@ import { withStorageQuota as withStorageQuotaAdapter, type StorageQuotaLedger } 
 import { createS3Storage } from "@/adapters/storage/s3";
 import type { StorageAdapter } from "@/adapters/storage/types";
 import { initializeStorageQuota, postgresStorageQuota as postgresQuotaLedger, storageInventorySha256, storageNamespace, withVerifiedEmptyInitialization as emptyQuotaLedger } from "@/core/media/storage-quota";
-import { observeTransferRequest } from "@/core/media/transfer-requests";
+import { observeTransferRequest } from "@/core/media/transfer/transfer-requests";
 import { ordinaryMediaRequestProvider } from "../helpers/media-original-provider-requests";
 import { hasDatabase } from "../helpers/spine";
 import { quotaStorageLocation, registerQuotaStorage, withQuotaCaller } from "../helpers/storage-quota-scope";

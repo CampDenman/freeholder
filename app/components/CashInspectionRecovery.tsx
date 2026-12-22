@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // C12.38/C11.08: review the original caller through the shared human service.
 import type { Translate } from "@/core/i18n";
-import type { cashInspectionRecoveryList, cashInspectionRecoveryPlan } from "@/modules/invoicing/merchant-cash-inspection-stop-service";
-import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant-cash-inspection-stop-proof";
+import type { cashInspectionRecoveryList, cashInspectionRecoveryPlan } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-service";
+import { CASH_INSPECTION_STOP_CONFIRMATION } from "@/modules/invoicing/merchant/merchant-cash-inspection-stop-proof";
 import { Button, Callout, Card, CardBody, CardHeader, Field, Pill } from "@/ui/primitives";
 import { originalCashRecoveryAction } from "../(admin)/admin/invoices/cash-recovery/actions";
 

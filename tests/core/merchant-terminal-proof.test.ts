@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { merchantTerminalProof } from "@/modules/invoicing/merchant-terminal-proof";
+import { merchantTerminalProof } from "@/modules/invoicing/merchant/merchant-terminal-proof";
 
 describe("exact original no-money terminal evidence", () => {
   it.each([

@@ -8,7 +8,7 @@ import { defineJob, enqueueJob } from "@/core/jobs";
 import { completeErasureJob } from "@/core/privacy/service";
 import { boundStorage } from "@/adapters/storage";
 import { deleteWithReceipt } from "@/core/media/delete-with-receipt";
-import { discardUnwrittenObjectReservation } from "@/core/media/write-ledger";
+import { discardUnwrittenObjectReservation } from "@/core/media/writes/write-ledger";
 import type { Tx } from "@/core/service";
 import { voiceVideoProvider } from "./adapter";
 import { voiceVideoArtifacts, voiceVideoRooms } from "./schema";
