@@ -1,7 +1,7 @@
 {
   "name": "freeholder",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The open-source operating system for a one-person business — public site + CMS, admin, unified CRM spine, commerce, booking, galleries, mail, analytics, and MCP server",
   "homepage": "https://freeholder.ai",
   "license": "Apache-2.0",
