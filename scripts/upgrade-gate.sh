@@ -98,26 +98,31 @@ boot() {
 echo "1. the previous release boots and migrates an empty database"
 boot "$PREVIOUS_IMAGE" "previous release"
 
-echo "2. writing data through the schema that release created"
+echo "2. writing multi-table data through the schema that release created"
 # Written with SQL rather than through the UI on purpose: the claim under test
-# is that *migrations* preserve data, and driving forms would make a failure
-# here ambiguous between the two.
+# is that *migrations* preserve data across core tables, and driving forms would
+# make a failure here ambiguous between UI and schema compatibility.
 psql_db "insert into contacts (name, email) values ('Upgrade Gate', '${MARKER}')" >/dev/null
+psql_db "insert into findmestill_desks (identity, compact_jws, published_document) values ('fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'upgrade-gate-pin', '[\"upgrade-gate-pin\"]')" >/dev/null
 before=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-[ "$before" = "1" ] || { echo "::error::could not seed the previous release's schema"; exit 1; }
+before_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+[ "$before" = "1" ] && [ "$before_fms" = "1" ] || { echo "::error::could not seed the previous release's schema"; exit 1; }
 cleanup
 
 echo "3. this build migrates that database forward and serves requests"
 boot "$CURRENT_IMAGE" "this build"
 
-echo "4. the data survived the migration"
+echo "4. the data survived the migration and public routes respond cleanly"
 after=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-if [ "$after" != "1" ]; then
-  echo "::error title=Upgrade gate::a contact written by the previous release did not survive the upgrade (found ${after})"
+after_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+if [ "$after" != "1" ] || [ "$after_fms" != "1" ]; then
+  echo "::error title=Upgrade gate::data written by the previous release did not survive the upgrade (contacts=${after}, desks=${after_fms})"
   exit 1
 fi
 home=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home} after upgrade"; docker logs fh-upgrade; exit 1; }
+fms_status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/api/findmestill/discovery/fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || true)
+[ "$fms_status" = "200" ] || { echo "::error title=Upgrade gate::FindMeStill discovery endpoint answered ${fms_status} after upgrade"; docker logs fh-upgrade; exit 1; }
 cleanup
 
 echo "5. the previous release still runs against the new schema (rollback)"
@@ -127,8 +132,11 @@ echo "5. the previous release still runs against the new schema (rollback)"
 # between an updater an owner can leave on and one they cannot.
 boot "$PREVIOUS_IMAGE" "previous release, new schema" 1
 rolled_back=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-[ "$rolled_back" = "1" ] || { echo "::error title=Upgrade gate::data unreadable after rollback"; exit 1; }
+rolled_back_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+[ "$rolled_back" = "1" ] && [ "$rolled_back_fms" = "1" ] || { echo "::error title=Upgrade gate::data unreadable after rollback"; exit 1; }
 home_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home_rollback" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
+fms_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/api/findmestill/discovery/fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || true)
+[ "$fms_rollback" = "200" ] || { echo "::error title=Upgrade gate::FindMeStill discovery endpoint answered ${fms_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
 
 echo "Upgrade gate: upgrade and rollback both clean. N-1 schema is readable."

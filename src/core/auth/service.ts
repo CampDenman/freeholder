@@ -9,7 +9,7 @@ import { z } from "zod";
 import { and, count, eq, ne, sql } from "drizzle-orm";
 import { sessions, users } from "@/core/auth/schema";
 import { isUniqueViolation } from "@/core/db";
-import { hashPassword, verifyPassword } from "@/core/auth/passwords";
+import { hashPassword, passwordNeedsRehash, verifyPassword } from "@/core/auth/passwords";
 import {
   createSession,
   hashSessionToken,
@@ -182,6 +182,13 @@ export const login = defineService({
     if (!user?.passwordHash) throw invalid;
     if (!(await verifyPassword(input.password, user.passwordHash))) {
       throw invalid;
+    }
+    if (passwordNeedsRehash(user.passwordHash)) {
+      const upgradedHash = await hashPassword(input.password);
+      await ctx.tx
+        .update(users)
+        .set({ passwordHash: upgradedHash })
+        .where(eq(users.id, user.id));
     }
     ctx.setSubject("user", user.id);
     const metadata = protectSessionMetadata(ctx.actor.request);

@@ -472,8 +472,10 @@ const CALLER_AUTHORIZED_PHASES = [
   // The desk uses server actions. Its signed public document has one purpose-built GET.
   "findMeStill.pinDesk",
   "findMeStill.publishDesk",
+  "findMeStill.unpublishDesk",
   "findMeStill.readPublishedDesk",
   "findMeStill.listDesks",
+  "findMeStill.listDeskGrants",
   "findMeStill.setDeskGrant",
   "findMeStill.getDesk",
   "findMeStill.linkCustomer",

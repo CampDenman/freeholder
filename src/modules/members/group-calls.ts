@@ -62,6 +62,7 @@ export const startGroupCall = defineService({
   kind: "mutation",
   permission: "authenticated",
   writeClass: "write",
+  deploymentContinuation: true,
   // Joining needs a device's media key; an agent has none.
   agentCallable: false,
   rateLimit: { limit: 30, windowSeconds: 3600, message: "You are starting calls very quickly. Please wait a little.", subject: (_i, actor) => (actor.kind === "user" ? actor.userId : undefined) },
@@ -149,6 +150,7 @@ export const joinGroupCall = defineService({
   kind: "mutation",
   permission: "authenticated",
   writeClass: "write",
+  deploymentContinuation: true,
   agentCallable: false,
   input: z.object({ id: uuid, deviceId: uuid, generation: z.number().int().min(0).optional() }),
   output: z.object({ url: z.string(), token: z.string(), room: z.string(), generation: z.number().int().min(0), media: z.enum(["voice", "video"]), conversationId: uuid }),
@@ -185,6 +187,7 @@ export const leaveGroupCall = defineService({
   kind: "mutation",
   permission: "authenticated",
   writeClass: "write",
+  deploymentContinuation: true,
   input: z.object({ id: uuid }),
   output: okResult,
   handler: async (input, ctx) => {

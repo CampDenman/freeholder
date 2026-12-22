@@ -370,23 +370,62 @@ cmd_status() {
 
 pg_as_postgres() { (cd / && PGOPTIONS="--client-min-messages=warning" runuser -u postgres -- "$@"); }
 
-cmd_backup() {
+# Serialize backup, restore, update, and rollback so concurrent maintenance
+# operations (such as the nightly timer during an update) cannot race each other.
+with_ops_lock() {
+  local fn
+  fn=$1
+  shift
+  if [ "${FREEHOLDER_OPS_LOCKED:-}" = 1 ]; then
+    "$fn" "$@"
+    return $?
+  fi
+  install -d -m 700 -o root -g root "$STATE"
+  if command -v flock >/dev/null 2>&1; then
+    (
+      flock -x 9 || die "could not acquire operations lock ($STATE/ops.lock)"
+      FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
+    ) 9>"$STATE/ops.lock"
+  else
+    FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
+  fi
+}
+
+verify_backup_dir() {
+  local dir
+  dir=$1
+  [ -n "$dir" ] && [ -f "$dir/database.dump" ] && [ -f "$dir/SHA256SUMS" ] || die "$dir is not a Freeholder backup"
+  (cd "$dir" && sha256sum --quiet -c SHA256SUMS) || die "$dir failed its checksum; nothing was changed"
+}
+
+cmd_backup() { with_ops_lock _cmd_backup "$@"; }
+
+_cmd_backup() {
   need_root backup
-  local keep reason stamp dir size
+  local keep reason protect pinned_update stamp dir size old
   keep=$(env_get BACKUP_KEEP); keep=${keep:-14}
   reason=nightly
+  protect=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --scheduled) reason=nightly; shift ;;
       --reason) reason=$2; shift 2 ;;
       --keep) keep=$2; shift 2 ;;
+      --protect) protect=$2; shift 2 ;;
       *) die "backup: unknown option $1" ;;
     esac
   done
   case "$keep" in ''|*[!0-9]*) die "BACKUP_KEEP must be a number" ;; esac
+  [ "$keep" -ge 1 ] || die "BACKUP_KEEP must be at least 1"
   install -d -m 700 -o root -g root "$BACKUPS"
   stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
   dir="$BACKUPS/$stamp"
+  # Two rapid backups inside the same second (e.g. safety backup right after
+  # a pre-update backup) must never collide on the same directory name.
+  if [ -e "$dir" ] || [ -e "$dir.partial" ]; then
+    stamp="${stamp}-$$"
+    dir="$BACKUPS/$stamp"
+  fi
   rm -rf "$dir.partial"
   install -d -m 700 "$dir.partial"
   # Custom format: compressed, checksummed by pg_restore, restorable into a
@@ -402,8 +441,17 @@ cmd_backup() {
   (cd "$dir.partial" && sha256sum ./* > SHA256SUMS)
   mv "$dir.partial" "$dir"
   say "backup $stamp: database $(du -h "$dir/database.dump" | cut -f1)$([ -f "$dir/media.tar.gz" ] && printf ', media %s' "$(du -h "$dir/media.tar.gz" | cut -f1)") in $dir"
-  # Keep the newest $keep backups; pre-update backups are kept with them.
-  ls -1 "$BACKUPS" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9-]+Z$' | sort | head -n "-$keep" | while read -r old; do
+  # Keep the newest $keep backups, never pruning the backup being restored or
+  # the backup pinned by $STATE/last-update for rollback.
+  pinned_update=""
+  if [ -f "$STATE/last-update" ]; then
+    pinned_update=$(sed -n 's/^backup=//p' "$STATE/last-update" | tail -n 1)
+  fi
+  ls -1 "$BACKUPS" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9-]+Z(-[0-9]+)?$' | sort | head -n "-$keep" | while read -r old; do
+    [ -n "$old" ] || continue
+    [ "$old" = "$stamp" ] && continue
+    [ -n "$protect" ] && [ "$old" = "$protect" ] && continue
+    [ -n "$pinned_update" ] && [ "$old" = "$pinned_update" ] && continue
     rm -rf "${BACKUPS:?}/$old"
   done
   offsite_copy "$dir"
@@ -446,19 +494,24 @@ ALTER DATABASE freeholder_restore RENAME TO freeholder;
 SQL
 }
 
-cmd_restore() {
+cmd_restore() { with_ops_lock _cmd_restore "$@"; }
+
+_cmd_restore() {
   need_root restore
-  local dir answer
+  local dir name answer
   [ $# -ge 1 ] || die "usage: sudo freeholder restore BACKUP (a name from 'ls $BACKUPS', or 'latest')"
   dir=$(resolve_backup "$1")
-  [ -f "$dir/database.dump" ] && [ -f "$dir/SHA256SUMS" ] || die "$dir is not a Freeholder backup"
-  (cd "$dir" && sha256sum --quiet -c SHA256SUMS) || die "$dir failed its checksum; nothing was changed"
+  verify_backup_dir "$dir"
+  name=$(basename "$dir")
   if interactive; then
-    answer=$(prompt "Replace the site's current data with the backup from $(basename "$dir")? A safety backup is taken first. [y/N] " n)
+    answer=$(prompt "Replace the site's current data with the backup from $name? A safety backup is taken first. [y/N] " n)
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
   say "taking a safety backup of the current data"
-  cmd_backup --reason "before-restore"
+  _cmd_backup --reason "before-restore" --protect "$name"
+  # Re-verify the target backup after safety-backup rotation and before stopping
+  # the running application so a missing or damaged input never causes downtime.
+  verify_backup_dir "$dir"
   systemctl stop freeholder
   say "restoring the database"
   if ! restore_database "$dir/database.dump"; then
@@ -476,7 +529,7 @@ cmd_restore() {
   fi
   systemctl start freeholder
   wait_ready 300 || die "Freeholder did not come back after the restore; see journalctl -u freeholder. The replaced database is kept as freeholder_previous."
-  say "restored $(basename "$dir"). The replaced database is kept as freeholder_previous and media as $DATA/media.previous until the next restore."
+  say "restored $name. The replaced database is kept as freeholder_previous and media as $DATA/media.previous until the next restore."
 }
 
 # ---------------------------------------------------------------- update
@@ -544,7 +597,9 @@ switch_to() {
   systemctl daemon-reload
 }
 
-cmd_update() {
+cmd_update() { with_ops_lock _cmd_update "$@"; }
+
+_cmd_update() {
   need_root update
   local target tarball from backup
   target="" tarball=""
@@ -559,14 +614,23 @@ cmd_update() {
   case "$target" in *[!0-9A-Za-z.-]*) die "not a release version: $target" ;; esac
   from=$(current_version)
   [ "$from" != "$target" ] || { say "already running $target"; return 0; }
+  # Download and checksum-verify the candidate while the current release stays live.
   fetch_release "$target" "$tarball"
-  say "backing up before the update"
-  cmd_backup --reason "before-update-to-$target"
+  # Stop accepting mutations BEFORE taking the pre-update database + media
+  # checkpoint. Otherwise any payment or booking acknowledged between pg_dump
+  # and restart would disappear if the candidate failed readiness and rolled back.
+  say "stopping Freeholder to capture a consistent pre-update checkpoint"
+  systemctl stop freeholder
+  if ! ( _cmd_backup --reason "before-update-to-$target" ); then
+    warn "pre-update backup failed; restarting $from without switching releases"
+    systemctl start freeholder
+    die "aborted update to $target because the pre-update backup failed"
+  fi
   backup=$(cat "$STATE/last-backup")
   printf 'from=%s\nto=%s\nbackup=%s\n' "$from" "$target" "$backup" > "$STATE/last-update"
   say "switching $from -> $target"
   switch_to "$target"
-  systemctl restart freeholder
+  systemctl start freeholder
   if wait_ready 300; then
     say "updated to $target. To go back: sudo freeholder rollback"
     ls -1 "$OPT/releases" | grep -vx -e "$target" -e "$from" | grep -v '\.partial$' | sort | head -n -1 | while read -r old; do rm -rf "${OPT:?}/releases/$old"; done
@@ -580,25 +644,39 @@ cmd_update() {
 rollback_to() {
   # $1 version, $2 backup taken before the update. The newer release may have
   # migrated the schema, so the database comes back from that backup too.
+  verify_backup_dir "$BACKUPS/$2"
   systemctl stop freeholder
   switch_to "$1"
   restore_database "$BACKUPS/$2/database.dump" || die "restoring $2 failed; the site is stopped. Run: sudo freeholder restore $2"
+  if [ -f "$BACKUPS/$2/media.tar.gz" ]; then
+    rm -rf "$DATA/media.restore" "$DATA/media.previous"
+    install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore"
+    tar -C "$DATA/media.restore" -xzf "$BACKUPS/$2/media.tar.gz" --strip-components=1
+    chown -R freeholder:freeholder "$DATA/media.restore"
+    [ ! -d "$MEDIA" ] || mv "$MEDIA" "$DATA/media.previous"
+    mv "$DATA/media.restore" "$MEDIA"
+  fi
   systemctl start freeholder
   wait_ready 300 || die "$1 did not become ready after rollback; see journalctl -u freeholder"
 }
 
-cmd_rollback() {
+cmd_rollback() { with_ops_lock _cmd_rollback "$@"; }
+
+_cmd_rollback() {
   need_root rollback
   local from backup answer
   [ -f "$STATE/last-update" ] || die "no update to roll back"
   from=$(sed -n 's/^from=//p' "$STATE/last-update")
   backup=$(sed -n 's/^backup=//p' "$STATE/last-update")
   [ -x "$OPT/releases/$from/bin/freeholder" ] || die "release $from is no longer on this server"
+  verify_backup_dir "$BACKUPS/$backup"
   if interactive; then
     answer=$(prompt "Go back to $from and restore the database from backup $backup? Changes made since the update are lost (a safety backup is taken first). [y/N] " n)
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
-  cmd_backup --reason "before-rollback"
+  _cmd_backup --reason "before-rollback" --protect "$backup"
+  # Re-verify after safety backup and before stopping the live service.
+  verify_backup_dir "$BACKUPS/$backup"
   rollback_to "$from" "$backup"
   rm -f "$STATE/last-update"
   say "rolled back to $from"

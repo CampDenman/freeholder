@@ -1,0 +1,183 @@
+// Copyright (C) 2026 Tony Aly
+// SPDX-License-Identifier: Apache-2.0
+// Regression tests for Linux single-host backup, restore, update, and rollback
+// recovery safety (`deploy/linux/freeholder`).
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+const scriptSource = resolve("deploy/linux/freeholder");
+const tempDirs: string[] = [];
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    rmSync(tempDirs.pop()!, { recursive: true, force: true });
+  }
+});
+
+function createHarness() {
+  const root = mkdtempSync(join(tmpdir(), "freeholder-linux-recovery-"));
+  tempDirs.push(root);
+  const bin = join(root, "bin");
+  const opt = join(root, "opt/freeholder");
+  const etc = join(root, "etc/freeholder");
+  const data = join(root, "var/lib/freeholder");
+  const log = join(root, "events.log");
+  mkdirSync(bin, { recursive: true });
+  mkdirSync(join(opt, "releases/1.1.0/bin"), { recursive: true });
+  mkdirSync(join(opt, "releases/1.1.0/share/systemd"), { recursive: true });
+  mkdirSync(join(opt, "releases/1.1.1/bin"), { recursive: true });
+  mkdirSync(join(opt, "releases/1.1.1/share/systemd"), { recursive: true });
+  mkdirSync(etc, { recursive: true });
+  mkdirSync(join(data, "backups"), { recursive: true });
+  mkdirSync(join(data, "state"), { recursive: true });
+  mkdirSync(join(data, "media"), { recursive: true });
+  writeFileSync(log, "");
+
+  for (const version of ["1.1.0", "1.1.1"]) {
+    writeFileSync(join(opt, `releases/${version}/VERSION`), `${version}\n`);
+    writeFileSync(join(opt, `releases/${version}/RELEASE.json`), `{"version":"${version}"}\n`);
+    writeFileSync(join(opt, `releases/${version}/bin/freeholder`), "#!/bin/sh\nexit 0\n");
+    chmodSync(join(opt, `releases/${version}/bin/freeholder`), 0o755);
+    for (const unit of ["freeholder.service", "freeholder-backup.service", "freeholder-backup.timer"]) {
+      writeFileSync(join(opt, `releases/${version}/share/systemd/${unit}`), `[Unit]\nDescription=${version}\n`);
+    }
+  }
+  execFileSync("ln", ["-sfn", "releases/1.1.0", join(opt, "current")]);
+  writeFileSync(join(etc, "freeholder.env"), "BACKUP_KEEP=1\nFREEHOLDER_STORAGE=local\n");
+
+  // Fake root & system commands that log exact ordering to events.log.
+  const writeMock = (name: string, body: string) => {
+    const file = join(bin, name);
+    writeFileSync(file, `#!/bin/sh\n${body}\n`);
+    chmodSync(file, 0o755);
+  };
+  writeMock("id", 'if [ "$1" = "-u" ]; then echo 0; else /usr/bin/id "$@"; fi');
+  writeMock("chown", "exit 0");
+  writeMock("systemctl", `printf 'systemctl %s\\n' "$*" >> "${log}"\nexit 0`);
+  writeMock("install", `
+if [ "$1" = "-d" ]; then
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -m|-o|-g) shift 2 ;;
+      *) mkdir -p "$1"; shift ;;
+    esac
+  done
+  exit 0
+fi
+if [ "$1" = "-m" ]; then
+  shift 2
+  cp "$1" "${root}/unit-$(basename "$2")"
+  exit 0
+fi
+exec /usr/bin/install "$@"
+`);
+  writeMock("runuser", `
+while [ $# -gt 0 ] && [ "$1" != "--" ]; do shift; done
+shift
+cmd="$1"; shift
+printf 'pg %s\\n' "$cmd" >> "${log}"
+case "$cmd" in
+  pg_dump)
+    if [ -n "\${FAIL_PG_DUMP:-}" ]; then exit 1; fi
+    head -c 2048 /dev/zero | tr '\\0' 'A'
+    ;;
+  pg_restore|dropdb|createdb|psql)
+    cat >/dev/null 2>&1 || true
+    exit 0
+    ;;
+esac
+`);
+
+  // Patch script paths to point into the isolated temp root.
+  const patched = readFileSync(scriptSource, "utf8")
+    .replace("OPT=/opt/freeholder", `OPT=${opt}`)
+    .replace("ETC=/etc/freeholder", `ETC=${etc}`)
+    .replace("DATA=/var/lib/freeholder", `DATA=${data}`)
+    .replace("CADDYFILE=/etc/caddy/Caddyfile", `CADDYFILE=${root}/Caddyfile`)
+    .replace(/wait_ready\(\) \{[\s\S]*?\n\}/, 'wait_ready() { printf "wait_ready %s\\n" "$*" >> "' + log + '"; [ -z "${FAIL_WAIT_READY:-}" ]; }')
+    .replace(/link_release_cache\(\) \{[\s\S]*?\n\}/, "link_release_cache() { :; }");
+  const script = join(root, "freeholder");
+  writeFileSync(script, patched);
+  chmodSync(script, 0o755);
+
+  const run = (args: string[], extraEnv: Record<string, string> = {}) =>
+    execFileSync("/bin/sh", [script, ...args], {
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ASSUME_YES: "1", ...extraEnv },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+  return { root, opt, etc, data, log, run };
+}
+
+function seedBackup(dataDir: string, name: string) {
+  const dir = join(dataDir, "backups", name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "database.dump"), "B".repeat(2048));
+  writeFileSync(join(dir, "BACKUP"), "reason=nightly\nversion=1.1.0\n");
+  execFileSync("/bin/sh", ["-c", "sha256sum ./* > SHA256SUMS"], { cwd: dir });
+  return dir;
+}
+
+describe("deploy/linux/freeholder operational recovery safety", () => {
+  it("passes shellcheck -s sh -S warning cleanly when shellcheck is installed", () => {
+    try {
+      execFileSync("shellcheck", ["-s", "sh", "-S", "warning", scriptSource], { stdio: "pipe" });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+      throw error;
+    }
+  });
+
+  it("refuses BACKUP_KEEP=0", () => {
+    const h = createHarness();
+    expect(() => h.run(["backup", "--keep", "0"])).toThrow(/BACKUP_KEEP must be at least 1/);
+  });
+
+  it("protects the oldest target backup from safety-backup rotation during restore when BACKUP_KEEP=1", () => {
+    const h = createHarness();
+    const oldest = seedBackup(h.data, "2026-01-01T00-00-00Z");
+    h.run(["restore", "2026-01-01T00-00-00Z"]);
+    expect(existsSync(join(oldest, "database.dump"))).toBe(true);
+    const events = readFileSync(h.log, "utf8").trim().split("\n");
+    const stopIdx = events.indexOf("systemctl stop freeholder");
+    const restoreIdx = events.indexOf("pg pg_restore");
+    expect(stopIdx).toBeGreaterThan(-1);
+    expect(restoreIdx).toBeGreaterThan(stopIdx);
+  });
+
+  it("stops Freeholder BEFORE pg_dump during update and restarts on backup failure so no acknowledged writes can be lost", () => {
+    const h = createHarness();
+    h.run(["update", "1.1.1"]);
+    const events = readFileSync(h.log, "utf8").trim().split("\n");
+    const stopIdx = events.indexOf("systemctl stop freeholder");
+    const dumpIdx = events.indexOf("pg pg_dump");
+    const startIdx = events.indexOf("systemctl start freeholder");
+    expect(stopIdx).toBeGreaterThan(-1);
+    expect(dumpIdx).toBeGreaterThan(stopIdx);
+    expect(startIdx).toBeGreaterThan(dumpIdx);
+
+    // If pre-update pg_dump fails, the running version must be restarted automatically.
+    const hFail = createHarness();
+    expect(() => hFail.run(["update", "1.1.1"], { FAIL_PG_DUMP: "1" })).toThrow(/pre-update backup failed/);
+    const failEvents = readFileSync(hFail.log, "utf8").trim().split("\n");
+    expect(failEvents).toContain("systemctl stop freeholder");
+    expect(failEvents.at(-1)).toBe("systemctl start freeholder");
+  });
+
+  it("protects the pre-update backup during rollback even when BACKUP_KEEP=1", () => {
+    const h = createHarness();
+    h.run(["update", "1.1.1"]);
+    const lastUpdate = readFileSync(join(h.data, "state/last-update"), "utf8");
+    const backupName = /^backup=(.+)$/m.exec(lastUpdate)?.[1];
+    expect(backupName).toBeTruthy();
+
+    h.run(["rollback"]);
+    expect(existsSync(join(h.data, "backups", backupName!, "database.dump"))).toBe(true);
+    expect(existsSync(join(h.data, "state/last-update"))).toBe(false);
+  });
+});

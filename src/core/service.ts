@@ -227,7 +227,7 @@ export function hasModuleAccess(
 }
 
 const REDACTED_KEY =
-  /pass(word)?|secret|token|nonce|otp|key|credential|response|classificationNote/i;
+  /pass(word)?|secret|token|nonce|otp|key|credential|response|classificationNote|authorization|cookie|^(?:code|pin|totpCode|recoveryCode|backupCode|verificationCode)$/i;
 
 /** Secrets never reach the audit trail, whatever shape the input takes. */
 export function redact(value: unknown): unknown {
@@ -432,6 +432,12 @@ export interface ServiceDef<In extends z.ZodType, Out> {
    */
   orchestratedBy?: string;
   /**
+   * True only for services that continue an already durably admitted call or
+   * session during graceful deployment draining. Declared explicitly on the
+   * service definition so the core kernel never hardcodes module service names.
+   */
+  deploymentContinuation?: true;
+  /**
    * Set by `defineOrchestratedService` only. Such a service refuses to run
    * under a caller's transaction, so generic dispatchers (the agent write
    * gate) must call it top-level after committing their own state.
@@ -539,8 +545,7 @@ function authorizeInput<In extends z.ZodType, Out>(
   if (
     def.stepUp &&
     actor.kind === "user" &&
-    actor.security !== undefined &&
-    !actor.security.stepUpValid
+    !actor.security?.stepUpValid
   ) {
     throw new ServiceError(
       "step_up_required",
@@ -873,12 +878,12 @@ export function defineService<In extends z.ZodType, Out>(
       }
       return result;
       };
-      // These services continue a call that was already durably admitted.
-      // The context also covers its same-transaction outbox and post-commit
-      // listener dispatch. No request/key option can create this exception.
-      return ['members.startCall','members.startGroupCall','members.answerCall','members.endCall','members.signal','members.takeSignals',
-        'members.joinGroupCall','members.leaveGroupCall','members.sendCallKey'].includes(def.name)
-        ? withDeploymentContinuation(complete) : complete();
+      // Services that continue an already durably admitted call opt in via
+      // `deploymentContinuation: true` on their definition. No request or key
+      // option can create this exception.
+      return def.deploymentContinuation
+        ? withDeploymentContinuation(complete)
+        : complete();
     },
   };
 }

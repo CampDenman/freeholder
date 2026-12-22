@@ -2074,7 +2074,7 @@ export interface ServiceCatalog {
   };
   "apikeys.create": {
     input: { name: string; scopes?: string[]; expiresInDays?: number };
-    output: { id: string; name: string; tokenHash: string; prefix: string; scopes: string[]; createdBy: string | null; lastUsedAt: string | null; expiresAt: string | null; revokedAt: string | null; createdAt: string; updatedAt: string; token: string; [key: string]: unknown };
+    output: { id: string; name: string; prefix: string; scopes: string[]; createdBy: string | null; lastUsedAt: string | null; expiresAt: string | null; revokedAt: string | null; createdAt: string; updatedAt: string; token: string; [key: string]: unknown };
   };
   "apikeys.createMine": {
     input: { name: string; scopes: string[]; expiresInDays?: number };

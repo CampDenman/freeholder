@@ -834,6 +834,7 @@ export const sendCallKey = defineService({
   permission: "authenticated",
   agentCallable: false,
   writeClass: "write",
+  deploymentContinuation: true,
   input: z.object({
     conversationId: uuid,
     deviceId: uuid,

@@ -364,6 +364,7 @@ export const completeTwoFactorLogin = defineService({
   summary: "Finish a password login with TOTP or a recovery code.",
   kind: "mutation",
   permission: "public",
+  auditInputFields: [],
   input: completeLoginInput,
   rateLimit: {
     limit: 10,
@@ -595,6 +596,7 @@ export const confirmTotpEnrollment = defineService({
   summary: "Confirm an authenticator app and issue recovery codes.",
   kind: "mutation",
   permission: "authenticated",
+  auditInputFields: [],
   input: z.object({ enrollmentToken: z.string().min(20), code: z.string().regex(/^\d{6}$/) }),
   output: recoveryIssued,
   handler: async (input, ctx) => {
@@ -715,6 +717,7 @@ export const verifyStepUpCode = defineService({
   summary: "Refresh sensitive-action authorization with TOTP or recovery code.",
   kind: "mutation",
   permission: "authenticated",
+  auditInputFields: [],
   rateLimit: {
     limit: 10,
     windowSeconds: 15 * 60,

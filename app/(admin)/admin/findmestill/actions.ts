@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { findMeStillContactId } from "@/core/findmestill/discovery";
 import {
   checkFindMeStillBookingLink, linkFindMeStillCustomer, pinFindMeStillDesk, publishFindMeStillDesk,
-  setFindMeStillDeskGrant,
+  setFindMeStillDeskGrant, unpublishFindMeStillDesk,
 } from "@/core/findmestill/service";
 import { hasModuleAccess, ServiceError } from "@/core/service";
 import { requireStaffActor } from "../guard";
@@ -65,6 +65,18 @@ export async function saveCardAction(form: FormData): Promise<void> {
   }
   revalidatePath(route);
   redirect(deskUrl(identity, status));
+}
+
+export async function unpublishCardAction(form: FormData): Promise<void> {
+  const actor = await requireStaffActor("findMeStill", "manage");
+  const identity = text(form, "identity").trim();
+  try {
+    await unpublishFindMeStillDesk.call({ identity }, actor);
+  } catch (error) {
+    refused(error, identity);
+  }
+  revalidatePath(route);
+  redirect(deskUrl(identity, "unpublished"));
 }
 
 export async function setGrantAction(form: FormData): Promise<void> {

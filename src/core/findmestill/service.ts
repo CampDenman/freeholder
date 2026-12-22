@@ -1,8 +1,9 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// C1.01, C6.19, C7.08: local desk grants and canonical booking checks.
+// C1.01, C6.19, C12.41: local FindMeStill desk grants, publication, and canonical booking checks.
 import { and, asc, eq, gt, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
+import { users } from "@/core/auth/schema";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
 import { getContact } from "@/core/contacts/service";
 import { isForeignKeyViolation } from "@/core/db";
@@ -93,21 +94,79 @@ export const publishFindMeStillDesk = defineService({
   handler: async ({ identity, document }, ctx) => {
     signedInUser(ctx);
     const now = currentTime();
-    let head;
+    let verified;
     try {
-      head = verifyFindMeStillDocument(Buffer.from(document), identity, now).at(-1);
+      verified = verifyFindMeStillDocument(Buffer.from(document), identity, now);
     } catch {
       throw new ServiceError("validation", "The signed document could not be verified.");
     }
+    const head = verified.at(-1);
     if (!head || head.expiresAt <= now || head.primaryCardUrl !== findMeStillPublicationUrl(identity)) {
       throw new ServiceError("validation", "Publish a current signed card for this site's exact discovery URL.");
     }
+    const canonicalDocument = JSON.stringify(verified.map((card) => card.compactJws));
     // Same actor and transaction. pinDesk holds the identity lock and rejects conflicting history.
-    const saved = await ctx.call(pinFindMeStillDesk, { identity, documents: [document] });
+    const saved = await ctx.call(pinFindMeStillDesk, { identity, documents: [canonicalDocument] });
     if (saved.revision !== head.revision) throw new ServiceError("conflict", "A newer card is already saved.");
-    await ctx.tx.update(findMeStillDesks).set({ publishedDocument: document }).where(eq(findMeStillDesks.identity, identity));
+    await ctx.tx.update(findMeStillDesks).set({ publishedDocument: canonicalDocument }).where(eq(findMeStillDesks.identity, identity));
     ctx.setSubject("findmestill_desk", identity);
     return saved;
+  },
+});
+
+export const unpublishFindMeStillDesk = defineService({
+  name: "findMeStill.unpublishDesk",
+  summary: "Stop serving a FindMeStill desk's signed document at this site's public discovery URL.",
+  kind: "mutation",
+  permission: "scoped",
+  external: false,
+  agentCallable: false,
+  stepUp: true,
+  writeClass: "write",
+  input: identityInput.strict(),
+  output: z.object({ identity: findMeStillContactId, unpublished: z.boolean() }),
+  auditInputFields: ["identity"],
+  handler: async ({ identity }, ctx) => {
+    signedInUser(ctx);
+    await ctx.tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`findmestill-desk:${identity}`}, 0))`);
+    const [updated] = await ctx.tx
+      .update(findMeStillDesks)
+      .set({ publishedDocument: null })
+      .where(eq(findMeStillDesks.identity, identity))
+      .returning({ identity: findMeStillDesks.identity });
+    if (!updated) throw new ServiceError("not_found", "That desk is not available.");
+    ctx.setSubject("findmestill_desk", identity);
+    return { identity, unpublished: true };
+  },
+});
+
+export const listFindMeStillDeskGrants = defineService({
+  name: "findMeStill.listDeskGrants",
+  summary: "List active local account grants for one FindMeStill desk.",
+  kind: "query",
+  permission: "scoped",
+  external: false,
+  agentCallable: false,
+  input: identityInput.strict(),
+  output: z.array(z.object({ userId: z.uuid(), email: z.string(), expiresAt: z.date().nullable() })),
+  handler: async ({ identity }, ctx) => {
+    signedInUser(ctx);
+    if (!hasModuleAccess(ctx.actor, "findMeStill", "manage")) {
+      throw new ServiceError("permission", "Your role does not have permission to manage findMeStill.");
+    }
+    return ctx.tx
+      .select({
+        userId: findMeStillDeskGrants.userId,
+        email: users.email,
+        expiresAt: findMeStillDeskGrants.expiresAt,
+      })
+      .from(findMeStillDeskGrants)
+      .innerJoin(users, eq(users.id, findMeStillDeskGrants.userId))
+      .where(and(
+        eq(findMeStillDeskGrants.identity, identity),
+        or(isNull(findMeStillDeskGrants.expiresAt), gt(findMeStillDeskGrants.expiresAt, sql`now()`)),
+      ))
+      .orderBy(asc(users.email));
   },
 });
 
@@ -283,5 +342,6 @@ export const checkFindMeStillBookingLink = defineService({
   },
 });
 
-export default [pinFindMeStillDesk, publishFindMeStillDesk, readPublishedFindMeStillDesk, listFindMeStillDesks,
-  setFindMeStillDeskGrant, getFindMeStillDesk, checkFindMeStillBookingLink, linkFindMeStillCustomer, readFindMeStillCustomerLink];
+export default [pinFindMeStillDesk, publishFindMeStillDesk, unpublishFindMeStillDesk, readPublishedFindMeStillDesk,
+  listFindMeStillDesks, listFindMeStillDeskGrants, setFindMeStillDeskGrant, getFindMeStillDesk,
+  checkFindMeStillBookingLink, linkFindMeStillCustomer, readFindMeStillCustomerLink];

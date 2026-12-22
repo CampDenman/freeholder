@@ -5856,7 +5856,7 @@ what is true now and what remains.
 
 | Field | Value |
 |---|---|
-| Last reconciled | 2026-12-21 |
+| Last reconciled | 2026-12-22 |
 | Latest launch audit | 2026-11-14. Protected main last verified fdba2817(PR702); PR701 older/unqualified. Exact1f89 sourceV102 fulltypes/lint/1554actual/249files/540explicit DB skips, freshV60/V61 ordinary86/strict161models/365guards/416fullfunctions/4143queries andSDKV38/V39 actual8 PASS; V60 nine real correlation controls PASS/all596+j86+seq invariant. Original whole feeV10 and observational V11 TIMEOUT unchanged180s after actual accepted1-cent return. CPU measured54.60s signature verification; finite primitive-only performance repair remains source-only pending fresh qualification. Failed databases preserved. Exact owner-approved b5c0f3a9 backup pushed/remote SHA verified; newer work local. Isolated image93 source/CLI checks pass; initializer64a/terminalaef unqualified. B/C/media/full-spec/provider/platform/build/browser/CI/recovery, generic provider-response retention repair, independent security and final signature remain open. Version0.2.0-beta.6; no stable/deployment/LinkedIn closure. |
 | Evidence snapshot | Owner/agent launch acceptance, 2026-10-06: actual Chromium WebAuthn, recovery download, passwordless login, scoped MCP publishing/refusal and named-agent audit in `tests/browser/agent-launch.spec.ts`; isolated-database auth/key checks, live SDK verification and seven packed-package consumer checks passed. Actual Replit/Lovable account launches remain C3.28. Historical snapshot: on `main` at `3e0af2f` after #397 (§§1–42 claim→evidence map, 118 claims: 108 evidenced / 10 struck, C11.15), #396 (F01–F12 matrix, 286 rows, C0.11/C11.09), #395 (C11.14 trash-every-row), #394 (C3.13 software remainder), #393 (C11.12 Arabic RTL), #385 (mobile→v2 deferral, §43.18, owner decision 2026-09-15), #382 (real queue dispatch) and #381 (note/task trash); dependabot #373–#380 and #83 merged, #109 closed (TS major = deliberate manual upgrade). Digests: `deploy/release-notes-2026-09-16.md`, `deploy/f-criteria-matrix.md`, `deploy/doc-claim-mapping.md`; session snapshot `SESSION_HANDOFF.md`. Full-suite verification: 3,655–3,657 tests passing, 17 deploy-recipe skips, one pre-existing `tests/modules/funnel.test.ts` isolation flake — recorded in the matrix and mapping headers. The 2026-09-04 completion-integrity pass at `8516f45` still stands for the production-boundary, package, webhook, Doctor heartbeat and signed-release evidence below; checked claims that remain shallower than their wording stay reopened. C11.16 recon is `deploy/spec-reconciliation.md`. `HANDOFF.md`, `RESTART_HANDOFF.md` and earlier `SESSION_HANDOFF.md` snapshots are historical, not planning authorities. |
 | Product owner | Tony Aly — [tonyaly.com](https://tonyaly.com) — `tony@paradisemodern.com` |
@@ -15217,6 +15217,39 @@ whatever is best for the people using the site.
   and revokes mid-call against a recording SFU adapter; the browser test has
   a member leave mid-call through the real LiveKit and checks the others keep
   decoding on the new key. Changeset `member-call-removal.md`.)*
+- [x] **C12.41** Native FindMeStill Discovery v0.1 integration: verify and pin
+  Ed25519-signed portable contact chains (`fms1-...`) with monotonic history and
+  pinned-predecessor fork rejection, explicitly publish or unpublish canonical
+  signed desk documents at `/api/findmestill/discovery/[identity]`, manage
+  per-account desk grants with active-grant visibility, and privately link desks
+  to CRM contacts and bookings with merge/undo and privacy export/erasure.
+  *(Evidence 2026-12-22: `src/core/findmestill/discovery.ts`,
+  `src/core/findmestill/service.ts`, `src/core/findmestill/schema.ts`,
+  `src/core/findmestill/customer-links.ts`,
+  `db/migrations/0112_findmestill_desk_discovery.sql`,
+  `db/migrations/0113_findmestill_cards_and_customer_links.sql`,
+  `app/(admin)/admin/findmestill/page.tsx`,
+  `app/(admin)/admin/findmestill/actions.ts`,
+  `app/api/findmestill/discovery/[identity]/route.ts`,
+  `tests/core/findmestill-discovery.test.ts`,
+  `tests/core/findmestill-desk.test.ts`. **F04** `/admin/findmestill` lets staff
+  verify and pin up to three signed card copies, explicitly publish or unpublish
+  the site's public discovery URL, view active desk grants, grant or revoke
+  local accounts, and privately link a CRM customer and inspect bookings.
+  **F05** all FindMeStill services declare `external: false` and
+  `agentCallable: false` except public read `findMeStill.readPublishedDesk`,
+  keeping desk mutations strictly human-operated with step-up verification.
+  **F07** canonical RFC 7638 base64url IDs and JWS verification enforce exact
+  signing-key continuity and fork rejection; desk grants, CRM access, and
+  booking access remain independently authorized; public GET/HEAD responses send
+  strict `CSP`, `Referrer-Policy`, `CORP: cross-origin`, and `no-store` headers
+  and never accept server-side outbound SSRF URLs. **F09** advisory-locked per
+  identity on pin/publish/unpublish; public publication stays explicit and never
+  auto-overwrites on local successor pin; upgrade gate verifies desk survival
+  across schema migrations. **F12** `src/core/findmestill/customer-links.ts`
+  registers contact-merge capture/repoint/undo and privacy export/erasure, and
+  both conformance suites pass against the Python-issued standalone FindMeStill
+  v0.1 fixtures.)*
 - *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C12.38** Let sellers be the merchant of record: direct or
   destination charges at checkout through the payout provider (Stripe
   Connect first), with the site fee taken as an application fee. Direct

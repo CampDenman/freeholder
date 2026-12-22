@@ -108,6 +108,14 @@ and AI coding-agent setup: [`GETTING_STARTED.md`](GETTING_STARTED.md) and
 - **Community, Members & Federation** — member profiles, posts, encrypted
   direct/group messaging (OpenMLS), voice/video rooms, seller payouts, and
   signed ActivityPub federation.
+- **Portable Contact Identity ([FindMeStill](https://findmestill.org))** —
+  native support for the open, zero-dependency
+  [FindMeStill Discovery v0.1](https://github.com/FreeholderApp/findmestill)
+  protocol (`/admin/findmestill`, `/api/findmestill/discovery/[identity]`):
+  verify and pin Ed25519-signed contact chains (`fms1-...`) that survive domain
+  moves, explicitly publish or unpublish your business desk's signed discovery
+  document, manage per-account desk grants, and link verified desks privately to
+  CRM contacts and bookings (with full merge/undo and privacy-erasure support).
 - **AI Assistant & Scoped MCP Server** — connect Claude, Codex, Cursor, or your
   own automation over Model Context Protocol (`/api/mcp`) with named, expiring,
   least-privilege API keys issued at `/admin/connect`.

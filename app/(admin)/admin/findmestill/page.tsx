@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Metadata } from "next";
 import { listContacts } from "@/core/contacts/service";
-import { findMeStillPublicationUrl, listFindMeStillDesks, readFindMeStillCustomerLink } from "@/core/findmestill/service";
+import {
+  findMeStillPublicationUrl, listFindMeStillDeskGrants, listFindMeStillDesks, readFindMeStillCustomerLink,
+} from "@/core/findmestill/service";
 import { listRoleUsers } from "@/core/roles/service";
 import { listBookings } from "@/core/scheduling/bookings";
 import { hasModuleAccess } from "@/core/service";
@@ -10,14 +12,14 @@ import { currentBusiness } from "@/core/settings/read";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { getLocale, getT } from "../../../i18n";
 import { requireStaffActor } from "../guard";
-import { linkCustomerAction, openBookingAction, saveCardAction, setGrantAction } from "./actions";
+import { linkCustomerAction, openBookingAction, saveCardAction, setGrantAction, unpublishCardAction } from "./actions";
 import { DeskPublication } from "./DeskPublication";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const pageRoute = "/admin/findmestill";
-const reported = new Set(["saved", "confirmed", "retained", "published", "granted", "revoked", "linked", "refused", "verify"]);
+const reported = new Set(["saved", "confirmed", "retained", "published", "unpublished", "granted", "revoked", "linked", "refused", "verify"]);
 
 export default async function FindMeStillPage({ searchParams }: {
   searchParams: Promise<{ desk?: string; status?: string; customer?: string }>;
@@ -32,8 +34,9 @@ export default async function FindMeStillPage({ searchParams }: {
   const canSeeBooking = hasModuleAccess(actor, "bookings") && hasModuleAccess(actor, "scheduling");
   const canGrant = canManage && hasModuleAccess(actor, "roles");
   const customerSearch = typeof params.customer === "string" ? params.customer.slice(0, 200) : "";
-  const [accounts, customers, linked] = await Promise.all([
+  const [accounts, activeGrants, customers, linked] = await Promise.all([
     selected && canGrant ? listRoleUsers.call({}, actor) : Promise.resolve([]),
+    selected && canManage ? listFindMeStillDeskGrants.call({ identity: selected.identity }, actor) : Promise.resolve([]),
     selected?.granted && canManage && canSeeContact
       ? listContacts.call({ limit: 25, search: customerSearch || undefined }, actor) : Promise.resolve(null),
     selected?.granted && canSeeContact
@@ -99,6 +102,12 @@ export default async function FindMeStillPage({ searchParams }: {
               <DeskPublication status={selected.publication}
                 shareUrl={`${findMeStillPublicationUrl(selected.identity)}#${selected.identity}`}
                 label={t("findMeStill.share")} staleText={t("findMeStill.stalePublication")} />
+              {canManage && selected.publication !== "unpublished" && (
+                <form action={unpublishCardAction} className="mt-3">
+                  <input type="hidden" name="identity" value={selected.identity} />
+                  <Button type="submit" variant="quiet">{t("findMeStill.unpublish")}</Button>
+                </form>
+              )}
             </CardBody>
           </Card>
         )}
@@ -131,6 +140,22 @@ export default async function FindMeStillPage({ searchParams }: {
         <Card>
           <CardHeader title={t("findMeStill.access")} />
           <CardBody>
+            <div className="mb-4 text-sm">
+              <p className="font-medium">{t("findMeStill.activeGrants")}</p>
+              {activeGrants.length === 0 ? (
+                <p className="mt-1 text-ink-muted">{t("findMeStill.noGrants")}</p>
+              ) : (
+                <ul className="mt-1 grid gap-1 text-ink-muted">
+                  {activeGrants.map((grant) => (
+                    <li key={grant.userId}>
+                      <span className="text-ink">{grant.email}</span>
+                      {" · "}
+                      {grant.expiresAt ? when.format(grant.expiresAt) : t("findMeStill.grantNoExpiry")}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <form action={setGrantAction} className="grid gap-4">
               <input type="hidden" name="identity" value={selected.identity} />
               <Field htmlFor="fms-user" label={t("findMeStill.account")}>
