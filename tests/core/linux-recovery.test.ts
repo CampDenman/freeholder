@@ -3,7 +3,7 @@
 // Regression tests for Linux and Docker single-host backup, restore, update,
 // and rollback operational recovery safety.
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -115,8 +115,20 @@ case "$cmd" in
     cat >/dev/null 2>&1 || true
     exit 0
     ;;
-  dropdb|createdb|psql)
-    cat >/dev/null 2>&1 || true
+  dropdb)
+    if [ -n "\${FAIL_DROPDB_PREVIOUS:-}" ] && [ "\${2:-}" = "freeholder_previous" ]; then
+      exit 1
+    fi
+    exit 0
+    ;;
+  createdb)
+    exit 0
+    ;;
+  psql)
+    sql=$(cat 2>/dev/null || true)
+    if [ -n "\${FAIL_FIRST_RENAME:-}" ] && printf '%s' "$sql" | grep -q "RENAME TO freeholder_previous"; then
+      exit 1
+    fi
     exit 0
     ;;
 esac
@@ -252,8 +264,29 @@ describe("deploy/linux & deploy/docker-selfhost operational recovery safety", ()
     const code = await new Promise<number | null>((resolveCode) => child.on("close", resolveCode));
     expect(code).not.toBe(0);
     expect(existsSync(join(h.data, "state/last-update"))).toBe(false);
+    expect(readlinkSync(join(h.opt, "current"))).toBe("releases/1.1.0");
     const events = readFileSync(h.log, "utf8").trim().split("\n");
     expect(events).toContain("systemctl stop freeholder");
     expect(events.at(-1)).toBe("systemctl start freeholder");
+  });
+
+  it("aborts Linux restore cleanly without false CRITICAL advice when dropdb freeholder_previous or first DB rename fails", () => {
+    for (const envFlag of ["FAIL_DROPDB_PREVIOUS", "FAIL_FIRST_RENAME"]) {
+      const h = createHarness();
+      seedBackup(h.data, "2026-12-22T09-00-00Z");
+      let stderr = "";
+      expect(() => {
+        try {
+          h.run(["restore", "2026-12-22T09-00-00Z"], { [envFlag]: "1" });
+        } catch (err) {
+          stderr = String((err as { stderr?: Buffer }).stderr ?? "");
+          throw err;
+        }
+      }).toThrow();
+      expect(stderr).not.toContain("CRITICAL");
+      expect(stderr).toContain("the current database was not changed");
+      const events = readFileSync(h.log, "utf8").trim().split("\n");
+      expect(events.at(-1)).toBe("systemctl start freeholder");
+    }
   });
 });

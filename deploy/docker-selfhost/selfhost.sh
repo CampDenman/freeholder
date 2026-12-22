@@ -154,7 +154,9 @@ on_restore_exit() {
 on_update_exit() {
   warn "update interrupted; restoring ${UPDATE_PREVIOUS:-previous image}" || true
   [ -z "${UPDATE_PREVIOUS:-}" ] || env_set FREEHOLDER_IMAGE "$UPDATE_PREVIOUS" >/dev/null 2>&1 || true
-  compose up -d app >/dev/null 2>&1 || true
+  if [ "${UPDATE_STOPPED:-0}" = 1 ]; then
+    compose up -d app >/dev/null 2>&1 || true
+  fi
 }
 
 cmd_restore() {
@@ -195,20 +197,24 @@ cmd_update() {
   version=${1#v}
   case "$version" in *[!0-9A-Za-z.-]*) die "not a release version: $version" ;; esac
   previous=$(env_get FREEHOLDER_IMAGE)
-  # Refresh bind-mounted backup.sh without restarting app/db, then pull the
-  # candidate while the current app stays live.
+  # Refresh bind-mounted backup.sh without restarting app/db, then guard `.env`
+  # with the exit trap BEFORE updating FREEHOLDER_IMAGE so Ctrl-C during `pull`
+  # never leaves `.env` pointing at an unbacked-up candidate image.
   compose up -d --no-deps --force-recreate backup >/dev/null
-  env_set PREVIOUS_FREEHOLDER_IMAGE "$previous"
-  env_set FREEHOLDER_IMAGE "ghcr.io/campdenman/freeholder:$version"
-  if ! compose pull --quiet app; then
-    env_set FREEHOLDER_IMAGE "$previous"
-    die "could not pull ghcr.io/campdenman/freeholder:$version; nothing was changed"
-  fi
   UPDATE_PREVIOUS=$previous
+  UPDATE_STOPPED=0
   trap on_update_exit EXIT
   trap 'exit 129' HUP
   trap 'exit 130' INT
   trap 'exit 143' TERM
+  env_set PREVIOUS_FREEHOLDER_IMAGE "$previous"
+  env_set FREEHOLDER_IMAGE "ghcr.io/campdenman/freeholder:$version"
+  if ! compose pull --quiet app; then
+    env_set FREEHOLDER_IMAGE "$previous"
+    trap - EXIT HUP INT TERM
+    die "could not pull ghcr.io/campdenman/freeholder:$version; nothing was changed"
+  fi
+  UPDATE_STOPPED=1
   compose stop app
   say "taking a quiescent pre-update backup"
   backup_rc=0

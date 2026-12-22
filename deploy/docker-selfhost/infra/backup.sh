@@ -73,6 +73,21 @@ on_restore_cleanup() {
   [ -z "${RESTORE_STAGE:-}" ] || rm -rf "$RESTORE_STAGE"
 }
 
+move_entries() {
+  src_dir=$1
+  dst_dir=$2
+  skip_a=${3:-}
+  skip_b=${4:-}
+  for entry in "$src_dir"/* "$src_dir"/.[!.]* "$src_dir"/..?*; do
+    [ -e "$entry" ] || [ -L "$entry" ] || continue
+    base=$(basename "$entry")
+    if [ "$base" = "$skip_a" ] || [ "$base" = "$skip_b" ]; then
+      continue
+    fi
+    mv "$entry" "$dst_dir"/ || return 1
+  done
+}
+
 restore() {
   verify_backup "$1" || exit 1
   dir="/backups/$1"
@@ -116,16 +131,24 @@ SQL
     dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
     exit 1
   fi
-  # Swap live media atomically on the same volume: move existing entries into
-  # $prev first, move staged files into /srv/media, and remove $prev only once
-  # the replacement is in place.
-  mkdir -p "$prev"
-  find /srv/media -mindepth 1 -maxdepth 1 ! -name "$(basename "$stage")" ! -name "$(basename "$prev")" -exec mv {} "$prev"/ \;
-  if [ -d "$stage" ]; then
-    find "$stage" -mindepth 1 -maxdepth 1 -exec mv {} /srv/media/ \;
-    rmdir "$stage"
-  fi
+  # Swap live media on the same volume with every move checked explicitly.
+  # Clear RESTORE_STAGE before mutating live media so a partial-move failure
+  # preserves both $prev and $stage for manual inspection instead of deleting them.
+  stage_base=$(basename "$stage")
+  prev_base=$(basename "$prev")
   RESTORE_STAGE=""
+  mkdir -p "$prev" || { echo "restore: could not create $prev; staged media preserved in $stage" >&2; exit 1; }
+  if ! move_entries /srv/media "$prev" "$stage_base" "$prev_base"; then
+    echo "restore: failed moving existing media to $prev; previous files and staged media ($stage) were preserved" >&2
+    exit 1
+  fi
+  if [ -d "$stage" ]; then
+    if ! move_entries "$stage" /srv/media; then
+      echo "restore: failed moving staged media into /srv/media; previous files are in $prev and remaining staged files in $stage" >&2
+      exit 1
+    fi
+    rmdir "$stage" || { echo "restore: staged directory $stage was not empty after move; previous files kept in $prev" >&2; exit 1; }
+  fi
   trap - EXIT HUP INT TERM
   rm -rf "$prev"
   echo "restore: $1 restored; the replaced database is kept as freeholder_previous"

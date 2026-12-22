@@ -507,23 +507,44 @@ resolve_backup() {
 
 restore_database() {
   # $1 dump file. Restores into a scratch database, then swaps it in, so a
-  # failed restore leaves the current database untouched.
+  # failed restore leaves the current database untouched. Every step checks its
+  # own status explicitly because callers invoke this under `if !` / `||`
+  # (where POSIX sh suppresses `set -e`).
   DB_ROLLBACK_FAILED=0
-  pg_as_postgres dropdb --if-exists freeholder_restore
-  pg_as_postgres createdb -O freeholder freeholder_restore
+  pg_as_postgres dropdb --if-exists freeholder_restore || return 1
+  pg_as_postgres createdb -O freeholder freeholder_restore || return 1
   if ! pg_as_postgres pg_restore --no-owner --no-privileges --role=freeholder --exit-on-error -d freeholder_restore < "$1"; then
-    pg_as_postgres dropdb --if-exists freeholder_restore
+    pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
     return 1
   fi
-  pg_as_postgres dropdb --if-exists freeholder_previous
-  pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres <<'SQL'
+  if ! pg_as_postgres dropdb --if-exists freeholder_previous; then
+    pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
+    return 1
+  fi
+  # Advance phase BEFORE the first live database rename so an interruption
+  # during or after the rename window never auto-restarts Freeholder on a
+  # missing or half-swapped database.
+  RESTORE_PHASE=swapping
+  ROLLBACK_PHASE=swapping
+  if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres <<'SQL'
 SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'freeholder' AND pid <> pg_backend_pid();
 ALTER DATABASE freeholder RENAME TO freeholder_previous;
 SQL
+  then
+    RESTORE_PHASE=before_swap
+    ROLLBACK_PHASE=before_swap
+    pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
+    return 1
+  fi
   if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_restore RENAME TO freeholder;"; then
-    if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1; then
+    if pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1; then
+      RESTORE_PHASE=before_swap
+      ROLLBACK_PHASE=before_swap
+    else
       warn "CRITICAL: database rename rollback also failed; freeholder_previous holds the original database" || true
       DB_ROLLBACK_FAILED=1
+      RESTORE_PHASE=db_rollback_failed
+      ROLLBACK_PHASE=db_rollback_failed
     fi
     pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
     return 1
@@ -558,13 +579,17 @@ on_rollback_exit() {
 stage_media_archive() {
   # Extract media archive into $DATA/media.restore BEFORE mutating the database
   # so a full disk or corrupt tarball leaves both DB and live media untouched.
-  rm -rf "$DATA/media.restore"
-  install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore"
+  # Every step is explicitly checked because callers run this inside `if !` / `||`.
+  rm -rf "$DATA/media.restore" || return 1
+  install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore" || return 1
   if ! tar -C "$DATA/media.restore" -xzf "$1" --strip-components=1; then
-    rm -rf "$DATA/media.restore"
+    rm -rf "$DATA/media.restore" >/dev/null 2>&1 || true
     return 1
   fi
-  chown -R freeholder:freeholder "$DATA/media.restore"
+  if ! chown -R freeholder:freeholder "$DATA/media.restore"; then
+    rm -rf "$DATA/media.restore" >/dev/null 2>&1 || true
+    return 1
+  fi
 }
 
 swap_staged_media() {
@@ -760,7 +785,13 @@ rollback_to() {
     stage_media_archive "$BACKUPS/$2/media.tar.gz" || die "staging rollback media $2 failed; the site is stopped. Run: sudo freeholder restore $2"
   fi
   switch_to "$1"
-  restore_database "$BACKUPS/$2/database.dump" || { rm -rf "$DATA/media.restore"; die "restoring $2 failed; the site is stopped. Run: sudo freeholder restore $2"; }
+  if ! restore_database "$BACKUPS/$2/database.dump"; then
+    rm -rf "$DATA/media.restore"
+    if [ "${DB_ROLLBACK_FAILED:-0}" = 1 ]; then
+      die "CRITICAL: database swap and rollback both failed; run: sudo -u postgres psql -c 'ALTER DATABASE freeholder_previous RENAME TO freeholder;' before starting Freeholder"
+    fi
+    die "restoring $2 failed; the site is stopped. Run: sudo freeholder restore $2"
+  fi
   ROLLBACK_PHASE=swapped
   if [ -d "$DATA/media.restore" ]; then
     swap_staged_media

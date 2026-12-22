@@ -130,7 +130,9 @@ if [ "$after" != "1" ] || [ "$after_fms" != "1" ]; then
 fi
 home=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home} after upgrade"; docker logs fh-upgrade; exit 1; }
-curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true
+rm -f "$FMS_ACTUAL_FILE"
+curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" \
+  || { echo "::error title=Upgrade gate::FindMeStill discovery request failed after upgrade"; docker logs fh-upgrade; exit 1; }
 cmp -s "$FMS_EXPECTED_FILE" "$FMS_ACTUAL_FILE" || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after upgrade"; docker logs fh-upgrade; exit 1; }
 stop_container
 
@@ -145,7 +147,9 @@ rolled_back_fms=$(psql_db "select count(*) from findmestill_desks where identity
 [ "$rolled_back" = "1" ] && [ "$rolled_back_fms" = "1" ] || { echo "::error title=Upgrade gate::data unreadable after rollback"; exit 1; }
 home_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home_rollback" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
-curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true
+rm -f "$FMS_ACTUAL_FILE"
+curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" \
+  || { echo "::error title=Upgrade gate::FindMeStill discovery request failed after rollback"; docker logs fh-upgrade; exit 1; }
 cmp -s "$FMS_EXPECTED_FILE" "$FMS_ACTUAL_FILE" || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after rollback"; docker logs fh-upgrade; exit 1; }
 
 echo "Upgrade gate: upgrade and rollback both clean. N-1 schema is readable."
