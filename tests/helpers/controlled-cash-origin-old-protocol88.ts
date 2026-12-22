@@ -12,7 +12,7 @@ export const CONTROLLED_CASH_ORIGIN_PRE_UPGRADE = Object.freeze({
  commit: "426009a1983711c81cef0447862120c682598515",
  testPath: "tests/modules/controlled-cash-origin-batch84.test.ts",
  testSha256: "074dc686ca5adba367044792bbc93737a3b31e47a0d1019083d1145f2e2317d2",
- runtimePath: "src/modules/subscriptions/controlled/controlled-provider-runtime.ts",
+ runtimePath: "src/modules/subscriptions/controlled-provider-runtime.ts",
  runtimeSha256: "8a691af37824ff20bb41c43f058d762351a7b4810c11167e9d7f9c83e71b22a7",
  adapterPath: "src/adapters/payments/stripe.ts",
  adapterSha256: "c6ebf95682f9b8bb4ec37be49358df9b47c496ae329e396a73f486c64b4df6d4",
