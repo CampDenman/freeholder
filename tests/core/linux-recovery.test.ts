@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Regression tests for Linux and Docker single-host backup, restore, update,
 // and rollback operational recovery safety.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -87,6 +87,10 @@ cmd="$1"; shift
 printf 'pg %s\\n' "$cmd" >> "${log}"
 case "$cmd" in
   pg_dump)
+    if [ -n "\${SLEEP_IN_PG_DUMP:-}" ]; then
+      printf 'pg_dump_ready\\n' > "${root}/pg_dump_ready"
+      sleep 10
+    fi
     if [ -n "\${FAIL_PG_DUMP_PARTIAL:-}" ]; then
       head -c 2048 /dev/zero | tr '\\0' 'X'
       exit 1
@@ -96,7 +100,15 @@ case "$cmd" in
     ;;
   pg_restore)
     if [ "$1" = "--list" ]; then
+      shift
+      # Enforce the real-host privilege boundary: root must stream the 0700 dump
+      # on stdin rather than passing a path that the postgres user cannot traverse.
+      if [ $# -gt 0 ]; then
+        echo "pg_restore --list must read from stdin, not a root-0700 path" >&2
+        exit 1
+      fi
       if [ -n "\${FAIL_PG_RESTORE_LIST:-}" ]; then exit 1; fi
+      [ "$(wc -c)" -ge 1024 ] || exit 1
       echo "; Archive valid"
       exit 0
     fi
@@ -128,7 +140,7 @@ esac
       stdio: ["ignore", "pipe", "pipe"],
     });
 
-  return { root, opt, etc, data, log, run };
+  return { root, bin, script, opt, etc, data, log, run };
 }
 
 function seedBackup(dataDir: string, name: string) {
@@ -211,7 +223,9 @@ describe("deploy/linux & deploy/docker-selfhost operational recovery safety", ()
     expect(existsSync(join(h.data, "backups", backupName!, "database.dump"))).toBe(true);
     expect(existsSync(join(h.data, "state/last-update"))).toBe(false);
     const events = readFileSync(h.log, "utf8").trim().split("\n");
-    expect(events.indexOf("pg pg_dump")).toBeGreaterThan(events.indexOf("systemctl stop freeholder"));
+    const stopIdx = events.indexOf("systemctl stop freeholder");
+    expect(stopIdx).toBeGreaterThan(-1);
+    expect(events.indexOf("pg pg_dump")).toBeGreaterThan(stopIdx);
   });
 
   it("does not abort a local backup when optional offsite rclone copy fails", () => {
@@ -219,5 +233,27 @@ describe("deploy/linux & deploy/docker-selfhost operational recovery safety", ()
     writeFileSync(join(h.etc, "freeholder.env"), "BACKUP_KEEP=2\nFREEHOLDER_STORAGE=local\nBACKUP_RCLONE_REMOTE=r2:bucket\n");
     h.run(["backup"], { FAIL_RCLONE: "1" });
     expect(existsSync(join(h.data, "state/last-backup"))).toBe(true);
+  });
+
+  it("terminates update cleanly on SIGTERM during backup, restarts the previous release, and never switches symlinks", async () => {
+    const h = createHarness();
+    const child = spawn("/bin/sh", [h.script, "update", "1.1.1"], {
+      env: { ...process.env, PATH: `${h.bin}:${process.env.PATH}`, ASSUME_YES: "1", SLEEP_IN_PG_DUMP: "1" },
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
+    });
+    const readyFile = join(h.root, "pg_dump_ready");
+    const deadline = Date.now() + 5000;
+    while (!existsSync(readyFile) && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    expect(existsSync(readyFile)).toBe(true);
+    process.kill(-child.pid!, "SIGTERM");
+    const code = await new Promise<number | null>((resolveCode) => child.on("close", resolveCode));
+    expect(code).not.toBe(0);
+    expect(existsSync(join(h.data, "state/last-update"))).toBe(false);
+    const events = readFileSync(h.log, "utf8").trim().split("\n");
+    expect(events).toContain("systemctl stop freeholder");
+    expect(events.at(-1)).toBe("systemctl start freeholder");
   });
 });

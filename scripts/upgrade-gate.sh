@@ -39,7 +39,10 @@ URL="postgres://${PGUSER}:${PGPASSWORD}@${PGHOST}:5432/${DB}"
 SECRET="upgrade-gate-secret-that-is-32-chars-long"
 MARKER="upgrade-gate@example.test"
 
-cleanup() { docker rm -f fh-upgrade >/dev/null 2>&1 || true; }
+FMS_EXPECTED_FILE=$(mktemp)
+FMS_ACTUAL_FILE=$(mktemp)
+stop_container() { docker rm -f fh-upgrade >/dev/null 2>&1 || true; }
+cleanup() { stop_container; rm -f "$FMS_EXPECTED_FILE" "$FMS_ACTUAL_FILE"; }
 trap cleanup EXIT
 
 psql_db() { psql -h "$PGHOST" -U "$PGUSER" -d "$DB" -tA -c "$1"; }
@@ -105,6 +108,7 @@ echo "2. writing multi-table data (including a real signed FindMeStill card) thr
 FMS_ID=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).contactId)')
 FMS_PIN=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).initial[0])')
 FMS_DOC=$(node -e 'console.log(JSON.stringify(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).initial))')
+printf '%s' "$FMS_DOC" > "$FMS_EXPECTED_FILE"
 psql_db "insert into contacts (name, email) values ('Upgrade Gate', '${MARKER}')" >/dev/null
 psql -h "$PGHOST" -U "$PGUSER" -d "$DB" -v ON_ERROR_STOP=1 -v fms_id="$FMS_ID" -v fms_pin="$FMS_PIN" -v fms_doc="$FMS_DOC" >/dev/null <<'SQL'
 insert into findmestill_desks (identity, compact_jws, published_document) values (:'fms_id', :'fms_pin', :'fms_doc');
@@ -112,7 +116,7 @@ SQL
 before=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
 before_fms=$(psql_db "select count(*) from findmestill_desks where identity = '${FMS_ID}'")
 [ "$before" = "1" ] && [ "$before_fms" = "1" ] || { echo "::error::could not seed the previous release's schema"; exit 1; }
-cleanup
+stop_container
 
 echo "3. this build migrates that database forward and serves requests"
 boot "$CURRENT_IMAGE" "this build"
@@ -126,9 +130,9 @@ if [ "$after" != "1" ] || [ "$after_fms" != "1" ]; then
 fi
 home=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home} after upgrade"; docker logs fh-upgrade; exit 1; }
-fms_body=$(curl -fsS "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true)
-[ "$fms_body" = "$FMS_DOC" ] || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after upgrade"; docker logs fh-upgrade; exit 1; }
-cleanup
+curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true
+cmp -s "$FMS_EXPECTED_FILE" "$FMS_ACTUAL_FILE" || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after upgrade"; docker logs fh-upgrade; exit 1; }
+stop_container
 
 echo "5. the previous release still runs against the new schema (rollback)"
 # FREEHOLDER_SKIP_MIGRATE=1 because that is what a rollback does: it swaps the
@@ -141,7 +145,7 @@ rolled_back_fms=$(psql_db "select count(*) from findmestill_desks where identity
 [ "$rolled_back" = "1" ] && [ "$rolled_back_fms" = "1" ] || { echo "::error title=Upgrade gate::data unreadable after rollback"; exit 1; }
 home_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home_rollback" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
-fms_rollback_body=$(curl -fsS "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true)
-[ "$fms_rollback_body" = "$FMS_DOC" ] || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after rollback"; docker logs fh-upgrade; exit 1; }
+curl -fsS -o "$FMS_ACTUAL_FILE" "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true
+cmp -s "$FMS_EXPECTED_FILE" "$FMS_ACTUAL_FILE" || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after rollback"; docker logs fh-upgrade; exit 1; }
 
 echo "Upgrade gate: upgrade and rollback both clean. N-1 schema is readable."

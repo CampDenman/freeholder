@@ -383,10 +383,12 @@ with_ops_lock() {
   fi
   command -v flock >/dev/null 2>&1 || die "flock is required to serialize maintenance operations safely"
   install -d -m 700 -o root -g root "$STATE"
-  (
-    flock -x 9 || die "could not acquire operations lock ($STATE/ops.lock)"
-    FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
-  ) 9>"$STATE/ops.lock"
+  # Acquire the lock on fd 9 in the current shell (no extra subshell) so signals
+  # sent to the `freeholder` PID reach the active traps directly and never leave
+  # an orphaned child mutating releases or backups in the background.
+  exec 9>"$STATE/ops.lock"
+  flock -x 9 || die "could not acquire operations lock ($STATE/ops.lock)"
+  FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
 }
 
 verify_backup_dir() {
@@ -396,15 +398,15 @@ verify_backup_dir() {
   (cd "$dir" && sha256sum --quiet -c SHA256SUMS) || die "$dir failed its checksum; nothing was changed"
 }
 
-# Run _cmd_backup in an isolated subshell without disabling `set -e` (note:
-# POSIX sh suppresses `set -e` inside any `if ! (...)` condition).
+# Run _cmd_backup in an isolated subshell with `set -e` preserved. Callers
+# must invoke this directly (never inside `if ! ...`, which suppresses `set -e`
+# in POSIX sh) and inspect `$BACKUP_RC`.
 run_backup_checked() {
-  local rc
+  BACKUP_RC=0
   set +e
   ( set -e; _cmd_backup "$@" )
-  rc=$?
+  BACKUP_RC=$?
   set -e
-  return "$rc"
 }
 
 cmd_backup() { with_ops_lock _cmd_backup "$@"; }
@@ -446,7 +448,9 @@ _cmd_backup() {
     || { rm -rf "$dir.partial"; die "pg_dump failed; backup aborted"; }
   size=$(stat -c %s "$dir.partial/database.dump")
   [ "$size" -ge 1024 ] || { rm -rf "$dir.partial"; die "the database dump is only $size bytes; refusing to keep a likely-empty backup"; }
-  pg_as_postgres pg_restore --list "$dir.partial/database.dump" >/dev/null \
+  # Root opens the 0700 dump file and passes it on stdin so `postgres` never
+  # needs filesystem traversal permission inside $BACKUPS.
+  pg_as_postgres pg_restore --list < "$dir.partial/database.dump" >/dev/null \
     || { rm -rf "$dir.partial"; die "database dump failed pg_restore integrity check; backup aborted"; }
   if [ "$(env_get FREEHOLDER_STORAGE)" = local ] && [ -d "$MEDIA" ]; then
     tar -C "$DATA" -czf "$dir.partial/media.tar.gz" media \
@@ -504,6 +508,7 @@ resolve_backup() {
 restore_database() {
   # $1 dump file. Restores into a scratch database, then swaps it in, so a
   # failed restore leaves the current database untouched.
+  DB_ROLLBACK_FAILED=0
   pg_as_postgres dropdb --if-exists freeholder_restore
   pg_as_postgres createdb -O freeholder freeholder_restore
   if ! pg_as_postgres pg_restore --no-owner --no-privileges --role=freeholder --exit-on-error -d freeholder_restore < "$1"; then
@@ -516,10 +521,56 @@ SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'freehold
 ALTER DATABASE freeholder RENAME TO freeholder_previous;
 SQL
   if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_restore RENAME TO freeholder;"; then
-    pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1 || true
+    if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1; then
+      warn "CRITICAL: database rename rollback also failed; freeholder_previous holds the original database" || true
+      DB_ROLLBACK_FAILED=1
+    fi
     pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
     return 1
   fi
+}
+
+on_restore_exit() {
+  if [ "${RESTORE_PHASE:-}" = before_swap ]; then
+    warn "restore interrupted before swap; restarting Freeholder" || true
+    rm -rf "$DATA/media.restore" >/dev/null 2>&1 || true
+    systemctl start freeholder >/dev/null 2>&1 || true
+  else
+    warn "restore interrupted or failed after database rename; inspect freeholder_previous and media before starting Freeholder" || true
+  fi
+}
+
+on_update_exit() {
+  warn "update interrupted before candidate start; restoring ${UPDATE_FROM:-current} and restarting Freeholder" || true
+  [ -z "${UPDATE_FROM:-}" ] || switch_to "$UPDATE_FROM" >/dev/null 2>&1 || true
+  systemctl start freeholder >/dev/null 2>&1 || true
+}
+
+on_rollback_exit() {
+  if [ "${ROLLBACK_PHASE:-}" = before_swap ]; then
+    warn "rollback interrupted before database swap; site remains stopped — run: sudo freeholder restore ${ROLLBACK_BACKUP:-latest}" || true
+    rm -rf "$DATA/media.restore" >/dev/null 2>&1 || true
+  else
+    warn "rollback interrupted after database swap; inspect freeholder_previous and media before starting Freeholder" || true
+  fi
+}
+
+stage_media_archive() {
+  # Extract media archive into $DATA/media.restore BEFORE mutating the database
+  # so a full disk or corrupt tarball leaves both DB and live media untouched.
+  rm -rf "$DATA/media.restore"
+  install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore"
+  if ! tar -C "$DATA/media.restore" -xzf "$1" --strip-components=1; then
+    rm -rf "$DATA/media.restore"
+    return 1
+  fi
+  chown -R freeholder:freeholder "$DATA/media.restore"
+}
+
+swap_staged_media() {
+  rm -rf "$DATA/media.previous"
+  [ ! -d "$MEDIA" ] || mv "$MEDIA" "$DATA/media.previous"
+  mv "$DATA/media.restore" "$MEDIA"
 }
 
 cmd_restore() { with_ops_lock _cmd_restore "$@"; }
@@ -536,26 +587,39 @@ _cmd_restore() {
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
   # Stop writes BEFORE taking the safety backup so the safety copy captures
-  # every acknowledged mutation, and ensure the service restarts on interruption.
-  trap 'warn "restore interrupted; restarting Freeholder"; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  # every acknowledged mutation. Signals terminate the script; EXIT restarts
+  # Freeholder only if the live database was not yet swapped.
+  RESTORE_PHASE=before_swap
+  trap on_restore_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   systemctl stop freeholder
   say "taking a quiescent safety backup of the current data"
-  if ! run_backup_checked --reason "before-restore" --protect "$name"; then
+  run_backup_checked --reason "before-restore" --protect "$name"
+  if [ "$BACKUP_RC" -ne 0 ]; then
     die "safety backup failed; Freeholder will be restarted with current data unchanged"
   fi
   verify_backup_dir "$dir"
+  if [ -f "$dir/media.tar.gz" ]; then
+    say "staging media archive"
+    if ! stage_media_archive "$dir/media.tar.gz"; then
+      die "staging media failed; the current database and media were not changed"
+    fi
+  fi
   say "restoring the database"
   if ! restore_database "$dir/database.dump"; then
+    rm -rf "$DATA/media.restore"
+    if [ "${DB_ROLLBACK_FAILED:-0}" = 1 ]; then
+      RESTORE_PHASE=db_rollback_failed
+      die "CRITICAL: database swap and rollback both failed; inspect freeholder_previous before starting Freeholder"
+    fi
     die "the database restore failed; the current database was not changed"
   fi
-  if [ -f "$dir/media.tar.gz" ]; then
-    say "restoring media"
-    rm -rf "$DATA/media.restore" "$DATA/media.previous"
-    install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore"
-    tar -C "$DATA/media.restore" -xzf "$dir/media.tar.gz" --strip-components=1
-    chown -R freeholder:freeholder "$DATA/media.restore"
-    [ ! -d "$MEDIA" ] || mv "$MEDIA" "$DATA/media.previous"
-    mv "$DATA/media.restore" "$MEDIA"
+  RESTORE_PHASE=swapped
+  if [ -d "$DATA/media.restore" ]; then
+    say "swapping restored media into place"
+    swap_staged_media
   fi
   trap - EXIT HUP INT TERM
   systemctl start freeholder
@@ -650,12 +714,17 @@ _cmd_update() {
   # Stop accepting mutations BEFORE taking the pre-update database + media
   # checkpoint. Otherwise any payment or booking acknowledged between pg_dump
   # and restart would disappear if the candidate failed readiness and rolled back.
-  # Guard the offline window with a trap so interruptions restart $from safely.
-  trap 'warn "update interrupted before candidate start; restoring $from and restarting Freeholder"; switch_to "$from" >/dev/null 2>&1 || true; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  # Guard the offline window: signals exit immediately and EXIT restores $UPDATE_FROM.
+  UPDATE_FROM=$from
+  trap on_update_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   say "stopping Freeholder to capture a consistent pre-update checkpoint"
   systemctl stop freeholder
-  if ! run_backup_checked --reason "before-update-to-$target"; then
-    warn "pre-update backup failed; restarting $from without switching releases"
+  run_backup_checked --reason "before-update-to-$target"
+  if [ "$BACKUP_RC" -ne 0 ]; then
+    warn "pre-update backup failed; restarting $from without switching releases" || true
     trap - EXIT HUP INT TERM
     systemctl start freeholder
     die "aborted update to $target because the pre-update backup failed"
@@ -680,17 +749,23 @@ rollback_to() {
   # $1 version, $2 backup taken before the update. The newer release may have
   # migrated the schema, so the database comes back from that backup too.
   verify_backup_dir "$BACKUPS/$2"
+  ROLLBACK_PHASE=before_swap
+  ROLLBACK_BACKUP=$2
+  trap on_rollback_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   systemctl stop freeholder
-  switch_to "$1"
-  restore_database "$BACKUPS/$2/database.dump" || die "restoring $2 failed; the site is stopped. Run: sudo freeholder restore $2"
   if [ -f "$BACKUPS/$2/media.tar.gz" ]; then
-    rm -rf "$DATA/media.restore" "$DATA/media.previous"
-    install -d -m 750 -o freeholder -g freeholder "$DATA/media.restore"
-    tar -C "$DATA/media.restore" -xzf "$BACKUPS/$2/media.tar.gz" --strip-components=1
-    chown -R freeholder:freeholder "$DATA/media.restore"
-    [ ! -d "$MEDIA" ] || mv "$MEDIA" "$DATA/media.previous"
-    mv "$DATA/media.restore" "$MEDIA"
+    stage_media_archive "$BACKUPS/$2/media.tar.gz" || die "staging rollback media $2 failed; the site is stopped. Run: sudo freeholder restore $2"
   fi
+  switch_to "$1"
+  restore_database "$BACKUPS/$2/database.dump" || { rm -rf "$DATA/media.restore"; die "restoring $2 failed; the site is stopped. Run: sudo freeholder restore $2"; }
+  ROLLBACK_PHASE=swapped
+  if [ -d "$DATA/media.restore" ]; then
+    swap_staged_media
+  fi
+  trap - EXIT HUP INT TERM
   systemctl start freeholder
   wait_ready 300 || die "$1 did not become ready after rollback; see journalctl -u freeholder"
 }
@@ -710,10 +785,14 @@ _cmd_rollback() {
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
   # Quiesce before taking the safety backup so it captures the final pre-rollback commits.
-  trap 'warn "rollback interrupted; restarting Freeholder"; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  trap 'warn "rollback interrupted before swap; restarting current release" || true; systemctl start freeholder >/dev/null 2>&1 || true' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   systemctl stop freeholder
   say "taking a quiescent safety backup before rollback"
-  if ! run_backup_checked --reason "before-rollback" --protect "$backup"; then
+  run_backup_checked --reason "before-rollback" --protect "$backup"
+  if [ "$BACKUP_RC" -ne 0 ]; then
     die "safety backup failed; Freeholder will be restarted on the current release"
   fi
   verify_backup_dir "$BACKUPS/$backup"

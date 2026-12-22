@@ -142,20 +142,48 @@ cmd_check() {
 
 cmd_backup() { compose exec -T backup sh /usr/local/bin/freeholder-backup now "$@"; }
 
+on_restore_exit() {
+  if [ "${RESTORE_PHASE:-}" = before_restore ]; then
+    warn "restore interrupted before data replacement; restarting app" || true
+    compose start app >/dev/null 2>&1 || true
+  else
+    warn "restore failed or was interrupted during replacement; inspect logs and freeholder_previous before starting app" || true
+  fi
+}
+
+on_update_exit() {
+  warn "update interrupted; restoring ${UPDATE_PREVIOUS:-previous image}" || true
+  [ -z "${UPDATE_PREVIOUS:-}" ] || env_set FREEHOLDER_IMAGE "$UPDATE_PREVIOUS" >/dev/null 2>&1 || true
+  compose up -d app >/dev/null 2>&1 || true
+}
+
 cmd_restore() {
   [ $# -eq 1 ] || die "usage: $0 restore NAME (see: $0 backups)"
   name=$1
+  # Refresh the backup container without touching app/db so a checkout update
+  # that replaced bind-mounted infra/backup.sh is always active before verify/restore.
+  compose up -d --no-deps --force-recreate backup >/dev/null
   [ "$name" != latest ] || name=$(compose exec -T backup sh -c 'ls -1 /backups | grep -v partial | sort | tail -n 1')
   [ -n "$name" ] || die "no backups found"
   compose exec -T backup sh /usr/local/bin/freeholder-backup verify "$name" || die "backup $name failed verification; nothing was changed"
-  trap 'warn "restore interrupted; restarting app"; compose start app >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  RESTORE_PHASE=before_restore
+  trap on_restore_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   compose stop app
   say "taking a quiescent safety backup first"
-  if ! cmd_backup --protect "$name"; then
+  backup_rc=0
+  set +e
+  cmd_backup --protect "$name"
+  backup_rc=$?
+  set -e
+  if [ "$backup_rc" -ne 0 ]; then
     die "safety backup failed; app will be restarted with current data unchanged"
   fi
   compose exec -T backup sh /usr/local/bin/freeholder-backup verify "$name" || die "backup $name is no longer valid after safety backup"
-  compose exec -T backup sh /usr/local/bin/freeholder-backup restore "$name" || die "restore failed; the current data was kept"
+  RESTORE_PHASE=restoring
+  compose exec -T backup sh /usr/local/bin/freeholder-backup restore "$name" || die "restore failed; inspect logs and freeholder_previous before restarting app (a safety backup was taken first)"
   trap - EXIT HUP INT TERM
   compose start app
   compose up -d --wait app
@@ -167,18 +195,28 @@ cmd_update() {
   version=${1#v}
   case "$version" in *[!0-9A-Za-z.-]*) die "not a release version: $version" ;; esac
   previous=$(env_get FREEHOLDER_IMAGE)
-  # Pull the candidate while the current app stays live, then quiesce before
-  # taking the pre-update checkpoint so no acknowledged writes can be lost.
+  # Refresh bind-mounted backup.sh without restarting app/db, then pull the
+  # candidate while the current app stays live.
+  compose up -d --no-deps --force-recreate backup >/dev/null
   env_set PREVIOUS_FREEHOLDER_IMAGE "$previous"
   env_set FREEHOLDER_IMAGE "ghcr.io/campdenman/freeholder:$version"
   if ! compose pull --quiet app; then
     env_set FREEHOLDER_IMAGE "$previous"
     die "could not pull ghcr.io/campdenman/freeholder:$version; nothing was changed"
   fi
-  trap 'warn "update interrupted; restoring $previous"; env_set FREEHOLDER_IMAGE "$previous" >/dev/null 2>&1 || true; compose up -d app >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  UPDATE_PREVIOUS=$previous
+  trap on_update_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   compose stop app
   say "taking a quiescent pre-update backup"
-  if ! cmd_backup; then
+  backup_rc=0
+  set +e
+  cmd_backup
+  backup_rc=$?
+  set -e
+  if [ "$backup_rc" -ne 0 ]; then
     env_set FREEHOLDER_IMAGE "$previous"
     trap - EXIT HUP INT TERM
     compose up -d --wait app

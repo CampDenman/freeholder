@@ -69,15 +69,37 @@ backup_now() {
   done
 }
 
+on_restore_cleanup() {
+  [ -z "${RESTORE_STAGE:-}" ] || rm -rf "$RESTORE_STAGE"
+}
+
 restore() {
   verify_backup "$1" || exit 1
   dir="/backups/$1"
+  stage="/srv/media/.freeholder-restore-stage.$$"
+  prev="/srv/media/.freeholder-restore-previous.$$"
+  RESTORE_STAGE=$stage
+  trap on_restore_cleanup EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  # Stage media extraction ON the media volume BEFORE touching the live database
+  # or deleting any live media files. A full disk or corrupt tarball exits here
+  # with both database and live media completely untouched.
+  rm -rf "$stage" "$prev"
+  if [ -f "$dir/media.tar.gz" ]; then
+    mkdir -p "$stage" || { echo "restore: could not create media staging directory" >&2; exit 1; }
+    if ! tar -C "$stage" -xzf "$dir/media.tar.gz" --strip-components=1; then
+      echo "restore: media archive extraction failed; database and live media were not changed" >&2
+      exit 1
+    fi
+  fi
   export PGOPTIONS="--client-min-messages=warning"
   dropdb --if-exists freeholder_restore
   createdb freeholder_restore
   if ! pg_restore --no-owner --no-privileges --exit-on-error -d freeholder_restore "$dir/database.dump"; then
     dropdb --if-exists freeholder_restore
-    echo "restore: pg_restore failed; the current database was not changed" >&2
+    echo "restore: pg_restore failed; the current database and media were not changed" >&2
     exit 1
   fi
   dropdb --if-exists freeholder_previous
@@ -86,15 +108,26 @@ SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'freehold
 ALTER DATABASE freeholder RENAME TO freeholder_previous;
 SQL
   if ! psql -v ON_ERROR_STOP=1 -qtA -d postgres -c "ALTER DATABASE freeholder_restore RENAME TO freeholder;"; then
-    psql -v ON_ERROR_STOP=1 -qtA -d postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1 || true
+    if ! psql -v ON_ERROR_STOP=1 -qtA -d postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1; then
+      echo "restore: CRITICAL: database swap and rollback both failed; freeholder_previous holds the original database" >&2
+    else
+      echo "restore: could not swap restored database into place; original database and media were kept" >&2
+    fi
     dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
-    echo "restore: could not swap restored database into place; original database restored" >&2
     exit 1
   fi
-  # The media volume becomes exactly what the backup held (empty if it held
-  # none, as with S3 storage, where the volume is unused).
-  find /srv/media -mindepth 1 -delete
-  [ ! -f "$dir/media.tar.gz" ] || tar -C /srv -xzf "$dir/media.tar.gz"
+  # Swap live media atomically on the same volume: move existing entries into
+  # $prev first, move staged files into /srv/media, and remove $prev only once
+  # the replacement is in place.
+  mkdir -p "$prev"
+  find /srv/media -mindepth 1 -maxdepth 1 ! -name "$(basename "$stage")" ! -name "$(basename "$prev")" -exec mv {} "$prev"/ \;
+  if [ -d "$stage" ]; then
+    find "$stage" -mindepth 1 -maxdepth 1 -exec mv {} /srv/media/ \;
+    rmdir "$stage"
+  fi
+  RESTORE_STAGE=""
+  trap - EXIT HUP INT TERM
+  rm -rf "$prev"
   echo "restore: $1 restored; the replaced database is kept as freeholder_previous"
 }
 
