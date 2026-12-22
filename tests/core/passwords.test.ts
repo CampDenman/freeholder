@@ -52,8 +52,10 @@ describe("password hashing", () => {
       "scrypt:abc:8:1:c2FsdA==:a2V5",
       "scrypt:0:8:1:c2FsdA==:a2V5",
       "scrypt:16384:0:1:c2FsdA==:a2V5",
-      // Non-power-of-two or excessive CPU/memory cost must fail closed.
+      // Non-power-of-two or excessive CPU/memory cost (including boundary
+      // values where OpenSSL memory overhead exceeds maxmem) must fail closed.
       "scrypt:12345:8:1:c2FsdA==:a2V5",
+      "scrypt:131072:8:1:c2FsdA==:a2V5",
       "scrypt:1048576:8:1:c2FsdA==:a2V5",
       "scrypt:65536:64:1:c2FsdA==:a2V5",
       "scrypt:65536:8:99:c2FsdA==:a2V5",

@@ -88,16 +88,23 @@ describe("the freeholder operator command", () => {
     expect(command).toContain("sha256sum --quiet -c SHA256SUMS");
     expect(command).toMatch(/pg_restore [^\n]*-d freeholder_restore/);
     expect(command).not.toMatch(/^\s*[^#\n]*--clean/m);
-    // A restore takes a safety backup before it changes anything.
-    const restore = command.slice(command.indexOf("cmd_restore() {"));
-    expect(restore.indexOf('cmd_backup --reason "before-restore"')).toBeLessThan(restore.indexOf("restore_database"));
+    // A restore stops writes and takes a safety backup before changing anything.
+    const restore = command.slice(command.indexOf("_cmd_restore() {"));
+    expect(restore.indexOf("systemctl stop freeholder")).toBeGreaterThan(0);
+    expect(restore.indexOf("systemctl stop freeholder")).toBeLessThan(
+      restore.indexOf('run_backup_checked --reason "before-restore"'),
+    );
+    expect(restore.indexOf('run_backup_checked --reason "before-restore"')).toBeLessThan(
+      restore.indexOf("restore_database"),
+    );
   });
 
-  it("updates only to a verified release, backs up first, and rolls back the release and database on failure", () => {
-    const update = command.slice(command.indexOf("cmd_update() {"), command.indexOf("rollback_to() {"));
+  it("updates only to a verified release, stops writes before backup, and rolls back on failure", () => {
+    const update = command.slice(command.indexOf("_cmd_update() {"), command.indexOf("rollback_to() {"));
     expect(command).toContain('[ -n "$expected" ] && [ "$expected" = "$actual" ]');
-    expect(update.indexOf("fetch_release")).toBeLessThan(update.indexOf("cmd_backup"));
-    expect(update.indexOf("cmd_backup")).toBeLessThan(update.indexOf("switch_to"));
+    expect(update.indexOf("fetch_release")).toBeLessThan(update.indexOf("systemctl stop freeholder"));
+    expect(update.indexOf("systemctl stop freeholder")).toBeLessThan(update.indexOf("run_backup_checked"));
+    expect(update.indexOf("run_backup_checked")).toBeLessThan(update.indexOf('switch_to "$target"'));
     expect(update).toContain('rollback_to "$from" "$backup"');
     const rollback = command.slice(command.indexOf("rollback_to() {"));
     expect(rollback).toContain('restore_database "$BACKUPS/$2/database.dump"');

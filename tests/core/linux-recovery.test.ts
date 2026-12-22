@@ -1,14 +1,17 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// Regression tests for Linux single-host backup, restore, update, and rollback
-// recovery safety (`deploy/linux/freeholder`).
+// Regression tests for Linux and Docker single-host backup, restore, update,
+// and rollback operational recovery safety.
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-const scriptSource = resolve("deploy/linux/freeholder");
+const linuxScript = resolve("deploy/linux/freeholder");
+const installScript = resolve("deploy/linux/install.sh");
+const dockerSelfhost = resolve("deploy/docker-selfhost/selfhost.sh");
+const dockerBackup = resolve("deploy/docker-selfhost/infra/backup.sh");
 const tempDirs: string[] = [];
 
 afterEach(() => {
@@ -34,6 +37,7 @@ function createHarness() {
   mkdirSync(join(data, "backups"), { recursive: true });
   mkdirSync(join(data, "state"), { recursive: true });
   mkdirSync(join(data, "media"), { recursive: true });
+  writeFileSync(join(data, "media/sample.txt"), "hello\n");
   writeFileSync(log, "");
 
   for (const version of ["1.1.0", "1.1.1"]) {
@@ -48,7 +52,6 @@ function createHarness() {
   execFileSync("ln", ["-sfn", "releases/1.1.0", join(opt, "current")]);
   writeFileSync(join(etc, "freeholder.env"), "BACKUP_KEEP=1\nFREEHOLDER_STORAGE=local\n");
 
-  // Fake root & system commands that log exact ordering to events.log.
   const writeMock = (name: string, body: string) => {
     const file = join(bin, name);
     writeFileSync(file, `#!/bin/sh\n${body}\n`);
@@ -57,6 +60,8 @@ function createHarness() {
   writeMock("id", 'if [ "$1" = "-u" ]; then echo 0; else /usr/bin/id "$@"; fi');
   writeMock("chown", "exit 0");
   writeMock("systemctl", `printf 'systemctl %s\\n' "$*" >> "${log}"\nexit 0`);
+  writeMock("rclone", 'if [ -n "${FAIL_RCLONE:-}" ]; then exit 1; fi\nexit 0');
+  writeMock("tar", 'if [ -n "${FAIL_TAR:-}" ]; then exit 1; fi\nexec /usr/bin/tar "$@"');
   writeMock("install", `
 if [ "$1" = "-d" ]; then
   shift
@@ -82,18 +87,30 @@ cmd="$1"; shift
 printf 'pg %s\\n' "$cmd" >> "${log}"
 case "$cmd" in
   pg_dump)
+    if [ -n "\${FAIL_PG_DUMP_PARTIAL:-}" ]; then
+      head -c 2048 /dev/zero | tr '\\0' 'X'
+      exit 1
+    fi
     if [ -n "\${FAIL_PG_DUMP:-}" ]; then exit 1; fi
     head -c 2048 /dev/zero | tr '\\0' 'A'
     ;;
-  pg_restore|dropdb|createdb|psql)
+  pg_restore)
+    if [ "$1" = "--list" ]; then
+      if [ -n "\${FAIL_PG_RESTORE_LIST:-}" ]; then exit 1; fi
+      echo "; Archive valid"
+      exit 0
+    fi
+    cat >/dev/null 2>&1 || true
+    exit 0
+    ;;
+  dropdb|createdb|psql)
     cat >/dev/null 2>&1 || true
     exit 0
     ;;
 esac
 `);
 
-  // Patch script paths to point into the isolated temp root.
-  const patched = readFileSync(scriptSource, "utf8")
+  const patched = readFileSync(linuxScript, "utf8")
     .replace("OPT=/opt/freeholder", `OPT=${opt}`)
     .replace("ETC=/etc/freeholder", `ETC=${etc}`)
     .replace("DATA=/var/lib/freeholder", `DATA=${data}`)
@@ -123,10 +140,14 @@ function seedBackup(dataDir: string, name: string) {
   return dir;
 }
 
-describe("deploy/linux/freeholder operational recovery safety", () => {
-  it("passes shellcheck -s sh -S warning cleanly when shellcheck is installed", () => {
+describe("deploy/linux & deploy/docker-selfhost operational recovery safety", () => {
+  it("passes shellcheck -s sh -S warning across all self-host scripts when installed", () => {
     try {
-      execFileSync("shellcheck", ["-s", "sh", "-S", "warning", scriptSource], { stdio: "pipe" });
+      execFileSync(
+        "shellcheck",
+        ["-s", "sh", "-S", "warning", installScript, linuxScript, dockerSelfhost, dockerBackup],
+        { stdio: "pipe" },
+      );
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
       throw error;
@@ -138,19 +159,22 @@ describe("deploy/linux/freeholder operational recovery safety", () => {
     expect(() => h.run(["backup", "--keep", "0"])).toThrow(/BACKUP_KEEP must be at least 1/);
   });
 
-  it("protects the oldest target backup from safety-backup rotation during restore when BACKUP_KEEP=1", () => {
+  it("quiesces before safety backup and protects the oldest target backup during restore when BACKUP_KEEP=1", () => {
     const h = createHarness();
     const oldest = seedBackup(h.data, "2026-01-01T00-00-00Z");
     h.run(["restore", "2026-01-01T00-00-00Z"]);
     expect(existsSync(join(oldest, "database.dump"))).toBe(true);
     const events = readFileSync(h.log, "utf8").trim().split("\n");
     const stopIdx = events.indexOf("systemctl stop freeholder");
+    const dumpIdx = events.indexOf("pg pg_dump");
     const restoreIdx = events.indexOf("pg pg_restore");
     expect(stopIdx).toBeGreaterThan(-1);
-    expect(restoreIdx).toBeGreaterThan(stopIdx);
+    expect(dumpIdx).toBeGreaterThan(stopIdx);
+    expect(restoreIdx).toBeGreaterThan(dumpIdx);
   });
 
-  it("stops Freeholder BEFORE pg_dump during update and restarts on backup failure so no acknowledged writes can be lost", () => {
+  it("aborts update, restarts the previous release, and leaves last-update absent on partial pg_dump or tar failure", () => {
+    // 1. Clean update stops service before pg_dump.
     const h = createHarness();
     h.run(["update", "1.1.1"]);
     const events = readFileSync(h.log, "utf8").trim().split("\n");
@@ -161,23 +185,39 @@ describe("deploy/linux/freeholder operational recovery safety", () => {
     expect(dumpIdx).toBeGreaterThan(stopIdx);
     expect(startIdx).toBeGreaterThan(dumpIdx);
 
-    // If pre-update pg_dump fails, the running version must be restarted automatically.
-    const hFail = createHarness();
-    expect(() => hFail.run(["update", "1.1.1"], { FAIL_PG_DUMP: "1" })).toThrow(/pre-update backup failed/);
-    const failEvents = readFileSync(hFail.log, "utf8").trim().split("\n");
-    expect(failEvents).toContain("systemctl stop freeholder");
-    expect(failEvents.at(-1)).toBe("systemctl start freeholder");
+    // 2. Partial pg_dump (>1024 bytes written, then exit 1) MUST fail closed —
+    //    never checksummed, never recorded in last-update, and old release restarted.
+    const hPartial = createHarness();
+    expect(() => hPartial.run(["update", "1.1.1"], { FAIL_PG_DUMP_PARTIAL: "1" })).toThrow(/pre-update backup failed/);
+    expect(existsSync(join(hPartial.data, "state/last-update"))).toBe(false);
+    expect(readFileSync(hPartial.log, "utf8").trim().split("\n").at(-1)).toBe("systemctl start freeholder");
+
+    // 3. Failed tar during media backup MUST also fail closed and restart.
+    const hTar = createHarness();
+    expect(() => hTar.run(["update", "1.1.1"], { FAIL_TAR: "1" })).toThrow(/pre-update backup failed/);
+    expect(existsSync(join(hTar.data, "state/last-update"))).toBe(false);
+    expect(readFileSync(hTar.log, "utf8").trim().split("\n").at(-1)).toBe("systemctl start freeholder");
   });
 
-  it("protects the pre-update backup during rollback even when BACKUP_KEEP=1", () => {
+  it("quiesces before safety backup and protects the pre-update backup during rollback when BACKUP_KEEP=1", () => {
     const h = createHarness();
     h.run(["update", "1.1.1"]);
     const lastUpdate = readFileSync(join(h.data, "state/last-update"), "utf8");
     const backupName = /^backup=(.+)$/m.exec(lastUpdate)?.[1];
     expect(backupName).toBeTruthy();
 
+    writeFileSync(h.log, "");
     h.run(["rollback"]);
     expect(existsSync(join(h.data, "backups", backupName!, "database.dump"))).toBe(true);
     expect(existsSync(join(h.data, "state/last-update"))).toBe(false);
+    const events = readFileSync(h.log, "utf8").trim().split("\n");
+    expect(events.indexOf("pg pg_dump")).toBeGreaterThan(events.indexOf("systemctl stop freeholder"));
+  });
+
+  it("does not abort a local backup when optional offsite rclone copy fails", () => {
+    const h = createHarness();
+    writeFileSync(join(h.etc, "freeholder.env"), "BACKUP_KEEP=2\nFREEHOLDER_STORAGE=local\nBACKUP_RCLONE_REMOTE=r2:bucket\n");
+    h.run(["backup"], { FAIL_RCLONE: "1" });
+    expect(existsSync(join(h.data, "state/last-backup"))).toBe(true);
   });
 });

@@ -98,31 +98,36 @@ boot() {
 echo "1. the previous release boots and migrates an empty database"
 boot "$PREVIOUS_IMAGE" "previous release"
 
-echo "2. writing multi-table data through the schema that release created"
+echo "2. writing multi-table data (including a real signed FindMeStill card) through the schema that release created"
 # Written with SQL rather than through the UI on purpose: the claim under test
 # is that *migrations* preserve data across core tables, and driving forms would
 # make a failure here ambiguous between UI and schema compatibility.
+FMS_ID=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).contactId)')
+FMS_PIN=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).initial[0])')
+FMS_DOC=$(node -e 'console.log(JSON.stringify(JSON.parse(require("node:fs").readFileSync("tests/fixtures/findmestill-discovery-v0.1.json","utf8")).initial))')
 psql_db "insert into contacts (name, email) values ('Upgrade Gate', '${MARKER}')" >/dev/null
-psql_db "insert into findmestill_desks (identity, compact_jws, published_document) values ('fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'upgrade-gate-pin', '[\"upgrade-gate-pin\"]')" >/dev/null
+psql -h "$PGHOST" -U "$PGUSER" -d "$DB" -v ON_ERROR_STOP=1 -v fms_id="$FMS_ID" -v fms_pin="$FMS_PIN" -v fms_doc="$FMS_DOC" >/dev/null <<'SQL'
+insert into findmestill_desks (identity, compact_jws, published_document) values (:'fms_id', :'fms_pin', :'fms_doc');
+SQL
 before=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-before_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+before_fms=$(psql_db "select count(*) from findmestill_desks where identity = '${FMS_ID}'")
 [ "$before" = "1" ] && [ "$before_fms" = "1" ] || { echo "::error::could not seed the previous release's schema"; exit 1; }
 cleanup
 
 echo "3. this build migrates that database forward and serves requests"
 boot "$CURRENT_IMAGE" "this build"
 
-echo "4. the data survived the migration and public routes respond cleanly"
+echo "4. the data survived the migration and public routes serve exact signed bytes"
 after=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-after_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+after_fms=$(psql_db "select count(*) from findmestill_desks where identity = '${FMS_ID}'")
 if [ "$after" != "1" ] || [ "$after_fms" != "1" ]; then
   echo "::error title=Upgrade gate::data written by the previous release did not survive the upgrade (contacts=${after}, desks=${after_fms})"
   exit 1
 fi
 home=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home} after upgrade"; docker logs fh-upgrade; exit 1; }
-fms_status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/api/findmestill/discovery/fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || true)
-[ "$fms_status" = "200" ] || { echo "::error title=Upgrade gate::FindMeStill discovery endpoint answered ${fms_status} after upgrade"; docker logs fh-upgrade; exit 1; }
+fms_body=$(curl -fsS "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true)
+[ "$fms_body" = "$FMS_DOC" ] || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after upgrade"; docker logs fh-upgrade; exit 1; }
 cleanup
 
 echo "5. the previous release still runs against the new schema (rollback)"
@@ -132,11 +137,11 @@ echo "5. the previous release still runs against the new schema (rollback)"
 # between an updater an owner can leave on and one they cannot.
 boot "$PREVIOUS_IMAGE" "previous release, new schema" 1
 rolled_back=$(psql_db "select count(*) from contacts where email = '${MARKER}'")
-rolled_back_fms=$(psql_db "select count(*) from findmestill_desks where identity = 'fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+rolled_back_fms=$(psql_db "select count(*) from findmestill_desks where identity = '${FMS_ID}'")
 [ "$rolled_back" = "1" ] && [ "$rolled_back_fms" = "1" ] || { echo "::error title=Upgrade gate::data unreadable after rollback"; exit 1; }
 home_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/" || true)
 [ "$home_rollback" = "200" ] || { echo "::error title=Upgrade gate::home page answered ${home_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
-fms_rollback=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/api/findmestill/discovery/fms1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || true)
-[ "$fms_rollback" = "200" ] || { echo "::error title=Upgrade gate::FindMeStill discovery endpoint answered ${fms_rollback} after rollback"; docker logs fh-upgrade; exit 1; }
+fms_rollback_body=$(curl -fsS "http://localhost:${PORT}/api/findmestill/discovery/${FMS_ID}" || true)
+[ "$fms_rollback_body" = "$FMS_DOC" ] || { echo "::error title=Upgrade gate::FindMeStill discovery body drifted after rollback"; docker logs fh-upgrade; exit 1; }
 
 echo "Upgrade gate: upgrade and rollback both clean. N-1 schema is readable."

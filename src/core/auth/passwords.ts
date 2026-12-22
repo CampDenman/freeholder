@@ -25,6 +25,11 @@ const MAX_VERIFIED_R = 16;
 const MAX_VERIFIED_P = 8;
 const MAXMEM = 128 * 1024 * 1024;
 
+// Constant-cost dummy hash for unknown accounts so failed logins always spend
+// one full scrypt derivation rather than returning early.
+const DUMMY_HASH =
+  "scrypt:65536:8:2:AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+
 function isPowerOfTwo(value: number): boolean {
   return Number.isInteger(value) && value >= 2 && (value & (value - 1)) === 0;
 }
@@ -44,6 +49,10 @@ export function passwordNeedsRehash(stored: string): boolean {
   return storedN < N || storedR < r || storedP < p;
 }
 
+export async function verifyDummyPassword(password: string): Promise<void> {
+  await verifyPassword(password, DUMMY_HASH);
+}
+
 export async function verifyPassword(
   password: string,
   stored: string,
@@ -60,11 +69,17 @@ export async function verifyPassword(
   if (!isPowerOfTwo(cost.N) || cost.N > MAX_VERIFIED_N) return false;
   if (!Number.isInteger(cost.r) || cost.r < 1 || cost.r > MAX_VERIFIED_R) return false;
   if (!Number.isInteger(cost.p) || cost.p < 1 || cost.p > MAX_VERIFIED_P) return false;
-  if (128 * cost.N * cost.r > MAXMEM) return false;
+  // OpenSSL reserves a small overhead beyond 128 * N * r; enforce a strict
+  // bound and fail closed on any OpenSSL/libcrypto rejection.
+  if (128 * cost.N * (cost.r + 1) > MAXMEM) return false;
 
-  const key = await scrypt(password, salt, expected.length, {
-    ...cost,
-    maxmem: MAXMEM,
-  });
-  return timingSafeEqual(key, expected);
+  try {
+    const key = await scrypt(password, salt, expected.length, {
+      ...cost,
+      maxmem: MAXMEM,
+    });
+    return timingSafeEqual(key, expected);
+  } catch {
+    return false;
+  }
 }

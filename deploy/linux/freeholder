@@ -376,19 +376,17 @@ with_ops_lock() {
   local fn
   fn=$1
   shift
+  need_root "${fn#_cmd_}"
   if [ "${FREEHOLDER_OPS_LOCKED:-}" = 1 ]; then
     "$fn" "$@"
     return $?
   fi
+  command -v flock >/dev/null 2>&1 || die "flock is required to serialize maintenance operations safely"
   install -d -m 700 -o root -g root "$STATE"
-  if command -v flock >/dev/null 2>&1; then
-    (
-      flock -x 9 || die "could not acquire operations lock ($STATE/ops.lock)"
-      FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
-    ) 9>"$STATE/ops.lock"
-  else
+  (
+    flock -x 9 || die "could not acquire operations lock ($STATE/ops.lock)"
     FREEHOLDER_OPS_LOCKED=1 "$fn" "$@"
-  fi
+  ) 9>"$STATE/ops.lock"
 }
 
 verify_backup_dir() {
@@ -398,11 +396,22 @@ verify_backup_dir() {
   (cd "$dir" && sha256sum --quiet -c SHA256SUMS) || die "$dir failed its checksum; nothing was changed"
 }
 
+# Run _cmd_backup in an isolated subshell without disabling `set -e` (note:
+# POSIX sh suppresses `set -e` inside any `if ! (...)` condition).
+run_backup_checked() {
+  local rc
+  set +e
+  ( set -e; _cmd_backup "$@" )
+  rc=$?
+  set -e
+  return "$rc"
+}
+
 cmd_backup() { with_ops_lock _cmd_backup "$@"; }
 
 _cmd_backup() {
   need_root backup
-  local keep reason protect pinned_update stamp dir size old
+  local keep reason protect pinned_update base_stamp stamp suffix dir size old
   keep=$(env_get BACKUP_KEEP); keep=${keep:-14}
   reason=nightly
   protect=""
@@ -418,28 +427,37 @@ _cmd_backup() {
   case "$keep" in ''|*[!0-9]*) die "BACKUP_KEEP must be a number" ;; esac
   [ "$keep" -ge 1 ] || die "BACKUP_KEEP must be at least 1"
   install -d -m 700 -o root -g root "$BACKUPS"
-  stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+  base_stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+  stamp=$base_stamp
   dir="$BACKUPS/$stamp"
-  # Two rapid backups inside the same second (e.g. safety backup right after
-  # a pre-update backup) must never collide on the same directory name.
-  if [ -e "$dir" ] || [ -e "$dir.partial" ]; then
-    stamp="${stamp}-$$"
+  suffix=1
+  # Rapid consecutive backups inside the same UTC second must always receive a
+  # strictly unique directory name.
+  while [ -e "$dir" ] || [ -e "$dir.partial" ]; do
+    stamp="${base_stamp}-$$-${suffix}"
     dir="$BACKUPS/$stamp"
-  fi
+    suffix=$((suffix + 1))
+  done
   rm -rf "$dir.partial"
-  install -d -m 700 "$dir.partial"
+  install -d -m 700 "$dir.partial" || die "could not create temporary backup directory"
   # Custom format: compressed, checksummed by pg_restore, restorable into a
   # fresh database. Never --clean against the live one.
-  pg_as_postgres pg_dump --format=custom --no-owner --no-privileges freeholder > "$dir.partial/database.dump"
+  pg_as_postgres pg_dump --format=custom --no-owner --no-privileges freeholder > "$dir.partial/database.dump" \
+    || { rm -rf "$dir.partial"; die "pg_dump failed; backup aborted"; }
   size=$(stat -c %s "$dir.partial/database.dump")
   [ "$size" -ge 1024 ] || { rm -rf "$dir.partial"; die "the database dump is only $size bytes; refusing to keep a likely-empty backup"; }
+  pg_as_postgres pg_restore --list "$dir.partial/database.dump" >/dev/null \
+    || { rm -rf "$dir.partial"; die "database dump failed pg_restore integrity check; backup aborted"; }
   if [ "$(env_get FREEHOLDER_STORAGE)" = local ] && [ -d "$MEDIA" ]; then
-    tar -C "$DATA" -czf "$dir.partial/media.tar.gz" media
+    tar -C "$DATA" -czf "$dir.partial/media.tar.gz" media \
+      || { rm -rf "$dir.partial"; die "media archive creation failed; backup aborted"; }
   fi
   cp "$OPT/current/RELEASE.json" "$dir.partial/RELEASE.json" 2>/dev/null || true
-  printf 'reason=%s\nversion=%s\n' "$reason" "$(current_version)" > "$dir.partial/BACKUP"
-  (cd "$dir.partial" && sha256sum ./* > SHA256SUMS)
-  mv "$dir.partial" "$dir"
+  printf 'reason=%s\nversion=%s\n' "$reason" "$(current_version)" > "$dir.partial/BACKUP" \
+    || { rm -rf "$dir.partial"; die "could not write backup metadata"; }
+  (cd "$dir.partial" && sha256sum ./* > SHA256SUMS) \
+    || { rm -rf "$dir.partial"; die "backup checksum generation failed"; }
+  mv "$dir.partial" "$dir" || { rm -rf "$dir.partial"; die "could not finalize backup $stamp"; }
   say "backup $stamp: database $(du -h "$dir/database.dump" | cut -f1)$([ -f "$dir/media.tar.gz" ] && printf ', media %s' "$(du -h "$dir/media.tar.gz" | cut -f1)") in $dir"
   # Keep the newest $keep backups, never pruning the backup being restored or
   # the backup pinned by $STATE/last-update for rollback.
@@ -447,24 +465,30 @@ _cmd_backup() {
   if [ -f "$STATE/last-update" ]; then
     pinned_update=$(sed -n 's/^backup=//p' "$STATE/last-update" | tail -n 1)
   fi
-  ls -1 "$BACKUPS" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9-]+Z(-[0-9]+)?$' | sort | head -n "-$keep" | while read -r old; do
+  ls -1 "$BACKUPS" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9-]+Z(-[0-9]+-[0-9]+)?$' | sort | head -n "-$keep" | while read -r old; do
     [ -n "$old" ] || continue
     [ "$old" = "$stamp" ] && continue
     [ -n "$protect" ] && [ "$old" = "$protect" ] && continue
     [ -n "$pinned_update" ] && [ "$old" = "$pinned_update" ] && continue
     rm -rf "${BACKUPS:?}/$old"
   done
+  printf '%s\n' "$stamp" > "$STATE/last-backup" || die "could not record $STATE/last-backup"
   offsite_copy "$dir"
-  printf '%s\n' "$stamp" > "$STATE/last-backup"
 }
 
 offsite_copy() {
   # Optional: copy each backup to an S3-compatible bucket with rclone, if
   # BACKUP_RCLONE_REMOTE names a configured remote (deploy/linux/README.md).
+  # Offsite failures warn without aborting local backups or recovery paths.
   remote=$(env_get BACKUP_RCLONE_REMOTE)
   [ -n "$remote" ] || return 0
   command -v rclone >/dev/null 2>&1 || { warn "BACKUP_RCLONE_REMOTE is set but rclone is not installed (apt install rclone)"; return 0; }
-  if rclone copy "$1" "$remote/$(basename "$1")"; then say "copied to $remote"; else warn "offsite copy to $remote failed; the local backup is intact"; return 1; fi
+  if rclone copy "$1" "$remote/$(basename "$1")"; then
+    say "copied to $remote"
+  else
+    warn "offsite copy to $remote failed; the local backup is intact"
+  fi
+  return 0
 }
 
 # ---------------------------------------------------------------- restore
@@ -490,8 +514,12 @@ restore_database() {
   pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres <<'SQL'
 SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'freeholder' AND pid <> pg_backend_pid();
 ALTER DATABASE freeholder RENAME TO freeholder_previous;
-ALTER DATABASE freeholder_restore RENAME TO freeholder;
 SQL
+  if ! pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_restore RENAME TO freeholder;"; then
+    pg_as_postgres psql -v ON_ERROR_STOP=1 -qtA postgres -c "ALTER DATABASE freeholder_previous RENAME TO freeholder;" >/dev/null 2>&1 || true
+    pg_as_postgres dropdb --if-exists freeholder_restore >/dev/null 2>&1 || true
+    return 1
+  fi
 }
 
 cmd_restore() { with_ops_lock _cmd_restore "$@"; }
@@ -507,15 +535,17 @@ _cmd_restore() {
     answer=$(prompt "Replace the site's current data with the backup from $name? A safety backup is taken first. [y/N] " n)
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
-  say "taking a safety backup of the current data"
-  _cmd_backup --reason "before-restore" --protect "$name"
-  # Re-verify the target backup after safety-backup rotation and before stopping
-  # the running application so a missing or damaged input never causes downtime.
-  verify_backup_dir "$dir"
+  # Stop writes BEFORE taking the safety backup so the safety copy captures
+  # every acknowledged mutation, and ensure the service restarts on interruption.
+  trap 'warn "restore interrupted; restarting Freeholder"; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
   systemctl stop freeholder
+  say "taking a quiescent safety backup of the current data"
+  if ! run_backup_checked --reason "before-restore" --protect "$name"; then
+    die "safety backup failed; Freeholder will be restarted with current data unchanged"
+  fi
+  verify_backup_dir "$dir"
   say "restoring the database"
   if ! restore_database "$dir/database.dump"; then
-    systemctl start freeholder
     die "the database restore failed; the current database was not changed"
   fi
   if [ -f "$dir/media.tar.gz" ]; then
@@ -527,6 +557,7 @@ _cmd_restore() {
     [ ! -d "$MEDIA" ] || mv "$MEDIA" "$DATA/media.previous"
     mv "$DATA/media.restore" "$MEDIA"
   fi
+  trap - EXIT HUP INT TERM
   systemctl start freeholder
   wait_ready 300 || die "Freeholder did not come back after the restore; see journalctl -u freeholder. The replaced database is kept as freeholder_previous."
   say "restored $name. The replaced database is kept as freeholder_previous and media as $DATA/media.previous until the next restore."
@@ -619,10 +650,13 @@ _cmd_update() {
   # Stop accepting mutations BEFORE taking the pre-update database + media
   # checkpoint. Otherwise any payment or booking acknowledged between pg_dump
   # and restart would disappear if the candidate failed readiness and rolled back.
+  # Guard the offline window with a trap so interruptions restart $from safely.
+  trap 'warn "update interrupted before candidate start; restoring $from and restarting Freeholder"; switch_to "$from" >/dev/null 2>&1 || true; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
   say "stopping Freeholder to capture a consistent pre-update checkpoint"
   systemctl stop freeholder
-  if ! ( _cmd_backup --reason "before-update-to-$target" ); then
+  if ! run_backup_checked --reason "before-update-to-$target"; then
     warn "pre-update backup failed; restarting $from without switching releases"
+    trap - EXIT HUP INT TERM
     systemctl start freeholder
     die "aborted update to $target because the pre-update backup failed"
   fi
@@ -630,6 +664,7 @@ _cmd_update() {
   printf 'from=%s\nto=%s\nbackup=%s\n' "$from" "$target" "$backup" > "$STATE/last-update"
   say "switching $from -> $target"
   switch_to "$target"
+  trap - EXIT HUP INT TERM
   systemctl start freeholder
   if wait_ready 300; then
     say "updated to $target. To go back: sudo freeholder rollback"
@@ -674,9 +709,15 @@ _cmd_rollback() {
     answer=$(prompt "Go back to $from and restore the database from backup $backup? Changes made since the update are lost (a safety backup is taken first). [y/N] " n)
     case "$answer" in y|Y|yes) ;; *) die "cancelled" ;; esac
   fi
-  _cmd_backup --reason "before-rollback" --protect "$backup"
-  # Re-verify after safety backup and before stopping the live service.
+  # Quiesce before taking the safety backup so it captures the final pre-rollback commits.
+  trap 'warn "rollback interrupted; restarting Freeholder"; systemctl start freeholder >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  systemctl stop freeholder
+  say "taking a quiescent safety backup before rollback"
+  if ! run_backup_checked --reason "before-rollback" --protect "$backup"; then
+    die "safety backup failed; Freeholder will be restarted on the current release"
+  fi
   verify_backup_dir "$BACKUPS/$backup"
+  trap - EXIT HUP INT TERM
   rollback_to "$from" "$backup"
   rm -f "$STATE/last-update"
   say "rolled back to $from"

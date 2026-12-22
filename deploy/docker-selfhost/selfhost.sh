@@ -140,16 +140,23 @@ cmd_check() {
   echo "All checks passed."
 }
 
-cmd_backup() { compose exec -T backup sh /usr/local/bin/freeholder-backup now; }
+cmd_backup() { compose exec -T backup sh /usr/local/bin/freeholder-backup now "$@"; }
 
 cmd_restore() {
   [ $# -eq 1 ] || die "usage: $0 restore NAME (see: $0 backups)"
   name=$1
   [ "$name" != latest ] || name=$(compose exec -T backup sh -c 'ls -1 /backups | grep -v partial | sort | tail -n 1')
-  say "taking a safety backup first"
-  cmd_backup
+  [ -n "$name" ] || die "no backups found"
+  compose exec -T backup sh /usr/local/bin/freeholder-backup verify "$name" || die "backup $name failed verification; nothing was changed"
+  trap 'warn "restore interrupted; restarting app"; compose start app >/dev/null 2>&1 || true' EXIT HUP INT TERM
   compose stop app
-  compose exec -T backup sh /usr/local/bin/freeholder-backup restore "$name" || { compose start app; die "restore failed; the current data was kept"; }
+  say "taking a quiescent safety backup first"
+  if ! cmd_backup --protect "$name"; then
+    die "safety backup failed; app will be restarted with current data unchanged"
+  fi
+  compose exec -T backup sh /usr/local/bin/freeholder-backup verify "$name" || die "backup $name is no longer valid after safety backup"
+  compose exec -T backup sh /usr/local/bin/freeholder-backup restore "$name" || die "restore failed; the current data was kept"
+  trap - EXIT HUP INT TERM
   compose start app
   compose up -d --wait app
   say "restored $name"
@@ -160,11 +167,24 @@ cmd_update() {
   version=${1#v}
   case "$version" in *[!0-9A-Za-z.-]*) die "not a release version: $version" ;; esac
   previous=$(env_get FREEHOLDER_IMAGE)
-  say "backing up before the update"
-  cmd_backup
+  # Pull the candidate while the current app stays live, then quiesce before
+  # taking the pre-update checkpoint so no acknowledged writes can be lost.
   env_set PREVIOUS_FREEHOLDER_IMAGE "$previous"
   env_set FREEHOLDER_IMAGE "ghcr.io/campdenman/freeholder:$version"
-  compose pull --quiet app
+  if ! compose pull --quiet app; then
+    env_set FREEHOLDER_IMAGE "$previous"
+    die "could not pull ghcr.io/campdenman/freeholder:$version; nothing was changed"
+  fi
+  trap 'warn "update interrupted; restoring $previous"; env_set FREEHOLDER_IMAGE "$previous" >/dev/null 2>&1 || true; compose up -d app >/dev/null 2>&1 || true' EXIT HUP INT TERM
+  compose stop app
+  say "taking a quiescent pre-update backup"
+  if ! cmd_backup; then
+    env_set FREEHOLDER_IMAGE "$previous"
+    trap - EXIT HUP INT TERM
+    compose up -d --wait app
+    die "aborted update to $version because the pre-update backup failed"
+  fi
+  trap - EXIT HUP INT TERM
   if compose up -d --wait app; then
     say "updated to $version; previous image kept as PREVIOUS_FREEHOLDER_IMAGE"
   else

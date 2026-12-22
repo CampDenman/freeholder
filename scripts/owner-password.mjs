@@ -39,11 +39,11 @@ const scrypt = promisify(scryptCb);
 // restated rather than imported because that module cannot be reached from
 // inside the runtime image — and they are *self-describing on the row*, so a
 // hash written here is verified by the same code as any other.
-const N = 16384;
+const N = 65536;
 const r = 8;
-const p = 1;
+const p = 2;
 const KEYLEN = 32;
-const MAXMEM = 64 * 1024 * 1024;
+const MAXMEM = 128 * 1024 * 1024;
 
 async function hashPassword(password) {
   const salt = randomBytes(16);

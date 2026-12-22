@@ -214,12 +214,17 @@ export const listFindMeStillDesks = defineService({
       .where(hasModuleAccess(ctx.actor, "findMeStill", "manage") ? undefined : isNotNull(findMeStillDeskGrants.userId))
       .orderBy(asc(findMeStillDesks.identity));
     const now = currentTime();
-    return rows.map(({ identity, compactJws, publishedPin, granted }) => {
-      const card = inspectFindMeStillPin(compactJws, identity, now);
-      const current = publishedPin === true && card.expiresAt > now && card.primaryCardUrl === findMeStillPublicationUrl(identity);
-      const publication: FindMeStillPublicationStatus = publishedPin === null ? "unpublished" : current ? "current" : "stale";
-      return { identity, revision: card.revision, primaryCardUrl: card.primaryCardUrl,
-        backupCardUrls: [...card.backupCardUrls], expiresAt: card.expiresAt, publication, granted };
+    return rows.flatMap(({ identity, compactJws, publishedPin, granted }) => {
+      try {
+        const card = inspectFindMeStillPin(compactJws, identity, now);
+        const current = publishedPin === true && card.expiresAt > now && card.primaryCardUrl === findMeStillPublicationUrl(identity);
+        const publication: FindMeStillPublicationStatus = publishedPin === null ? "unpublished" : current ? "current" : "stale";
+        return [{ identity, revision: card.revision, primaryCardUrl: card.primaryCardUrl,
+          backupCardUrls: [...card.backupCardUrls], expiresAt: card.expiresAt, publication, granted }];
+      } catch {
+        // One damaged stored pin must not prevent staff from opening other desks.
+        return [];
+      }
     });
   },
 });
@@ -240,6 +245,9 @@ export const setFindMeStillDeskGrant = defineService({
   output: z.object({ granted: z.boolean() }),
   handler: async ({ identity, userId, grant }, ctx) => {
     signedInUser(ctx);
+    if (!hasModuleAccess(ctx.actor, "roles")) {
+      throw new ServiceError("permission", "Role access is required to manage desk grants.");
+    }
     if (grant) {
       const expiresAt = grant.expiresAt === null ? null : new Date(grant.expiresAt);
       if (expiresAt !== null && expiresAt.getTime() <= Date.now()) {

@@ -107,6 +107,7 @@ jobs:
           subject-path: |
             assets/*.tar.gz
             assets/install.sh
+            assets/install.sh.sha256
       - name: Wait for the release, then upload
         env:
           GH_TOKEN: ${{ github.token }}
