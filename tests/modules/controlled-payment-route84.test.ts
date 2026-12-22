@@ -1,23 +1,10 @@
 // Copyright (C) 2026 Tony Aly; SPDX-License-Identifier: Apache-2.0
-// PREPARED/UNRUN. Legacy-body conservation and actual SQL capability boundary.
-import { readFileSync } from "node:fs";
+// Genuine installed controlled-route PostgreSQL capability boundaries.
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/core/db";
 import { closeDb, hasDatabase } from "../helpers/spine";
-
-const original = readFileSync("deploy/subscription-agreement-fee80.fragment.sql", "utf8");
-const continuation = readFileSync("deploy/subscription-controlled-payment-route84.fragment.sql", "utf8");
-function guard(source: string) {
-  const start = source.indexOf("CREATE OR REPLACE FUNCTION guard_merchant_agreement_payment_route()");
-  return source.slice(start, source.indexOf("$$;", source.indexOf("AS $$", start)) + 3);
-}
-describe("controlled route preserves the complete historical guard", () => {
-  it("changes only the gross attempt condition, retaining every historical body byte outside the exact verified controlled-origin alternative", () => {
-    expect(guard(continuation).replace("(NEW.origin_kind<>'attempt' AND NOT freeholder_controlled_subscription_route_valid(to_jsonb(NEW)))", "NEW.origin_kind<>'attempt'")).toBe(guard(original));
-  });
-});
 
 describe.runIf(hasDatabase)("genuine installed controlled route SQL boundaries (not native application acceptance)", () => {
   afterAll(closeDb);

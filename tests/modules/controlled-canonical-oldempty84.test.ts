@@ -34,17 +34,6 @@ describe("controlled principal legacy empty surface", () => {
     expect(() => controlledCanonicalLegacyEmpty({ ...empty, receiptIds: ["receipt", "receipt"] })).toThrow();
     expect(() => controlledCanonicalLegacyEmpty({ ...empty, controlledReceiptIds: ["not-selected"] })).toThrow();
   });
-  it("binds the negative selector to BOTH actual immutable receipt birth protocols and the actual payment INSERT link", () => {
-    for (const path of ["deploy/controlled-cash-application-protocol84.fragment.sql", "deploy/controlled-cash-atomic-fee84.fragment.sql"]) {
-      expect(source(path)).toContain("NEW.payment_idempotency_key IS DISTINCT FROM 'controlled-receipt:'||admitted_batch.collection_id::text||':'||NEW.receipt_id::text");
-    }
-    const birth = source("deploy/controlled-cash-application-stages84.fragment.sql");
-    expect(birth).toContain("WHERE payment_idempotency_key=NEW.idempotency_key");
-    expect(birth).toContain("PERFORM freeholder_controlled_cash_validate_birth(batch_record.id,NEW.id)");
-    const original = source("deploy/controlled-cash-application-protocol84.fragment.sql");
-    expect(original).toContain("actual_payment.idempotency_key IS DISTINCT FROM receipt_proof.payment_idempotency_key");
-    expect(original).toContain("TG_OP<>'INSERT' OR pg_trigger_depth()<2");
-  });
   it("returns genuine empty legacy before the future query and preserves independent same-transaction refusal", () => {
     const reader = source("src/modules/invoicing/controlled-canonical-bank-principal.ts");
     const early = reader.indexOf("if (controlledCanonicalLegacyEmpty("), future = reader.indexOf("from(controlledCashApplicationLinks)");

@@ -8,7 +8,6 @@ import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { restoreRowHashLedgerSource } from "../helpers/row-hash-ledger-forward";
 import { migrationPrefixFingerprint, readMigrationPlan, SAFE_RESPONSE_BOUNDARY } from "@/core/migrate-runner.mjs";
 
 const folders: string[] = [];
@@ -89,114 +88,8 @@ describe("reviewed migration boundary source identity (unit fixtures only)", () 
     expect(release).toContain('resolve(root, "src", "core", "migrate-runner.mjs")');
     expect(release).toContain('resolve(root, "db"), resolve(stage, "app", "db")');
   });
-});
-
-// Exact successor layer ONLY. Authenticate complete current bytes before
-// restoring the three frozen68 files for their unchanged original source pins.
-function boundarySuccessorSource(path: string): Buffer {
-  let current = Buffer.from(restoreRowHashLedgerSource(path, readFileSync(path, "utf8")));
-  const contentReuse = z.object({ files: z.array(z.object({ path: z.string(), beforeSha256: z.string(), afterSha256: z.string(), edits: z.array(z.object({ before: z.string(), after: z.string() }).strict()) }).strict()) }).passthrough().parse(JSON.parse(readFileSync("deploy/controlled-journal-content-reuse84-current.source.json", "utf8"))).files.find(row => row.path === path);
-  if (contentReuse) {
-    expect(sha(current)).toBe(contentReuse.afterSha256);
-    let source = current.toString("utf8");
-    for (const edit of [...contentReuse.edits].reverse()) {
-      expect(source.split(edit.after)).toHaveLength(2);
-      source = source.replace(edit.after, () => edit.before);
-    }
-    expect(sha(source)).toBe(contentReuse.beforeSha256);
-    current = Buffer.from(source);
-  }
-  const currentIntegration = z.object({ copyright: z.string(), protocol: z.string(), status: z.string(), files: z.array(z.object({ path: z.string(), beforeSha256: z.string(), afterSha256: z.string(), edits: z.array(z.object({ before: z.string(), after: z.string() }).strict()) }).strict()) }).strict().parse(JSON.parse(readFileSync("deploy/controlled-safe-response-current-integration87.source.json", "utf8"))).files.find(row => row.path === path);
-  if (currentIntegration) {
-    expect(sha(current)).toBe(currentIntegration.afterSha256);
-    let source = current.toString("utf8");
-    for (const edit of [...currentIntegration.edits].reverse()) {
-      expect(source.split(edit.after)).toHaveLength(2);
-      source = source.replace(edit.after, () => edit.before);
-    }
-    expect(sha(source)).toBe(currentIntegration.beforeSha256);
-    current = Buffer.from(source);
-  }
-  if (["db/migrations/meta/controlled-safe-response-boundary.json", "tests/modules/migrate-boundary86.test.ts", "tests/core/migrate.test.ts"].includes(path)) {
-    const container = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync("deploy/controlled-safe-response-boundary-continuation87.source.json", "utf8")));
-    const key = path === "tests/modules/migrate-boundary86.test.ts" ? "pgBoundary" : path === "tests/core/migrate.test.ts" ? "migrationCore" : "metadata";
-    const continuation = z.object({ path: z.literal(path), predecessorSha256: z.string().regex(/^[a-f0-9]{64}$/), successorSha256: z.string().regex(/^[a-f0-9]{64}$/), edits: z.array(z.object({ before: z.string(), after: z.string() }).strict()) }).strict().parse(container[key]);
-    expect(sha(current)).toBe(continuation.successorSha256);
-    let source = current.toString("utf8");
-    for (const edit of [...continuation.edits].reverse()) {
-      expect(source.split(edit.after)).toHaveLength(2);
-      source = source.replace(edit.after, () => edit.before);
-    }
-    expect(sha(source)).toBe(continuation.predecessorSha256);
-    if (path === "db/migrations/meta/controlled-safe-response-boundary.json") return Buffer.from(source);
-    current = Buffer.from(source);
-  }
-  const allowed = ["src/core/migrate-runner.mjs", "tests/core/migrate-boundary.test.ts", "tests/modules/migrate-boundary86.test.ts"];
-  if (!allowed.includes(path)) return current;
-  const document: unknown = JSON.parse(readFileSync("deploy/controlled-safe-migration-boundary-final-20261114.source.json", "utf8"));
-  const rows = z.array(z.object({ path: z.string(), scope: z.string(), beforeSha256: z.string().nullable(), afterSha256: z.string(), beforeWhole: z.string().nullable(), edits: z.array(z.object({ afterStartByte: z.number().int().nonnegative(), afterEndByte: z.number().int().nonnegative(), before: z.string(), after: z.string() }).strict()) }).strict()).parse(z.object({ files: z.unknown() }).parse(document).files);
-  const entry = rows.find(row => row.path === path);
-  if (!entry || entry.scope !== "core" || entry.beforeWhole === null) throw new Error("The exact frozen migration source predecessor is required.");
-  expect(rows.filter(row => row.scope === "core").map(row => row.path).sort()).toEqual([...allowed].sort());
-  if (path === "tests/core/migrate-boundary.test.ts") {
-    const continuation = z.object({ copyright: z.string(), path: z.literal(path), predecessorSha256: z.literal(entry.afterSha256), successorSha256: z.string().regex(/^[a-f0-9]{64}$/), metadata: z.unknown(), pgBoundary: z.unknown(), migrationCore: z.unknown(), edits: z.array(z.object({ before: z.string(), after: z.string() }).strict()) }).strict().parse(JSON.parse(readFileSync("deploy/controlled-safe-response-boundary-continuation87.source.json", "utf8")));
-    expect(sha(current)).toBe(continuation.successorSha256);
-    let source = current.toString("utf8");
-    for (const edit of [...continuation.edits].reverse()) {
-      expect(source.split(edit.after)).toHaveLength(2);
-      source = source.replace(edit.after, () => edit.before);
-    }
-    current = Buffer.from(source);
-  }
-  expect(sha(current)).toBe(entry.afterSha256);
-  let restored = current;
-  for (const edit of [...entry.edits].sort((a, b) => b.afterStartByte - a.afterStartByte)) {
-    expect(restored.subarray(edit.afterStartByte, edit.afterEndByte).toString("utf8")).toBe(edit.after);
-    restored = Buffer.concat([restored.subarray(0, edit.afterStartByte), Buffer.from(edit.before), restored.subarray(edit.afterEndByte)]);
-  }
-  expect(sha(restored)).toBe(entry.beforeSha256); expect(restored.toString("utf8")).toBe(entry.beforeWhole);
-  return restored;
-}
-it("keeps the whole frozen68 source manifest and the always-final real journal check", () => {
-  expect(sha(readFileSync("deploy/controlled-safe-migration-boundary-20261114.source.json"))).toBe("ecd8e8124c73d20cecb1a108fd67b6a77127b2bb73cc5d6ab4344eb7f18cfd11");
-  const current = readFileSync("src/core/migrate-runner.mjs", "utf8");
-  expect(current).toContain("if (plan.after.length) await dialect.migrate(plan.after, session, config);\n  await verifyCommittedPrefix(session, plan.all, plan.all.length, config);\n}");
-  expect(boundarySuccessorSource("src/core/migrate-runner.mjs").toString("utf8")).not.toContain("await verifyCommittedPrefix(session, plan.all, plan.all.length, config);");
-});
-
-it("byte-authenticates the 9 boundary-mechanism files and property-checks the 5 that only call them", () => {
-  const manifest: unknown = JSON.parse(readFileSync("deploy/controlled-safe-migration-boundary-20261114.source.json", "utf8"));
-  // This is source-archive verification, never a database/financial authority.
-  const rows = z.array(z.object({ path: z.string(), scope: z.string(), beforeSha256: z.string().nullable(), afterSha256: z.string(), beforeWhole: z.string().nullable(), property: z.unknown().optional(), edits: z.array(z.object({ afterStartByte: z.number().int().nonnegative(), afterEndByte: z.number().int().nonnegative(), before: z.string(), after: z.string() }).strict()) }).strict()).parse(z.object({ files: z.unknown() }).parse(manifest).files);
-  const core = rows.filter(row => row.scope === "core"); expect(core).toHaveLength(9);
-  // The `core` nine ARE the boundary mechanism, and each is still reachable
-  // through its own intact record ladder, so they stay byte-frozen.
-  // The `usage` five only CALL it and change for unrelated reasons.
-  // tests/setup/migrate.ts and tests/core/playground.test.ts no longer contain
-  // their recorded edit anchor at all -- it spanned surrounding context that has
-  // since changed -- so their predecessor can no longer be derived, only
-  // authored, and authoring one would be inventing provenance. All five are
-  // asserted by property instead: every migration path still goes through
-  // runMigrationsOnDedicatedSession and nothing reaches for drizzle's migrator.
-  const usage = rows.filter(row => row.scope === "usage"); expect(usage).toHaveLength(5);
-  for (const row of usage) {
-    const property = z.object({ requires: z.array(z.string()).min(1), forbids: z.array(z.string()) }).strict().parse(row.property);
-    const source = readFileSync(row.path, "utf8");
-    for (const needle of property.requires) expect(source, `${row.path} must still carry ${needle}`).toContain(needle);
-    for (const needle of property.forbids) expect(source, `${row.path} must not carry ${needle}`).not.toContain(needle);
-  }
-  for (const row of core) {
-    const current = boundarySuccessorSource(row.path); expect(sha(current)).toBe(row.afterSha256);
-    if (row.beforeWhole === null) { expect(row.beforeSha256).toBeNull(); continue; }
-    let restored = current;
-    for (const edit of [...row.edits].sort((a, b) => b.afterStartByte - a.afterStartByte)) {
-      expect(restored.subarray(edit.afterStartByte, edit.afterEndByte).toString("utf8")).toBe(edit.after);
-      restored = Buffer.concat([restored.subarray(0, edit.afterStartByte), Buffer.from(edit.before), restored.subarray(edit.afterEndByte)]);
-    }
-    expect(restored.toString("utf8")).toBe(row.beforeWhole); expect(sha(restored)).toBe(row.beforeSha256);
-  }
-  const original = core.find(row => row.path === "tests/core/migrate.test.ts")?.beforeWhole;
-  if (!original) throw new Error("The two original complete test oracles are required.");
-  const current = readFileSync("tests/core/migrate.test.ts", "utf8"), marker = 'describe("boot migration serialization",';
-  expect(current.slice(current.indexOf(marker))).toBe(original.slice(original.indexOf(marker)));
+  it("always verifies the committed migration prefix after running migrations", () => {
+    const runner = readFileSync("src/core/migrate-runner.mjs", "utf8");
+    expect(runner).toContain("if (plan.after.length) await dialect.migrate(plan.after, session, config);\n  await verifyCommittedPrefix(session, plan.all, plan.all.length, config);\n}");
+  });
 });

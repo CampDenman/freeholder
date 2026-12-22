@@ -107,6 +107,11 @@ export function checklistBlocks(master) {
       current = { id: match[2], checked: match[1] === "x", body: line };
       continue;
     }
+    if (current && (/^- \*\(Deferred/.test(line) || /^#{2,4}\s/.test(line))) {
+      items.push(current);
+      current = undefined;
+      continue;
+    }
     if (current) current.body += `\n${line}`;
   }
   if (current) items.push(current);

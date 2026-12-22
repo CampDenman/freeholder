@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// PREPARED/UNRUN: real signature/identity and no-clock namespace order controls.
-import { readFileSync } from "node:fs";
+// Real signature/identity and no-clock namespace order controls.
 import { describe,expect,it } from "vitest";
 import { merchantTaxDigest } from "@/modules/invoicing/merchant-tax-store";
 import type { merchantCashReturnInspections } from "@/modules/invoicing/merchant-refund-schema";
@@ -24,10 +23,4 @@ describe("signed actual inspection lineage",()=>{
  it("retains unknown/unsequenced admissions instead of assuming they are older",()=>{const f=fixture(),latest={...f.lineage,closedInspectionIds:[id(2)]};expect(controlledCashLineageCovers(latest,[id(1),id(2)],sha)).toBe(true);expect(controlledCashLineageCovers(latest,[id(1),id(2),id(3)],sha)).toBe(false);expect(controlledCashLineageCovers(latest,[id(1),id(2)],"b".repeat(64))).toBe(false);});
  it("rejects removal and duplicate admission identities",()=>{const f=fixture(),latest={...f.lineage,closedInspectionIds:[id(2)]};expect(controlledCashLineageCovers(latest,[id(1)],sha)).toBe(false);expect(controlledCashLineageCovers(latest,[id(1),id(2),id(2)],sha)).toBe(false);});
  it("exports exact safe ownership without global sequence, process, nonce or private proof",()=>{const f=fixture();expect(exportControlledCashInspectionLineages([f.lineage])).toEqual([{inspectionId:f.admission.id,receiptId:id(90),recordedAt:f.lineage.createdAt,lineageRetained:true,suppliesPaymentAuthority:false}]);expect(JSON.stringify(exportControlledCashInspectionLineages([f.lineage]))).not.toMatch(/sequence|namespace|caller|nonce|predecessor|fingerprint|authentication|digest/i);});
-});
-describe("owned unapplied SQL boundary",()=>{
- const source=readFileSync(new URL("../../deploy/subscription-controlled-cash-inspection-lineage84.fragment.sql",import.meta.url),"utf8");
- it("requires atomic original admission birth without any historical backfill",()=>{expect(source).toContain("birth_xid IS DISTINCT FROM (pg_current_xact_id()::text::numeric % 4294967296)::bigint");expect(source).toContain("DEFERRABLE INITIALLY DEFERRED");expect(source).not.toMatch(/UPDATE\s+merchant_cash_return_inspections|INSERT\s+INTO\s+merchant_cash_return_inspections/i);});
- it("requires actual namespace sequence, original caller and complete closed predecessor history",()=>{for(const token of ["pg_advisory_xact_lock(hashtext('subscription-cash:'", "currval('controlled_cash_read_admission_seq'", "NEW.predecessor_digest IS DISTINCT FROM previous.digest", "NOT history.closed", "NEW.closed_inspection_ids IS DISTINCT FROM to_jsonb(history.inspection_ids)","NEW.admission_fingerprint IS DISTINCT FROM encode(sha256"])expect(source).toContain(token);});
- it("requires true RETURNED latest evidence, refusing stopped/thrown/unknown reads",()=>{const latest=source.split("CREATE FUNCTION freeholder_controlled_cash_read_latest")[1];expect(latest).toContain("ORDER BY admission_sequence DESC LIMIT 1");expect(latest).toContain("f.outcome='returned'");expect(latest).toContain("merchant_cash_return_inspection_stops");expect(latest).not.toMatch(/ORDER BY\s+(?:\w+\.)?created_at|clock_timestamp\(|txid_current\(/i);expect(latest).toContain("latest.closed_inspection_ids IS DISTINCT FROM to_jsonb(history.inspection_ids)");});
 });

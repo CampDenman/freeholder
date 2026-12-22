@@ -1,12 +1,8 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { ServiceContext, Tx } from "@/core/service";
-import witnessBatch from "../../deploy/controlled-financial-witness-batch88.source.json";
-import publicBoundary from "../../deploy/controlled-safe-public-boundary88.source.json";
-import { restoreRowHashLedgerSource } from "../helpers/row-hash-ledger-forward";
 
 const { controlledProviderWitnesses } = vi.hoisted(() => ({
   controlledProviderWitnesses: vi.fn(async () => { throw new Error("controlled stop"); }),
@@ -66,26 +62,5 @@ describe("per-principal read sharing", () => {
     expect(source).toContain("const [controlled,witness,history] = await Promise.all([");
     expect(source).toContain("controlledCashFinancialHistoryShared(ctx.tx, receiptIds, controlledParents.map(row => row.id), share, composition)");
     expect(source).toContain(":controlledCashFinancialHistory(ctx.tx, receiptIds, controlledParents.map(row => row.id))]);");
-  });
-
-  it("reverses only the ordered witness-batching source deltas", () => {
-    for (const file of witnessBatch.files) {
-      let source = restoreRowHashLedgerSource(file.path, readFileSync(new URL(`../../${file.path}`, import.meta.url), "utf8"));
-      const latest = publicBoundary.files.find(row => row.path === file.path);
-      if (latest) {
-        expect(createHash("sha256").update(source).digest("hex")).toBe(latest.afterSha256);
-        for (const delta of [...latest.edits].reverse()) {
-          expect(source.split(delta.after)).toHaveLength(2);
-          source = source.replace(delta.after, () => delta.before);
-        }
-        expect(createHash("sha256").update(source).digest("hex")).toBe(latest.beforeSha256);
-      }
-      expect(createHash("sha256").update(source).digest("hex")).toBe(file.afterSha256);
-      for (const delta of [...file.finiteDelta].reverse()) {
-        expect(source.split(delta.after)).toHaveLength(2);
-        source = source.replace(delta.after, () => delta.before);
-      }
-      expect(createHash("sha256").update(source).digest("hex")).toBe(file.beforeSha256);
-    }
   });
 });

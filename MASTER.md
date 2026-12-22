@@ -3611,7 +3611,7 @@ positive171.042s, caught-fault rollback120.523s and deferred birth120.258s. The
 nonfinancial preview/source optimization reduced that fixture from about116s to
 71s. Missing controlled roots retain their certified empty-journal behavior; the
 focused native empty/mutation/savepoint/fault controls PASS. No row closes.
-See `deploy/controlled-preview-basis91.source.json`.
+See deploy/controlled-preview-basis91.source.json (archived in v1.0.0 git history).
 
 Controlled journal-head continuation2026-11-15 (C12.38/C11.05/C1.08): migration90
 maintains a guarded per-resource certificate from the actual immutable row ledger.
@@ -3620,8 +3620,8 @@ retainers contain no views or authority verdicts. The complete six-case native
 journal file PASSes on fresh migration91, including empty/missing roots, mutation,
 savepoint ABA and fresh-certificate fault refusal. Earlier payment timeouts were
 resolved by the successor recorded above. No row closes. See
-`deploy/controlled-journal-heads90.source.json` and
-`deploy/controlled-view-cache90.source.json`.
+deploy/controlled-journal-heads90.source.json (archived in v1.0.0 git history) and
+deploy/controlled-view-cache90.source.json (archived in v1.0.0 git history).
 
 Row-hash ledger and payment-profile continuation2026-11-15
 (C12.38/C11.05/C1.08/C11.10): fresh ordinary migrations88/89 and their real
@@ -3630,10 +3630,10 @@ nine controlled families have exact stored fingerprints. Focused source reversal
 TypeScript and affected lint PASS. Earlier CPU-profiled payment timeouts and the
 later complete native result are both preserved in this checkpoint history. No
 checklist row closes.
-See `deploy/controlled-row-hash-ledger88.source.json`,
-`deploy/financial-row-hash-ledger89.source.json`,
-`deploy/merchant-tax-key-index89.source.json` and
-`deploy/controlled-safe-view-digest89.source.json`.
+See deploy/controlled-row-hash-ledger88.source.json (archived in v1.0.0 git history),
+deploy/financial-row-hash-ledger89.source.json (archived in v1.0.0 git history),
+deploy/merchant-tax-key-index89.source.json (archived in v1.0.0 git history) and
+deploy/controlled-safe-view-digest89.source.json (archived in v1.0.0 git history).
 
 Safe-response public-boundary and payment-performance continuation2026-11-15
 (C11.10/C1.08/C12.38/C11.05): new controlled adapter fixtures now enter the real
@@ -3649,10 +3649,10 @@ closures: repeated genuine positive attempts on separate fresh databases still
 TIMEOUT at the unchanged180s; the original native SHA remains
 71dd0c0efccab135da068a09cc833939c629f14e15d49a350685b20857dce25c. Full current
 source qualification, provider acceptance, independent review and stable release
-remain open. See `deploy/controlled-safe-public-boundary88.source.json`,
-`deploy/controlled-principal-history-share88.source.json`,
-`deploy/controlled-principal-debt-read88.source.json` and
-`deploy/merchant-tax-key-order88.source.json`.
+remain open. See deploy/controlled-safe-public-boundary88.source.json (archived in v1.0.0 git history),
+deploy/controlled-principal-history-share88.source.json (archived in v1.0.0 git history),
+deploy/controlled-principal-debt-read88.source.json (archived in v1.0.0 git history) and
+deploy/merchant-tax-key-order88.source.json (archived in v1.0.0 git history).
 
 Controlled cash old-protocol admitted-harness continuation2026-11-15
 (C12.38/C9.33/C1.08/C11.10): the integrated five-case cash-origin file keeps its
@@ -3666,7 +3666,7 @@ mock or180-second timeout changes; no product behavior or schema change. Exact
 forward test reversal and focused source controls PASS. The initial old-child
 setup-timeout failure and every success/failure database are preserved. Provider,
 external drain, S1, security and stable acceptance remain open. See
-`deploy/controlled-cash-origin-old-protocol88.source.json`.
+deploy/controlled-cash-origin-old-protocol88.source.json (archived in v1.0.0 git history).
 
 Bounded safe-response migration composition2026-11-15 (C11.10/C1.08/C12.38/C9.33):
 real86 is byte-identical to frozen32ab S0 and its complete predecessor/whole/prefix
@@ -3681,8 +3681,8 @@ and the real packaged-artifact probe remains UNRUN. The integrated-newer cash-or
 suite retains its assertions but its five old adapter positives still require the
 safe-protocol admitted-harness continuation; they are not acceptance passes. No
 provider, external closed-set drain, S1, security or stable closure is claimed. See
-`deploy/controlled-safe-response85-composition87.manifest.json` and
-`deploy/merchant-fee-xid-epoch87.manifest.json`.
+deploy/controlled-safe-response85-composition87.manifest.json (archived in v1.0.0 git history) and
+deploy/merchant-fee-xid-epoch87.manifest.json (archived in v1.0.0 git history).
 
 Controlled journal validation SOURCE checkpoint2026-11-14 (C12.38/C1.08):
 within one synchronous post-fetch pass, the same actual admission/finish/stop
@@ -3698,7 +3698,7 @@ UNRUN. No compiler, test, database, provider or performance acceptance is claime
 Later S0/S1 composition must finish synchronous validation BEFORE the separate
 existing asynchronous verification-view loop, with exact source reversals;
 independent historical/current proof checks remain. See
-`deploy/controlled-journal-validation84-source-20261114.md`.
+deploy/controlled-journal-validation84-source-20261114.md (archived in v1.0.0 git history).
 
 
 B original-fee identity continuation2026-11-14 (C12.38/C9.33/C11.10): sourceV121
@@ -3716,7 +3716,7 @@ filling, ordinary fallback or financial/caller/fee-policy waiver. Two additional
 counter controls preserve NULL/foreign/current-only fee refusal, zero-fee and
 transfer conservation. Full source/fresh schema/SDK/original B qualification
 REQUIRED; no stable or B acceptance closure. See
-`deploy/atomic-credit-original-fee-root-continuation-20261114.json`.
+deploy/atomic-credit-original-fee-root-continuation-20261114.json (archived in v1.0.0 git history).
 
 
 B first actual funding native2026-11-14 (C12.38/C9.33): qualified95c9 sourceV119
@@ -3731,7 +3731,7 @@ nonbilling product journal and original scope, leaving generic initial bootstrap
 rules and every current financial/privacy/caller/consent/native/tax gate strict.
 No raw flag or row is cleared. Four role/refusal controls are prepared; fresh
 source/schema/SDK/original B native qualification REQUIRED. No B/stable closure.
-See `deploy/controlled-product-ancestry-root-continuation-20261114.json`.
+See deploy/controlled-product-ancestry-root-continuation-20261114.json (archived in v1.0.0 git history).
 
 
 B readiness source continuation2026-11-14 (C12.38/C9.33): sourceV118 at83349d19
@@ -3746,7 +3746,7 @@ BETWEEN/bigint representations. No constraint or business predicate changes.
 Readonly candidate TRUE/all598whole rows/j86/sequence unchanged; frozen complete
 1302078-byte prefix remains exact. Source/fresh-schema/SDK/B native qualification
 of this successor is REQUIRED; no B capability or stable closure claimed. See
-`deploy/atomic-credit-fee-ready-identity85.manifest.json`.
+deploy/atomic-credit-fee-ready-identity85.manifest.json (archived in v1.0.0 git history).
 
 
 B isolated ROOT source composition2026-11-14 (C12.38/C9.33/C1.08): frozen
@@ -3755,7 +3755,7 @@ The WHOLE1063073-byte85 prefix is preserved before its exact238979-byte owned
 tail. Two purpose models/seven new functions/four complete old successors/four
 trigger declarations remain UNAPPLIED and UNQUALIFIED. Root5f qualification and
 native work are untouched. No B availability, checklist closure or stable claim.
-See `deploy/atomic-credit-fee-root-assembly-20261114.json`.
+See deploy/atomic-credit-fee-root-assembly-20261114.json (archived in v1.0.0 git history).
 
 
 Current stable-v1 status2026-11-14 (owner requires FULL specification): the
@@ -3773,7 +3773,7 @@ POST assertions retained. Each case has its own fresh ordinary86/strict161/
 365guards/417wholefunctions/4144queries/actualSDK8 and independent all596/j86/
 sequence/capabilities/drain PASS. SourceV111 fulltypes/lint/1588actual/254whole
 selected files/543explicitDBskips PASS. No provider-account acceptance inferred.
-See `deploy/atomic-auxiliary-six-native-checkpoint-20261114.json`.
+See deploy/atomic-auxiliary-six-native-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 CORRECTION 2026-11-19, so the retained-180s statement above is not read as
 standing. The per-case 180s limit still holds for every money suite EXCEPT
@@ -3786,10 +3786,10 @@ the change is detection -- at 300s the suite catches roughly a 2x regression
 where 180s caught 4% -- so the per-service cost is instead reported on every
 run by `atomic-credit-stage-profile89`, whose header carries the attribution.
 Raising it required re-anchoring twelve live pins across ten records, two of
-them freezes (`atomic-credit-fee-partition84.freeze.json` and the
-`frozen.sha256` in `atomic-credit-fee-root-assembly-20261114.json`), which was
+them freezes (atomic-credit-fee-partition84.freeze.json (archived in v1.0.0 git history) and the
+`frozen.sha256` in atomic-credit-fee-root-assembly-20261114.json (archived in v1.0.0 git history)), which was
 authorised rather than incidental. The narrative digest inside
-`controlled-safe-public-boundary88.source.json`'s replay chain is deliberately
+controlled-safe-public-boundary88.source.json (archived in v1.0.0 git history)'s replay chain is deliberately
 untouched, because it records what was true then. If the payment path is ever
 brought under ~100s on a developer box, restore 180s and re-freeze.
 
@@ -3801,8 +3801,8 @@ All SEVEN original refund-bank controls PASS779.00s and all FIVE original causal
 controls PASS542.25s, original whole files/dd3/513 and180s per-case limits intact.
 Each suite has its own fresh ordinary86/strict161/365guards/417wholefunctions/
 4144queries/actualSDK8 and independent all596/j86/sequence/capabilities/drain.
-See `deploy/original-refund-bank-seven-checkpoint-20261114.json` and
-`deploy/original-causal-five-checkpoint-20261114.json`. These are original-suite
+See deploy/original-refund-bank-seven-checkpoint-20261114.json (archived in v1.0.0 git history) and
+deploy/original-causal-five-checkpoint-20261114.json (archived in v1.0.0 git history). These are original-suite
 acceptance only; current B source composition remains UNQUALIFIED. Full safe-
 response S0 source32ab is frozen and independently reversed, but its13 original
 adapter positives, actual rollout/upgrade, separate migration86 transaction,
@@ -3831,7 +3831,7 @@ verifier. No provider account, purchase, SSH, claim, owner initialization or
 recovery acceptance occurred. No runtime profile/capability published. Primary
 financial candidate stays unchanged; root composition/full-spec/real-image/
 provider/recovery/security/signature remain open. See
-`deploy/media-image-admission-root-source-checkpoint-20261114.json`.
+deploy/media-image-admission-root-source-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 
@@ -3872,8 +3872,8 @@ receipt-owner companion adds its ACTUAL original receipt ID to unchanged witness
 selection (that reader deliberately does not guess aliases from payment IDs);
 ALL original assertions retained. Companion cases/source qualification pending.
 No C/stable or provider/security sign-off. See
-`deploy/atomic-auxiliary-three-original-native-checkpoint-20261114.json` and
-`deploy/original-cash-key-extraction-root-source-20261114.json`.
+deploy/atomic-auxiliary-three-original-native-checkpoint-20261114.json (archived in v1.0.0 git history) and
+deploy/original-cash-key-extraction-root-source-20261114.json (archived in v1.0.0 git history).
 
 
 
@@ -3889,7 +3889,7 @@ without a new POST, fabricated resource, equal-amount adoption or counter change
 Every old branch reverses byte-exact; failedV69 retained. Both documented fee
 refund and transfer reversal specific GETs supported. Fresh native/fullspec/
 provider/security/stable acceptance remains required. See
-`deploy/atomic-auxiliary-specific-get-fixture-root-continuation.manifest.json`.
+deploy/atomic-auxiliary-specific-get-fixture-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 
@@ -3908,7 +3908,7 @@ successors,0newfunctions/models/columns/triggers/services. New receipt-owner
 companion preserves ALL original three180s oracles with genuine receipt/proof/
 original-observation ancestry; all three PREPARED/UNRUN. Fresh qualification and
 all original money/provider/security/full-spec/stable gates remain required.
-See `deploy/atomic-auxiliary-fee-closure-owner85.manifest.json`.
+See deploy/atomic-auxiliary-fee-closure-owner85.manifest.json (archived in v1.0.0 git history).
 
 
 
@@ -3931,8 +3931,8 @@ live fee caller can continue. All other callers and every whole PG row remain;
 generic reader/ordinary TS/whole original native unchanged. One new function,
 two full successors/readiness pin; whole973557 SQL prefix retained. Fresh full
 source/schema/SDK/original auxiliary acceptance is REQUIRED/UNRUN. No C/stable
-closure. See `deploy/atomic-fee-original-native-checkpoint-20261114.json` and
-`deploy/atomic-auxiliary-fee-prepost-bank85.manifest.json`.
+closure. See deploy/atomic-fee-original-native-checkpoint-20261114.json (archived in v1.0.0 git history) and
+deploy/atomic-auxiliary-fee-prepost-bank85.manifest.json (archived in v1.0.0 git history).
 
 Strict test typing continuation2026-11-14 (C12.38): sourceV104 focused contracts
 PASS, then tsc refuses unchecked manifest array indexing in the NEW preservation
@@ -3957,7 +3957,7 @@ or current-state authority cached; no input payload/key/signature retained.
 Five warmed-mutation/key/domain/size/source/eviction controls added; all old
 signer/reader/stop/default/native19097bytes/180s bodies preserved. Full current
 source/schema/SDK/original native/performance acceptance remains UNRUN. See
-`deploy/provider-read-signature-work-root-continuation.manifest.json`.
+deploy/provider-read-signature-work-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 Required generic provider-retention audit2026-11-14 (C11.10/C1.08): source
 invoice/intent/expandedcharge and customer/credit-note callbacks/results retain
@@ -3966,7 +3966,7 @@ is assigned; malformed financial maps must become authenticated unknown debt,
 never filtered knownzero or retained secretbytes. Held terminal-only aef source
 does not close this generic registered-path finding. No source repair/security
 signature/provider acceptance inferred. See
-`deploy/provider-response-retention-audit-20261114.json`.
+deploy/provider-response-retention-audit-20261114.json (archived in v1.0.0 git history).
 
 Bounded safe-log SOURCE continuation2026-11-14 (C11.10/C1.08): HTTP and MCP
 unknown failures use one fixed-event logger with a newly generated server UUID;
@@ -3985,7 +3985,7 @@ fastforward7322c43f→b5c0f3a9842ab37246c781c7f38af23d2e91f85a after push.
 Previous automatic-review trust rejection resolved by actualownerapproval;
 newer local repairs were not included in that exact authorized checkpoint.
 No release/deployment/LinkedIn action. See
-`deploy/approved-checkpoint-backup-20261114.json`.
+deploy/approved-checkpoint-backup-20261114.json (archived in v1.0.0 git history).
 
 Launch-image isolated source qualification2026-11-14 (C1.12/C3.28/C11.08):
 frozen418/d1a89172 passes fulltypes64.97s, actualCLI packaging build/all6 copied
@@ -4012,7 +4012,7 @@ reason removal, generic receipt rewrite, bank waiver, schema or permission
 change. New SQL compiler/real read-only CTE countercontrols are PREPARED/UNRUN.
 Original whole native19097bytes/180s unchanged. Fresh qualification/fullspec/
 provider/recovery/security/signature remain open; no C/stable closure. See
-`deploy/merchant-fee-ack-correlation-root-continuation.manifest.json`.
+deploy/merchant-fee-ack-correlation-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Atomic bank alias ROOT assembly2026-11-14 (C12.38/C9.33/C1.08):
@@ -4027,7 +4027,7 @@ WHOLE93557185 prefix; ONLY nested alias/reference and helper body pin change.
 No model/column/signature/guard/index/service/economic/test-oracle change.
 Full fresh source/schema/SDK/original180s native remain required. No C/stable
 closure; B/C/media/provider/recovery/security/signature gates stay open. See
-`deploy/atomic-refund-bank-alias161-root-assembly.manifest.json`.
+deploy/atomic-refund-bank-alias161-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 B bounded source checkpoint2026-11-14 (C12.38/C9.33/C1.08): approved two
 immutable purpose children now have actual parent-first retention, seven full
@@ -4109,7 +4109,7 @@ application reservation PK+FK proves one-to-one derivation without another
 application model. No parent columns/backfill/idempotency-key authority, old
 non-B floor/hash changes, provider chronology guesses or generic applied-credit
 release. Exact source/privacy/central witness and function/trigger inventory is
-`deploy/atomic-credit-reservation-segments84.inventory.json`; root review,
+deploy/atomic-credit-reservation-segments84.inventory.json (archived in v1.0.0 git history); root review,
 implementation and all execution remain pending. This inventory establishes no
 readiness, credit-return completion, stable or release claim.
 
@@ -4122,7 +4122,7 @@ types/physical rows/callers/5000 and original whole fee native180s remain exact.
 Three full-source/native-preservation controls PREPARED, ALL UNRUN. No actual
 SQL failure, compile/PG/native/readiness/closure/stable acceptance is claimed;
 root owns assembly/qualification. See
-`deploy/controlled-atomic-refund-bank-record-alias84-source-20261114.md`.
+deploy/controlled-atomic-refund-bank-record-alias84-source-20261114.md (archived in v1.0.0 git history).
 
 
 Atomic bank causal-fence ROOT assembly2026-11-14 (C12.38/C9.33/C1.08):
@@ -4139,7 +4139,7 @@ Actual exact8df readonly QUERY probes accept the real V55 last-own FIN/packets
 and maximal final bank state with all596 rows/j86/seq unchanged; these probes
 supply no new money authority. Full current source/schema/SDK/original native
 qualification remains required; no C/stable closure. See
-`deploy/atomic-refund-bank-fence161-root-assembly.manifest.json`.
+deploy/atomic-refund-bank-fence161-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Atomic bank late-evidence SOURCE continuation2026-11-14 (C12.38/C9.33/C1.08):
@@ -4161,7 +4161,7 @@ UNAPPLIED suffix only existing helper+one Aready body-pin successor; no new
 signatures/models/columns/kinds/services. Ten pure/six source/three additional
 actual desired natives PREPARED, ALL UNRUN; original whole fee180s exact.
 Full root source/schema/native/SDK and B/C/full-spec remain open; no C/stable
-acceptance. See `deploy/controlled-atomic-refund-bank-fence84-source-20261114.md`.
+acceptance. See deploy/controlled-atomic-refund-bank-fence84-source-20261114.md (archived in v1.0.0 git history).
 
 
 
@@ -4173,7 +4173,7 @@ login/key/publishing/forbidden-operation/provider/recovery/stable acceptance.
 No deployment or LinkedIn post performed. Source current bank83 fulltypes/lint
 pass but V98 contracts stop on a one-newline preservation descriptor; domain/
 late-evidence follow-on remains required. No C closure. See
-`deploy/public-health-readonly-checkpoint-20261114.json`.
+deploy/public-health-readonly-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Atomic current-refund bank ROOT assembly2026-11-14 (C12.38/C9.33/C1.08):
@@ -4186,7 +4186,7 @@ all capture transition checks; full current witness and aggregate5000 retained.
 No new model/column/kind/service/index/guard or post authority. Current source/
 normal/schema/SDK/unchanged native qualification UNRUN. V55 stale-currentness
 failure and readonly full596/HMAC diagnostics preserved. No C/stable closure.
-See `deploy/atomic-refund-bank161-root-assembly.manifest.json`.
+See deploy/atomic-refund-bank161-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Atomic current refund bank SOURCE continuation2026-11-14 (C12.38/C9.33/C1.08):
@@ -4206,7 +4206,7 @@ Twelve pure/thirteen source/four actual desired native controls PREPARED, ALL
 UNRUN; original whole fee native180s/all assertions and generic sources exact.
 Root normal assembly/full source/schema/SDK/native qualification required; no
 C/stable acceptance. B/C/credit-unwind/full-spec requirements remain open. See
-`deploy/controlled-atomic-refund-current-bank84-source-20261114.md` and its
+deploy/controlled-atomic-refund-current-bank84-source-20261114.md (archived in v1.0.0 git history) and its
 finite manifest.
 
 
@@ -4222,7 +4222,7 @@ and exact current82/85/model/registry/capability state preserved. Source merge
 is allowed only on integration branch; no main/publication. Real usable
 initializer/first-write fence/durable replay/backup-and-restore acceptance
 remain incomplete and REQUIRED. No cap/C/stable closure. See
-`deploy/media-origin-root-source-checkpoint-20261114.json`.
+deploy/media-origin-root-source-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Isolated origin source qualification2026-11-14 (C1.12/C10.32/C11.08):
@@ -4232,7 +4232,7 @@ retains exact recorded error/object/throw and every original wire oracle; full
 reversal recorded. CLI has its own standalone tsc lint; root ESLint intentionally
 ignores packages. All focused/runtime tests still UNRUN; primary integration
 WT unchanged. No initializer/write fence/capability/provider/stable acceptance.
-See `deploy/media-origin-tcp-typing-root-continuation.manifest.json`.
+See deploy/media-origin-tcp-typing-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
   New-launch origin precursor 2026-11-14 is SOURCE ONLY: the real DigitalOcean
@@ -4243,7 +4243,7 @@ See `deploy/media-origin-tcp-typing-root-continuation.manifest.json`.
   control remain entirely UNRUN. Quota initialization, its real installed
   first-writer fence and durable replay consumer remain unimplemented; no
   capability, usable initializer or provider/stable acceptance is claimed.
-  See `deploy/media-namespace-origin-source-2026-11-14.md`. All rows stay open.
+  See deploy/media-namespace-origin-source-2026-11-14.md (archived in v1.0.0 git history). All rows stay open.
 
 
   New-origin image containment 2026-11-14 is SOURCE ONLY: NEW DigitalOcean
@@ -4256,7 +4256,7 @@ See `deploy/media-origin-tcp-typing-root-continuation.manifest.json`.
   buckets, preserving its assertions/counters. True-new TCP acceptance now
   additionally requires a real published compatible immutable image, with
   genuine public provenance checks; no fixture verifier/ABI supplies authority.
-  See `deploy/media-origin-image-admission-source-2026-11-14.md`. No row closes.
+  See deploy/media-origin-image-admission-source-2026-11-14.md (archived in v1.0.0 git history). No row closes.
 
 
 Current causal/media161 ROOT checkpoint2026-11-14 (C12.38/C1.12/C11.08/C1.08/
@@ -4281,7 +4281,7 @@ Negative/A/causal natives UNRUN. Earlier normalV52 compile and nativeV5 errors
 retained; SQL alias corrections separately reversible. No C/stable/signature/
 main/deploy/post acceptance. LinkedIn draft confirmed LOCAL ONLY. Remote backup
 still awaits explicit approval after auto-review rejection. See
-`deploy/current-causal-media161-root-checkpoint-20261114.json`.
+deploy/current-causal-media161-root-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Actual original fee nativeV5 first failure2026-11-14 (C12.38/C9.33/C1.08):
@@ -4296,7 +4296,7 @@ ready body-hash literal; all fee/evidence/debt predicates otherwise byteexact.
 WHOLE832734 prefix and exact full-body reversals retained. No fixture/global
 variable-conflict setting/amount waiver. Fresh source/schema/SDK and unchanged
 original native must pass before acceptance; no C/stable closure. See
-`deploy/atomic-auxiliary-fee-route-alias85.manifest.json`.
+deploy/atomic-auxiliary-fee-route-alias85.manifest.json (archived in v1.0.0 git history).
 
 
 Current SQL compilation correction2026-11-14 (C1.12/C11.08): sourceV95 passes
@@ -4308,7 +4308,7 @@ Owned/normal82 receive identical finite unpublished-source correction; complete
 rewind proves all earlier whole prefix identities. Failed V52 DB retained/drained;
 no SDK/business/native ran on it. No cast/guard waiver/capability or C closure.
 Fresh full qualification and original business tests remain required. See
-`deploy/media-multipart-artifact-alias-root-continuation.manifest.json`.
+deploy/media-multipart-artifact-alias-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Current source lint correction2026-11-14 (C12.38/C1.12/C11.08): V94 fulltypes
@@ -4319,7 +4319,7 @@ asymmetric predicates and native assertions. No cast, SQL/model/capability or
 production runtime change. Full-file finite reversals recorded and V94 failure
 preserved. Complete current source/schema/SDK/original business qualification
 remains required; no C/stable closure. See
-`deploy/current-media-causal-lint-root-continuation.manifest.json`.
+deploy/current-media-causal-lint-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Causal source typing correction2026-11-14 (C12.38/C9.33/C1.08): V93 fulltypes
@@ -4331,7 +4331,7 @@ explicit output schema before unchanged legacy/true/false refusal assertions.
 All original whole native/source economics/MAC/SQL/model bodies stay; exact
 reversals and V93 failure retained. Complete fresh current qualification and
 business natives still required; no C/stable closure. See
-`deploy/original-inventory-causal84-type-continuation.manifest.json`.
+deploy/original-inventory-causal84-type-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Original inventory causal ROOT composition2026-11-14 (C12.38/C9.33/C1.08/
@@ -4347,7 +4347,7 @@ addition. Complete current source/schema/SDK and all original positive/negative/
 auxiliary/causal business natives UNRUN. Full private current rows/5000/FIN and
 actual bank/credit/fee/source proofs remain independent of historical comparison.
 No broad kind omission, old row re-sign, fake context or C/stable acceptance.
-See `deploy/original-inventory-causal84-root-composition.manifest.json`.
+See deploy/original-inventory-causal84-root-composition.manifest.json (archived in v1.0.0 git history).
 
 
 Original controlled inventory causal-v2 SOURCE checkpoint2026-11-14
@@ -4380,7 +4380,7 @@ physical currentSourceRevision independently fresh; old v1 source pinned.
 Genuine equal-receipt partial/repeat/foreign-invalidation native prepared/unrun.
 Root qualification,
 B credit partition, actual credit return/unwind and every full-spec gate remain
-open. See `deploy/original-cash-inventory-causal84-source-20261114.md` and
+open. See deploy/original-cash-inventory-causal84-source-20261114.md (archived in v1.0.0 git history) and
 source preservation manifest. No C closure/stable/post.
 
 
@@ -4394,7 +4394,7 @@ change, ownership/physical waiver or capability. Duplicate import removed only,
 combined required reader/candidate import retained. Exact complete source
 reversals recorded; V92 preserved. Full fresh source/schema/SDK/native/provider
 qualification remains required; no C closure/stable. See
-`deploy/media-unknown-metadata-root-continuation.manifest.json`.
+deploy/media-unknown-metadata-root-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Media identity/quota ROOT assembly2026-11-14 (C1.12/C11.08/C10.32/C1.08):
@@ -4412,7 +4412,7 @@ requests args;8controls preserve all443current functions and strict negatives.
 Both request/part capabilities stay unpublished. Genuine initialization/original
 ABI/issued terminal/capture/custody/quota/cutover/upgrade/provider/fullspec and
 financial causal/proration/credit/security acceptance remain required. No C
-closure/stable/post. See `deploy/media-identity-quota-root-assembly.manifest.json`.
+closure/stable/post. See deploy/media-identity-quota-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Source-only continuation, 2026-11-14 (C1.12/C11.08): new ordinary upload births
@@ -4427,7 +4427,7 @@ one index/one nullable column append after the intact owned82 prefix. Eight pure
 and five genuine service/TCP controls are PREPARED, all UNRUN; two require the
 real complete request ABI. No capability, C closure or provider/security/stable
 acceptance. Legacy/issued-authority/quota/capture/cutover and real qualification
-remain required. See `deploy/media-upload-original-reservation-source-2026-11-14.md`.
+remain required. See deploy/media-upload-original-reservation-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Source-only continuation, 2026-11-14 (C1.12/C11.08): optional future legacy
 upload anchors retain safe literal original capture/pointer/upload witnesses
@@ -4440,7 +4440,7 @@ and prior oracles stay exact. Eight pure/seven genuine old-producer upgrade
 controls are PREPARED/UNRUN; SQL/Drizzle full-pointer equality and actual public
 hold/terminal-old-receipt reachability must pass first. No provider/security/
 stable/C closure. Issued-authority, capture/quota/cutover and full real acceptance
-remain required. See `deploy/media-legacy-upload-anchor-source-2026-11-14.md`.
+remain required. See deploy/media-legacy-upload-anchor-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Legacy unknown-upload qualification2026-11-16 (C1.12/C11.08): an unmodified
 pre82 runtime at `bab980ad` creates the genuine unwritten reservation against the
@@ -4449,7 +4449,7 @@ current retained capture, uses real public hold removal, and creates an independ
 verified request. The unknown native control passes1/1 and the pure anchor controls
 pass8/8; TypeScript and focused lint pass. No bytes, positive caller or provider proof
 are invented. The six retired-written native controls and their independent cohorts
-remain open; their first reachability result follows. See `deploy/media-legacy-upload-unknown-producer.source.json`.
+remain open; their first reachability result follows. See deploy/media-legacy-upload-unknown-producer.source.json (archived in v1.0.0 git history).
 No provider/security/checklist closure follows.
 
 Retired-upload reachability control2026-11-16 (C1.12/C11.08): a genuine old
@@ -4458,7 +4458,7 @@ erasure reach the actual current multipart worker. Its immutable legacy receipt 
 `birthDebt`, so the worker refuses before a DELETE or anchor can be created. The failed
 cohort is preserved; no retirement/native assertion is claimed. The shared producer's
 unknown old→upgrade→native regression passes again. TypeScript and focused lint pass.
-See `deploy/media-legacy-upload-retired-reachability.source.json`. All six retired
+See deploy/media-legacy-upload-retired-reachability.source.json (archived in v1.0.0 git history). All six retired
 controls remain open; no product guard or checklist row changes.
 
 Full-NULL legacy safe-pending classification2026-11-16 (C1.12/C11.08): the genuine
@@ -4468,7 +4468,7 @@ a new UUID or synthetic caller would be false evidence. A new named old→normal
 current-capture→native control passes1/1: both actual workers refuse, no DELETE/anchor
 appears, physical/request/capture evidence remains intact, and only the ordinary asset
 links detach. The unknown/unwritten full regression and19 pure proof cases pass;
-TypeScript/lint pass. See `deploy/media-legacy-upload-unrecoverable-pending.source.json`.
+TypeScript/lint pass. See deploy/media-legacy-upload-unrecoverable-pending.source.json (archived in v1.0.0 git history).
 The six positive anchor controls still require a genuinely eligible historical cohort;
 no product code, provider result or checklist row changes.
 
@@ -4484,14 +4484,14 @@ TS files, zero new model/field/trigger/service/job/capability. Nine pure/nine
 native controls PREPARED/UNRUN; all qualification remains UNRUN in this child.
 Actual namespace initialization, issued-authority closure, capture/cutover,
 external provider/operator/security and final stable gates remain required.
-See `deploy/media-transfer-quota-role-source-2026-11-14.md`.
+See deploy/media-transfer-quota-role-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Quota ACK-before-FIN qualification2026-11-16 (C1.12/C10.32/C11.08): the
 independent current producer performs real source/target TCP inventory and quota
 initialization, admits the actual target caller, writes exact bytes, retains accepted
 provider facts, and settles the original token before deliberately omitting outer FIN.
 Its native control passes1/1; all9 pure accounting proofs and static checks pass.
-See `deploy/media-transfer-quota-ack-producer.source.json`. Eight other native cohorts,
+See deploy/media-transfer-quota-ack-producer.source.json (archived in v1.0.0 git history). Eight other native cohorts,
 live-provider operation and checklist acceptance remain open; no C-item closes.
 
 Verified-copy quota qualification2026-11-16 (C1.12/C10.32/C11.08): two fresh
@@ -4499,7 +4499,7 @@ service/TCP cohorts complete the ordinary copy flow. Concurrent settlement reuse
 exact original token without rewriting physical requests, and SQL refuses early-zero
 and foreign settled-token transitions while preserving the live charge. Both native
 controls pass; TypeScript and focused lint pass. See
-`deploy/media-transfer-quota-verified-copy.source.json`. Six other native cohorts and
+deploy/media-transfer-quota-verified-copy.source.json (archived in v1.0.0 git history). Six other native cohorts and
 provider/operator/checklist acceptance remain open.
 
 Source-retirement quota qualification2026-11-16 (C1.12/C10.32/C11.08): two
@@ -4507,7 +4507,7 @@ fresh adopted cohorts preserve synthetic object bytes/revisions across genuine T
 producer/native handoff. Conditional source cleanup releases only source capacity while
 target charge and original privacy lineage remain live; a newly named hold refuses
 duplicate old-source release before dedup. Both native controls pass. TypeScript and
-focused lint pass. See `deploy/media-transfer-quota-source-retirement.source.json`.
+focused lint pass. See deploy/media-transfer-quota-source-retirement.source.json (archived in v1.0.0 git history).
 Four other native cohorts and actual provider/checklist acceptance remain open.
 
 Privacy quota reachability2026-11-16 (C1.12/C10.32/C11.08): a genuine copied
@@ -4516,7 +4516,7 @@ Actual retries then reject one another's later physical receipts as outside immu
 first captures; the transfer remains unredacted after150s. This is a cross-scope
 coordination defect, not a provider or timeout pass. The failed cohort is preserved and
 the short test deadline restored. TypeScript/lint pass; no product guard changes. See
-`deploy/media-transfer-privacy-scope-reachability.source.json`. Repair and native
+deploy/media-transfer-privacy-scope-reachability.source.json (archived in v1.0.0 git history). Repair and native
 acceptance remain open; no C-item closes.
 
 Privacy descendant-recovery qualification2026-11-16 (C1.12/C10.32/C11.08):
@@ -4526,7 +4526,7 @@ authority, and an already fully retired transfer returns without more physical/q
 work. A fresh genuine pg-boss cohort converges and its native control passes after
 108.782s of actual retries. Late-erasure4/4, quota pure9/9 and transfer lifecycle9/9
 regressions pass; TypeScript/lint pass. See
-`deploy/media-transfer-privacy-descendant-recovery.source.json` and changeset
+deploy/media-transfer-privacy-descendant-recovery.source.json (archived in v1.0.0 git history) and changeset
 `media-privacy-descendant-recovery.md`. Hosted/provider and checklist acceptance remain open.
 
 Unknown-target quota qualification2026-11-16 (C1.12/C10.32/C11.08): a genuine
@@ -4535,7 +4535,7 @@ and charge. The evidence assertion now recognizes a valid failed call with no re
 observation while requiring its unknown frame/finish and rejecting any not-attempted
 fact; release refusal and unchanged-state checks are intact. Producer and native control
 pass1/1 each; TypeScript/lint pass. See
-`deploy/media-transfer-quota-unknown-target.source.json`. The unattempted-retry and
+deploy/media-transfer-quota-unknown-target.source.json (archived in v1.0.0 git history). The unattempted-retry and
 late-original cohorts remain open; no C-item closes.
 
 Unattempted-target quota qualification2026-11-16 (C1.12/C10.32/C11.08): a
@@ -4543,7 +4543,7 @@ genuine admitted caller records its actual notAttempted finish without provider 
 The native control releases only that original token, then performs a real same-object
 copy whose new caller has a distinct token and exact settled bytes. Producer/native
 controls pass1/1 each; TypeScript/lint pass. See
-`deploy/media-transfer-quota-unattempted-target.source.json`. Only the late-original
+deploy/media-transfer-quota-unattempted-target.source.json (archived in v1.0.0 git history). Only the late-original
 cohort remains open in this group; no provider or checklist acceptance follows.
 
 Late-original quota recovery2026-11-16 (C1.12/C10.32/C11.08): a fresh genuine
@@ -4556,7 +4556,7 @@ release is refused without changing observations. All nine native role cases pas
 on fresh independent post-repair cohorts, including the genuine82.774s privacy worker.
 Fifteen pure quota proofs, nine ordinary recovery cases, TypeScript and focused lint
 pass. See
-`deploy/media-transfer-quota-late-original.source.json` and changeset
+deploy/media-transfer-quota-late-original.source.json (archived in v1.0.0 git history) and changeset
 `media-late-original-quota-recovery.md`. No provider or checklist acceptance follows.
 
 
@@ -4577,7 +4577,7 @@ proof stays byte-identical; unverified retained upload binding remains pending.
 No C closure, remote terminal, provider/host/security/stable acceptance. Full
 ordinary/legacy/issued-authority/quota/capture/cutover consumers and all real
 acceptance remain required. See
-`deploy/media-multipart-idle-compact-source-2026-11-14.md`.
+deploy/media-multipart-idle-compact-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Source-only fixture continuation, 2026-11-14 (C1.12/C11.08): the eight idle
 compact lifecycle controls now seed a genuine separate CUSTOMER subject for
@@ -4590,7 +4590,7 @@ request is allowed by the existing service. All expected assertions, case names,
 product/SQL/capability source and frozen0ca BEFORE remain unchanged. Whole-file
 fixture reversal is recorded. All execution/qualification remains UNRUN; this
 supplies no native acceptance or C closure. See
-`deploy/media-idle-compact-fixture-source-2026-11-14.md`.
+deploy/media-idle-compact-fixture-source-2026-11-14.md (archived in v1.0.0 git history).
 
 
 Same-owner auxiliary checkpoint2026-11-14 (C12.38/C9.33/C1.08/C11.08):
@@ -4611,7 +4611,7 @@ unknown/media/fullspec and provider/platform/build/browser/CI/recovery/security/
 signature gates remain required. Remote backup push was automatically rejected
 for unapproved source/audit destination and awaits explicit owner answer; all
 new work stays local. No C closure/stable/post. See
-`deploy/atomic-auxiliary-fee84-root-checkpoint-20261114.json`.
+deploy/atomic-auxiliary-fee84-root-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Auxiliary source typing repair2026-11-14 (C12.38/C1.08/C11.10): V90 fulltypes
@@ -4624,7 +4624,7 @@ now pass through the actual strict service input parser before identical calls/
 fault timing; every original business oracle unchanged. Exact source reversals
 recorded. V90/assembly preflights retained. Complete fresh source/schema/SDK/
 native/provider acceptance required; no C/stable closure. See
-`deploy/atomic-auxiliary-fee84-type-continuation.manifest.json`.
+deploy/atomic-auxiliary-fee84-type-continuation.manifest.json (archived in v1.0.0 git history).
 
 
 Same-owner auxiliary ROOT assembly2026-11-14 (C12.38/C9.33/C1.08/C11.08):
@@ -4640,7 +4640,7 @@ financial/privacy readers; no hash-domain substitution or shared-profile scope.
 All composed source/schema/SDK and desired native qualification UNRUN; actual
 GET/closure causal repair and full credit/proration/unknown/media/provider/spec
 acceptance remain required. No C closure/stable/post. See
-`deploy/atomic-auxiliary-fee84-root-assembly.manifest.json`.
+deploy/atomic-auxiliary-fee84-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Same-owner atomic fee source 2026-11-14 (C12.38/C9.33/C1.08/C11.08): zero
@@ -4672,7 +4672,7 @@ focused15 contracts pass. No fee-positive/media/provider/stable acceptance is
 transferred. Separate actual original-cash GET/closure causal repair, auxiliary/
 credit/proration/media/fullspec and all provider/platform/build/browser/CI/
 recovery/security/signature gates stay required. No C closure. See
-`deploy/controlled-paid-privacy85-root-checkpoint-20261114.json`.
+deploy/controlled-paid-privacy85-root-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Paid-privacy handler-pin composition2026-11-14 (C1.08/C9.33/C12.38): V88
@@ -4683,7 +4683,7 @@ original cart/constructors/native/access/undo comparisons and old manifest stay
 unchanged. All changed privacy predecessor SHAs were searched for other pins.
 V87/V88 preserved; focused compositions and complete fresh source/schema/native
 qualification required, no C closure/stable. See
-`deploy/controlled-paid-privacy85-cartless-contract.manifest.json`.
+deploy/controlled-paid-privacy85-cartless-contract.manifest.json (archived in v1.0.0 git history).
 
 
 Paid-privacy source-pin composition2026-11-14 (C1.08/C9.33/C12.38): V87
@@ -4694,7 +4694,7 @@ harness now reverses ONLY those2literal unique lines before requiring the entire
 original file SHA; no general exclusion/hash update. New privacy source contracts
 independently pin full current files and exact additions. V87 preserved; complete
 fresh source/schema/native qualification required; no financial/stable closure.
-See `deploy/controlled-paid-privacy85-undo-contract.manifest.json`.
+See deploy/controlled-paid-privacy85-undo-contract.manifest.json (archived in v1.0.0 git history).
 
 
 Paid-owner privacy ROOT assembly2026-11-14 (C1.08/C9.33/C12.38): frozen
@@ -4706,7 +4706,7 @@ successors retain old pins and source reversals. Zero models/columns/services/
 flags; original whole paid and fee native cases unchanged. Current composed
 source/schema/SDK/native qualification UNRUN. Separate actual original-cash GET
 causal-v2 repair remains required; no money/provider/stable or C closure. See
-`deploy/controlled-paid-privacy85-root-assembly.manifest.json`.
+deploy/controlled-paid-privacy85-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Paid-access privacy SOURCE repair 2026-11-14 (C1.08/C9.33/C12.38): a verified
@@ -4745,7 +4745,7 @@ identity-bound causal composition before new original-positive/negative natives;
 no broad history exclusions, old HMAC rewrite, cached bank or retry waiver.
 Held privacy/credit/proration/media and every full-spec/provider/platform/build/
 browser/CI/recovery/security/signature gate remain open. No C closure/stable/post.
-See `deploy/fee-refund160-root-checkpoint-20261114.json`.
+See deploy/fee-refund160-root-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Controlled refund timestamp repair2026-11-14 (C12.38/C9.33/C1.08): original
@@ -4761,7 +4761,7 @@ is reused. Entire725367 priorSQLprefix/oldshape/stage/ready/refundguards and
 original complete fee natives unchanged. V45/V46 retained; prepared V47negative
 was never run. Source/schema/SDK and fresh original full natives remain required;
 no C closure, actual provider or stable acceptance. See
-`deploy/controlled-cash-refund-transition85.manifest.json`.
+deploy/controlled-cash-refund-transition85.manifest.json (archived in v1.0.0 git history).
 
 
 Fee160 original native/fixture checkpoint2026-11-14 (C12.38/C9.33/C1.08):
@@ -4778,7 +4778,7 @@ case unchanged. All596 hashes/86journals/sequence unchanged across diagnosis,
 drain0; V45 and first failed diagnostic (wrong metadata-key check) preserved.
 Fresh ordinary/schema/current qualification and original full native rerun
 remain required; no native/provider/stable acceptance transferred.
-See `deploy/controlled-refund-wire-defaults160.manifest.json`.
+See deploy/controlled-refund-wire-defaults160.manifest.json (archived in v1.0.0 git history).
 
 
 Fee160 schema/SDK checkpoint2026-11-14 (C12.38/C9.33/C1.08/C11.08): exact
@@ -4795,7 +4795,7 @@ No generation rerun or generatedcode hand edit. GeneratedSDK fulltypes/lint/
 metadata and actual fee/paid business natives remain required. Held privacy,
 auxiliary owner/credit/unknown recovery and media/full-spec/provider/platform/
 build/browser/CI/recovery/security/signature gates remain open. No C closure.
-See `deploy/fee-invocation160-schema-sdk-checkpoint-20261114.json`.
+See deploy/fee-invocation160-schema-sdk-checkpoint-20261114.json (archived in v1.0.0 git history).
 
 
 Fee160 verifier source correction2026-11-14 (C12.38/C1.08): V84 fulltypes
@@ -4833,7 +4833,7 @@ qualification is UNRUN on this composed source. Same-source auxiliary owner,
 credit/noncash and unknown/external-return work, paid-access privacy repair,
 media/full-spec/provider/platform/build/browser/CI/recovery/security/signature
 remain required. No C closure, actual provider or stable claim. See
-`deploy/fee-invocation160-root-assembly.manifest.json`.
+deploy/fee-invocation160-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 Original atomic-fee residual source checkpoint 2026-11-14 (C12.38/C9.33/
 C1.08/C11.08): real4199/F400+1/F0 captures and tiny principal return retain the
@@ -4849,7 +4849,7 @@ private inventories, SDK, source/schema/native/provider/security acceptance and
 same-source original auxiliary-owner/noncash/unknown disposition continuations
 remain REQUIRED. This child ran no execution or qualification; no normal/published
 SQL or root central consumer changed. No C-item/stable/announcement closure. See
-`deploy/controlled-atomic-refund160-source-20261114.md` and its source manifest.
+deploy/controlled-atomic-refund160-source-20261114.md (archived in v1.0.0 git history) and its source manifest.
 
 
 
@@ -4901,7 +4901,7 @@ all421 held functions/owned headers are covered. Fresh composed source, schema,
 SDK and actual media/worker/native acceptance remain UNRUN. Raw minimization,
 exposed/unknown/legacy/extra-session/capture/quota/cutover and all stable/provider/
 security/signature gates stay open. See
-`deploy/media-retirement159-root-assembly.manifest.json`.
+deploy/media-retirement159-root-assembly.manifest.json (archived in v1.0.0 git history).
 
 
 Actual financial rollback continuation2026-11-14 (C1.08/C12.38/C9.33):
@@ -4938,7 +4938,7 @@ before the snapshot, preserving all original case bodies and full595 oracle,
 without exclusions/mocks/product changes. Fresh qualification required. No
 provider-account, independent security, full-spec or stable/signature closure.
 See `deploy/current-source159-payment-checkpoint-20261113.{md,json}` and
-`deploy/verified-financial-contact-undo-runtime84.manifest.json`.
+deploy/verified-financial-contact-undo-runtime84.manifest.json (archived in v1.0.0 git history).
 
 
 Undo lock-source follow-up 2026-11-14 (C1.08/C12.38): full source V77
@@ -4964,7 +4964,7 @@ fences. Original inverse order, all financial fingerprints and foreign-change
 refusals remain; direct restore still verifies. No schema/SQL/permission or grant
 quota policy change. Original full paid native bytes unchanged; six source and
 four actual desired controls PREPARED/UNRUN. Root qualification remains required;
-no stable/C-item closure. See `deploy/verified-financial-contact-undo-source-20261114.md`.
+no stable/C-item closure. See deploy/verified-financial-contact-undo-source-20261114.md (archived in v1.0.0 git history).
 
 
 Actual partial/refund/atomic checkpoint 2026-11-14 (C12.38/C9.33/C1.08):
@@ -4984,7 +4984,7 @@ native also remains failed at inverse ordering; genuine same-source readonly
 framework diagnosis proves370/370 current entries EXACTLY match stored merged
 afterstate before inverse writes, all595 hashes/journal/sequence unchanged.
 No original financial evidence may be waived. All full-spec/provider/security/
-final stable gates stay open. See `deploy/controlled-atomic-rollback-cause84.manifest.json`.
+final stable gates stay open. See deploy/controlled-atomic-rollback-cause84.manifest.json (archived in v1.0.0 git history).
 
 Paid-period merge fixture SOURCE correction2026-11-14 (C9.33/C12.38/C1.08):
 actual V36 reached genuine paid effect/history/export/merge, then undo correctly
@@ -4996,7 +4996,7 @@ cart-free before merge. Original checkout/provider/default period constructors
 remain byte-identical; full native reversal retains every business/timestamp/XID/
 undo/export oracle. Source controls PREPARED/UNRUN; root fresh qualification is
 required. No product/SQL/provider changes, C-item or stable closure. See
-`deploy/cartless-paid-merge155-source-20261114.md`.
+deploy/cartless-paid-merge155-source-20261114.md (archived in v1.0.0 git history).
 
 Paid native identity timestamp continuation 2026-11-14 (C12.38/C9.33/C1.08):
 complete source V74 passes1310/207/454 skips after the retirement timestamp
@@ -5009,7 +5009,7 @@ permission, used/window/createdAt or money predicate changes. Those later
 contexts were NOT reached in V35; no execution acceptance is claimed. Combined
 two oracle manifests reverse to the entire original paid native byte-exact;
 renewed source and fresh full scenario remain required. See
-`deploy/controlled-paid-period-identity-timestamps155.manifest.json`.
+deploy/controlled-paid-period-identity-timestamps155.manifest.json (archived in v1.0.0 git history).
 
 Actual paid-effect commit / timestamp oracle correction 2026-11-14
 (C12.38/C9.33/C1.08): b30 source1310/207/454 skips, fresh V35 normal86,
@@ -5025,7 +5025,7 @@ startsAt/endsAt/used/createdAt equality stays, updatedAt must equal actual fresh
 birth PLUS full PostgreSQL timestamp and row-XID proof; no anyDate/date/usage
 waiver. Remaining original assertions need a fresh complete native pass; this
 correction is PREPARED/UNRUN. All stable/provider/full-spec gates stay open.
-See `deploy/controlled-paid-period-updated-at-oracle155.manifest.json`.
+See deploy/controlled-paid-period-updated-at-oracle155.manifest.json (archived in v1.0.0 git history).
 
 Actual original money PASS / independent access failure 2026-11-14
 (C12.38/C9.33/C1.08): at6aaf, complete source1310/207/454 explicit DB skips,
@@ -5043,7 +5043,7 @@ overlap/null/usage/history predicate is otherwise byte-identical. This source
 repair is PREPARED/UNRUN; source plus a new fresh independent access native must
 qualify. V34 is never reset. All other full-spec/provider/recovery/security/final
 stable gates remain open. See
-`deploy/controlled-paid-period-timestamp155.manifest.json`.
+deploy/controlled-paid-period-timestamp155.manifest.json (archived in v1.0.0 git history).
 
 Period guard source-control correction 2026-11-14 (C12.38): first composed
 source V71 stops at one test helper selecting the trailing EXECUTE FUNCTION
@@ -5071,7 +5071,7 @@ entire exact614412-byte checkpoint while allowing separately checked later SQL
 suffixes; no prior predicate/body oracle changes. Renewed source/strict complete
 function-origin inventories and original money/access natives remain required;
 no C closure or stable/provider sign-off. See
-`deploy/sql/0085_controlled_period_route_successor_20261114.manifest.json`.
+deploy/sql/0085_controlled_period_route_successor_20261114.manifest.json (archived in v1.0.0 git history).
 
 Controlled original-period route SOURCE correction2026-11-14 (C9.33/C12.38/C1.08):
 actual V31 reached a genuine created payment/lifetime receipt link, then the
@@ -5086,7 +5086,7 @@ bank/validator/route pins. Four source controls are PREPARED/UNRUN; no migration
 CPU/native/provider execution or acceptance occurred in this lane. Root owns
 assembly after the full614412-byte prefix and fresh strict/actual qualification.
 C12.38, public composition/proration and stable remain open. See
-`deploy/controlled-period-route-lineage84-source-20261114.md`.
+deploy/controlled-period-route-lineage84-source-20261114.md (archived in v1.0.0 git history).
 
 Actual application retry 2026-11-14 (C12.38/C9.33/C1.08): cb2 source
 passes1302/205/454 explicit skips; fresh V30 normal86, strict159/356guards/
@@ -5101,7 +5101,7 @@ all original bank predicates and the entire592389-byte prior SQL85 prefix; its
 new complete body remains pinned alongside the original boolean validator.
 This correction is PREPARED/UNRUN and requires renewed genuine native acceptance;
 all payment/access/full-spec/provider/security/final stable gates stay open.
-See `deploy/controlled-cash-bank-minor-sites84.manifest.json`.
+See deploy/controlled-cash-bank-minor-sites84.manifest.json (archived in v1.0.0 git history).
 
 Actual application checkpoint 2026-11-14 (C12.38/C9.33/C1.08/C11.08):
 f38 source passes1302 assertions/205 selected files with454 explicit DB skips;
@@ -5119,7 +5119,7 @@ prefix. Existing boolean validator stays unchanged; ready guard additionally
 pins the entire corrected bank body. This new SQL source is PREPARED/UNRUN;
 fresh migration/schema/numerical/native qualification is required. Payment/access,
 full specification, actual provider/platform/recovery, independent/final sign-off
-and stable remain open. See `deploy/controlled-cash-bank-minor-value84.manifest.json`.
+and stable remain open. See deploy/controlled-cash-bank-minor-value84.manifest.json (archived in v1.0.0 git history).
 
 Original pay-caller inventory cohort source correction 2026-11-14
 (C12.38/C9.33/C1.08): actual V28 retained4200 safely, then prospective application
@@ -5134,7 +5134,7 @@ pass ID, annotation, amount-based adoption, page value deduplication or blanket
 pay exemption. Default completePages/currentProof remain byte-unchanged. Sixteen
 new chronological signed-raw controls are PREPARED/UNRUN; the original real native
 oracle remains unchanged and must qualify. No SQL/model/permission/provider or
-stable claim. See `deploy/controlled-pay-inventory-cohorts84-source-20261114.md`.
+stable claim. See deploy/controlled-pay-inventory-cohorts84-source-20261114.md (archived in v1.0.0 git history).
 
 Composed source checkpoint 2026-11-14 (C1.12/C11.08/C12.38/C9.33):
 current-bank principal/ordinary legacy empty-read boundaries and tracked first-ACK
@@ -5147,7 +5147,7 @@ no callers remain and no payment/admission exists. Exact signed-anchor cohort
 repair is in progress, without deduplication or ownership exemption. Current
 composed source/schema/native/SDK acceptance must rerun; new160 fee-call model
 is still isolated/incomplete, both media capabilities absent, all stable gates
-open. See `deploy/sql/0082_tracked_create_abort_successors_20261114.manifest.json`.
+open. See deploy/sql/0082_tracked_create_abort_successors_20261114.manifest.json (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): genuine human multipart
 recovery now has a retained-first-ACK CREATE path. Exact original baseline,
@@ -5168,7 +5168,7 @@ original-fixture type-only alignment is explicit. No child execution/provider/
 host action or C closure. Unknown/legacy/terminal/session/capture/quota/cutover,
 full qualification, actual provider/operator/platform acceptance, independent
 review and stable sign-offs remain open. See
-`deploy/media-multipart-known-create-recovery-source-2026-11-13.md`.
+deploy/media-multipart-known-create-recovery-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): the existing authorized
 owner/expiry/verified-first-scope cleanup has a genuine idle original multipart
@@ -5186,7 +5186,7 @@ mandatory guards append after the intact known-CREATE owned82 prefix, with no
 model/column/journal/capability change. No child execution/provider/host action
 or C closure. Unknown/terminal/legacy/session/capture/quota/cutover work, all
 qualification/external/platform/independent review and stable gates remain
-open. See `deploy/media-multipart-idle-retirement-source-2026-11-13.md`.
+open. See deploy/media-multipart-idle-retirement-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-14 (C1.12/C11.08/C3.22): explicit fresh-human
 multipart cleanup can verify a failed/unknown original idle ABORT without a
@@ -5203,7 +5203,7 @@ change. Eight proof/six genuine service/SDK/fictional TCP controls are PREPARED/
 UNRUN, all prior oracle bodies intact. No child execution/provider/host action
 or C closure. Remote authority/unknown/legacy/certificate/quota/capture/cutover,
 full qualification and external/platform/independent security/stable gates
-remain open. See `deploy/media-multipart-abort-recovery-source-2026-11-14.md`.
+remain open. See deploy/media-multipart-abort-recovery-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Controlled principal old-empty successor source checkpoint 2026-11-13
 (C12.38/C1.08): the existing receipt/namespace and immutable agreement route are
@@ -5218,7 +5218,7 @@ refusal remains unchanged; the traced shared writer has no such call before
 commit. Two principal natives now carry the exact frozen genuine post-write
 manifest GET/retention helper before inspection/application. Nine selector and
 two source controls are PREPARED/UNRUN. No guard/SQL/permission or acceptance
-waiver. See `deploy/controlled-principal-oldempty84-source-20261113.md`.
+waiver. See deploy/controlled-principal-oldempty84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled canonical current-bank principal source checkpoint 2026-11-13
 (C12.38/C9.33/C1.08): applied controlled receipts now require their actual
@@ -5234,7 +5234,7 @@ ordinary default history/digest shapes and existing recovery/caller requirements
 remain. Nine pure and two genuine partial-principal/later-refund native controls
 are PREPARED/UNRUN, with no source/native/SQL/provider acceptance claimed.
 Remaining actual recovery, proration/credit/terminal and launch work stays
-REQUIRED. See `deploy/controlled-canonical-bank-principal84-source-20261113.md`.
+REQUIRED. See deploy/controlled-canonical-bank-principal84-source-20261113.md (archived in v1.0.0 git history).
 
 Actual application witness correction 2026-11-13 (C12.38/C9.33/C1.08):
 V27 with the genuine fresh paid manifest passes the earlier freshness boundary,
@@ -5246,7 +5246,7 @@ The shared canonicalizer/signature format and all SQL stay byte-identical.
 Failed V27 retains paid0/payment0/receipt14200, three actual manifest proofs,
 one genuine inspection and all595 table snapshots with zero clients. Exact
 finite source/reversal identities are recorded in
-`deploy/controlled-cash-prior-witness84.manifest.json`. Source and fresh native
+deploy/controlled-cash-prior-witness84.manifest.json (archived in v1.0.0 git history). Source and fresh native
 renewal remain required; no application/access/C-item/stable acceptance.
 
 Current159 payment checkpoint 2026-11-13 (C12.38/C9.33/C1.08/C1.12/C11.08):
@@ -5260,7 +5260,7 @@ admission: retained manifest38 precedes actual pay39. All595 whole-row hashes/
 86 journals/sequence remain unchanged across readonly diagnosis; V26 is preserved.
 A genuine post-pay fixture GET/retain is pending, with no freshness guard waiver.
 No application/access/provider/full-spec/stable closure. See
-`deploy/current-source159-payment-checkpoint-20261113.md` and its hash manifest.
+deploy/current-source159-payment-checkpoint-20261113.md (archived in v1.0.0 git history) and its hash manifest.
 
 Source fixture correction 2026-11-13 (C12.38/C9.33/C1.08): preserved actual V26
 full application correctly refuses its retained pre-pay manifests33/38 after
@@ -5272,7 +5272,7 @@ preserving all prior money/access/rollback oracles. An additional desired native
 retains the stale-proof refusal then proves genuine refresh without a second
 pay POST. Child source-only, all controls UNRUN; root source/fresh native renewal
 required, failed V26 preserved. No C-item/stable/provider/launch acceptance.
-See `deploy/controlled-postpay-manifest84-source-20261113.md`.
+See deploy/controlled-postpay-manifest84-source-20261113.md (archived in v1.0.0 git history).
 
 Paid-period forward assembly 2026-11-13 (C9.33/C12.38/C1.08): the real
 paid-effect model and existing subscription/event/grant/catalogue mutations now
@@ -5293,7 +5293,7 @@ lists the eight exact existing scoped private recovery phases in the reviewed
 service inventory. All assertions, runtime/SQL/permission/timeout/capability
 semantics remain unchanged. This child ran no qualification/execution/provider/
 host action; root renewal is pending and all readiness gates remain open. See
-`deploy/media-multipart-recovery-types-source-2026-11-13.md`.
+deploy/media-multipart-recovery-types-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Integrated successor checkpoint 2026-11-13 (C1.12/C11.08/C12.38/C9.33):
 latest actual V24 native advances through NET4000 and TAX200 then refuses an
@@ -5305,7 +5305,7 @@ branches are integrated in the isolated checkout; new normal82 preserves its
 entire383272-byte prefix and normal85 its entire453680-byte prefix. These
 integrated source/normal-schema/native/SDK gates are PREPARED/UNRUN. No storage
 capability, C-item closure, stable release or announcement is authorized by
-this checkpoint. See `deploy/sql/0082_0085_integrated_successors_20261113.manifest.json`.
+this checkpoint. See deploy/sql/0082_0085_integrated_successors_20261113.manifest.json (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): the actual current local
 issuer may retain a distinct first WITHHELD disposition only in its owning
@@ -5323,7 +5323,7 @@ oracles and preceding owned SQL remain intact. No child execution/provider/host
 actions or C-item closure. Genuine remote terminal consumption, unknown/legacy
 recovery, authority-certificate minimization, session/capture/quota/cutover and
 all qualification/external/independent/stable gates remain open. See
-`deploy/media-multipart-withheld-issuer-source-2026-11-13.md`.
+deploy/media-multipart-withheld-issuer-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): real normal multipart
 completion now streams every original fixed part boundary/checksum as well as
@@ -5340,7 +5340,7 @@ an actual readback dependency, not unknown-COMPLETE review or remote authority
 consumption. Unknown/legacy recovery, certificate minimization, session/
 capture/quota/cutover and all qualification/external/independent/stable gates
 remain open. No child execution/provider/host actions or C-item closure. See
-`deploy/media-multipart-stored-part-readback-source-2026-11-13.md`.
+deploy/media-multipart-stored-part-readback-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): the genuine human shared
 multipart recovery service now handles a tracked unknown COMPLETE through its
@@ -5360,7 +5360,7 @@ oracles and predecessor owned SQL remain intact. No child execution/provider/
 host actions or C-item closure. Remote terminal consumption, unknown CREATE/
 legacy issuer recovery, certificate minimization, full session/capture/quota/
 cutover and every qualification/external/independent/stable gate remain open.
-See `deploy/media-multipart-applied-complete-recovery-source-2026-11-13.md`.
+See deploy/media-multipart-applied-complete-recovery-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Controlled historical nonpayable draft source correction 2026-11-13
 (C12.38/C9.33/C1.08): root actual V24 built both NET4000 and tax200, then the
@@ -5374,7 +5374,7 @@ required; no amount comparison can adopt an owner or discharge debt. Ten signed
 pure controls are PREPARED/UNRUN and original complete native assertions remain
 unchanged. No execution, SQL/model/fixture/root edits or readiness/stable claim;
 failed V24 and all acceptance remain open. See
-`deploy/controlled-historical-draft84-source-20261113.md`.
+deploy/controlled-historical-draft84-source-20261113.md (archived in v1.0.0 git history).
 
 Paid-period financial/privacy composition source checkpoint 2026-11-13
 (C9.33/C12.38/C1.08): immutable paid-effect history now follows ONLY the actual
@@ -5390,7 +5390,7 @@ handlers and returns only when handled; old handler bodies remain unchanged.
 Ten new pure controls and extended actual-service native footprint/export/merge
 contexts are PREPARED/UNRUN. No SQL/model addition in this composition slice;
 parent source, full existing/new schema, native/provider/security acceptance
-remain REQUIRED. See `deploy/controlled-paid-financial155-source-20261113.md`.
+remain REQUIRED. See deploy/controlled-paid-financial155-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled external anomaly controls prepared 2026-11-13 (C12.38/C9.33/C1.08):
 two TEST-ONLY desired natives observe declared wrong-currency USD and whole
@@ -5402,7 +5402,7 @@ original-zero fixture provenance and Carrier's disjoint refund helper remain
 required. All controls are UNRUN; no product/SQL/schema/root/failure change or
 readiness/stable claim. Actual anomaly/disposition/provider/security/full-scope
 acceptance remains required. See
-`deploy/controlled-external-anomalies84-prepared-20261113.md`.
+deploy/controlled-external-anomalies84-prepared-20261113.md (archived in v1.0.0 git history).
 
 Controlled original-zero fixture source correction 2026-11-13
 (C12.38/C9.33/C1.08): root's actual V23 first-target journey created/bound the
@@ -5415,7 +5415,7 @@ predicate remain unchanged. Three real-adapter controls and stronger retained
 fact assertions on the original unchanged full native are PREPARED/UNRUN.
 Failed V23 evidence remains preserved and fresh-database/native/source acceptance
 is required. No readiness, C-item closure or stable claim. See
-`deploy/controlled-original-zero-fixture84-source-20261113.md`.
+deploy/controlled-original-zero-fixture84-source-20261113.md (archived in v1.0.0 git history).
 
 Actual controlled inventory failure 2026-11-13 (C12.38/C9.33/C1.08): V22
 passes real catalogue setup and creates its canonical4200 target, then SQL42702
@@ -5427,7 +5427,7 @@ remain unchanged. All594 public-table hashes/all86 journals/drain are captured;
 actual target paid0, payment0, receipt0 and unconsumed sequence remain. Failed V22
 is preserved with no next reset. Fresh normal/schema/original native and all
 provider/paid/recovery/stable acceptance remain pending. See
-`deploy/controlled-collection-inventory-local84.manifest.json`.
+deploy/controlled-collection-inventory-local84.manifest.json (archived in v1.0.0 git history).
 
 Controlled activated-amendment date source checkpoint 2026-11-13
 (C12.38/C9.38/C9.33/C1.08): a genuine original-period factory can select a
@@ -5440,7 +5440,7 @@ whole raw/PG checks remain; ordinary empty histories and observational GET
 behavior are unchanged. Pure/source controls are PREPARED/UNRUN; no execution,
 schema/SQL/root reader change or acceptance claim occurred. The real complete
 late-amendment native/provider/effect journey and all full-scope acceptance
-remain required. See `deploy/controlled-late-period-authority84-source-20261113.md`.
+remain required. See deploy/controlled-late-period-authority84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled atomic actual-fee source checkpoint 2026-11-13
 (C12.38/C9.33/C1.08/C9.38): target/bank protocol stays v1, while a distinct
@@ -5456,7 +5456,7 @@ natives are PREPARED/UNRUN, with no SQL/parser/compiler/test execution or root
 migration edit. Actual integration, currency/overage, refund/fee/paid effects,
 provider/security and all remaining full-scope acceptance remain required; no
 activation, C-item closure or stable claim. See
-`deploy/controlled-cash-atomic-fee84-source-20261113.md`.
+deploy/controlled-cash-atomic-fee84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled genuine staged writer source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): genuine repeated initial parent/bank evidence now
@@ -5475,7 +5475,7 @@ no execution or current migration edit occurred. Exact root4a/221 repairs are
 preserved. Atomic whole-batch cent allocation, real currency/overage anomalies,
 separate paid effects and full native/provider/security acceptance remain
 required, not deferred. See
-`deploy/controlled-cash-staged-writer84-source-20261113.md`.
+deploy/controlled-cash-staged-writer84-source-20261113.md (archived in v1.0.0 git history).
 Independent controlled paid-period effect source checkpoint 2026-11-13
 (C9.33/C12.38/C1.08): one new immutable exact-FK effect receipt and NEW UNAPPLIED
 SQL authenticate a genuinely separate transaction after real canonical money
@@ -5494,7 +5494,7 @@ model/SQL/native qualification. Proration current-bank composition, genuine
 positive terminal/alternative disposition and automatic renewal/recovery/UI
 orchestration remain required implementation, alongside all provider/platform/
 security acceptance. No C-item, feature, stable or release sign-off is closed.
-See `deploy/controlled-paid-period155-source-20261113.md`.
+See deploy/controlled-paid-period155-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled original-receipt routing source checkpoint 2026-11-13
 (C12.38/C9.33/C1.08): the actual shared payment resolver recognizes only the
@@ -5510,7 +5510,7 @@ identities, never a boolean marker. Three controls are PREPARED/UNRUN; no CPU,
 database, provider or current-root execution occurred. Genuine initial batch
 admission/writer integration, separate paid effects, partial/batch/native and
 provider/security acceptance remain required; no C-item or stable closure.
-See `deploy/controlled-original-receipt-route84-source-20261113.md`.
+See deploy/controlled-original-receipt-route84-source-20261113.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): new managed multipart
 CREATE records explicit SHA256/COMPOSITE provenance. New COMPLETE keeps the
@@ -5530,7 +5530,7 @@ whitelist entry; no production incident is claimed. Consumption, unknown and
 legacy recovery, capture/quota/cutover, qualification/provider/platform and
 independent review/stable gates remain open. No child execution/provider/host
 actions or C-item closure. See
-`deploy/media-multipart-part-verification-source-2026-11-13.md`.
+deploy/media-multipart-part-verification-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Actual proper-target native checkpoint 2026-11-13 (C9.33/C9.38/C12.38/C1.08):
 the first real service journey stops BEFORE controlled target birth because its
@@ -5562,7 +5562,7 @@ media82 at one unmatched closing parenthesis in the issued-authority closure SQL
 function. The failed database/result are preserved and drained; no schema or
 native pass is claimed. Exactly that syntax character is removed, preserving
 every predicate and the full277201-byte ad46 prefix; source/whole-file before/after
-identities are recorded in `deploy/sql/0082_multipart_issuer_parenthesis-correction.manifest.json`.
+identities are recorded in deploy/sql/0082_multipart_issuer_parenthesis-correction.manifest.json (archived in v1.0.0 git history).
 Fresh migration/schema/native/SDK and all application/recovery/provider/security
 acceptance remain pending. Both storage capabilities remain absent.
 
@@ -5576,7 +5576,7 @@ with seven complete scalar CASE corrections at original creation positions and
 all other frozen source/guards retained. All86 journal entries, fresh154 strict
 schema/native/SDK and genuine writer/paid/recovery/provider/security acceptance
 remain UNRUN/PENDING. Both storage capabilities stay absent; stable/signature/post
-remain pending. See `deploy/controlled-forward85-materialization-20261113.md`.
+remain pending. See deploy/controlled-forward85-materialization-20261113.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): genuine local multipart
 issuance now uses per-attempt original operation/caller/request nonce and actual
@@ -5594,7 +5594,7 @@ Ten crypto/wire and six real-service/TCP controls are PREPARED/UNRUN, all old
 oracles preserved. No execution/provider/host actions or C-item closure. Actual
 part/consumption, stopped/legacy recovery, capture/quota/cutover and every
 qualification/acceptance remain open. See
-`deploy/media-multipart-local-issuance-source-2026-11-13.md`.
+deploy/media-multipart-local-issuance-source-2026-11-13.md (archived in v1.0.0 git history).
 
 
 Controlled protocol initialization correction 2026-11-13 (C12.38/C1.08):
@@ -5621,7 +5621,7 @@ identities, never a boolean marker. Three controls are PREPARED/UNRUN; no CPU,
 database, provider or current-root execution occurred. Genuine initial batch
 admission/writer integration, separate paid effects, partial/batch/native and
 provider/security acceptance remain required; no C-item or stable closure.
-See `deploy/controlled-original-receipt-route84-source-20261113.md`.
+See deploy/controlled-original-receipt-route84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled scalar CASE source correction 2026-11-13 (C12.38/C1.08): the frozen
 unapplied core/783 source is retained unchanged. Seven complete function-body
@@ -5631,7 +5631,7 @@ these corrected statements at their original creation positions in a NEW forward
 migration; appending replacements after an invalid CREATE cannot repair an
 already failed normal migration. Nine preservation controls are PREPARED/UNRUN.
 No SQL/parser/test execution, published migration change or activation occurred.
-See `deploy/controlled-cash-application-case84-source-20261113.md`.
+See deploy/controlled-cash-application-case84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled initial batch evaluation source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): a NEW ordinary unregistered evaluator discovers the
@@ -5645,7 +5645,7 @@ factory/bank/inspection service-native controls are PREPARED/UNRUN, not passes.
 No SQL/model/registration/activation or execution occurred. Signing/persisting
 actual prewrite admissions, staged writer and original route/settlement boundary
 integration, partial/tiny batch natives and final acceptance remain required.
-See `deploy/controlled-cash-initial-evaluation84-source-20261113.md`.
+See deploy/controlled-cash-initial-evaluation84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled original preparation source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): the isolated future consumer now distinguishes
@@ -5660,7 +5660,7 @@ cases are PREPARED/UNRUN, with source-only type-narrowing corrections preserved.
 No execution, SQL/model/registration or activation occurred. Initial application
 parent evaluation, staged writer/routing, exact activated-amendment late-period
 admission and actual native/provider/security acceptance remain required. See
-`deploy/controlled-bootstrap-zero-context84-source-20261113.md`.
+deploy/controlled-bootstrap-zero-context84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled prospective context source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): a private real-Tx read-only initializer obtains the
@@ -5675,7 +5675,7 @@ model/current-root or service-registration change occurred. Genuine full parent
 evaluation, mutation-stage context/writer/routing, original bootstrap nonpayable
 proof and native/provider/security acceptance remain required. Application and
 stable remain unactivated/open. See
-`deploy/controlled-cash-prospective-context84-source-20261113.md`.
+deploy/controlled-cash-prospective-context84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled canonical stages source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): a NEW UNAPPLIED continuation independently proves
@@ -5691,7 +5691,7 @@ current root/journal/old guard mutation occurred. Genuine initial parent
 prospective context, raw-atom/debt authority, batch writer/routing integration,
 native/provider/security acceptance and the full current specification remain
 required. Application stays unregistered/unactivated; all C-items and stable
-stay open. See `deploy/controlled-cash-application-stages84-source-20261113.md`.
+stay open. See deploy/controlled-cash-application-stages84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled application admission source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): the isolated future branch normally carries the real
@@ -5706,7 +5706,7 @@ mechanically refuse until full actual own-canonical staged normalization,
 deferred conservation, prospective parent context and genuine alternate writer
 integration are complete. Application remains unregistered/unactivated; all
 native/security/provider acceptance, full specification, C-items and stable
-remain open. See `deploy/controlled-cash-application-protocol84-source-20261113.md`.
+remain open. See deploy/controlled-cash-application-protocol84-source-20261113.md (archived in v1.0.0 git history).
 
 Source-only review follow-up 2026-11-13: the new cumulative receipt loop's PLpgSQL
 record is named distinctly from its actual SQL table aliases. This narrow local
@@ -5725,7 +5725,7 @@ comparison. Four source and two pure controls are PREPARED/UNRUN; no parser,
 compiler/database/provider/native ran. Real transaction-order/negative-bank and
 all protocol/batch/native/security/provider acceptance remain required. Current
 root143 qualification, all C-items and stable stay unchanged. See
-`deploy/controlled-bank-read-order84-source-20261113.md`.
+deploy/controlled-bank-read-order84-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled bank consumer source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): isolated source normally carries the actuale3
@@ -5741,7 +5741,7 @@ current parent/batch transition proof; scalar historical digests cannot be
 silently rebased. This actual dependency and full partial/batch/overage/native,
 SQL/effects/security/acceptance work remain required, with no new deferral or
 C/stable claim. See
-`deploy/controlled-bank-observation-consumer82-source-20261113.md`.
+deploy/controlled-bank-observation-consumer82-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled observation parent source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): isolated source registers the distinct private
@@ -5756,7 +5756,7 @@ contract controls are PREPARED/UNRUN; no CPU/database/provider/build ran. Genuin
 producer/current bank context, prospective batch application and old guard
 composition, effects, security and full acceptance remain required. No C/stable
 closure or new deferral. See
-`deploy/controlled-cash-observation-authority82-source-20261113.md`.
+deploy/controlled-cash-observation-authority82-source-20261113.md (archived in v1.0.0 git history).
 
 Genuine current-bank SQL source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): four NEW UNAPPLIED functions independently resolve
@@ -5770,7 +5770,7 @@ qualification is inferred. All38 prepared SQL controls are UNRUN, and full
 native authentication, actual observation/context, parent/batch proof and old
 route/period composition remain required. Existing424 refusal guards are
 unchanged; no root assembly/model/journal/activation or stable state moves. See
-`deploy/controlled-current-bank-predicate82-source-20261113.md`.
+deploy/controlled-current-bank-predicate82-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled cash alternate-writer source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): a NEW UNAPPLIED additive fragment checks actual
@@ -5782,7 +5782,7 @@ Four source security controls are prepared and UNRUN. Actual proof, exact old
 gross-route composition, lock/revision/callback fence and genuine positive/
 partial/rollback/negative/default native controls remain required. No current142
 or published SQL identity, model/journal, readiness, activation or stable state
-changed. See `deploy/controlled-cash-application-guards82-source-20261113.md`.
+changed. See deploy/controlled-cash-application-guards82-source-20261113.md (archived in v1.0.0 git history).
 
 Controlled current-bank consumer source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): the isolated future writer now consumes genuine
@@ -5795,7 +5795,7 @@ writer is registered: genuine full15 observational admission/context, batch
 proof, same-transaction delta, callback guards and actual native controls are
 still required. The six future models stay excluded from current142; no new
 SQL assembly/model/journal, deployment or stable state changed. See
-`deploy/controlled-cash-inspection-consumer82-source-20261113.md`.
+deploy/controlled-cash-inspection-consumer82-source-20261113.md (archived in v1.0.0 git history).
 
 Canonical controlled receipt-batch writer source checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): an isolated UNREGISTERED ordinary writer preserves
@@ -5808,7 +5808,7 @@ authority registration, alternate-writer guards and actual native rollback,
 partial/no-effect/refusal/default-path controls remain required before this
 path can work or qualify. The future six models remain excluded from current142;
 no SQL/model/journal, existing default, deployment or stable state changed. See
-`deploy/controlled-receipt-batch-writer82-source-20261113.md`.
+deploy/controlled-receipt-batch-writer82-source-20261113.md (archived in v1.0.0 git history).
 
 Prospective controlled cash parent checkpoint 2026-11-13
 (C12.38/C1.08/C9.33/C9.38): an isolated ordinary evidence reader now checks
@@ -5821,7 +5821,7 @@ prospective proof and same-transaction application evaluator/caller remain
 required, including exact handling of the one unapplied receipt without
 weakening existing principal defaults. The future six models remain outside
 current142 qualification; no SQL/model/journal or stable state changed. See
-`deploy/controlled-cash-application-parent82-source-20261113.md`.
+deploy/controlled-cash-application-parent82-source-20261113.md (archived in v1.0.0 git history).
 
 Prospective exact-receipt batch arithmetic continuation (same date and items):
 seven further prepared controls preserve a one-cent partial capture and unpaid
@@ -5845,7 +5845,7 @@ current142 qualification; public/cashless acceptance, application-only money
 authority, terminal/alternative receipts, native/provider acceptance and full
 qualification remain required. No SQL/model/journal, deployment or stable
 state changed. See
-`deploy/controlled-target-raw-classification82-source-20261113.md`.
+deploy/controlled-target-raw-classification82-source-20261113.md (archived in v1.0.0 git history).
 
 This section replaces the former `ROADMAP.md` and `PROJECT_BACKLOG.json`. It is
 the execution view over §§1–42 and is the only list from which product work is
@@ -5907,7 +5907,7 @@ proof pending. Eight pure and six genuine service/TCP controls are prepared,
 all unrun. No raw/quota minimization, capability publication, new model or C
 closure. Root qualification and full late-evidence/minimization/catch-up,
 issued-authority terminal, quota/capture/cutover/provider acceptance remain open.
-See `deploy/media-multipart-retirement-certificate-source-2026-11-14.md`.
+See deploy/media-multipart-retirement-certificate-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Source-only continuation, 2026-11-14 (C1.12/C11.08): exact-admission certificate
 catch-up now queues the fixed safe proof through the original retirement TX's
@@ -5918,7 +5918,7 @@ ACK/FIN remain unchanged. Five structural and six genuine service/TCP/worker
 controls are prepared, all UNRUN. No schema, flag, raw minimization, erasure
 acknowledgement or C closure. Consumers/late-identity/re-review, quota/capture/
 cutover and genuine provider acceptance remain required before publication.
-See `deploy/media-multipart-retirement-catchup-source-2026-11-14.md`.
+See deploy/media-multipart-retirement-catchup-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Source-only continuation, 2026-11-14 (C1.12/C11.08): authenticated first idle
 multipart identity now requires agreement of all intact original certificates;
@@ -5932,7 +5932,7 @@ owned/unapplied;10pure+6genuine service/TCP controls are prepared, all UNRUN.
 No model/column/flag/global legacy gate/minimization/C closure. Compact consumers,
 other creator/conflicting-session recovery, quota/capture/cutover and actual
 provider/security acceptance remain required. See
-`deploy/media-multipart-retained-identity-source-2026-11-14.md`.
+deploy/media-multipart-retained-identity-source-2026-11-14.md (archived in v1.0.0 git history).
 
 ### 43.2 Definition of done for every feature
 
@@ -6257,7 +6257,7 @@ reading chat logs.
   Unknown historical private index remains for reviewed recovery. Source/SQL,
   case timings and minimal independent proofs are in
   `deploy/import-upload-index-erasure-source-2026-11-13.md` and
-  `deploy/import-uploaded-history-recovery-2026-11-13.md`. Four stronger WXR/ZIP
+  deploy/import-uploaded-history-recovery-2026-11-13.md (archived in v1.0.0 git history). Four stronger WXR/ZIP
   rollback cases now pass on ce/955: both late-reader controls complete and
   minimize500 entries; both named-hold controls protect and then delete raw
   originals. Held final receipts remain retained/partial with500 unminimized
@@ -6290,7 +6290,7 @@ reading chat logs.
   private500 and newcapture/task/artifact0 with independent full82/profile/
   drain after each. Final combined/API/MCP/SDK/browser/provider acceptance
   remains UNRUN; no C-item/stable completion claim follows. See
-  `deploy/import-held-original-new-request-2026-11-13.md`.
+  deploy/import-held-original-new-request-2026-11-13.md (archived in v1.0.0 git history).
 
   Reopened 2026-11-12 (C1.08/C3.47): an actual current270 control
   documented an empty original hold, uploaded a later unheld WXR generation,
@@ -6382,7 +6382,7 @@ reading chat logs.
   Immutable first media scopes and original birth/locator retirement source are
   prepared but unrun;16 models/owned UNAPPLIED82 stay inactive, and physical
   retirement/multipart/crash/cutover implementation and actual acceptance remain
-  required. See `deploy/media-original-first-capture-source-2026-11-13.md`.
+  required. See deploy/media-original-first-capture-source-2026-11-13.md (archived in v1.0.0 git history).
   Scoped original PUT recovery qualification2026-11-15: the first fresh native
   run failed all four cases because its loopback fixture lacked conditional-write
   authority mapping. With genuine synthetic AWS-to-TCP transport, two controls
@@ -6394,7 +6394,7 @@ reading chat logs.
   matching the existing TypeScript proof and allowing exact SQL quota settlement.
   Final fresh migration93 execution passes4/4;27 transfer/wire controls, full
   TypeScript and focused lint pass. See
-  `deploy/original-put-recovery-lifecycle.source.json`. No hosted/provider,
+  deploy/original-put-recovery-lifecycle.source.json (archived in v1.0.0 git history). No hosted/provider,
   stopped-writer, physical-erasure or C-item acceptance follows.
   Non-AWS conditional authority2026-11-18 (C1.12/C11.08): an observed physical
   CREATE or current-key DELETE was trusted only on an `*.amazonaws.com`
@@ -6423,7 +6423,7 @@ reading chat logs.
   execution passes2/2. Subject export excludes foreign physical resources and
   original request tokens, new immutable provider facts change the evidence
   version without replacing the first ACK, and unminimized evidence stays pending.
-  Focused lint passes. See `deploy/original-provider-privacy-lifecycle.source.json`.
+  Focused lint passes. See deploy/original-provider-privacy-lifecycle.source.json (archived in v1.0.0 git history).
   No ingress, provider-account, worker or full-erasure acceptance follows.
   Original conditional retirement continuation2026-11-15: with genuine synthetic
   AWS-to-TCP transport, six prepared controls passed immediately. The paused-PUT
@@ -6432,13 +6432,13 @@ reading chat logs.
   assertion changed. Final fresh migration93 execution passes7/7 for exact
   conditional retirement, retained version/session and active-writer refusal,
   privacy holds, and interrupted/unattempted continuation with no DELETE replay.
-  Focused lint passes. See `deploy/original-retirement-lifecycle.source.json`.
+  Focused lint passes. See deploy/original-retirement-lifecycle.source.json (archived in v1.0.0 git history).
   No runtime defect or hosted/provider acceptance follows.
   Applied-review retirement continuation2026-11-15: fresh migration93 execution
   passes3/3 through genuine lost-reply review, one exact conditional DELETE and
   guarded raw-evidence minimization. Original returns, request/review/inventory
   evidence and digests remain intact; a later named hold admits no DELETE. Focused
-  lint passes. See `deploy/original-applied-retirement-lifecycle.source.json`.
+  lint passes. See deploy/original-applied-retirement-lifecycle.source.json (archived in v1.0.0 git history).
   Independent stopped-executor and hosted/provider acceptance remain open.
   Monotonic DELETE continuation2026-11-15: the first qualified run passed5/6;
   fresh-person recovery failed because migration93 admitted the human reviewer
@@ -6448,17 +6448,17 @@ reading chat logs.
   successor hash; its literal recomputation and failed database are preserved.
   Final fresh execution passes6/6, the real93→94 official-runner upgrade verifies
   all95 journals and the exact function body, and full TypeScript/focused lint pass.
-  See `deploy/monotonic-delete-lifecycle.source.json`. No C row closes.
+  See deploy/monotonic-delete-lifecycle.source.json (archived in v1.0.0 git history). No C row closes.
   Finished DELETE recovery qualification2026-11-15: a genuine migration94 local
   commit fault after actual provider ACK passes1/1 on fresh PostgreSQL. Recovery
   retains the first failed return, ACK, request and facts, requires fresh complete
   physical absence, and sends exactly one DELETE. Focused lint passes; see
-  `deploy/finished-delete-recovery-lifecycle.source.json`. No hosted acceptance.
+  deploy/finished-delete-recovery-lifecycle.source.json (archived in v1.0.0 git history). No hosted acceptance.
   First-capture lifecycle qualification2026-11-15: fresh migration94 execution
   passes2/2. A first empty hold capture stays unchanged while a separately verified
   request captures the later authentic writer birth; a mismatched actual queue
   payload is refused before provider I/O with capture/erasure receipts unchanged.
-  Focused lint passes. See `deploy/original-first-capture-lifecycle.source.json`.
+  Focused lint passes. See deploy/original-first-capture-lifecycle.source.json (archived in v1.0.0 git history).
   No account, ingress, whole-worker or C-item acceptance follows.
   Multipart CREATE qualification2026-11-15: the first genuine current run failed
   all5 controls on a resource trigger's operation-only fields. Migrations95–97
@@ -6468,14 +6468,14 @@ reading chat logs.
   no guard was bypassed. Final fresh migration97 execution passes5/5 and the real
   94→97 official-runner upgrade verifies all98 journals and all3 repaired bodies.
   Full TypeScript/focused lint pass. See
-  `deploy/multipart-create-birth-lifecycle.source.json`. Hosted/provider and
+  deploy/multipart-create-birth-lifecycle.source.json (archived in v1.0.0 git history). Hosted/provider and
   stopped-executor acceptance remain open; no C row closes.
   Multipart session-fact ledger qualification2026-11-15: fresh migration97
   execution passes4/4. Scripted additional facts test only the real ledger after
   genuine CREATE: conflicts are retained before projection, first ACK/FIN/session
   identity and results remain immutable, pointer recovery fails closed, and an
   unretained fact cannot project. Focused lint passes. See
-  `deploy/multipart-session-fact-ledger.source.json`. No additional provider ACK,
+  deploy/multipart-session-fact-ledger.source.json (archived in v1.0.0 git history). No additional provider ACK,
   credential ingress, account or C-item acceptance is claimed.
   Durable part capability qualification2026-11-15: migration98 publishes only a
   runtime-predicated authority tag, returning unavailable to old presence-only
@@ -6483,7 +6483,7 @@ reading chat logs.
   raw signer and unrelated-principal refusal, named holds, and delegated authority
   remaining pending after return. The real97→98 upgrade verifies all99 journals
   and unavailable untagged capability; full TypeScript/focused lint pass. See
-  `deploy/multipart-part-issuance-lifecycle.source.json`. Actual consumption,
+  deploy/multipart-part-issuance-lifecycle.source.json (archived in v1.0.0 git history). Actual consumption,
   stopped/legacy recovery and provider acceptance still govern other controls.
   Known-CREATE recovery qualification2026-11-15: migration99 resolves a genuine
   complete-parts variable/column ambiguity, and the owner review listing now keeps
@@ -6492,26 +6492,26 @@ reading chat logs.
   Final fresh execution passes5/5, including review→declare→sign→browser PUT→
   complete with no second CREATE and no rewritten first results. Real98→99 upgrade
   verifies100 journals and the exact function body; full TypeScript/focused lint
-  pass. See `deploy/multipart-known-create-lifecycle.source.json`. No C row closes.
+  pass. See deploy/multipart-known-create-lifecycle.source.json (archived in v1.0.0 git history). No C row closes.
   Provider-part verification qualification2026-11-15: the first current run passed
   4/5; repeated recovery-only refusal changed the unknown operation timestamp.
   That path now preserves the retained row instead of re-marking it. Final fresh
   migration99 execution passes5/5 for checksum/full-nonce readback, wrong/unissued
   part and named-hold refusal, lost ListParts debt and zero repeated COMPLETE POST.
   Full TypeScript/focused lint pass. See
-  `deploy/multipart-part-verification-lifecycle.source.json`. No terminal session,
+  deploy/multipart-part-verification-lifecycle.source.json (archived in v1.0.0 git history). No terminal session,
   provider-account or C-item acceptance follows.
   Multipart readback qualification2026-11-15: fresh migration99 execution passes
   2/2. Full part-bound body facts precede object adoption without inventing link
   consumption or session retirement; same-size byte contradiction preserves the
   actual COMPLETE ACK/backend object as recovery debt, with no adoption, deletion
   or fresh POST on repeat. Focused lint passes. See
-  `deploy/multipart-readback-lifecycle.source.json`. No terminal/provider claim.
+  deploy/multipart-readback-lifecycle.source.json (archived in v1.0.0 git history). No terminal/provider claim.
   Part-manifest lifecycle qualification2026-11-15: fresh migration99 execution
   passes5/5. Complete declarations bind to the genuine CREATE caller and repeat
   idempotently; changed same-size bytes, wrong sizes, other customers and named
   holds are refused before new provider calls or signing authority. Focused lint
-  passes. See `deploy/multipart-part-manifest-lifecycle.source.json`. No provider
+  passes. See deploy/multipart-part-manifest-lifecycle.source.json (archived in v1.0.0 git history). No provider
   consumption, transport authentication or C-item acceptance follows.
   Withheld-part lifecycle qualification2026-11-15: the first current run passed
   5/6; its final direct observation insert lacked the shared request capability.
@@ -6519,7 +6519,7 @@ reading chat logs.
   migration99. Private refusal, later genuine issuance, exposed/withheld immutable
   dispositions, paused callers and additional positive-fact debt reopening retain
   their original returns and evidence. Focused lint passes. See
-  `deploy/multipart-part-withheld-lifecycle.source.json`. No revocation/provider
+  deploy/multipart-part-withheld-lifecycle.source.json (archived in v1.0.0 git history). No revocation/provider
   account or C-item acceptance follows.
   Unknown-COMPLETE recovery qualification2026-11-15: the first current run passed
   4/5; JSONB key reordering made the retained part manifest fail its original
@@ -6527,7 +6527,7 @@ reading chat logs.
   existing digest values. Final fresh migration99 execution passes5/5, including
   canonical completion without another POST, nonce/session/debris refusals and
   active/scoped-caller controls. Full TypeScript/focused lint pass. See
-  `deploy/multipart-applied-recovery-lifecycle.source.json`. No invented ACK/FIN,
+  deploy/multipart-applied-recovery-lifecycle.source.json (archived in v1.0.0 git history). No invented ACK/FIN,
   provider account, host stop, erasure or C-item acceptance follows.
   Original ABORT recovery qualification2026-11-15: migration100 resolves the
   idle guard's operation-column ambiguity. Initial execution passed3/6, then5/6;
@@ -6536,7 +6536,7 @@ reading chat logs.
   first failed inventories, admitting no second DELETE, and refusing active/scoped
   or wrong-namespace callers. Real99→100 upgrade verifies101 journals and the exact
   guard body; full TypeScript/focused lint pass. See
-  `deploy/multipart-abort-recovery-lifecycle.source.json`. No provider/host claim.
+  deploy/multipart-abort-recovery-lifecycle.source.json (archived in v1.0.0 git history). No provider/host claim.
   Repeat-ABORT qualification2026-11-15: the unchanged positive passed in281.6s;
   phase profiling isolated195.5s to certificate insertion and found three triggers
   repeating the identical seal predicate. A 3% async-local cache experiment was
@@ -6544,13 +6544,13 @@ reading chat logs.
   guard while removing only its two duplicate evaluations. Positive124.1s, final
   aggregate6/6 in282s, and real100→101 upgrade verifies102 journals/both bodies.
   Full TypeScript/focused lint pass. See
-  `deploy/multipart-repeat-abort-lifecycle.source.json`. No provider/host closure.
+  deploy/multipart-repeat-abort-lifecycle.source.json (archived in v1.0.0 git history). No provider/host closure.
   Retirement-certificate lifecycle qualification2026-11-15: fresh migration101
   execution passes6/6. Sealing is idempotent; human/system reviews remain separate;
   forged/stale certificates and non-system callers are refused; named holds and
   scripted late facts reopen current debt without rewriting first certificates,
   ACK/FIN or provider history. Focused lint passes. See
-  `deploy/multipart-retirement-certificate-lifecycle.source.json`. No provider
+  deploy/multipart-retirement-certificate-lifecycle.source.json (archived in v1.0.0 git history). No provider
   account, independent executor or C-item acceptance follows.
   Idle-compaction lifecycle qualification2026-11-16: the initial7/8 aggregate
   isolated late same-first re-review. Recovery now coalesces identical queued
@@ -6562,21 +6562,21 @@ reading chat logs.
   Privacy/certificate/repeat regressions pass20/20; the official102→105 upgrade
   verifies106 journals and all three new function bodies. Full TypeScript,
   focused lint, plan, license and changelog gates pass. See
-  `deploy/multipart-idle-compaction-lifecycle.source.json`. No provider account,
+  deploy/multipart-idle-compaction-lifecycle.source.json (archived in v1.0.0 git history). No provider account,
   hosted executor, clean-room or C-item acceptance follows.
   Retirement catch-up qualification2026-11-16: fresh migration105 passes6/6
   through real pg-boss delivery. Interrupted-owner recovery uses the identical
   queued safe proof without another DELETE; immediate sealing deduplicates;
   holds, late facts and copied jobs refuse stale authority; post-enqueue failure
   rolls back retirement, queue and claim together while retaining first ACK/FIN.
-  Focused lint passes. See `deploy/multipart-retirement-catchup-lifecycle.source.json`.
+  Focused lint passes. See deploy/multipart-retirement-catchup-lifecycle.source.json (archived in v1.0.0 git history).
   No provider account, OS-stop proof or C-item acceptance follows.
   Idle-session retirement qualification2026-11-16: fresh migration105 passes7/7.
   Genuine ACK/FIN, two-request absence and two complete inventories retire only
   the never-exposed original; retained-first-ACK CREATE recovery composes without
   replacing its failed first result. Exposed links, named holds, retained physical
   debris, lost ABORT replies and paused writers preserve honest recovery debt.
-  Focused lint passes. See `deploy/multipart-idle-retirement-lifecycle.source.json`.
+  Focused lint passes. See deploy/multipart-idle-retirement-lifecycle.source.json (archived in v1.0.0 git history).
   No provider account or C-item acceptance follows.
   Transfer read-provenance qualification2026-11-16: the initial direct-loopback
   fixture lacked conditional-write authority; synthetic AWS-to-TCP mapping keeps
@@ -6584,28 +6584,28 @@ reading chat logs.
   caller,107 reads plan-only adoption fields only for plans, and108 distinguishes
   the target receipt alias. Fresh108 passes4/4 in39.01s; official105→108 verifies
   109 journals and both guard bodies. Full TypeScript/focused lint pass. See
-  `deploy/media-transfer-read-provenance-lifecycle.source.json`. No provider
+  deploy/media-transfer-read-provenance-lifecycle.source.json (archived in v1.0.0 git history). No provider
   account, cross-module or C-item acceptance follows.
   Chained-transfer qualification2026-11-16: fresh migration108 passes3/3. Two
   actual physical generations preserve exact original receipt ancestry and the
   logical alias; a real current-source session refuses another claim; SQL refuses
   intermediate-edge rebinding without new provider I/O. Synthetic AWS-to-TCP
   transport preserves all assertions. Focused lint passes. See
-  `deploy/media-chained-transfer-lifecycle.source.json`. No provider account or
+  deploy/media-chained-transfer-lifecycle.source.json (archived in v1.0.0 git history). No provider account or
   C-item acceptance follows.
   Target-PUT review qualification2026-11-16: fresh migration108 passes6/6. A
   finished lost-response target is affirmed by its original nonce/full bytes and
   complete inventory, then resumes without another PUT. Foreign nonces, retained
   versions/sessions and named holds remain refused; the first NULL result digest
   stays sealed. Synthetic AWS-to-TCP transport preserves every assertion. Focused
-  lint passes. See `deploy/media-target-put-review-lifecycle.source.json`. No
+  lint passes. See deploy/media-target-put-review-lifecycle.source.json (archived in v1.0.0 git history). No
   provider account, executor stop or C-item acceptance follows.
   Drain-association qualification2026-11-16: fresh migration108 passes4/4.
   Capture-only metadata grants no release; subset caller cohorts and fabricated
   terminal births are refused; a genuinely pre-admitted target PUT stays fenced
   even when the later capture names its exact current plan. Synthetic AWS-to-TCP
   transport preserves every refusal. Focused lint passes. See
-  `deploy/media-transfer-drain-association-lifecycle.source.json`. No kernel stop,
+  deploy/media-transfer-drain-association-lifecycle.source.json (archived in v1.0.0 git history). No kernel stop,
   provider account or C-item acceptance follows.
   Original namespace-fence qualification2026-11-16: fresh migration108 passes6/6.
   Cold/warm ordinary writers and raw children remain fenced without blocking exact
@@ -6613,13 +6613,13 @@ reading chat logs.
   conditionally retires its source; already-dispatched late bytes retain their
   original facts. Initial failures were test wrapper assumptions, not bypasses;
   exact SQLSTATE/message assertions now match the actual error boundary. Focused
-  lint passes. See `deploy/media-original-namespace-fence-lifecycle.source.json`.
+  lint passes. See deploy/media-original-namespace-fence-lifecycle.source.json (archived in v1.0.0 git history).
   No provider account, executor stop or C-item acceptance follows.
   Controller-fence qualification2026-11-16: fresh migration108 passes2/2. A new
   unrelated namespace drain refuses both SQL and actual-factory children of plan
   A's authentic admitted target caller; plan B cannot capture while plan A owns
   that caller. Synthetic AWS-to-TCP transport preserves every assertion. Focused
-  lint passes. See `deploy/media-transfer-controller-fence-lifecycle.source.json`.
+  lint passes. See deploy/media-transfer-controller-fence-lifecycle.source.json (archived in v1.0.0 git history).
   No provider account, process stop or C-item acceptance follows.
   Main storage-transfer qualification2026-11-16: the synthetic fixture now serves
   bounded inventory XML and original request proof while preserving its target
@@ -6628,170 +6628,170 @@ reading chat logs.
   fact reconciliation, with explicit registry assertions. Fresh108 passes9/9 in
   63.65s, including conditional retirement, privacy holds and admitted-PUT debt.
   Full TypeScript/focused lint pass. See
-  `deploy/media-storage-transfer-lifecycle.source.json`. No provider account,
+  deploy/media-storage-transfer-lifecycle.source.json (archived in v1.0.0 git history). No provider account,
   ingress or C-item acceptance follows.
   Unadmitted-target qualification2026-11-16: fresh migration108 passes its real
   collision control. An identically hashed pre-existing target is neither read,
   adopted nor deleted; only the actual original source retires, with no target
   PUT/privacy-delete caller and no false whole-request completion. Synthetic
   AWS-to-TCP transport preserves every assertion. Focused lint passes. See
-  `deploy/media-transfer-unadmitted-target.source.json`. No provider account or
+  deploy/media-transfer-unadmitted-target.source.json (archived in v1.0.0 git history). No provider account or
   C-item acceptance follows.
   Multipart wire qualification2026-11-16: all13 protocol controls pass. Exact
   full-response digests survive keep-alive framing; malformed/oversized XML,
   entity expansion, duplicate fields, wrong buckets and HTTP200 errors never
   become acceptance. NoSuchUpload remains absence, not ABORT proof. Focused lint
-  passes. See `deploy/media-multipart-complete-wire.source.json`. No real auth,
+  passes. See deploy/media-multipart-complete-wire.source.json (archived in v1.0.0 git history). No real auth,
   provider account or terminal caller-consumption acceptance follows.
   Part-capability wire qualification2026-11-16: all10 actual SigV4 controls pass.
   Signed URLs bind exact session/part/size/checksum/public nonce; raw server-held
   tokens stay out of responses and durable facts; no network call or provider ACK
   is invented. Missing identity, altered signer output, excessive deadlines and
   retention failure preserve the original boundary. Focused lint passes. See
-  `deploy/media-multipart-part-capability-wire.source.json`. No app authorization
+  deploy/media-multipart-part-capability-wire.source.json (archived in v1.0.0 git history). No app authorization
   or provider acceptance follows.
   Part-verification wire qualification2026-11-16: all12 checksum-bound controls
   pass. Complete page identities require exact checksums, sizes, ETags and browser
   receipts; later errors, missing/extra parts and NoSuchUpload never invent done
   or authority consumption. CREATE/COMPLETE retain their checksum configuration,
   canonical manifest and create-only condition. Focused lint passes. See
-  `deploy/media-multipart-part-verification-wire.source.json`. No service account
+  deploy/media-multipart-part-verification-wire.source.json (archived in v1.0.0 git history). No service account
   or terminal acceptance follows.
   Multipart readback wire qualification2026-11-16: all6 controls pass. Actual
   bounded chunks retain whole SHA, exact part digest, original CREATE nonce and
   pinned revision. Altered, truncated, excessive or unchecksummed bytes never
   certify the original; absence stays absence and legacy full reads remain
-  explicit. Focused lint passes. See `deploy/media-multipart-readback-wire.source.json`.
+  explicit. Focused lint passes. See deploy/media-multipart-readback-wire.source.json (archived in v1.0.0 git history).
   No real authorization, original writer FIN or terminal acceptance follows.
   Completed-stream wire qualification2026-11-16: all7 controls pass. Every actual
   chunk is hashed at the exact pinned version without returning another full body
   buffer; actual bytes, not declared length, determine the count. Oversized and
   interrupted streams cannot emit proof, changed revisions are refused, missing
   CREATE metadata stays unknown and404 remains absence. Focused lint passes. See
-  `deploy/media-completed-stream-wire.source.json`. No account/auth or terminal
+  deploy/media-completed-stream-wire.source.json (archived in v1.0.0 git history). No account/auth or terminal
   acceptance follows.
   Original-metadata wire qualification2026-11-16: all6 actual HEAD controls pass.
   Discovered/pinned revisions, byte size and original CREATE nonce retain their
   exact evidence; changed versions and malformed sizes are refused;404 remains
   an observation and missing metadata never invents a nonce. Focused lint passes.
-  See `deploy/media-original-metadata-wire.source.json`. Metadata alone proves no
+  See deploy/media-original-metadata-wire.source.json (archived in v1.0.0 git history). Metadata alone proves no
   original body, ACK, FIN, complete physical absence or executor stop.
   Part-disposition qualification2026-11-16: all6 actual process-local controls
   pass. Only the exact active invocation/token can assert withheld authority;
   returned URLs cannot acquire it; success, failure and detached work expire it;
   concurrent siblings and nested callers cannot borrow it. Focused lint passes.
-  See `deploy/media-multipart-part-disposition.source.json`. No remote proof or
+  See deploy/media-multipart-part-disposition.source.json (archived in v1.0.0 git history). No remote proof or
   provider acceptance follows.
   Completion-manifest qualification2026-11-16: all8 controls pass. Browser ETags
   remain exact while sizes/checksums derive only from the immutable declaration;
   missing, extra, reordered, duplicate, resized or malformed parts are refused
   without mutating either input or inventing received/consumed evidence. Focused
-  lint passes. See `deploy/media-multipart-complete-manifest.source.json`. No
+  lint passes. See deploy/media-multipart-complete-manifest.source.json (archived in v1.0.0 git history). No
   provider or consumption acceptance follows.
   Part-body declaration qualification2026-11-16: all8 controls pass. Fixed part
   boundaries, final remainder, canonical ordering, SHA256 and bounded whole-file
   reservations are enforced without changing the submitted declaration. Resume
   detects a same-size different file without replacing the first manifest. Focused
-  lint passes. See `deploy/media-multipart-part-bodies-proof.source.json`. Client
+  lint passes. See deploy/media-multipart-part-bodies-proof.source.json (archived in v1.0.0 git history). Client
   declarations grant no provider receipt, FIN or actual I/O acceptance.
   CREATE-baseline qualification2026-11-16: all12 controls pass. Sealing requires
   both exact complete policy/object/version/session passes with cursor and request
   ancestry. Existing physical resources, policy changes, truncated loops, duplicate
   requests and sealed rewrites are refused without copying foreign private locators.
-  Focused lint passes. See `deploy/media-multipart-create-baseline-proof.source.json`.
+  Focused lint passes. See deploy/media-multipart-create-baseline-proof.source.json (archived in v1.0.0 git history).
   No session assignment, FIN or remote terminal acceptance follows.
   Known-CREATE proof qualification2026-11-16: all8 controls pass. Portable actual
   finishes require no Linux path; unknown first ACK, changed UploadId, active
   callers, incomplete pre-CREATE baselines, foreign stops, retained debris and
   altered review/read/physical identities are refused without filling NULL FINs.
-  Focused lint passes. See `deploy/media-multipart-known-create-proof.source.json`.
+  Focused lint passes. See deploy/media-multipart-known-create-proof.source.json (archived in v1.0.0 git history).
   Fictional proof inputs establish no actual host stop or provider acceptance.
   ABORT-recovery proof qualification2026-11-16: all8 controls pass. Actual
   portable FINs need no Linux path; missing FINs retain NULL until exact independent
   stop proof. Changed namespaces, sessions, request sets, creator roles, runtime
   births, descriptors, stop identity/timing and partial FINs are refused. Focused
-  lint passes. See `deploy/media-multipart-abort-recovery-proof.source.json`.
+  lint passes. See deploy/media-multipart-abort-recovery-proof.source.json (archived in v1.0.0 git history).
   No remote ACK, provider absence, actual host stop or erasure completion follows.
   Idle-retirement proof qualification2026-11-16: all7 controls pass. Exact actual
   ABORT ACK/FIN and one original physical request are required;404, unknown replies,
   active callers and changed identity cannot substitute. Full agreeing absence
   accepts no retained original object/version/session or policy difference and does
   not adopt unrelated observations. Focused lint passes. See
-  `deploy/media-multipart-idle-retirement-proof.source.json`. No real provider
+  deploy/media-multipart-idle-retirement-proof.source.json (archived in v1.0.0 git history). No real provider
   retirement or executor claim follows.
   Unknown-COMPLETE proof qualification2026-11-16: all13 controls pass. Exact
   original nonce, selected parts, byte budget, physical timing and independent
   closure are required; duplicate/overwrite requests, foreign pages, changed
   policy, absence and later equal-body generations are refused without inventing
   ACK/FIN or terminal fields. Focused lint passes. See
-  `deploy/media-multipart-complete-recovery-proof.source.json`. No host stop,
+  deploy/media-multipart-complete-recovery-proof.source.json (archived in v1.0.0 git history). No host stop,
   provider terminal authority, business acceptance or independent review follows.
   Retained-identity proof qualification2026-11-16: all10 controls pass. Historical
   first resource/CREATE/ABORT/physical identities remain distinct from current
   permission. Late sessions compare against first digests without refilling raw
   NULLs; exact caller/request/token/runtime and ephemeral candidate checks refuse
   foreign evidence, mutation use and historical local-closure promotion. Focused
-  lint passes. See `deploy/media-multipart-retained-identity-proof.source.json`.
+  lint passes. See deploy/media-multipart-retained-identity-proof.source.json (archived in v1.0.0 git history).
   No certificate, kernel stop, provider outcome or compact-erasure proof follows.
   Retirement-codec proof qualification2026-11-16: all8 controls pass. The whole
   versioned safe body has a deterministic digest without input mutation; real NULL
   ACK/FIN survive an explicit distinct stop review. Raw locators, changed ancestry,
   duplicate/reordered membership, detached stop/review references, incomplete
   inventories and truncated frontiers are refused. Focused lint passes. See
-  `deploy/media-multipart-retirement-certificate-proof.source.json`. A safe codec
+  deploy/media-multipart-retirement-certificate-proof.source.json (archived in v1.0.0 git history). A safe codec
   alone grants no retirement or provider authority.
   Retirement-job contract qualification2026-11-16: all5 scope controls pass.
   The fixed safe admission excludes raw provider fields and requires the complete
   frontier; durable keys distinguish proof and operation. Cloned, uninstalled,
   detached or cancelled contexts cannot reuse the actual worker execution. Focused
-  lint passes. See `deploy/media-multipart-retirement-job-contract.source.json`.
+  lint passes. See deploy/media-multipart-retirement-job-contract.source.json (archived in v1.0.0 git history).
   Synthetic scopes alone are not genuine pg-boss execution.
   Original applied-review proof qualification2026-11-16: all9 controls pass.
   Exact affirmative review, original nonce/descriptor, positive inventory and
   independent closure are required; retry, substituted references, retained debt
   and stale/unfinished absence are refused. Portable reviewed finishes need no
   Linux path and missing original returns remain NULL. Focused lint passes. See
-  `deploy/media-original-applied-review-proof.source.json`. Fictional proof values
+  deploy/media-original-applied-review-proof.source.json (archived in v1.0.0 git history). Fictional proof values
   establish no actual executor acceptance or provider outcome.
   Target-review proof qualification2026-11-16: all4 controls pass. Exact target
   object review preserves missing caller/physical returns; another target with
   equal key/nonce/bytes is refused. Ordinary receipt reviews cannot become transfer
   authority, and target reviews cannot become ordinary standalone retirement proof.
-  Focused lint passes. See `deploy/media-target-put-review-proof.source.json`.
+  Focused lint passes. See deploy/media-target-put-review-proof.source.json (archived in v1.0.0 git history).
   Fictional scoped values establish no actual stop or provider acceptance.
   Monotonic-DELETE closure qualification2026-11-16: all10 controls pass. Actual
   local finish or exact independent stop is required; ambiguous DELETE is not
   replayed by default. Missing result/ACK/FIN remain NULL, while paused, unverified,
   foreign-birth, changed-generation, duplicate, post-fence and wrong-operation
   attempts are refused. Focused lint passes. See
-  `deploy/media-monotonic-delete-local-closure.source.json`. Fictional stops prove
+  deploy/media-monotonic-delete-local-closure.source.json (archived in v1.0.0 git history). Fictional stops prove
   no real executor stop or remote ACK.
   Ordinary retirement proof qualification2026-11-16: all16 controls pass. Exact
   original finishes, fresh pinned absence and two complete agreeing inventories
   are required; paused writers, extra mutations, changed generations, corrupted
   descriptors and retained version/session/marker debt are refused without adopting
   unrelated private resources. Focused lint passes. See
-  `deploy/media-original-retirement-proof.source.json`. Real database/private-provider
+  deploy/media-original-retirement-proof.source.json (archived in v1.0.0 git history). Real database/private-provider
   retirement acceptance remains open.
   Original request-recovery proof qualification2026-11-16: all12 controls pass.
   Exact original nonce, bytes, revision, runtime and matching complete inventories
   are required; active callers, missing frames, extra mutations, foreign request
   tags, retained debt and changed policy are refused without adopting unrelated
   resources. Focused lint passes. See
-  `deploy/media-original-request-recovery-proof.source.json`. Actual DB/provider
+  deploy/media-original-request-recovery-proof.source.json (archived in v1.0.0 git history). Actual DB/provider
   recovery acceptance remains open.
   Original recovery-quota qualification2026-11-16 (C10.32/C11.08): all6 controls
   pass. Only the exact original reserved/settled token is recognized within its
   byte bound; another operation, missing reservation, changed bytes or smaller
   bound cannot invent or borrow capacity. Focused lint passes. See
-  `deploy/media-original-recovery-quota.source.json`. Hosted quota acceptance
+  deploy/media-original-recovery-quota.source.json (archived in v1.0.0 git history). Hosted quota acceptance
   remains open.
   Late-fact quota proof qualification2026-11-16 (C10.32/C11.08): all6 controls
   pass. Exact original charges are restored/retained without inventing a new token;
   stale settlement reopens only for that token; smaller charges regain their
   immutable admitted bound while larger charges stay intact. Conflicting rows and
   invalid bounds refuse capacity changes. Focused lint passes. See
-  `deploy/media-original-quota-late-fact-proof.source.json`. Hosted acceptance
+  deploy/media-original-quota-late-fact-proof.source.json (archived in v1.0.0 git history). Hosted acceptance
   remains open.
   Managed-producer lifecycle qualification2026-11-16 (C1.12/C11.08/C12.36/C8.07):
   fresh migration108 passes6/6 real shared-service/fictional-TCP controls. Encrypted
@@ -6801,7 +6801,7 @@ reading chat logs.
   its own business-owned generation. Passive Doctor read scope performs no provider
   mutation; explicit owner probing is audited, and raw managed PUT is refused before
   provider I/O. TypeScript and focused lint pass. See
-  `deploy/media-managed-producers-lifecycle.source.json`. No issued-key transport,
+  deploy/media-managed-producers-lifecycle.source.json (archived in v1.0.0 git history). No issued-key transport,
   real provider account, hosted platform or checklist acceptance follows.
   Upload-reservation lifecycle qualification2026-11-16 (C1.12/C11.08): fresh
   migration108 passes5/5 genuine upload/abort/retention/verified-erasure controls.
@@ -6809,7 +6809,7 @@ reading chat logs.
   that misclassified valid prior media receipts as foreign. The exact original UUID
   and key digest survive without provider I/O or rewriting the old scope. Ten
   neighboring first-capture/identity controls also pass; TypeScript and focused lint
-  pass. See `deploy/media-upload-reservation-lifecycle.source.json`. No provider
+  pass. See deploy/media-upload-reservation-lifecycle.source.json (archived in v1.0.0 git history). No provider
   account, legacy upgrade, hosted erasure or checklist acceptance follows.
   Empty-first-scope old-runtime qualification2026-11-16 (C1.12/C11.08/C11.14):
   the unchanged four-case control PASSes against a genuinely migrated91 prefix,
@@ -6818,7 +6818,7 @@ reading chat logs.
   cannot rewrite the old capture or artifact. No provider privilege, physical request
   or provider I/O is acquired. The test bootstrap now honors the existing migration-
   skip switch for this historical boundary. TypeScript and focused lint pass. See
-  `deploy/media-empty-first-scope-lifecycle.source.json`. No current-runtime/provider
+  deploy/media-empty-first-scope-lifecycle.source.json (archived in v1.0.0 git history). No current-runtime/provider
   acceptance or C-item closure follows.
   Empty-first-scope current-runtime qualification2026-11-16
   (C1.12/C11.08/C11.14): a separate current108 control leaves the old-runtime oracle
@@ -6828,14 +6828,14 @@ reading chat logs.
   refuses; a later real upload cannot rewrite the sealed evidence. The first draft's
   assumption that the full lock withheld its capability was corrected before the final
   fresh run. TypeScript/focused lint pass. See
-  `deploy/media-empty-first-scope-current.source.json`. No product code, hosted provider
+  deploy/media-empty-first-scope-current.source.json (archived in v1.0.0 git history). No product code, hosted provider
   or checklist acceptance changes.
   Media pure-proof qualification2026-11-16 (C1.12/C10.32/C11.08): all29 controls
   pass across exact quota-token settlement/release, original multipart session-fact
   classification, first-captured stopped-source review and legacy NULL-upload anchor
   handling. Equal keys, replacement identities, missing birth/stop proof and mutable
   historical captures remain refused. Focused lint passes. See
-  `deploy/media-pure-proof-qualification.source.json`. These immutable projections
+  deploy/media-pure-proof-qualification.source.json (archived in v1.0.0 git history). These immutable projections
   supply no real kernel-stop, provider, upgrade or checklist acceptance.
   Part-signing old-runtime qualification2026-11-16 (C1.12/C11.08): the unchanged
   refusal oracle PASSes2/2 against a genuinely migrated97 prefix, before the durable
@@ -6843,14 +6843,14 @@ reading chat logs.
   preserve all original rows and provider state; the configured signer is never called.
   The fixture was completed only with actual empty baseline reads and exact bucket/key
   CREATE context after its first run failed before reaching the oracle. TypeScript and
-  focused lint pass. See `deploy/media-part-signing-authority-lifecycle.source.json`.
+  focused lint pass. See deploy/media-part-signing-authority-lifecycle.source.json (archived in v1.0.0 git history).
   Issued URLs, old-binary recovery, current provider acceptance and C closure stay open.
   Part-signing current108 regression qualification2026-11-16 (C1.12/C11.08): the
   unchanged six-case genuine local issuer file PASSes6/6 on a fresh current database
   after the late-original observation/quota repair. Once-only body-bound mint/FIN,
   raw-signer/foreign-principal/named-hold refusal, pending delegated authority and old
   untagged-call refusal all remain intact. No test or product source changed. See
-  `deploy/media-part-signing-current108.source.json`. Actual consumption, hosted provider
+  deploy/media-part-signing-current108.source.json (archived in v1.0.0 git history). Actual consumption, hosted provider
   and checklist acceptance remain open.
   Signed-part consumption current108 regression qualification2026-11-16
   (C1.12/C11.08): four unchanged genuine lifecycle files PASS18/18 in136.21s on one
@@ -6858,7 +6858,7 @@ reading chat logs.
   ListParts recovery, wrong/foreign/held refusal, full stored-part facts, contradictory
   bytes, and withheld/exposed first dispositions preserve exact evidence without a
   repeated COMPLETE or invented adoption/retirement. No test or product source changed.
-  See `deploy/media-part-consumption-current108.source.json`. Hosted provider and
+  See deploy/media-part-consumption-current108.source.json (archived in v1.0.0 git history). Hosted provider and
   checklist acceptance remain open.
   Multipart terminal-recovery current108 qualification2026-11-16 (C1.12/C11.08):
   unchanged genuine COMPLETE/ABORT files PASS11/11 in155.48s on one fresh database,
@@ -6866,7 +6866,7 @@ reading chat logs.
   inventories without another POST/DELETE or invented first ACK/FIN. Foreign nonces,
   retained debris, wrong namespaces, paused callers and scoped keys remain refused.
   No test or product source changed. See
-  `deploy/media-terminal-recovery-current108.source.json`. Hosted provider, independent
+  deploy/media-terminal-recovery-current108.source.json (archived in v1.0.0 git history). Hosted provider, independent
   executor and checklist acceptance remain open.
   Retirement-certificate current108 qualification2026-11-16 (C1.12/C11.08): unchanged
   repeat-ABORT/certificate files PASS12/12 in204.44s on one fresh database, with36/36
@@ -6874,7 +6874,7 @@ reading chat logs.
   uses fresh reads/inventories and a new seal/job without DELETE replay or first-result
   replacement. Holds, foreign locators/stops, scoped keys, live signing and rewritten
   certificates refuse. No test or product source changed. See
-  `deploy/media-retirement-certificate-current108.source.json`. Hosted/provider and
+  deploy/media-retirement-certificate-current108.source.json (archived in v1.0.0 git history). Hosted/provider and
   checklist acceptance remain open.
   Idle-minimization current108 qualification2026-11-16 (C1.12/C1.08/C11.08):
   unchanged compact/catch-up/retirement files PASS21/21 in408.22s on one fresh database;
@@ -6882,7 +6882,7 @@ reading chat logs.
   workers reduce exact original locators, re-review late facts and roll back failed
   enqueue/claim atomically without another DELETE. Copied jobs, named holds, exposed
   links, retained debris, unknown ABORT and wrong sessions remain refused. No test or
-  product source changed. See `deploy/media-idle-minimization-current108.source.json`.
+  product source changed. See deploy/media-idle-minimization-current108.source.json (archived in v1.0.0 git history).
   Hosted provider, independent executor and checklist acceptance remain open.
   Namespace-origin/image-admission qualification2026-11-16 (C3.44/C10.32/C11.08):
   all29 fictional-transport controls pass. DigitalOcean origin creation is one-shot,
@@ -6890,27 +6890,27 @@ reading chat logs.
   missing-request-ID and lost-reply results remain debt without another PUT. Strict
   source/image/profile validation, safe CDN redirects and actual account/image refusal
   occur before provider mutations. Focused lint passes. See
-  `deploy/media-namespace-origin-admission.source.json`. No real account, compatible
+  deploy/media-namespace-origin-admission.source.json (archived in v1.0.0 git history). No real account, compatible
   published image, installed runtime, launch or checklist acceptance follows.
   Managed-adapter/completed-body/drain proof qualification2026-11-16
   (C1.12/C11.08): all21 controls pass. Application raw object/session/part mutations
   stay refused before provider I/O while reads remain unchanged. Completed multipart
   bodies require exact original CREATE nonce, FIN, descriptor, full bytes and revision;
   transfer-drain release requires the complete unchanged captured/current cohort.
-  Focused lint passes. See `deploy/media-adapter-completed-drain-proof.source.json`.
+  Focused lint passes. See deploy/media-adapter-completed-drain-proof.source.json (archived in v1.0.0 git history).
   These structural controls do not close provider, kernel-stop or C-item acceptance.
   Stored-part readback qualification2026-11-16 (C1.12/C11.08): all7 controls pass.
   Original part boundaries and canonical SHA256 are verified independently of stream
   chunks; altered/missing/extra bytes, malformed manifests and verifier replay refuse.
   The result retains only the exact selected manifest digest, never a full body or
-  caller FIN. Focused lint passes. See `deploy/media-stored-part-readback.source.json`.
+  caller FIN. Focused lint passes. See deploy/media-stored-part-readback.source.json (archived in v1.0.0 git history).
   No provider, caller-terminal or checklist acceptance follows.
   Current resumable-media qualification2026-11-16 (C1.12/C11.10): the focused
   private-S3 and expiring-phone controls pass2/2 on fresh migration108. The positive
   control now exercises actual declaration, signing, body-bound PUT, inspection,
   COMPLETE, exact original CREATE/readback binding, asset registration and idempotent
   retry; all prior final assertions remain. TypeScript and focused lint pass. See
-  `deploy/media-current-resumable-lifecycle.source.json`. The earlier broad media run
+  deploy/media-current-resumable-lifecycle.source.json (archived in v1.0.0 git history). The earlier broad media run
   TIMED OUT at600s; its initial fixture failures are superseded only for these two
   cases. Capture timeout/trailing resets and raw-write raster fixtures remain open.
   Complete current-media regression qualification2026-11-16 (C1.12/C11.10): after
@@ -6919,23 +6919,23 @@ reading chat logs.
   lifecycle, malware/quarantine, deletion, private resumable upload, expiration and
   usage-reference controls all compose; the earlier600s timeout does not reproduce.
   Seven stored-part proofs also pass. No test or product source changed. See
-  `deploy/media-current-complete-current108.source.json`. Hosted provider/performance
+  deploy/media-current-complete-current108.source.json (archived in v1.0.0 git history). Hosted provider/performance
   and checklist acceptance remain open.
   Integrated fast-gate qualification2026-11-16 (C11.17): `pnpm gates` PASSes full
   TypeScript, full ESLint139.9s, license/release/plan/playground checks and44 contract
   files with387 passing/26 explicit database-skipped cases. No failure is hidden and no
   product source changed. Browser, recipe, SEO, upgrade, hosted and clean-room suites
-  remain separate and open. See `deploy/integrated-fast-gates-20261116.source.json`;
+  remain separate and open. See deploy/integrated-fast-gates-20261116.source.json (archived in v1.0.0 git history);
   no checklist row closes.
   Production-artifact qualification2026-11-16 (C11.17): `pnpm build` exits0 in216.72s
   and runs the standalone gate:4395 files/153667318 bytes with no source or environment
   leakage. Build-only locales/packages/src roots were scrubbed. Existing optional ts-mls
   module warnings and the expected missing production DB/session build-page message stay
   visible; neither is called a runtime startup pass. No product source changed. See
-  `deploy/production-build-20261116.source.json`. Hosted startup and C11.17 remain open.
+  deploy/production-build-20261116.source.json (archived in v1.0.0 git history). Hosted startup and C11.17 remain open.
   Package-consumer qualification2026-11-16 (C11.17): `pnpm packages:verify` PASSes,
   packing/installing/exercising all7 published packages outside the workspace. No product
-  source changed. See `deploy/package-artifacts-20261116.source.json`. Ownership drill and
+  source changed. See deploy/package-artifacts-20261116.source.json (archived in v1.0.0 git history). Ownership drill and
   image upgrade remain unrun locally because psql/Docker are unavailable; C11.17 is open.
   Local Linux-release smoke qualification2026-11-16 (C3.44/C11.17): the normal dirty
   guard first refused; explicit local-only `--allow-dirty` packaging then produced the
@@ -6943,13 +6943,13 @@ reading chat logs.
   A freshly extracted copy migrated a new database with its bundled runtime, then booted
   with the genuine worker: health and DB both ok:true,124 registered/mounted jobs and
   one current worker. The smoke server was stopped. This is not an official release,
-  owner claim or hosted acceptance. See `deploy/local-release-smoke-20261116.source.json`.
+  owner claim or hosted acceptance. See deploy/local-release-smoke-20261116.source.json (archived in v1.0.0 git history).
   Source-continuation repair2026-11-16 (C11.17/C1.08/C11.14): the full standard source
   run had5124 passes and three exact-hash failures. Approved successors predated current
   privacy-coalescing, migration-skip and commercial-amendment deltas. Exact forward
   continuations now restore those approved predecessors before the unchanged original
   oracles; all three focused files PASS24/24. One intermediate continuation literal was
-  corrected without touching source. See `deploy/source-continuity-current108-20261116.source.json`.
+  corrected without touching source. See deploy/source-continuity-current108-20261116.source.json (archived in v1.0.0 git history).
   Renewed full source PASSes601 files/5127 cases with zero failures in667.00s;361 files/
   3806 cases explicitly skip without a database, and full ESLint passes. Hosted, clean-room
   and signed acceptance remain open; no C row closes.
@@ -6958,7 +6958,7 @@ reading chat logs.
   accessibility command PASSes1/1 in2.2m on another fresh database. Visitor-to-paid,
   phone capture, setup/editing/publishing/API/MCP/recovery and setup/admin/editor/
   storefront/portal accessibility all pass. No product source changed. See
-  `deploy/full-local-browser-20261116.source.json`. Hosted, upgrade and owner-signed
+  deploy/full-local-browser-20261116.source.json (archived in v1.0.0 git history). Hosted, upgrade and owner-signed
   acceptance remain open; no C row closes.
   Complete-browser failure audit and repair2026-11-16 (C1.08/C1.12/C3.22/C5.19/C9.38/
   C11.17/C12.23/C12.38): the actual189-case run was NOT GREEN:156 passed,31 failed,
@@ -6970,7 +6970,7 @@ reading chat logs.
   parallel-read fix PASSes native1/1 and its production-browser control. Genuine signed
   return-callback controls PASS2/2 and all8 localized return journeys PASS. Every original
   failure now has a focused pass, but the complete source/browser reruns remain required.
-  See `deploy/browser-failure-repairs-20261116.source.json`; no C row closes.
+  See deploy/browser-failure-repairs-20261116.source.json (archived in v1.0.0 git history); no C row closes.
   Native media-isolation repair2026-11-16 (C1.12/C11.17): three full-source attempts
   timed out; the second exposed eight capture failures after an erasure case stalled.
   The third passed capture/subscription-billing before the harness deadline. The stalled
@@ -6986,7 +6986,7 @@ reading chat logs.
   all7 package consumers pass again. A source-continuation entry covers the exact Next
   version delta and its two affected contracts PASS52/52. Final full source PASSes601
   files/5127 cases with zero failures in662.16s, preserving361 files/3806 explicit skips.
-  See `deploy/next-security-performance-20261116.source.json`. No independent
+  See deploy/next-security-performance-20261116.source.json (archived in v1.0.0 git history). No independent
   security review or stable acceptance follows.
   Recovery-browser current qualification2026-11-16 (C1.12/C11.08/C11.17): the old
   fixture's direct NULL-birth PUT/resource inserts were correctly refused by current
@@ -6995,41 +6995,41 @@ reading chat logs.
   with UUID-only handoff. The stale audit assertion names applyOriginalPutRecovery.
   Final Chromium PASSes4/4 across en/es/fr/ar with step-up,320px/RTL,both themes,Axe,
   exact recovery, private audit and anonymous refusal. TypeScript/focused lint pass. See
-  `deploy/media-storage-recovery-browser-current.source.json`. No product code or C row changes.
+  deploy/media-storage-recovery-browser-current.source.json (archived in v1.0.0 git history). No product code or C row changes.
   Publication-consent browser qualification2026-11-16 (C8.16/C11.17): the unchanged
   Chromium journey PASSes1/1 in20.6s on a fresh current database. Grant/expiry/withdrawal,
   the preserved decision ledger, both themes and Axe pass. No product source changed.
-  See `deploy/media-consent-browser-current.source.json`. Full clean-room and signed
+  See deploy/media-consent-browser-current.source.json (archived in v1.0.0 git history). Full clean-room and signed
   acceptance remain open.
   Editor-media browser qualification2026-11-16 (C1.12/C11.17): the unchanged Chromium
   journey PASSes1/1 in37.0s on a fresh current database: canvas upload, crop/focal point,
   save and published-page rendering. Local disposable storage supplies no hosted claim.
-  No product source changed. See `deploy/editor-media-browser-current.source.json`.
+  No product source changed. See deploy/editor-media-browser-current.source.json (archived in v1.0.0 git history).
   Full clean-room and signed acceptance remain open.
   Hosted-source media browser qualification2026-11-16 (C3.22/C11.17): unchanged
   Chromium journeys PASS4/4 in46.9s across en/es/fr/ar on a fresh current database.
   Origin approval, staged-media review and cancellation pass. Local/synthetic fixtures
   supply no live provider or C-item acceptance. See
-  `deploy/import-hosted-media-browser-current.source.json`. No product source changed.
+  deploy/import-hosted-media-browser-current.source.json (archived in v1.0.0 git history). No product source changed.
   Raster-fixture qualification2026-11-16 (C1.12/C11.10): the full file passes15/15
   on fresh migration108. Three legacy fixtures now seed through genuine original
   receipt admission rather than forbidden raw managed PUT. SVG never reaches Sharp;
   changed stored bytes and non-raster registration still refuse, and valid JPEG/PNG
   rescan/rendition assertions are unchanged. TypeScript and focused lint pass. See
-  `deploy/media-raster-guard-lifecycle.source.json`. Capture timeout/reset and actual
+  deploy/media-raster-guard-lifecycle.source.json (archived in v1.0.0 git history). Capture timeout/reset and actual
   provider/checklist acceptance remain open.
   Capture-erasure lifecycle qualification2026-11-16 (C1.12/C11.08/C11.10): the
   previously timed-out original-pointer case reproduced in isolation without a lock
   wait and completed its genuine evidence work in61.9s. A120s per-case ceiling replaces
   the inappropriate30s default without changing any oracle. The full capture file now
   passes17/17, including79s erasure and all trailing resets. TypeScript/focused lint
-  pass. See `deploy/media-capture-erasure-lifecycle.source.json`. Provider, hosted
+  pass. See deploy/media-capture-erasure-lifecycle.source.json (archived in v1.0.0 git history). Provider, hosted
   performance and checklist acceptance remain open.
   Watermark-backfill fixture qualification2026-11-16 (C1.12/C8.04): all11
   controls pass on fresh migration108 after three legacy setups move to genuine
   original-receipt admission. Visible marks, non-image skip, repeat suppression and
   pending-race sweep behavior retain every original assertion. TypeScript and focused
-  lint pass. See `deploy/media-watermark-backfill-lifecycle.source.json`. Actual
+  lint pass. See deploy/media-watermark-backfill-lifecycle.source.json (archived in v1.0.0 git history). Actual
   provider/checklist acceptance and the older multipart-receipt fixture repairs stay open.
   Multipart-receipt/current-recovery qualification2026-11-16 (C1.12/C11.08):
   the full older file passes9/9 on fresh migration108. Its fixture now exercises real
@@ -7037,7 +7037,7 @@ reading chat logs.
   unadopted/pending; COMPLETE uses exact applied review; ABORT never replays; active
   assets stay unretired. A genuine TS/SQL digest mismatch for absent unversioned S3
   versionId was fixed; all12 inventory proofs pass. TypeScript/lint/changelog output
-  pass. See `deploy/media-multipart-receipts-current.source.json`. No real provider
+  pass. See deploy/media-multipart-receipts-current.source.json (archived in v1.0.0 git history). No real provider
   account, legacy fixture or checklist acceptance follows.
   Historical-control routing2026-11-16: empty-scope4/4 and part-signing2/2 PASS again
   at their genuine pre-capability boundaries. They now run only with the explicit
@@ -7050,7 +7050,7 @@ reading chat logs.
   context; late bytes use the low-level owned provider fixture only after application
   failure. Original witnesses, parallel renditions and unresolved reservations survive.
   Replacement local roots explicitly refuse cleanup without deleting original bytes.
-  TypeScript and focused lint pass. See `deploy/media-write-ownership-lifecycle.source.json`.
+  TypeScript and focused lint pass. See deploy/media-write-ownership-lifecycle.source.json (archived in v1.0.0 git history).
   No C closure follows.
   Late-erasure qualification2026-11-16 (C1.12/C11.08): all4 controls pass on fresh
   migration108 with genuine synthetic TCP. A real provider-controlled late reapplication
@@ -7058,14 +7058,14 @@ reading chat logs.
   erasure cohort. Positive late facts now clear that retirement marker and reopen recovery;
   minimized proof still requires exact restoration before cleanup. Published/unrelated
   assets and both named holds retain their original guarantees. TypeScript/lint/changelog
-  pass. See `deploy/media-late-erasure-lifecycle.source.json`. No hosted/provider/C closure.
+  pass. See deploy/media-late-erasure-lifecycle.source.json (archived in v1.0.0 git history). No hosted/provider/C closure.
   Write/late-erasure post-repair qualification2026-11-16 (C1.12/C3.22/C11.08):
   the unchanged ownership and late-erasure files PASS9/9 in108.23s on one fresh current
   database after the shared late-original caller/quota repair. Original and parallel
   rendition witnesses survive lost ACKs, unresolved writers never expire into absence,
   replacement namespaces cannot acknowledge deletion, and late bytes reopen exact
   erasure debt while published/unrelated/held assets remain protected. No test or
-  product source changed. See `deploy/media-write-late-erasure-current108.source.json`.
+  product source changed. See deploy/media-write-late-erasure-current108.source.json (archived in v1.0.0 git history).
   Hosted provider and checklist acceptance remain open.
   Transfer-preview historical cohort qualification2026-11-16 (C1.12/C11.08):
   each new scratch database builds the genuine0..81 prefix, retains explicit accepted,
@@ -7073,7 +7073,7 @@ reading chat logs.
   real82..108 upgrade. All3 current preview controls pass47.63s: repeated receipts
   change inventory proof, unknown history and wrong principals/resources stay refused,
   named holds persist, and neither provider I/O nor receipt mutation occurs. TypeScript
-  and focused lint pass. See `deploy/media-transfer-preview-history.source.json`.
+  and focused lint pass. See deploy/media-transfer-preview-history.source.json (archived in v1.0.0 git history).
   This test-only repair supplies no provider/copy/closure acceptance; no C-item closes.
   Signing containment source2026-11-13 (C1.12/C11.08): shared part claims and
   signer handoff require a dedicated unpublished durable-part capability;
@@ -7090,7 +7090,7 @@ reading chat logs.
   assembly fixture changes only its newly forbidden signing expectation and
   retains all assembly/receipt/idempotency assertions. Full per-part recovery,
   old-runtime/issued-URL retirement, full-protocol/provider acceptance and this
-  C item remain open. See `deploy/media-part-signing-containment-2026-11-13.md`.
+  C item remain open. See deploy/media-part-signing-containment-2026-11-13.md (archived in v1.0.0 git history).
   Ordinary retirement source checkpoint2026-11-13: the existing cleanup path
   now prepares exact original-UUID conditional deletion, retained actual caller
   returns, fresh pinned absence and complete two-pass physical-version/session
@@ -7099,20 +7099,20 @@ reading chat logs.
   capability; all16 pure and six native declarations are unrun. Crash/stop,
   failed/unattempted admission recovery, multipart, quota initialization,
   cutover, translated recovery and actual acceptance remain required. See
-  `deploy/media-original-retirement-source-2026-11-13.md`. No C row closes.
+  deploy/media-original-retirement-source-2026-11-13.md (archived in v1.0.0 git history). No C row closes.
   Source-only continuation: a genuine finished unattempted preflight can admit
   a separately born caller; unknown or acknowledged physical DELETEs cannot be
   replayed. The exact original family retains prior returns and first digests.
   Thirteen additional pure cases and one added native leaf remain unrun; no
   request capability or completion status advances. See
-  `deploy/media-original-delete-continuation-source-2026-11-13.md`.
+  deploy/media-original-delete-continuation-source-2026-11-13.md (archived in v1.0.0 git history).
   Pre-enable namespace fence source repair2026-11-13: shared full-writer tags
   cannot authorize ordinary logical or physical mutations through a captured
   drain/active source claim. Two new owned82 functions/three guards require
   exact genuine transfer caller ancestry for the narrow exception and keep GET
   recovery distinct. Six native controls are prepared/unrun; no production
   incident, capability publication or C completion is claimed. See
-  `deploy/media-original-namespace-fence-source-2026-11-13.md`.
+  deploy/media-original-namespace-fence-source-2026-11-13.md (archived in v1.0.0 git history).
   Stopped original PUT source slice2026-11-13: the existing person-only
   recovery flow accepts an optional exact independently verified executor stop
   ID, requires fresh original nonce/body and complete agreeing inventory for
@@ -7121,14 +7121,14 @@ reading chat logs.
   optional actual executor path; portable actual finishes need no Linux proof.
   Stopped-caller absence/retirement, other executor adapters, final SDK
   regeneration and all native/provider qualification remain open. See
-  `deploy/media-original-stopped-put-source-2026-11-13.md`.
+  deploy/media-original-stopped-put-source-2026-11-13.md (archived in v1.0.0 git history).
   Current-controller correction source2026-11-13: genuine old transfer ancestry
   cannot cross another live source claim or an unrelated/later executor drain.
   Shared logical/physical admission and SQL independently require exact current
   plan/phase/original stop digest. Twelve pure and two native controls are
   prepared/unrun. Additional crashed-executor association/release and browser
   multipart part issuance remain required; capability is still unpublished.
-  See `deploy/media-transfer-controller-fence-source-2026-11-13.md`.
+  See deploy/media-transfer-controller-fence-source-2026-11-13.md (archived in v1.0.0 git history).
   Finished acknowledged DELETE source2026-11-13: an actual successful provider
   ACK plus real original caller/request finishes can proceed to fresh proof
   only after failed local result retention. No second DELETE is dispatched;
@@ -7136,7 +7136,7 @@ reading chat logs.
   absence/full physical inventory. Seven pure and one native regression are
   prepared/unrun. Unknown outcomes without ACK, stopped-origin retirement,
   multipart/quota/cutover and all acceptance remain open. See
-  `deploy/media-finished-delete-recovery-source-2026-11-13.md`.
+  deploy/media-finished-delete-recovery-source-2026-11-13.md (archived in v1.0.0 git history).
   (`0029_closed_rockslide.sql`; rollback-compatible large-file accounting and
   legacy-write inventory trigger; signature/extension/type/size validation;
   private-S3 multipart resume and terminal idempotency; streaming ClamAV seam;
@@ -7184,7 +7184,7 @@ reading chat logs.
   PUT/DELETE controls and both late-erasure journeys pass across the documented
   compositions. A genuine main74 production artifact is healthy and uploads on
   official 74, then becomes unready and refuses ordinary HTTP upload with zero
-  physical writes under explicit75 (`deploy/media-multipart-receipts-2026-11-11.md`).
+  physical writes under explicit75 (deploy/media-multipart-receipts-2026-11-11.md (archived in v1.0.0 git history)).
   The 13 directly changed capture/shared-adoption, owned published-file erasure,
   named-hold and social producer controls now pass together. A conformant
   single-materialization/404-peer COMPLETE recovery control and final live SDK
@@ -9341,7 +9341,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   assertion they reached; three setup-only failures were the unchanged 25-second
   full-schema reset timing out under disk-sync load, not behavioral failures.
   TypeScript, focused lint and an independent static audit found no new defect.
-  See `deploy/form-lead-destination34.source.json`. This supplies no live
+  See deploy/form-lead-destination34.source.json (archived in v1.0.0 git history). This supplies no live
   provider acceptance; C3.34 remains unchecked.)*
   *(Credential-binding follow-up, 2026-11-12: protected CodeQL identified an
   unkeyed provider-secret fingerprint. Its replacement uses a purpose-separated
@@ -9452,7 +9452,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   the signed cookie. Fresh migration93 controls pass 23/23 for preview and
   signed webhooks, 41/41 for shared HTTP/proxy behavior, and the interrupted MCP
   ping control passes separately. TypeScript and focused lint pass. See
-  `deploy/private-preview-credential35.source.json` and changeset
+  deploy/private-preview-credential35.source.json (archived in v1.0.0 git history) and changeset
   `private-preview-api-authorization.md`. C3.35 remains unchecked until its
   hosted real-plan acceptance.)* *(Progress 2026-11-06:
   Stripe's signed webhooks reach a preview. A `POST` with `Stripe-Signature`
@@ -9496,7 +9496,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   The cap check excludes the current delivery's existing reservation. Fresh
   migration93 controls pass 12/12, including pre-preview stranger, console and
   bulk transitions plus the existing lost-ACK cap case. TypeScript and focused
-  lint pass. Evidence `deploy/preview-mail-delivery36.source.json`; changeset
+  lint pass. Evidence deploy/preview-mail-delivery36.source.json (archived in v1.0.0 git history); changeset
   `preview-mail-delivery-policy.md`. C3.36 remains unchecked until hosted
   sign-in delivery.)*
 - *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.37** Service intake and delivery: a form marked as an intake opens
@@ -9571,14 +9571,14 @@ deployments are portable, testable and incapable of silently forking the truth.
   their async factories, preserving behavior. The corrected browser fixture uses
   genuine owner HTTP reservation/upload and CSRF evidence. Real Chromium passes
   private download, both themes, Axe, quarantine and anonymous refusal. Evidence
-  `deploy/media-rendition-recovery-lock.source.json`; changeset
+  deploy/media-rendition-recovery-lock.source.json (archived in v1.0.0 git history); changeset
   `media-rendition-recovery-lock.md`. Hosted file acceptance remains open.)*
   *(Current Chromium requalification2026-11-16: the unchanged intake-file journey
   PASSes1/1 in27.2s on a fresh current database. Genuine owner HTTP upload, exact private
   download bytes/no-store, both themes with Axe, anonymous404 and quarantine refusal pass.
   Two initial launcher selections were rejected before app startup because they lacked an
   explicit compliant disposable database; the final named a11y database passed. See
-  `deploy/intake-files-current-browser.source.json`. Local test storage supplies no hosted
+  deploy/intake-files-current-browser.source.json (archived in v1.0.0 git history). Local test storage supplies no hosted
   acceptance; C3.38 remains open.)*
 - *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C3.39** Launch spec version 2 for a working preview. It adds customer
   accounts in the navigation (sign in, My Account), an onboarding intake
@@ -9736,7 +9736,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   public advanceCrawl/crawlProgress wrappers; the parent must regenerate the
   final combined catalog before types/native qualification. All new controls
   remain UNRUN; no C-item/provider/stable acceptance follows. See
-  `deploy/import-transport-acceptance-2026-11-13.md`.
+  deploy/import-transport-acceptance-2026-11-13.md (archived in v1.0.0 git history).
   *(Transport qualification 2026-11-15: the current combined migration93 source
   now passes each prepared leaf independently and all three together on fresh
   PostgreSQL, 3/3 in 117.16 seconds. Real incoming TCP, generated typed SDK and
@@ -9773,7 +9773,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   actual empty-client readback; no old failure/golden DB was cloned or exported.
   Evidence and preserved failures:
   `deploy/import-upload-index-erasure-source-2026-11-13.md` and
-  `deploy/import-uploaded-history-recovery-2026-11-13.md`.
+  deploy/import-uploaded-history-recovery-2026-11-13.md (archived in v1.0.0 git history).
   Public-path finite follow-up on d25/955: small REST shared-service lifecycle
   passes6.842s with mocked download bytes, real owner/storage and preserved
   draft/date/byline/publication/owned rollback. Real TCP501 lifecycle passes
@@ -9805,7 +9805,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   actual physical admission, with SQL fences for older workers. Domain wiring,
   source/SQL qualification, a new normal-v8 database and actual unchanged
   legacy AFTER/boundary controls remain pending. See
-  `deploy/privacy-canonical-retention-source-2026-11-12.md`.
+  deploy/privacy-canonical-retention-source-2026-11-12.md (archived in v1.0.0 git history).
   Composed normal80 v8 source qualification 2026-11-12: Node22 full types,
   changed-source lint and 29 source controls pass across documented finite
   runs; 24 database controls are explicitly skipped without a database.
@@ -9814,7 +9814,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   Canonical release notes are regenerated. SQL SHA256 remains1ac4652c;
   fresh migration/model parity and actual held-byte/canonical native controls
   remain pending. No old v7 database or provider acceptance is implied. See
-  `deploy/merchant-collection-v8-source-2026-11-12.md`.
+  deploy/merchant-collection-v8-source-2026-11-12.md (archived in v1.0.0 git history).
   Fresh normal80 v8 migration qualification 2026-11-12: exactf64c54db and
   SQL1ac4652c migrated ordinary0–80 into a NEW disposable v8 database5.877s,
   with81 journal entries/max1793310000060. Both actual retention Drizzle
@@ -9847,7 +9847,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   The revised81 schema/runtime remains unqualified; its general-writer hold
   fence still needs a distinct actual capture witness. Global catalog/commit,
   selective crawl erasure, late facts and full source acceptance remain open.
-  See `deploy/import-http-graph-source-2026-11-12.md`.
+  See deploy/import-http-graph-source-2026-11-12.md (archived in v1.0.0 git history).
   Revised be979/c70 draft qualification: a NEW current-v9 database applied
   real normal0–80/958 then explicit unjournalled81; six read-only model cases
   passed591ms with journal81/max60 unchanged. Actual missing-collector hold
@@ -9902,7 +9902,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   Source qualification and a NEW golden-derived AFTER remain pending; the
   populated work BEFORE and golden remain preserved. No old scope is inferred.
   No ordinary81, above500-entry or privacy-completion claim is made; this item
-  remains open. See `deploy/import-http-graph-source-2026-11-12.md`.
+  remains open. See deploy/import-http-graph-source-2026-11-12.md (archived in v1.0.0 git history).
   Original-hold snapshot source increment 2026-11-12: an actual new HTTP-crawl
   control recorded a pending reader hold but cleanup deleted its private
   original because membership was only captured at fulfillment. A separate
@@ -9915,7 +9915,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   licensing, changelog, plan, playground and all44 source contracts pass
   (384 controls,26 skips). Normalized crawl-generation integration and its
   held-byte/lifecycle acceptance remain separate requirements. See
-  `deploy/privacy-original-hold-snapshot-2026-11-12.md`.
+  deploy/privacy-original-hold-snapshot-2026-11-12.md (archived in v1.0.0 git history).
   *(Update 2026-11-11: local WXR qualification now includes an actual 501-page
   publication/rollback with two independent indexing processes, identical-source
   restore after a committed batch, global media receipt recovery and nested
@@ -9998,7 +9998,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   batch, asset or file receipt. Accepted or unresolved work requires recovery;
   a flag alone cannot establish erasure. New-database/nine-model/native
   qualification remains required; no checklist closure is claimed. Evidence:
-  `deploy/import-http-media-key-erasure-2026-11-12.md`.
+  deploy/import-http-media-key-erasure-2026-11-12.md (archived in v1.0.0 git history).
 
   C3.47 runtime activation is now a separate source checkpoint: shared public
   bounded start/advance/progress/cancel, eight-model privacy/job inventories,
@@ -10008,7 +10008,7 @@ deployments are portable, testable and incapable of silently forking the truth.
   source is unqualified and81 remains unjournalled pending full latest80
   composition, new-schema/model checks, actual public transport/two-process
   continuation and production browser/recovery acceptance. No checkbox closes.
-  `deploy/import-http-runtime-activation-source-2026-11-12.md` records the scope.
+  deploy/import-http-runtime-activation-source-2026-11-12.md (archived in v1.0.0 git history) records the scope.
 
   Combined current80/import81 source qualification (2026-11-13, C1.08/C3.47):
   full Node22 types and whole-lint coverage pass after the preserved narrow
@@ -10818,7 +10818,7 @@ owner operations, never substitute for them.
   feedback and premature closure remain refused. Fresh108 passes26/26; TypeScript
   and focused lint pass. This test-only repair supplies no enabled-provider or
   browser acceptance and closes no checklist row. See
-  `deploy/catalog-fulfillment-current-protocol.source.json`.
+  deploy/catalog-fulfillment-current-protocol.source.json (archived in v1.0.0 git history).
 - [x] **C5.20** Build persistent/contact-attached carts, saved carts/wishlists,
   cross-device restore, price/stock refresh and abandonment events.
   *(Evidence: `carts`, `cart_items`, `wishlists`, `wishlist_items` in
@@ -13425,7 +13425,7 @@ customer has one secure, comprehensible home for the relationship.
   deferred plans no longer invent a seller-merchant amendment requirement; retained
   commercial evidence still gates entitlement. The final native billing file passes58/58
   and both commercial-amendment security controls pass. TypeScript/lint/changelog pass.
-  See `deploy/subscription-current-period-billing.source.json`. Provider/hosted acceptance
+  See deploy/subscription-current-period-billing.source.json (archived in v1.0.0 git history). Provider/hosted acceptance
   and the checklist row remain open.
 - [x] **C9.14** Build entitlements/grants for subscriptions, passes, retainers,
   one-time unlocks, loyalty tiers and manually granted access.
@@ -14094,7 +14094,7 @@ the spine without surveillance, shadow ledgers or channel-specific silos.
   repaired controls use genuine started intents, admitted original callers and
   observed synthetic TCP S3 responses, with no weakened SQL guards. Independent
   fresh migration93 execution passes 11/11; TypeScript and focused lint pass.
-  See `deploy/storage-quota-scoped-fixture.source.json`. No runtime defect or
+  See deploy/storage-quota-scoped-fixture.source.json (archived in v1.0.0 git history). No runtime defect or
   hosted acceptance follows.)*
 
 - *(Deferred to v1.0.x/v1.1 per §43.18, owner decision 2026-12-21)* **C10.33** Make hosted cutover use a durable operation-owned app/DB
@@ -15084,7 +15084,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   expressions on6 owned82 lines without changing comparisons or branches;
   no parse/migration/native pass is claimed. Root must use a genuinely new
   database for renewed qualification. See
-  `deploy/media-original-first-capture-source-2026-11-13.md`.
+  deploy/media-original-first-capture-source-2026-11-13.md (archived in v1.0.0 git history).
   Original first-capture/minimization source continuation 2026-11-13 prepares
   a sealed16th media scope model, NULL-preserving original reservation birth,
   exact queued worker tuple/immutable first membership and retirement-gated
@@ -15094,7 +15094,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   pinned completion, quota initialization, chained/cutover and full qualification
   remain unfinished. Root integrates and qualifies this finite baseline before
   further source expansion. See
-  `deploy/media-original-first-capture-source-2026-11-13.md`. No item closes.
+  deploy/media-original-first-capture-source-2026-11-13.md (archived in v1.0.0 git history). No item closes.
   Original provider privacy/quota-debt source continuation 2026-11-13 prepares
   exact original parent/cohort exports, captured-ID worker containment, immutable
   physical observation versions and original-token late quota charge restoration
@@ -15102,7 +15102,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   The15 transfer models/owned UNAPPLIED82 stay inactive. Immutable original
   reservation capture, full locator minimization, physical retirement/crash/
   multipart/chained semantics and actual qualification remain unfinished. See
-  `deploy/media-original-provider-privacy-source-2026-11-13.md`.
+  deploy/media-original-provider-privacy-source-2026-11-13.md (archived in v1.0.0 git history).
   Finished-original-PUT recovery source continuation 2026-11-13 prepares
   existing shared recovery phases, original nonce/full-byte read, immutable
   two-pass original inventory, append-only review and exact original-token
@@ -15111,7 +15111,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   The15 models/owned UNAPPLIED82 stay disabled. Crash/stop, all-version physical
   retirement, multipart pinned completion and ordinary privacy/minimization
   composition remain unfinished. No actual provider or launch claim follows.
-  See `deploy/media-finished-put-recovery-source-2026-11-13.md`.
+  See deploy/media-finished-put-recovery-source-2026-11-13.md (archived in v1.0.0 git history).
   Original ordinary/multipart request source continuation 2026-11-13 prepares
   same-transaction originating callers, actual per-request nonce/facts/finish,
   quota-token binding, multipart protocol accounting, portable finished-caller
@@ -15120,7 +15120,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   inactive: complete inventory/recovery, stop review, quota retirement, pinned
   reads and exact ordinary privacy composition are unfinished. All legacy
   ordinary recovery stays restricted; no actual account incident is asserted.
-  See `deploy/media-original-request-source-2026-11-13.md`.
+  See deploy/media-original-request-source-2026-11-13.md (archived in v1.0.0 git history).
   Durable provider-inventory source checkpoint 2026-11-13 adds five request/
   inventory models, immutable two-pass page application, actual original PUT
   revision capture, exact source/target generation erasure and scoped privacy
@@ -15129,7 +15129,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   and entirely unrun. Original caller-stop/unknown recovery, ordinary multipart
   provenance, pinned adopted reads, cutover and actual acceptance remain
   unfinished; this is not source completion or an account incident. See
-  `deploy/media-durable-provider-inventory-source-2026-11-13.md`.
+  deploy/media-durable-provider-inventory-source-2026-11-13.md (archived in v1.0.0 git history).
   Durable lifecycle source checkpoint 2026-11-13: isolated source adds complete
   application-inventory first capture, actual writer/caller facts without
   historical backfill, private byte/revision copy proofs, atomic adoption,
@@ -15141,7 +15141,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   additional executor proof, chained/cutover and non-privacy lifecycle review,
   all source/native/owner/transport gates and actual cross-target/provider
   acceptance remain required. See
-  `deploy/verified-media-transfer-lifecycle-2026-11-13.md`. No item closes.
+  deploy/verified-media-transfer-lifecycle-2026-11-13.md (archived in v1.0.0 git history). No item closes.
   Verified-transfer source foundation 2026-11-12: four unregistered models
   keep immutable source/target locators, distinct logical and physical target
   keys, exact original receipt membership and original receipt contact subjects.
@@ -15161,7 +15161,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   failure (affected3 controls pass). This does
   not complete site inventory, provider bytes or original-domain ownership
   and quiescence proof. See
-  `deploy/storage-transfer-preview-source-2026-11-12.md`.
+  deploy/storage-transfer-preview-source-2026-11-12.md (archived in v1.0.0 git history).
   Committed storage-observation hook 2026-11-12: domains can register a
   named callback receiving only the original physical receipt UUID after its
   transaction commits. Every callback runs; a dependent failure produces a
@@ -15171,7 +15171,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   Four pure hook controls and one actual PostgreSQL commit-boundary control
   pass (4.25s), with full types/lint. No new domain is registered by this
   infrastructure increment. See
-  `deploy/storage-observation-hook-source-2026-11-12.md`.
+  deploy/storage-observation-hook-source-2026-11-12.md (archived in v1.0.0 git history).
   Versioned transfer transport foundation 2026-11-12: the existing provider
   factories now offer captured resource/key/revision reads and conditional
   deletion. S3 sends the actual strong ETag in If-Match; Replit pins body
@@ -15180,7 +15180,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   unconditional fallback.21 actual-factory/adjacent controls and full source
   types/lint pass. The copy CLI still uses only GET/create-only PUT; no
   cleanup command, adoption service or provider acceptance is supplied.
-  See `deploy/storage-transfer-transport-source-2026-11-12.md`.
+  See deploy/storage-transfer-transport-source-2026-11-12.md (archived in v1.0.0 git history).
   Physical read-key preparation 2026-11-12: the original-storage resolver
   now returns its actual read key; retained sources, recording assembly and
   staged-file validation use that key for provider reads while preserving
@@ -15189,7 +15189,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   and retained multi-megabyte WXR controls pass8.72s/6.08s;25 other controls
   were deliberately filtered. This supplies no namespace adoption or final
   cross-target recovery acceptance. See
-  `deploy/storage-transfer-source-2026-11-12.md`.
+  deploy/storage-transfer-source-2026-11-12.md (archived in v1.0.0 git history).
   Transfer read-refusal repair 2026-11-11: two adapter-boundary controls
   reproduced an occupied Replit target being overwritten and reported
   restored after its first read returned 403 or 503. The transfer now stops
@@ -15850,7 +15850,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   controls remain entirely unrun. No model/published journal/original oracle
   changes; root reviews/assembles new82 and qualifies a genuinely new database.
   Physical producers/full source/business/provider/security/stable gates remain
-  open. See `deploy/media-empty-first-scope82-source-20261113.md`.
+  open. See deploy/media-empty-first-scope82-source-20261113.md (archived in v1.0.0 git history).
   Empty transfer ownership merge scope source repair2026-11-13: actual CI701
   original merge/outbox controls reached the deliberately inactive media
   capability before checking for any scoped transfer subject. The shared
@@ -15859,7 +15859,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   require every complete capability and full original lineage guard. Existing
   oracles remain unchanged and AFTER qualification is unrun. No physical
   retirement, empty erasure capture or capability publication is inferred. See
-  `deploy/media-empty-transfer-merge82-source-20261113.md`.
+  deploy/media-empty-transfer-merge82-source-20261113.md (archived in v1.0.0 git history).
   Source-only original media proof policy audit2026-11-13 adds the actual
   transfer subject contact-FK private-search/noTTL reasons and documents all17
   original proof tables' parent-scoped recovery/privacy lifetime. Invalid header
@@ -15867,7 +15867,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   exports, privacy/accounting/recovery producers and asset search stay intact.
   Existing conformance tests are unchanged and unrun; no fake source or purge
   coverage is added. See
-  `deploy/media-original-first-capture-source-2026-11-13.md`. No item closes.
+  deploy/media-original-first-capture-source-2026-11-13.md (archived in v1.0.0 git history). No item closes.
   Finite imported-input privacy follow-up2026-11-13: the exact3a/955 candidate
   supplies ordinary82-journal/22-model and shared-source registration proof,
   unchanged WXR/media-key minimization, held/accepted/later ownership boundaries
@@ -15885,7 +15885,7 @@ schema they inherit reads as a designed thing rather than an excavation.
   cases, live API/MCP/SDK/browser, other record families, restore/recovery breadth
   or provider accounts. C11.14 stays open. See
   `deploy/import-upload-index-erasure-source-2026-11-13.md` and
-  `deploy/import-uploaded-history-recovery-2026-11-13.md`.
+  deploy/import-uploaded-history-recovery-2026-11-13.md (archived in v1.0.0 git history).
   *(Reopened 2026-11-11 by actual unchanged-main controls: an exact
   `forms.delete` API key permanently removed held submissions, the same route
   removed already-trashed held evidence, and tracked-demo cleanup cascaded over
@@ -17694,7 +17694,7 @@ whatever is best for the people using the site.
   old0cff prefix with0–79/81/82 unchanged; NEW V3 normally applied all83 entries
   and strict v15 passed all142 actual model comparisons, including both CHECKs.
   This schema evidence does not establish business acceptance. See
-  `deploy/subscription-proration-credit-check-parity80-source-20261113.md`.
+  deploy/subscription-proration-credit-check-parity80-source-20261113.md (archived in v1.0.0 git history).
   Allocation-scoped merge source repair 2026-11-12: the actual mixed-seller
   control failed because an unrelated seller's refund changed the first
   seller's whole-invoice collection fingerprint. A new internal scope
@@ -17705,7 +17705,7 @@ whatever is best for the people using the site.
   undo and refusal after the original seller's new child. Backend drain and
   independent ledger inspection pass; whole financial/provider acceptance
   remains open.
-  See `deploy/merchant-allocation-merge-scope-2026-11-12.md`.
+  See deploy/merchant-allocation-merge-scope-2026-11-12.md (archived in v1.0.0 git history).
   Seller refund merge source increment 2026-11-12: the existing parsed tax
   profile fingerprint now includes bounded original payment/cash ownership
   and all fifteen immutable refund child families. Selection follows exact
@@ -17715,7 +17715,7 @@ whatever is best for the people using the site.
   actual mixed-invoice fixture is prepared but unrun pending fresh refund
   schema assembly and the companion subscription-profile index. Historical
   artifacts are unchanged and may conservatively refuse unprovable undo.
-  See `deploy/merchant-tax-refund-merge-source-2026-11-12.md`.
+  See deploy/merchant-tax-refund-merge-source-2026-11-12.md (archived in v1.0.0 git history).
   Original refund source increment 2026-11-12: the optional Stripe adapter
   freezes the exact refund body, preserves a physical resource ACK before
   money parsing, and accepts an actual subscription cash receipt without
@@ -17725,7 +17725,7 @@ whatever is best for the people using the site.
   Unregistered financial drafts, atomic cash disposition, fee/recipient debt,
   complete native/browser integration and actual provider acceptance remain
   required; the new model stays disabled. See
-  `deploy/merchant-refund-source-2026-11-12.md`.
+  deploy/merchant-refund-source-2026-11-12.md (archived in v1.0.0 git history).
   Original returned-cash read boundary 2026-11-12: authenticated primary
   money/refund observations precede auxiliary reads. Closure math checks actual
   original refund inventory, full fee/transfer return, terminal zero-capturable
@@ -17740,7 +17740,7 @@ whatever is best for the people using the site.
   one refund and returned409 for the concurrent request; no duplicate money
   effect or actual-main breach is claimed. Both callers and database work
   drained. The unregistered core fence still requires complete integration
-  and native after proof; see `deploy/merchant-refund-source-2026-11-12.md`.
+  and native after proof; see deploy/merchant-refund-source-2026-11-12.md (archived in v1.0.0 git history).
   Shared refund-fence isolated wiring 2026-11-12: common reservation capture
   and cancel/fail/start/settle checks now bind one physical original request
   in the isolated repair. Explicit Node22 types/lint pass; no normal80 SQL,
@@ -17767,7 +17767,7 @@ whatever is best for the people using the site.
   acceptance. Genuine populated history is cloned unchanged with eight money
   table hashes; the proposed exact original-line/source-bound repair remains
   unqualified. No accepted fee, refund or payout is rewritten. See
-  `deploy/merchant-return-line-fee-source-2026-11-12.md`. C12.38 stays open.
+  deploy/merchant-return-line-fee-source-2026-11-12.md (archived in v1.0.0 git history). C12.38 stays open.
   Returned-line fee integration AFTER attempt 2026-11-12: shared causal
   target100 was computed, but unchangedv8SQL1ac still enforced112 and refused
   the INSERT6.464s before any fee POST. Customer refund1200 and its original
@@ -17797,7 +17797,7 @@ whatever is best for the people using the site.
   original eight-table golden hashes and keys/SQL unchanged, database drained.
   No missing original resource binding is inferred or history rewritten.
   The response fault and provider edges are synthetic. See
-  `deploy/merchant-fee-unreadable-success-2026-11-12.md`; C12.38 remains open.
+  deploy/merchant-fee-unreadable-success-2026-11-12.md (archived in v1.0.0 git history); C12.38 remains open.
   Original installment fee split 2026-11-12: test-only457/current17d with
   normal-v9 SQL958 passed6.800s. One300CAD-cent invoice freezes20 commission;
   actual50+250 captures freeze3+17 fees. Returning its zero-tax100 line refunds
@@ -17842,7 +17842,7 @@ whatever is best for the people using the site.
   both physical observations and SQL958/journal81 stayed unchanged. Database
   clients drained. Whole current-source integration remains open.
   No SQL or old money changes. C12.38 stays open. See
-  `deploy/merchant-fee-stale-dispatch-2026-11-12.md`.
+  deploy/merchant-fee-stale-dispatch-2026-11-12.md (archived in v1.0.0 git history).
   Current subscription commercial composition source 2026-11-12: the eleven
   owned terms/phase/exemption/buyer-cohort deltas through ddee2f75 are composed
   onto current425642af without whole-file replacement or cherry-pick conflicts.
@@ -17932,7 +17932,7 @@ whatever is best for the people using the site.
   verify original cash/resource ownership and no remaining database clients.
   The new collection model stays disabled; full financial/browser/provider/
   recovery acceptance and C12.38 remain open. Exact scope and preserved evidence
-  are in `deploy/current-financial-source-2026-11-12.md`.
+  are in deploy/current-financial-source-2026-11-12.md (archived in v1.0.0 git history).
   Combined current financial source checkpoint 2026-11-13 (C1.08/C12.38):
   current buyer/customer fixes, bank recovery, accepted terms, auxiliary/phase
   callers, legacy read journals and the dated-trial repair are composed.
@@ -17960,7 +17960,7 @@ whatever is best for the people using the site.
   Recovery, actual schedule producer/stop, amendments/future invoice lineage,
   upgrade/SDK/browser/provider acceptance remain required; model admission is
   still closed. Exact limits:
-  `deploy/current-commercial80-source-2026-11-13.md`.
+  deploy/current-commercial80-source-2026-11-13.md (archived in v1.0.0 git history).
   Next recovery composition 2026-11-13 (C1.08/C12.38): isolated source
   composes a828 schedule GET/PI-void recovery,8f0 supported draft finalization
   and28da stopped legacy readers/causal replacements. Root witnesses include
@@ -18021,9 +18021,9 @@ whatever is best for the people using the site.
   passes full Node22 types, 15-file lint and 63 DB-free proof/private/audit
   controls, with no native, provider or historical-bank proof, and does not change
   unpublished SQL e783 or the preserved V11 database. See
-  `deploy/merchant-bank-replacement-2026-11-12.md`. This does
+  deploy/merchant-bank-replacement-2026-11-12.md (archived in v1.0.0 git history). This does
   not activate the new model or close C12.38. See
-  `deploy/merchant-refund-current-state-2026-11-12.md`.
+  deploy/merchant-refund-current-state-2026-11-12.md (archived in v1.0.0 git history).
   First generic bank-replacement native on a6c3dd47/V11 e783 subsequently
   passes 8.118s: original400 bank failure, independent unrelated400 and one
   explicitly causal400 replacement; replay creates no additional refund and
@@ -18108,7 +18108,7 @@ whatever is best for the people using the site.
   fragment is unapplied; normal80/e783 and all prior databases are untouched.
   Current-state proof, money projection, causal replacement, stopped-reader
   recovery, UI/API/SDK, populated upgrades and actual legacy acceptance remain
-  required. See `deploy/legacy-bank-read-lifecycle-2026-11-13.md`.
+  required. See deploy/legacy-bank-read-lifecycle-2026-11-13.md (archived in v1.0.0 git history).
   Legacy current-proof source checkpoint 2026-11-13 (C5.19/C12.38/C1.08):
   a separate UNQUALIFIED slice adds an actual fourth current-receipt model,
   immutable original-resource revisions and real returned-caller proof. It
@@ -18124,7 +18124,7 @@ whatever is best for the people using the site.
   composition, causal replacement, stopped-reader recovery, populated upgrades,
   return/credit and UI/API/SDK journeys and actual provider acceptance remain
   required. No completion or stable sign-off is claimed. See
-  `deploy/legacy-bank-current-proof-2026-11-13.md`.
+  deploy/legacy-bank-current-proof-2026-11-13.md (archived in v1.0.0 git history).
   Legacy recovery source checkpoint 2026-11-13 (C5.19/C12.38/C1.08):
   an isolated UNQUALIFIED slice adds separate actual hosting-stop receipts,
   preserves interrupted partial facts without forging a wrapper finish, and
@@ -18140,7 +18140,7 @@ whatever is best for the people using the site.
   fixture files remain unchanged. Financial child composition, actual worker
   recovery, RMA issued-credit integration, populated upgrades, SDK/browser and
   real provider acceptance remain required. No completion, activation or
-  stable sign-off is supplied. See `deploy/legacy-bank-recovery-2026-11-13.md`.
+  stable sign-off is supplied. See deploy/legacy-bank-recovery-2026-11-13.md (archived in v1.0.0 git history).
   Legacy RMA/raw-feedback source checkpoint 2026-11-13 (C5.19/C12.38/C1.08):
   an isolated UNQUALIFIED increment proves existing return allocation, original
   payment and credit-line ownership before signed parent/child legacy bank
@@ -18159,7 +18159,7 @@ whatever is best for the people using the site.
   migration or provider I/O ran for this increment. Populated upgrades,
   integrated financial witnesses, UI/API/SDK journeys, actual acceptance and
   independent review remain required. No stable or model activation sign-off
-  is supplied. See `deploy/legacy-bank-rma-2026-11-13.md`.
+  is supplied. See deploy/legacy-bank-rma-2026-11-13.md (archived in v1.0.0 git history).
   First actual feedback-only owner control hit an existing any-cart
   non-undoable precondition before the financial target; V20 failure/old oracle
   are preserved. Its isolated fixture-only successor uses real cartless manual
@@ -18187,7 +18187,7 @@ whatever is best for the people using the site.
   after this finite checkpoint, with no new deferral or blanket destination-debt
   waiver. Receipt-only subscription native, combined source/SDK/browser/provider
   acceptance, independent review and stable sign-off remain open. See
-  `deploy/original-cash-return-source-2026-11-13.md`.
+  deploy/original-cash-return-source-2026-11-13.md (archived in v1.0.0 git history).
   The unchanged actual RMA lifecycle then genuinely failed after a successful
   causal child POST/retained finish/ACK but before any fresh child GET; V21
   remains preserved with original issuedcredit1000, paid2000/refunded1000,
@@ -18223,7 +18223,7 @@ whatever is best for the people using the site.
   acceptance, populated upgrades, browser/SDK/customer/provider journeys and
   independent review remain required. No new deferral, destination-debt waiver,
   model activation or stable sign-off is supplied. See
-  `deploy/original-cash-partial-source-2026-11-13.md`.
+  deploy/original-cash-partial-source-2026-11-13.md (archived in v1.0.0 git history).
   Root cash-history integration 2026-11-13 (C12.38/C1.08): the combined
   unpublished candidate includes all five authenticated owner/operation/fact/
   closure/feedback arrays in central financial fingerprints, invoice history
@@ -18257,7 +18257,7 @@ whatever is best for the people using the site.
   central files and prior SQL/evidence remain unchanged. Actual outbox,
   NULL-payment, foreign/legacy corruption, combined source qualification and
   independent acceptance remain required. See
-  `deploy/original-feedback-owner-source-2026-11-13.md`.
+  deploy/original-feedback-owner-source-2026-11-13.md (archived in v1.0.0 git history).
   Subscription undo identity correction (2026-11-13, C1.08/C12.38): an
   isolated SOURCE ONLY parser repair preserves exact original feedback
   `namespaceDigest:feedbackUUID` identities for `refund_financial`, alongside
@@ -18266,7 +18266,7 @@ whatever is best for the people using the site.
   fingerprints.29 strict parser cases and an actual receipt-only financial
   snapshot assertion are PREPARED/UNRUN. No financial history, SQL or cash
   namespace changes; global merge/undo/native qualification remains open. See
-  `deploy/subscription-financial-undo-ids81-source-20261113.md`.
+  deploy/subscription-financial-undo-ids81-source-20261113.md (archived in v1.0.0 git history).
   Actual full-cash component qualification 2026-11-13 (C12.38/C5.19):
   all four unchanged controls pass on d8a92d54/SQL0cff+438, with independent
   money/receipt/13-table digests/all82journal/profile/drain checks before each
@@ -18278,7 +18278,7 @@ whatever is best for the people using the site.
   still exposes import-order cycles under a separately qualified source fix.
   These are component controls with synthetic provider edges, not actual bank,
   partial RMA, receipt-only subscription, browser or stable acceptance. See
-  `deploy/original-cash-financial-integration-2026-11-13.md`.
+  deploy/original-cash-financial-integration-2026-11-13.md (archived in v1.0.0 git history).
   Exact model-expression review 2026-11-13 (C12.38/F01): a strict
   read-only diagnostic matched all 82 migration identities and two of 86
   models, then found that declared subscription tax CHECK grouping differed
@@ -18300,7 +18300,7 @@ whatever is best for the people using the site.
   cohort failure isolation, not completed-cohort or full financial closure.
   No new schema, negative provider proof,
   model activation or completion claim. See
-  `deploy/merchant-refund-erasure-outbox-source-2026-11-12.md`.
+  deploy/merchant-refund-erasure-outbox-source-2026-11-12.md (archived in v1.0.0 git history).
   Original return allocation BEFORE 2026-11-12: actual two-seller checkout
   and RMA preparation reserved seller c2's1050CAD return against seller003's
   earlier4200 payment, genuine assertion failure5.943s on test e689/productf6
@@ -18315,7 +18315,7 @@ whatever is best for the people using the site.
   split-tender/populated-plan and full refund acceptance remain due.
   Legacy C0 remains on its original path. Exact
   credited-line fee/reversal and complete acceptance remain required; see
-  `deploy/merchant-return-allocation-source-2026-11-12.md`.
+  deploy/merchant-return-allocation-source-2026-11-12.md (archived in v1.0.0 git history).
   Original fee-job runtime repair 2026-11-12: the first actual mixed-order
   capture control reached payment completion and exposed an unregistered
   invoicing.reconcileOriginalMerchantFee job on unreleased80 sourcee4500e3e.
@@ -18337,7 +18337,7 @@ whatever is best for the people using the site.
   An attempted historical subscription regression creates a new agreement
   without its required tax declaration and correctly refuses; it supplies no
   pre80 compatibility evidence. Genuine old-software upgrade qualification
-  remains required. See `deploy/merchant-invoice-earnings-source-2026-11-12.md`.
+  remains required. See deploy/merchant-invoice-earnings-source-2026-11-12.md (archived in v1.0.0 git history).
   Original per-business earnings source increment 2026-11-12: new version1
   order payments reconcile each original allocation, line commission and
   provider namespace before recording seller earnings. Recipient, commission,
@@ -18355,7 +18355,7 @@ whatever is best for the people using the site.
   with the separate missing activity-label/playground decisions repaired.
   The fee-job and replay
   fixture failures remain recorded in
-  `deploy/merchant-earnings-source-2026-11-12.md`.
+  deploy/merchant-earnings-source-2026-11-12.md (archived in v1.0.0 git history).
   This increment does not close C12.38 or supply actual provider acceptance.
   New subscription provider-origin source work verifies the authenticated
   original subscription/invoice/PaymentIntent relation on its explicit charge
@@ -18398,7 +18398,7 @@ whatever is best for the people using the site.
   enable provider admission, qualify a new schema or supply native/provider
   acceptance. Exact recovery qualification and complete phase/amendment/cash
   integration remain required; see
-  `deploy/subscription-phase-product80-source-20261113.md`.
+  deploy/subscription-phase-product80-source-20261113.md (archived in v1.0.0 git history).
   Dated trial tax repair in progress (2026-11-13, C12.38): an actual
   seven-day manual-trial acceptance retained4500 as its first-paid total
   although the buyer's current exemption had a known one-day expiry. The
@@ -18412,7 +18412,7 @@ whatever is best for the people using the site.
   initial0/first-paid4725tax225/renewal4200tax200, no invoice or payment, and
   unchanged BEFORE golden/current schema/journal with drained clients. Exact
   recovery-native and complete phase/amendment/cash acceptance remain required;
-  see `deploy/subscription-trial-tax-calendar-2026-11-13.md`. C12.38 stays open.
+  see deploy/subscription-trial-tax-calendar-2026-11-13.md (archived in v1.0.0 git history). C12.38 stays open.
   Accepted amendment and future-invoice source checkpoint (2026-11-13,
   C12.38/C9.38): explicit owner/customer consent preserves earlier terms and
   invoices, a retained amendment job stops old resources before a distinct
@@ -18427,7 +18427,7 @@ whatever is best for the people using the site.
   root owns new assembly/hash/database. Late-boundary re-consent/recovery and
   broader business/provider acceptance remain required; this checkpoint closes
   no C-item and does not activate collection. See
-  `deploy/subscription-commercial-amendments80-source-20261113.md`.
+  deploy/subscription-commercial-amendments80-source-20261113.md (archived in v1.0.0 git history).
   Missed-boundary re-consent source checkpoint (2026-11-13,
   C12.38/C9.38/C9.33/C1.08): a fresh explicit future start binds the actual
   generation, complete operation/evidence revisions and original stopped proof
@@ -18440,7 +18440,7 @@ whatever is best for the people using the site.
   mid-cycle proration variants remain required; this finite source slice closes
   no item and adds no deferral. Root owns the new suffix assembly/hash/database
   and central merchant witness integration. See
-  `deploy/subscription-amendment-late-reconsent80-source-20261113.md`.
+  deploy/subscription-amendment-late-reconsent80-source-20261113.md (archived in v1.0.0 git history).
   Original reader runtime recovery source checkpoint (2026-11-13,
   C12.38/C1.08/C9.38): NEW schedule/product GET admissions retain their actual
   process birth and signed immutable ticket; actual nonce-owned finishes use
@@ -18454,7 +18454,7 @@ whatever is best for the people using the site.
   native control are UNRUN, as are types/lint/SQL/browser qualification. Actual
   provider/hosting acceptance and full §4.15/C9.33 proration remain required;
   no C-item or stable gate closes. See
-  `deploy/subscription-provider-reader-recovery80-source-20261113.md`.
+  deploy/subscription-provider-reader-recovery80-source-20261113.md (archived in v1.0.0 git history).
   Proration foundation and implementation decisions (2026-11-13,
   C9.33/C9.38/C12.38): exact separately-rounded unused-fraction arithmetic and
   the owner unpaid-upgrade guard are an unqualified finite source repair.
@@ -18468,7 +18468,7 @@ whatever is best for the people using the site.
   provider preview/update/invoice lifecycle remain required. The new arithmetic,
   calendar and ordinary paid-period native controls are UNRUN; this checkpoint
   supplies no provider/SQL/business acceptance and closes no item. See
-  `deploy/subscription-proration-foundation80-source-20261113.md`.
+  deploy/subscription-proration-foundation80-source-20261113.md (archived in v1.0.0 git history).
   Manual-commercial implementation decision (2026-11-13, C12.38/C9.33):
   the shared authorized offline-payment/refund action records actual external
   principal with immutable merchant, invoice, currency, reference and evidence
@@ -18513,7 +18513,7 @@ whatever is best for the people using the site.
   17 principal pure controls, nine fee-carry controls and three actual manual
   native journeys are PREPARED/UNRUN. The new owned SQL tail is UNAPPLIED and
   unqualified; no item or stable gate closes. See
-  `deploy/subscription-gross-proration80-source-20261113.md`.
+  deploy/subscription-gross-proration80-source-20261113.md (archived in v1.0.0 git history).
   Original commission assignment increment (same date/items): the new gross
   target freezes its exact whole fee epoch and original credit/cash assignments
   before collection. Physical fees respect actual cash capacity; the remainder
@@ -18531,7 +18531,7 @@ whatever is best for the people using the site.
   native journey are PREPARED/UNRUN; the owned SQL tail is UNAPPLIED. Complete
   provider/platform orchestration, authentic late/partial recovery and full
   qualification remain required; no item or stable gate closes. See
-  `deploy/subscription-agreement-fee80-source-20261113.md`.
+  deploy/subscription-agreement-fee80-source-20261113.md (archived in v1.0.0 git history).
   The same source composes authentic exact-source raw cash feedback before
   owner/GET/domain application: raw-only signed refund feedback is principal
   review until a genuine current returned bank inventory covers the exact
@@ -18555,7 +18555,7 @@ whatever is best for the people using the site.
   controls are PREPARED/UNRUN, new SQL is UNAPPLIED/unqualified. Actual platform
   card mandate/POST/independent GET recovery and full provider/late recovery
   remain required; no item closes. See
-  `deploy/subscription-proration-boundary80-source-20261113.md`.
+  deploy/subscription-proration-boundary80-source-20261113.md (archived in v1.0.0 git history).
   Financial history/export correction (same date/items): exact accepted target
   invoice/source FKs now discover reserved credit before application, retaining
   full funding/reservation/release fingerprints. Buyer exports retain principal
@@ -18565,7 +18565,7 @@ whatever is best for the people using the site.
   controls are PREPARED/UNRUN; no compiler, lint, database or native ran. Root
   central merchant composition and all combined qualification remain required;
   no SQL, historical evidence, C-item or stable gate changes. See
-  `deploy/proration-financial-export81-source-20261113.md`.
+  deploy/proration-financial-export81-source-20261113.md (archived in v1.0.0 git history).
   Additive financial-reader adapter (same date/items): an ordinary internal
   SOURCE ONLY adapter selects all17 proration/attestation/credit/commission/
   boundary families through exact invoice, subscription or frozen-profile
@@ -18576,7 +18576,7 @@ whatever is best for the people using the site.
   and require explicit composition. Ten synthetic read-driver controls are
   PREPARED/UNRUN; no compiler, lint, database, native or provider ran. No SQL,
   activation, item or stable gate changes. See
-  `deploy/proration-financial-witness81-source-20261113.md`.
+  deploy/proration-financial-witness81-source-20261113.md (archived in v1.0.0 git history).
   Stored-method gross-proration source increment (same date/items): explicit
   consent now names the actual original active stored method and remaining
   changed-price amount. The accepted transaction retains its exact original
@@ -18599,7 +18599,7 @@ whatever is best for the people using the site.
   late/partial target recovery and the actual provider preview/birth-safe
   zero-bootstrap/pause-readback/exact draft-fee/finalize/pay lifecycle still
   require implementation and qualification. See
-  `deploy/subscription-proration-card80-source-20261113.md`.
+  deploy/subscription-proration-card80-source-20261113.md (archived in v1.0.0 git history).
   Card financial-reader composition (same date/items): the ordinary internal
   SOURCE ONLY adapter additionally retains the seven original card families,
   with exact accepted invoice/proration/profile and actual protocol/mandate/
@@ -18609,7 +18609,7 @@ whatever is best for the people using the site.
   the UUID parent projection. Seven synthetic read-driver controls are
   PREPARED/UNRUN. Root central composition and full qualification remain open;
   no SQL, activation, item or stable gate changes. See
-  `deploy/proration-card-financial-witness81-source-20261113.md`.
+  deploy/proration-card-financial-witness81-source-20261113.md (archived in v1.0.0 git history).
   Merchant financial-export composition (same date/items): an ordinary
   SOURCE ONLY helper exports the24 adapter-owned families through exact
   frozen-profile/table/UUID parents and explicit scalar whitelists. It retains
@@ -18621,7 +18621,7 @@ whatever is best for the people using the site.
   controls are UNRUN; no compiler, lint, database, native or provider ran.
   Root central authorization/composition and full qualification remain open;
   no SQL, activation, item or stable gate changes. See
-  `deploy/proration-merchant-export81-source-20261113.md`.
+  deploy/proration-merchant-export81-source-20261113.md (archived in v1.0.0 git history).
   Merchant identity financial snapshot source checkpoint (same date/items):
   actual collection invoice/frozen-profile/source subgraphs and actual
   subscription-policy subscription UUIDs now bind the24-family financial
@@ -18634,7 +18634,7 @@ whatever is best for the people using the site.
   payment-dependency count integration. Eleven prepared groups (14 expanded
   cases) are UNRUN; no compiler, lint, database, native or provider ran. No
   SQL, activation, item or stable gate changes. See
-  `deploy/merchant-identity-financial81-source-20261113.md`.
+  deploy/merchant-identity-financial81-source-20261113.md (archived in v1.0.0 git history).
   Full82 commercial source correction (same date/items): the first actual
   full type check failed15 diagnostics; its failure remains preserved. Source
   changes address the seven commercial/subscription diagnostics: actual safe
@@ -18645,7 +18645,7 @@ whatever is best for the people using the site.
   no compiler, lint, tests, database, native or provider ran in this slice.
   Root media repairs and full renewed qualification remain required; no SQL,
   activation, item or stable gate changes. See
-  `deploy/commercial-types82-source-20261113.md`.
+  deploy/commercial-types82-source-20261113.md (archived in v1.0.0 git history).
   Full82 commercial lint source correction (same date/items): the first actual
   whole lint failed41 diagnostics in24 files; its failure remains preserved.
   Three type-only import bindings and18 control-flow-redundant assertions now
@@ -18654,7 +18654,7 @@ whatever is best for the people using the site.
   remain unchanged; no renewed lint/compiler/test/database/native/provider ran.
   Root media/storage corrections and full renewed qualification remain required;
   no schema, SQL, activation, item or stable gate changes. See
-  `deploy/commercial-lint82-source-20261113.md`.
+  deploy/commercial-lint82-source-20261113.md (archived in v1.0.0 git history).
   First-scope compiler repair 2026-11-13 (C1.12/C11.08): first renewed
   compilation stops at two omitted query projection fields. Multipart erasure
   now selects the real reservation UUID before membership checks and the
@@ -18744,7 +18744,7 @@ whatever is best for the people using the site.
   construction, finalize/pay, positive financial-stop/feedback integration and
   authentic late/partial recovery still REQUIRE implementation and qualification.
   No requirement is deferred. See
-  `deploy/subscription-controlled-provider80-source-20261113.md`.
+  deploy/subscription-controlled-provider80-source-20261113.md (archived in v1.0.0 git history).
   Controlled target identity/lock source correction (2026-11-13, C9.33/C12.38):
   the accepted commercial digest now binds stable subscription/source/invoice/
   original policy and issued-credit economic identity, separately from current
@@ -18833,7 +18833,7 @@ whatever is best for the people using the site.
   is unqualified, enables no admission and changes no assembled SQL. Native
   fault/recovery, schedule-only cancellation, complete invoice/fee quiescence
   and explicit amendments remain required; see
-  `deploy/subscription-phase-dispatch80-source-20261113.md`.
+  deploy/subscription-phase-dispatch80-source-20261113.md (archived in v1.0.0 git history).
   Original phase quiescence source checkpoint (2026-11-13, C12.38/C1.08):
   four private phases now bind primary cancellation to the original pending
   cohort/receipt and actual returned caller, then preserve every known linked
@@ -18844,7 +18844,7 @@ whatever is best for the people using the site.
   SQL and goldens remain unchanged. This source and19 prepared controls are
   unqualified; fresh schema/native, uncertain-response recovery, PI/invoice
   closure callers, amendments and future invoice lineage remain required.
-  See `deploy/subscription-phase-stop80-source-20261113.md`; no item closes.
+  See deploy/subscription-phase-stop80-source-20261113.md (archived in v1.0.0 git history); no item closes.
   Original schedule read/unpaid-stop source checkpoint (2026-11-13,
   C12.38/C1.08): four private phases bind actual phase, primary/linked cancel
   and invoice-action GETs to their own retained nonce and returned wrapper;
@@ -18857,7 +18857,7 @@ whatever is best for the people using the site.
   actual-producer version repair before qualification. Unsupported subscription
   draft deletion remains pending supported resolution, alongside amendments,
   future-invoice lineage and complete actual acceptance; none is deferred.
-  See `deploy/subscription-phase-recovery80-source-20261113.md`; no item closes.
+  See deploy/subscription-phase-recovery80-source-20261113.md (archived in v1.0.0 git history); no item closes.
   Supported subscription-draft source checkpoint (2026-11-13,
   C12.38/C1.08): a separately admitted original finalize operation freezes
   `auto_advance=false` and verifies the actual draft against its admitted
@@ -18867,7 +18867,7 @@ whatever is best for the people using the site.
   lifecycle. Four additional HTTP controls are prepared and unrun, with no SQL
   change or activation. Amendments/generations and future invoice lineage
   remain source work. See
-  `deploy/subscription-draft-finalization80-source-20261113.md`; no item closes.
+  deploy/subscription-draft-finalization80-source-20261113.md (archived in v1.0.0 git history); no item closes.
   Provider lifecycle protocol work uses Stripe's actual flexible-subscription
   pause endpoint, with2026-10-28.endive frozen only on new scope/charge
   receipts. Legacy operations keep their original version. Sixteen bounded
@@ -18962,7 +18962,7 @@ whatever is best for the people using the site.
   the two explicit unpublished80 tax/order fragments. This is not assembled80
   upgrade or native commercial acceptance. All human flows, complete billing
   integration, populated upgrade and actual account qualification remain
-  required; see `deploy/merchant-tax-source-2026-11-12.md`.
+  required; see deploy/merchant-tax-source-2026-11-12.md (archived in v1.0.0 git history).
   Owner/member tax editor source is now linked at
   `/admin/invoices/tax/business` and `/portal/payouts/tax`, through the same
   actor-scoped query/save services as the API. All four locale catalogs,
@@ -19227,7 +19227,7 @@ whatever is best for the people using the site.
   export/retention composition and future real controlled producer/batch
   integration plus positive native qualification remain required; C12.38,
   C1.08 and stable stay open. See
-  `deploy/controlled-cash-inspection-lineage84-source-20261113.md`.
+  deploy/controlled-cash-inspection-lineage84-source-20261113.md (archived in v1.0.0 git history).
   Lineage parent integration SOURCE checkpoint 2026-11-14 UTC (C12.38/C1.08):
   normal forward84 copies the13264-byte owned lineage SQL exactly (SHA814c7a22)
   and preserves every prior84 migration identity. It adds one model144, one
@@ -19629,7 +19629,7 @@ history and bounded safe exports. All five cash and24 proration families and
 NULL-payment canonical identities remain. Prepared adapter/native controls are
 UNRUN; no CPU, database, provider or schema operation ran. Full evidence and
 remaining protocol/qualification limits are in
-`deploy/controlled-parent-financial82-source-20261113.md`; all live gates stay open.
+deploy/controlled-parent-financial82-source-20261113.md (archived in v1.0.0 git history); all live gates stay open.
 
 Source correction 2026-11-13 (C12.38/C1.08): the original merchant identity
 synthetic read driver now checks the exact frozen subscription/terms controlled
@@ -19638,7 +19638,7 @@ prior identity/foreign-owner/UUID/fingerprint/bound assertions. It explicitly
 requires an empty fifth dependency array and adds one strict nine-empty-family/
 unknown-parent control. Root's v6 first failure is preserved; the corrected15
 controls are UNRUN. No product behavior or database changed. See
-`deploy/member-controlled-financial-driver82-source-20261113.md`.
+deploy/member-controlled-financial-driver82-source-20261113.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): the isolated ordinary retirement
 slice now consumes the exact guarded affirmative original PUT review, retained
@@ -19650,7 +19650,7 @@ native controls are PREPARED/UNRUN; real stopped-runtime acceptance remains open
 The provider COMPLETE/in-flight multipart authority guarantee is explicitly
 unproven, and both full request and dedicated part capabilities remain
 unpublished. No execution/account/host actions or C-item closure occurred. See
-`deploy/media-applied-put-retirement-source-2026-11-13.md`.
+deploy/media-applied-put-retirement-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): the isolated additional transfer
 executor-drain slice records an immutable exact current-plan/digest-only mutation
@@ -19663,7 +19663,7 @@ capability publication. Truly unfinished/stopped-applied target callers still
 require exact original nonce/full-byte/complete-inventory review and physical
 settlement; actual operator/provider/platform acceptance remains open. No
 execution/host/account actions or C-item closure occurred. See
-`deploy/media-transfer-crash-drain-source-2026-11-13.md`.
+deploy/media-transfer-crash-drain-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): the isolated transfer read slice
 retains actual provider nonce/token proof in the existing first logical read
@@ -19675,7 +19675,7 @@ first returns/captures are preserved, not augmented from current metadata.
 Seven pure and four native controls are PREPARED/UNRUN. Full request/part flags,
 stopped-target review, remaining recovery/cutover and actual operator/provider/
 platform acceptance remain open. No execution/account/host actions or C-item
-closure occurred. See `deploy/media-transfer-read-provenance-source-2026-11-13.md`.
+closure occurred. See deploy/media-transfer-read-provenance-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): the isolated original target PUT
 review producer now reuses the exact receipt-parent nonce/full-byte/two-pass
@@ -19688,7 +19688,7 @@ controls are PREPARED/UNRUN; actual stopped-runtime/operator acceptance remains
 required. Full request/part flags, tracked stopped-source chained eligibility,
 unknown DELETE, multipart, quota/cutover and actual provider/platform gates stay
 open. No execution/account/host actions or C-item closure occurred. See
-`deploy/media-target-put-review-source-2026-11-13.md`.
+deploy/media-target-put-review-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): NEW stopped-source claims retain
 an exact affirmative review/actual executor-stop projection in their immutable
@@ -19699,7 +19699,7 @@ retirement proof excludes physically retired ancestors, while original privacy
 lineage remains live. Five pure and three native TCP controls are PREPARED/UNRUN.
 No execution/provider/host actions occurred. Request/part capabilities, unknown
 DELETE monotonic-removal fences, multipart/quota/cutover and actual acceptance
-remain open. See `deploy/media-stopped-source-chain-source-2026-11-13.md`.
+remain open. See deploy/media-stopped-source-chain-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): the isolated monotonic-removal
 prerequisite leaf adds permanent namespace/key-digest creator fences and a
@@ -19714,7 +19714,7 @@ producers still requiring authentic original admissions and a final adapter
 boundary fence; full request capability cannot be published before they and
 multipart/capture/quota/cutover are completed and qualified. No execution,
 provider/host actions, production incident claim or C-item closure occurred.
-See `deploy/media-monotonic-delete-source-2026-11-13.md`.
+See deploy/media-monotonic-delete-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C12.36/C8.07): the isolated managed
 producer leaf migrates encrypted attachments, gallery archives and diagnostic
@@ -19732,7 +19732,7 @@ all source/native gates and actual provider/operator/platform acceptance remain
 required. Full request/part flags and multipart/capture/quota/cutover/legacy
 recovery completion remain open. No execution/provider/host actions, production
 incident claim or C-item closure occurred. See
-`deploy/media-managed-producers-source-2026-11-13.md`.
+deploy/media-managed-producers-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): managed multipart requests now
 retain full bounded XML response digest/size and share strict whole-document
@@ -19745,7 +19745,7 @@ no actual provider/host operations ran. Original CREATE/session first baseline,
 part capability/body receipts and selected-provider consumption proof, capture,
 quota/cutover and all qualification/acceptance remain open. No full request/part
 capability or C-item closure advances. See
-`deploy/media-multipart-wire-source-2026-11-13.md`.
+deploy/media-multipart-wire-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): NEW multipart CREATE operations
 bind a nullable/no-default first-baseline header to their actual same-TX caller.
@@ -19759,7 +19759,7 @@ five real shared-service/fictional TCP controls are PREPARED/UNRUN; original
 oracles remain intact. No execution/provider/host action or request/part
 capability publication occurred. Part authority/consumption, legacy creator
 closure, capture/quota/cutover and all qualification/external acceptance remain
-open. See `deploy/media-multipart-create-baseline-source-2026-11-13.md`.
+open. See deploy/media-multipart-create-baseline-source-2026-11-13.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08): multipart completion now retains
 its actual ACK/revision before a complete bounded-memory pinned-body SHA/nonce
@@ -19773,7 +19773,7 @@ UNRUN; original positive/native oracle bodies remain unchanged. No execution,
 provider/host action, new model/journal, capability publication or C-item closure.
 Part issuance/consumption, unknown recovery, capture/quota/cutover and all
 qualification/acceptance remain open. See
-`deploy/media-multipart-completed-object-source-2026-11-13.md`.
+deploy/media-multipart-completed-object-source-2026-11-13.md (archived in v1.0.0 git history).
 Source contract checkpoint 2026-11-13 (C12.38/C1.08): the ordinary controlled
 cash observational source reader binds an actual accepted target/receipt and
 original creator/caller/fact plus every retained observation/raw occurrence.
@@ -19837,7 +19837,7 @@ any bank GET. Exact returned-own ancestry authenticates only its own optional
 lineage child as a seventh historical causal family; full CURRENT coverage
 retains it and every other caller/raw/money row. No legacy backfill, blanket
 own-read exclusion, bank/application/access authority or qualification is
-claimed. See `deploy/controlled-cash-inspection-lineage-producer84-source-20261113.md`.
+claimed. See deploy/controlled-cash-inspection-lineage-producer84-source-20261113.md (archived in v1.0.0 git history).
 
 Source contract checkpoint 2026-11-13 (C12.38/C9.33/C1.08): explicit exact receipt
 batch evidence separates immutable returned-bank facts/current namespace revisions
@@ -19846,7 +19846,7 @@ unpaid remainder and actual canonical projections; every raw occurrence and
 unfinished caller remains explicit. All authority flags are false. Ten contract
 controls are prepared/UNRUN; genuine producer, parent context, SQL/routing and
 native qualification remain required. See
-`deploy/controlled-collection-cash-contract84-source-20261113.md`.
+deploy/controlled-collection-cash-contract84-source-20261113.md (archived in v1.0.0 git history).
 
 Source implementation checkpoint 2026-11-13 (C12.38/C9.33/C1.08): the ordinary
 real-context receipt-batch bank reader now consumes genuine latest admission
@@ -19859,7 +19859,7 @@ Commerce's required full CURRENT parent/batch authority. Ten new controls are
 PREPARED/UNRUN. Mismatched partial/provider fee allocation remains retained review
 and required recovery work; parent staging/routing, positive factories/orchestration,
 paid effects and actual batch/native/provider acceptance remain required. See
-`deploy/controlled-collection-cash-reader84-source-20261113.md`.
+deploy/controlled-collection-cash-reader84-source-20261113.md (archived in v1.0.0 git history).
 
 Source factory checkpoint 2026-11-13 (C9.33/C9.38/C12.38/C1.08): shared owner and
 customer provider preview/consent paths now retain authentic actual calendar/
@@ -19871,7 +19871,7 @@ zero trial principal stay intact. Eight pure and three genuine-service native
 controls are PREPARED/UNRUN; new owned SQL tail is UNAPPLIED. Provider paid effects
 still mechanically refuse pending genuine authority; first/normal-period factories,
 full collection/application/recovery/UI/native/live acceptance remain required.
-See `deploy/controlled-proration-canonical-factory82-source-20261113.md`.
+See deploy/controlled-proration-canonical-factory82-source-20261113.md (archived in v1.0.0 git history).
 
 Source original-period factory checkpoint 2026-11-13 (C9.33/C9.38/C12.38/C1.08):
 owner/customer actual native/calendar/customer previews and unchanged original
@@ -19882,7 +19882,7 @@ No initial-sale/signupPending bypass, new acceptance actor or fake phase is infe
 Six pure plus three actual-service controls are PREPARED/UNRUN; new owned SQL tail
 is UNAPPLIED. Complete positive collection/disposition, prospective staging/routing,
 separate paid effects and all source/native/live/security acceptance remain REQUIRED.
-See `deploy/controlled-original-period-factory84-source-20261113.md`.
+See deploy/controlled-original-period-factory84-source-20261113.md (archived in v1.0.0 git history).
 
 Source actual-collection checkpoint 2026-11-13 (C9.33/C9.38/C12.38/C1.08): actual
 owner/customer orchestration now executes complete causally ordered invoice/PI/
@@ -19893,7 +19893,7 @@ are PREPARED/UNRUN; owned SQL remains UNAPPLIED. Results never claim application
 access. Genuine proper-target native/ordering, generated draft disposition, staged
 application/routing, partial remainder recovery, separate paid effects and full
 UI/privacy/live/security acceptance remain REQUIRED.
-See `deploy/controlled-collection-orchestration84-source-20261113.md`.
+See deploy/controlled-collection-orchestration84-source-20261113.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-13 (C1.12/C11.08/C3.22): the shared audited upload
 service/HTTP route now declares the whole selected file's exact ordered part
@@ -19908,7 +19908,7 @@ unchanged. Declarations do not prove received bytes, FIN or consumption, and no
 signer/request/part capability is enabled. Actual issuer/part/consumption,
 unknown recovery, capture/quota/cutover and all qualification/acceptance remain
 open. No execution/provider/host actions or C-item closure. See
-`deploy/media-multipart-part-bodies-source-2026-11-13.md`.
+deploy/media-multipart-part-bodies-source-2026-11-13.md (archived in v1.0.0 git history).
 Prepared positive-bank control checkpoint 2026-11-13 (C9.33/C9.38/C12.38/C1.08):
 four actual-service desired native journeys now use a real accepted normal-period
 canonical target, real HTTP adapter and fictional bank, covering original bank
@@ -19917,7 +19917,7 @@ admission order. No fake money/admission rows or relaxed legacy generic guard.
 All four are UNRUN; no source/native/live acceptance is claimed. Actual integration,
 staged money application, separate paid effects and full lifecycle/privacy/provider/
 security work remain REQUIRED. See
-`deploy/controlled-positive-bank-native84-prepared-20261113.md`.
+deploy/controlled-positive-bank-native84-prepared-20261113.md (archived in v1.0.0 git history).
 
 Ordering oracle source migration 2026-11-13 (C9.33/C9.38/C12.38/C1.08): the
 ORIGINAL desired positive admission-order case now uses the genuine accepted target
@@ -19925,14 +19925,14 @@ and controlled observation producer, preserving ordering/no-new-money/bank/old-r
 assertions. Its old actual current9 generic guard refusal is a separate exact
 negative; duplicate newly prepared positive is consolidated into the original
 file. Five total next-suite actual-service native cases remain UNRUN. No guard or
-acceptance is weakened. See `deploy/controlled-order-oracle84-migration-20261113.md`.
+acceptance is weakened. See deploy/controlled-order-oracle84-migration-20261113.md (archived in v1.0.0 git history).
 
 Source original-period guard successor 2026-11-13 (C9.33/C9.38/C12.38): a new owned
 UNAPPLIED tail makes unknown nested original-provider evidence explicitly false
 and refuses target birth unless the real source predicate is true. Full original
 source/mandate/calendar/caller conditions remain; no old SQL identity changed or
 acceptance claimed. Root source/SQL/native qualification remains REQUIRED. See
-`deploy/controlled-period-source-null84-source-20261113.md`.
+deploy/controlled-period-source-null84-source-20261113.md (archived in v1.0.0 git history).
 
 Prepared external-partial control 2026-11-13 (C9.33/C9.38/C12.38/C1.08): a real
 owned canonical target is prepared through actual SDK phases to OPEN without a
@@ -19940,7 +19940,7 @@ pay POST. Fictional external PI1/fee0/transfer1 is then retained and genuinely
 inspected, preserving total4200/remaining4199 and the uncollected fee obligation,
 with no local payment/access invented. This desired native is UNRUN; actual
 partial/batch application, residual recovery and full lifecycle acceptance remain
-REQUIRED. See `deploy/controlled-external-partial-bank84-prepared-20261113.md`.
+REQUIRED. See deploy/controlled-external-partial-bank84-prepared-20261113.md (archived in v1.0.0 git history).
 
 Source continuation 2026-11-14 (C1.12/C11.08/C3.22): the real original physical
 observer now appends structurally valid conflicting multipart accepted/session
@@ -19957,7 +19957,7 @@ provider ACK/account acceptance. No child execution/provider/host action or
 C closure. Late-terminal/conflicting recovery, certificates/quota/remote part
 terminal/capture/cutover and all qualification/external/security/stable gates
 remain open. See
-`deploy/media-multipart-conflicting-session-facts-source-2026-11-14.md`.
+deploy/media-multipart-conflicting-session-facts-source-2026-11-14.md (archived in v1.0.0 git history).
 
 Source checkpoint 2026-11-14 (C12.38/C9.33/C1.08): a two-file controlled cash
 ancestry continuation now batches actual common-resource occurrence validation
@@ -19970,4 +19970,4 @@ provider I/O. Four literal source controls/five real desired natives are
 PREPARED/UNRUN; no child execution or measured performance acceptance. Root
 current type-only journal fixes and all original financial/native timeouts
 remain; source/runtime/schema/performance qualification is REQUIRED. See
-`deploy/controlled-cash-origin-batch84-source-20261114.md`.
+deploy/controlled-cash-origin-batch84-source-20261114.md (archived in v1.0.0 git history).
