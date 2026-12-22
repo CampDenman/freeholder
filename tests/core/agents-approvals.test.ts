@@ -205,6 +205,7 @@ describe.runIf(hasDatabase)("the approval inbox (C4.04)", { timeout: 30_000 }, (
       userId: OWNER.userId,
       role: "bookkeeper",
       grants: [{ module: "agents", access: "manage" }],
+      security: OWNER.security,
     };
     // The claim would succeed, but executing contacts.update is outside this
     // person's grants — the whole transaction rolls back, so the approval is

@@ -22,6 +22,7 @@ import {
   hasDatabase,
   OWNER,
   truncateSpine,
+  VERIFIED_SECURITY,
 } from "../helpers/spine";
 
 const SECOND = {
@@ -29,6 +30,7 @@ const SECOND = {
   userId: "00000000-0000-4000-8000-000000000099",
   role: "staff",
   grants: [{ module: "mail", access: "manage" as const }],
+  security: VERIFIED_SECURITY,
 };
 
 const changedEnvironment = new Map<string, string | undefined>();

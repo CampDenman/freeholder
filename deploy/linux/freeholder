@@ -811,7 +811,7 @@ rollback_to() {
   wait_ready 300 || die "$1 did not become ready after rollback; see journalctl -u freeholder"
 }
 
-cmd_rollback() { with_ops_lock _cmd_rollback "$@"; }
+cmd_rollback() { with_ops_lock _cmd_rollback; }
 
 _cmd_rollback() {
   need_root rollback
