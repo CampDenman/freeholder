@@ -9391,8 +9391,8 @@ owner operations, never substitute for them.
   `demo.install` (`seed/demo/content.ts`, `src/modules/seed/service.ts`) and
   proven computing in `tests/core/seed-demo.test.ts`; the browser journey in
   `tests/browser/calculators.spec.ts` runs figure-with-assumptions →
-  fact-withdrawal-refusal in both themes. Release note:
-  `.changeset/calculators-localized-evidence.md`. Checked 2026-09-26.)
+  fact-withdrawal-refusal in both themes. Release note consolidated into
+  `CHANGELOG.md`. Checked 2026-09-26.)
 
 **C5 exit:** every form of value converges through one explainable invoice,
 payment, tax, inventory and reporting path, with no floating-point money.
@@ -11204,8 +11204,8 @@ permitted conversation on the same contact timeline.
   correct, withdraw, with the public page showing the figure and its
   provenance, then the corrections, then nothing; calculators compose the
   same facts and refuse missing or stale inputs
-  (`src/modules/calculators/service.ts`). Release note:
-  `.changeset/attested-facts-and-corrections.md`. Checked 2026-09-26.)
+  (`src/modules/calculators/service.ts`). Release note consolidated into
+  `CHANGELOG.md`. Checked 2026-09-26.)
 - [x] **C8.16** Build consent-gated progress and comparison media: before/after
   pairs and time-series publish only against a recorded consent naming the
   person and the scope; withdrawal unpublishes from page, gallery, feed,

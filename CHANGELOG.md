@@ -20,4 +20,5 @@ See the [release record](https://github.com/CampDenman/freeholder/releases) for 
 ### Patch Changes
 
 - Format dense TypeScript modules and tests consistently with Prettier, adding a repository `.prettierrc.json` configuration for clean code readability across `src/`, `app/`, `tests/`, and `scripts/`.
+- Decompose six large core and admin modules (`media/service.ts`, `galleries/service.ts`, `BlockEditor.tsx`, `import/service.ts`, `invoicing/invoice-service.ts`, and `invoicing/payment-provider-service.ts`) into cohesive domain submodules behind backward-compatible barrel exports.
 - Curate `CHANGELOG.md` from concise domain release notes, slim the `create-freeholder` scaffold to exclude internal tests, changesets, and audit ledgers, and condense historical session diaries in `MASTER.md`.

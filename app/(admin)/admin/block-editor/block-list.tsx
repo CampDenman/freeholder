@@ -1,0 +1,434 @@
+"use client";
+
+// Copyright (C) 2026 Tony Aly
+// SPDX-License-Identifier: Apache-2.0
+import { useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  DotsSixVertical,
+  Plus,
+  Trash,
+} from "@phosphor-icons/react/dist/ssr";
+import { Button, cx } from "@/ui/primitives";
+import { duplicateNodes, filterPalette, removeNodes } from "@/modules/cms/blocks/edit";
+import { sectionKeyOf } from "@/modules/cms/section-instances";
+import { type EditorBlockType, type EditorLabels, type EditorNode, newId } from "./types";
+import { IconButton } from "./toolbar";
+import { Field } from "./field";
+
+/* -------------------------------------------------------------- block list */
+
+export function BlockList({
+  nodes,
+  onChange,
+  byType,
+  blockTypes,
+  labels,
+  selectedId,
+  selectedIds,
+  historyLabel,
+  onSelect,
+  onAnnounce,
+}: {
+  nodes: EditorNode[];
+  onChange: (next: EditorNode[], options?: { label?: string; editKey?: string }) => void;
+  byType: Map<string, EditorBlockType>;
+  blockTypes: EditorBlockType[];
+  labels: EditorLabels;
+  selectedId?: string;
+  selectedIds: string[];
+  historyLabel: (template: string, type: string | undefined) => string;
+  onSelect: (id: string | undefined, additive?: boolean) => void;
+  /** Confirms an editor-side reorder to screen readers, with the tree it produced. */
+  onAnnounce?: (blockId: string, tree?: EditorNode[]) => void;
+}) {
+  const [dragging, setDragging] = useState<number | undefined>();
+
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= nodes.length) return;
+    const next = [...nodes];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved!);
+    onChange(next, { label: historyLabel(labels.historyMove, moved?.type) });
+    onAnnounce?.(moved!.id, next);
+  };
+
+  const add = (type: string, starter?: Record<string, unknown>) => {
+    const definition = byType.get(type);
+    if (!definition) return;
+    onChange(
+      [
+        ...nodes,
+        {
+          id: newId(type),
+          type,
+          props: structuredClone(starter ?? definition.starter),
+          ...(definition.container ? { children: [] } : {}),
+        },
+      ],
+      { label: historyLabel(labels.historyAdd, type) },
+    );
+  };
+
+  return (
+    <div className="grid gap-3">
+      {nodes.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-rule px-4 py-8 text-center text-sm text-ink-muted">
+          {labels.empty}
+        </p>
+      ) : (
+        <ol className="grid list-none gap-3 p-0">
+          {nodes.map((node, index) => (
+            <li
+              key={node.id}
+              draggable
+              onDragStart={() => setDragging(index)}
+              onDragEnd={() => setDragging(undefined)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragging !== undefined) move(dragging, index);
+                setDragging(undefined);
+              }}
+              onFocusCapture={() => onSelect(node.id)}
+              className={cx(
+                "rounded-lg border bg-surface transition-colors",
+                selectedId === node.id || selectedIds.includes(node.id)
+                  ? "border-accent"
+                  : "border-rule",
+                dragging === index && "opacity-50",
+              )}
+            >
+              <BlockCard
+                node={node}
+                selectedId={selectedId}
+                selectedIds={selectedIds}
+                onSelect={onSelect}
+                definition={byType.get(node.type)}
+                labels={labels}
+                blockTypes={blockTypes}
+                byType={byType}
+                historyLabel={historyLabel}
+                isFirst={index === 0}
+                isLast={index === nodes.length - 1}
+                onAnnounce={onAnnounce}
+                onMoveUp={() => move(index, index - 1)}
+                onMoveDown={() => move(index, index + 1)}
+                onDuplicate={() =>
+                  onChange(duplicateNodes(nodes, new Set([node.id])), {
+                    label: historyLabel(labels.historyDuplicate, node.type),
+                  })
+                }
+                onRemove={() =>
+                  onChange(removeNodes(nodes, new Set([node.id])), {
+                    label: historyLabel(labels.historyRemove, node.type),
+                  })
+                }
+                onChange={(next, options) =>
+                  onChange(
+                    nodes.map((n, i) => (i === index ? next : n)),
+                    options,
+                  )
+                }
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <AddBlock blockTypes={blockTypes} labels={labels} onAdd={add} />
+    </div>
+  );
+}
+
+function BlockCard({
+  node,
+  definition,
+  labels,
+  blockTypes,
+  byType,
+  selectedId,
+  selectedIds,
+  historyLabel,
+  onSelect,
+  isFirst,
+  isLast,
+  onAnnounce,
+  onMoveUp,
+  onMoveDown,
+  onDuplicate,
+  onRemove,
+  onChange,
+}: {
+  node: EditorNode;
+  definition: EditorBlockType | undefined;
+  labels: EditorLabels;
+  blockTypes: EditorBlockType[];
+  byType: Map<string, EditorBlockType>;
+  selectedId?: string;
+  selectedIds: string[];
+  historyLabel: (template: string, type: string | undefined) => string;
+  onSelect: (id: string | undefined, additive?: boolean) => void;
+  isFirst: boolean;
+  isLast: boolean;
+  onAnnounce?: (blockId: string, tree?: EditorNode[]) => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onDuplicate: () => void;
+  onRemove: () => void;
+  onChange: (next: EditorNode, options?: { label?: string; editKey?: string }) => void;
+}) {
+  // A form-field edit coalesces with the typing run of the same field
+  // (same edit key the canvas uses), so undo steps are whole edits.
+  const setProp = (name: string, value: unknown) =>
+    onChange(
+      { ...node, props: { ...node.props, [name]: value } },
+      {
+        label: historyLabel(labels.historyEdit, node.type),
+        editKey: `${node.id}:${name}`,
+      },
+    );
+
+  return (
+    <div>
+      <div
+        className="flex items-center gap-2 border-b border-rule bg-surface-muted px-3 py-2"
+        onClick={(event) => onSelect(node.id, event.shiftKey)}
+      >
+        <span aria-hidden="true" title={labels.reorder} className="cursor-grab text-ink-muted">
+          <DotsSixVertical size={15} weight="bold" />
+        </span>
+        <span className="text-sm font-semibold">{definition?.label ?? node.type}</span>
+        <div className="ms-auto flex items-center gap-1">
+          <IconButton label={labels.moveUp} onClick={onMoveUp} disabled={isFirst}>
+            <ArrowUp size={14} weight="bold" />
+          </IconButton>
+          <IconButton label={labels.moveDown} onClick={onMoveDown} disabled={isLast}>
+            <ArrowDown size={14} weight="bold" />
+          </IconButton>
+          <IconButton label={labels.duplicate} onClick={onDuplicate}>
+            <Copy size={14} weight="bold" />
+          </IconButton>
+          <IconButton label={labels.remove} onClick={onRemove}>
+            <Trash size={14} weight="bold" />
+          </IconButton>
+        </div>
+      </div>
+
+      <div className="grid gap-4 px-3 py-3">
+        {(definition?.fields ?? []).map((field) => (
+          <Field
+            key={field.name}
+            field={field}
+            value={node.props[field.name]}
+            onChange={(value) => setProp(field.name, value)}
+            idPrefix={node.id}
+            labels={labels}
+          />
+        ))}
+
+        {definition?.container ? (
+          <div className="border-s-2 border-rule ps-3">
+            <BlockList
+              nodes={node.children ?? []}
+              onChange={(children, options) => onChange({ ...node, children }, options)}
+              byType={byType}
+              blockTypes={blockTypes}
+              labels={labels}
+              selectedId={selectedId}
+              selectedIds={selectedIds}
+              historyLabel={historyLabel}
+              onSelect={onSelect}
+              onAnnounce={onAnnounce}
+            />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function SectionActions({
+  labels,
+  selected,
+  onSaveAsSection,
+  onDetachSection,
+  onReplace,
+}: {
+  labels: EditorLabels;
+  selected: EditorNode[];
+  onSaveAsSection?: (
+    nodes: EditorNode[],
+    name: string,
+  ) => Promise<{ error?: string; instance?: EditorNode }>;
+  onDetachSection?: (node: EditorNode) => Promise<{ error?: string; nodes?: EditorNode[] }>;
+  onReplace: (ids: Set<string>, next: EditorNode[]) => void;
+}) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | undefined>();
+  if (!onSaveAsSection && !onDetachSection) return null;
+  if (selected.length === 0) return null;
+  const only = selected.length === 1 ? selected[0] : undefined;
+  const canDetach = Boolean(only && sectionKeyOf(only) && onDetachSection);
+  return (
+    <div className="flex flex-wrap items-end gap-2">
+      {onSaveAsSection ? (
+        <>
+          <label className="grid gap-1">
+            <span className="font-mono text-xs text-ink-muted">
+              {labels.sectionName ?? "Section name"}
+            </span>
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="rounded-md border border-rule bg-field px-3 py-2 text-sm text-ink"
+            />
+          </label>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              if (!name.trim()) return;
+              void onSaveAsSection(selected, name.trim()).then((result) => {
+                if (result.error) {
+                  setError(result.error);
+                  return;
+                }
+                if (result.instance) {
+                  onReplace(new Set(selected.map((node) => node.id)), [result.instance]);
+                  setName("");
+                  setError(undefined);
+                }
+              });
+            }}
+          >
+            {labels.saveAsSection ?? "Save as Section"}
+          </Button>
+        </>
+      ) : null}
+      {canDetach ? (
+        <Button
+          type="button"
+          variant="quiet"
+          onClick={() => {
+            void onDetachSection!(only!).then((result) => {
+              if (result.error) {
+                setError(result.error);
+                return;
+              }
+              if (result.nodes) {
+                onReplace(new Set([only!.id]), result.nodes);
+                setError(undefined);
+              }
+            });
+          }}
+        >
+          {labels.detachSection ?? "Detach"}
+        </Button>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ add a block */
+
+function AddBlock({
+  blockTypes,
+  labels,
+  onAdd,
+}: {
+  blockTypes: EditorBlockType[];
+  labels: EditorLabels;
+  onAdd: (type: string, starter?: Record<string, unknown>) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    const openSlash = () => setOpen(true);
+    window.addEventListener("freeholder-slash", openSlash);
+    return () => window.removeEventListener("freeholder-slash", openSlash);
+  }, []);
+  const matches = filterPalette(
+    blockTypes.map((block) => ({
+      type: block.paletteId ?? block.type,
+      insertType: block.type,
+      label: block.label,
+      starter: block.starter,
+    })),
+    query,
+  );
+
+  if (!open) {
+    return (
+      <div>
+        <Button type="button" variant="quiet" onClick={() => setOpen(true)}>
+          <Plus size={15} weight="bold" />
+          {labels.addBlock}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-2 rounded-lg border border-rule bg-surface p-3">
+      <label className="grid gap-1">
+        <span className="font-mono text-xs text-ink-muted">{labels.slash}</span>
+        <input
+          autoFocus
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && matches[0]) {
+              event.preventDefault();
+              onAdd(matches[0].insertType, matches[0].starter);
+              setOpen(false);
+              setQuery("");
+            }
+            if (event.key === "Escape") {
+              setOpen(false);
+              setQuery("");
+            }
+          }}
+          placeholder="/"
+          className="w-full rounded-md border border-rule bg-field px-3 py-2 text-sm text-ink"
+        />
+      </label>
+      <ul className="grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3">
+        {matches.map((block) => (
+          <li key={block.type}>
+            <button
+              type="button"
+              onClick={() => {
+                onAdd(block.insertType, block.starter);
+                setOpen(false);
+                setQuery("");
+              }}
+              className="w-full rounded-md border border-rule px-3 py-2 text-start text-sm text-ink"
+            >
+              {block.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setQuery("");
+          }}
+          className="text-xs text-ink-muted underline decoration-rule underline-offset-2"
+        >
+          {labels.cancel}
+        </button>
+      </div>
+    </div>
+  );
+}
