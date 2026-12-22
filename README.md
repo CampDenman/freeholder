@@ -110,7 +110,7 @@ and AI coding-agent setup: [`GETTING_STARTED.md`](GETTING_STARTED.md) and
   signed ActivityPub federation.
 - **Portable Contact Identity ([FindMeStill](https://findmestill.org))** —
   native support for the open, zero-dependency
-  [FindMeStill Discovery v0.1](https://github.com/FreeholderApp/findmestill)
+  [FindMeStill Discovery v0.1](https://github.com/CampDenman/findmestill)
   protocol (`/admin/findmestill`, `/api/findmestill/discovery/[identity]`):
   verify and pin Ed25519-signed contact chains (`fms1-...`) that survive domain
   moves, explicitly publish or unpublish your business desk's signed discovery
