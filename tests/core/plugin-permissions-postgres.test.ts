@@ -28,7 +28,7 @@ import { enablePlugin, installPlugin, updatePlugin } from "@/core/plugins/servic
 import { hashDirectory, publisherPublicKey, signIntegrity } from "@/core/plugins/integrity";
 import { revokePublisherKey, trustPublisherKey } from "@/core/plugins/publisher-keys";
 import { completeErasureJob } from "@/core/privacy/service";
-import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, STAFF, truncateSpine } from "../helpers/spine";
+import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, STAFF, truncateSpine, UNVERIFIED_OWNER } from "../helpers/spine";
 
 const signer = generateKeyPairSync("ed25519");
 const publicKey = signer.publicKey.export({ type: "spki", format: "pem" }).toString();
@@ -114,7 +114,7 @@ describe.runIf(hasDatabase)("owner-reviewed plugin execution (C3.40)", { timeout
     expect(await failure(enablePlugin.call({ name: reader.name }, OWNER))).toMatchObject({ code: "permission" });
     const refused: Actor[] = [ANONYMOUS, STAFF, { kind: "system" }, { kind: "agent", keyName: "plugin-review", scopes: ["plugins.*"] }, { ...reviewer, keyScopes: ["plugins.*"] }];
     for (const actor of refused) expect(await failure(approvePluginPermissions.call(approval(), actor))).toMatchObject({ code: "permission" });
-    expect(await failure(approvePluginPermissions.call(approval(), OWNER))).toMatchObject({ code: "step_up_required" });
+    expect(await failure(approvePluginPermissions.call(approval(), UNVERIFIED_OWNER))).toMatchObject({ code: "step_up_required" });
     expect(await failure(approvePluginPermissions.call({ ...approval(), confirmation: false }, reviewer))).toMatchObject({ code: "validation" });
     expect(await failure(approvePluginPermissions.call({ ...approval(), scopeHash: "0".repeat(64) }, reviewer))).toMatchObject({ code: "conflict" });
     expect(await db().select().from(pluginPermissionConsents).where(eq(pluginPermissionConsents.name, reader.name))).toHaveLength(0);

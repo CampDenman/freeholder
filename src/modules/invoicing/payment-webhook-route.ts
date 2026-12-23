@@ -9,6 +9,7 @@ import { AdapterError } from "@/adapters/types";
 import { ServiceError } from "@/core/service";
 import { processPaymentProviderEvents, retainPaymentProviderEvidence } from "./payment-provider-service";
 import { readBoundedBytes, RequestBodyError } from "@/core/http/body";
+import { logUnhandledFailure } from "@/core/safe-failure-log";
 import { observeSubscriptionProviderCharge, resolveSubscriptionProviderScope, type SubscriptionProviderScopeInput } from "./merchant/merchant-provider-stage";
 
 const MAX_WEBHOOK_BYTES = 1_048_576;
@@ -51,7 +52,7 @@ export function paymentWebhookRoute(provider: HostedPaymentProviderId) {
           { status, headers: status === 503 ? { "retry-after": "30" } : undefined },
         );
       }
-      console.error("payment webhook processing failed", error);
+      logUnhandledFailure("webhook");
       return Response.json({ error: "Payment feedback could not be processed." }, { status: 500 });
     }
   };

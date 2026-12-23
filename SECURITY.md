@@ -25,9 +25,10 @@ repository.
 
 | Version | Supported |
 |---|---|
-| `1.0.x` | Yes — active security and bug fixes |
+| `1.1.x` | Yes — active security and bug fixes (current stable line) |
+| `1.0.x` | Security fixes only — upgrade to `1.1.x` |
 | `main` | Yes — active development |
-| `< 1.0.0` (prereleases / betas) | No — upgrade to `1.0.x` |
+| `< 1.0.0` (prereleases / betas) | No — upgrade to `1.1.x` |
 
 ## Dependency vulnerability policy
 
@@ -96,10 +97,14 @@ TOTP seeds are encrypted at rest, recovery codes and login challenges are
 hashed, WebAuthn requires user verification, and critical credential/authority
 changes require a factor proof no more than ten minutes old.
 
-Keep `SESSION_SECRET` stable and backed up with the rest of the deployment
-secrets. Changing it invalidates sessions, API keys, pending auth links, TOTP
-seeds, and recovery codes. If the owner loses every factor or that secret is
-unavailable, use the explicit break-glass command from the application image:
+Keep `SESSION_SECRET` and `CREDENTIAL_KEY` stable and backed up with the rest
+of the deployment secrets. Changing `SESSION_SECRET` invalidates sessions, API
+keys, pending auth links, TOTP seeds, and recovery codes — and, if
+`CREDENTIAL_KEY` was never configured separately, also makes previously sealed
+non-MLS member message bodies unreadable (set a dedicated `CREDENTIAL_KEY`, and
+use `CREDENTIAL_KEY_PREVIOUS` when rotating it). If the owner loses every factor
+or that secret is unavailable, use the explicit break-glass command from the
+application image:
 
 ```sh
 node scripts/owner-password.mjs --disable-2fa

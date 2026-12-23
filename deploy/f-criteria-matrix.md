@@ -4827,6 +4827,21 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F11** — `deploy/members-platform.md` and `CHANGELOG.md` (`scripts/generate-changelog.mjs`).
 - **F12** — `tests/browser/member-group-calls.spec.ts`: a member leaves mid-call through a real LiveKit SFU.
 
+## C12.41 — Native FindMeStill Discovery v0.1 integration
+
+- **F01** — `src/core/findmestill/schema.ts` + `db/migrations/0112_findmestill_desk_discovery.sql` + `db/migrations/0113_findmestill_cards_and_customer_links.sql`.
+- **F02** — `src/core/findmestill/discovery.ts` + `src/core/findmestill/service.ts` + `tests/core/findmestill-discovery.test.ts` + `tests/core/findmestill-desk.test.ts`.
+- **F03** — `src/core/findmestill/customer-links.ts` — registers private contact-link merge/undo and privacy export/erasure on the unified CRM spine.
+- **F04** — `app/(admin)/admin/findmestill/page.tsx` + `app/(admin)/admin/findmestill/actions.ts` + `app/(admin)/admin/findmestill/DeskPublication.tsx` — pin, publish/unpublish, active desk grants, and private CRM/booking links.
+- **F05** — `tests/core/internal-services.test.ts` + `tests/core/findmestill-desk.test.ts` — desk mutations stay internal (`external: false`, `agentCallable: false`, `stepUp: true`); public GET/HEAD reads through `app/api/findmestill/discovery/[identity]/route.ts`.
+- **F06** — `locales/en.json` + `locales/fr.json` + `locales/es.json` + `locales/ar.json` + `tests/core/locale-quality.test.ts`.
+- **F07** — `tests/core/findmestill-discovery.test.ts` + `tests/core/findmestill-desk.test.ts` + `tests/core/security-hardening.test.ts` — canonical RFC 7638 base64url IDs, pinned-predecessor fork rejection, independent desk/CRM/booking authorization, and strict public response headers.
+- **F08** — `tests/core/findmestill-discovery.test.ts` + `tests/core/findmestill-desk.test.ts` — conformance against standalone Python-issued FindMeStill v0.1 fixtures, concurrent fork lock, and merge/undo/erasure.
+- **F09** — `scripts/upgrade-gate.sh` + `src/core/findmestill/service.ts` — per-identity advisory locks, explicit publication semantics, and upgrade-gate schema continuity.
+- **F10** — N/A — FindMeStill desks are explicit owner-verified signed identities, not seeded demo fixtures.
+- **F11** — `README.md` + `CHANGELOG.md` + `MASTER.md` (`C12.41`) + `.changeset/v1-1-1-security-recovery-findmestill.md`.
+- **F12** — `tests/core/findmestill-desk.test.ts` + `tests/core/merge-completeness.test.ts` — composes with contacts merge/undo, privacy export/erasure, scheduling bookings, and staff RBAC.
+
 ## C10.17 — v2-deferred (§43.18) — C10.17
 
 - **F01** — N/A — no schema change in this item.

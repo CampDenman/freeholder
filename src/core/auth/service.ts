@@ -9,7 +9,7 @@ import { z } from "zod";
 import { and, count, eq, ne, sql } from "drizzle-orm";
 import { sessions, users } from "@/core/auth/schema";
 import { isUniqueViolation } from "@/core/db";
-import { hashPassword, verifyPassword } from "@/core/auth/passwords";
+import { hashPassword, passwordNeedsRehash, verifyDummyPassword, verifyPassword } from "@/core/auth/passwords";
 import {
   createSession,
   hashSessionToken,
@@ -177,11 +177,25 @@ export const login = defineService({
       .from(users)
       .where(eq(users.email, input.email))
       .limit(1);
-    // Same failure either way — no user-enumeration oracle.
+    // Same failure and constant scrypt cost either way — no user-enumeration oracle.
     const invalid = new ServiceError("permission", "Wrong email or password.");
-    if (!user?.passwordHash) throw invalid;
+    if (!user?.passwordHash) {
+      await verifyDummyPassword(input.password);
+      throw invalid;
+    }
     if (!(await verifyPassword(input.password, user.passwordHash))) {
       throw invalid;
+    }
+    if (passwordNeedsRehash(user.passwordHash)) {
+      const upgradedHash = await hashPassword(input.password);
+      // Compare-and-set against the verified hash so a concurrent password
+      // change or reset cannot be overwritten by a delayed rehash write.
+      const updated = await ctx.tx
+        .update(users)
+        .set({ passwordHash: upgradedHash })
+        .where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)))
+        .returning({ id: users.id });
+      if (updated.length === 0) throw invalid;
     }
     ctx.setSubject("user", user.id);
     const metadata = protectSessionMetadata(ctx.actor.request);

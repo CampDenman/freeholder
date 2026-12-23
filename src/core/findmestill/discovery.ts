@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// C7.08: verify public contact discovery before a Freeholder flow can link it.
+// C12.41: verify public FindMeStill Discovery v0.1 cards before a Freeholder flow can link them.
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { z } from "zod";
 
@@ -13,7 +13,9 @@ const maxCardBytes = 4_090;
 const maxCards = 64;
 const clockSkewSeconds = 300;
 const maxLifetimeSeconds = 366 * 86_400;
-const contactIdentifier = /^fms1-[A-Za-z0-9_-]{43}$/;
+// RFC 7638 SHA-256 JWK thumbprint in canonical unpadded base64url: 32 bytes
+// encode to 43 chars whose final character has its two unused trailing bits zero.
+const contactIdentifier = /^fms1-[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/;
 export const findMeStillContactId = z.string().regex(contactIdentifier);
 
 function base64url(segment: string, bytes?: number): Buffer {
@@ -66,6 +68,12 @@ export interface VerifiedFindMeStillCard {
 }
 
 function verifyCard(compactJws: string, expectedContactId: string, now: number) {
+  if (!Number.isSafeInteger(now) || now < 1) {
+    throw new Error("FindMeStill discovery requires a valid UTC clock.");
+  }
+  if (!contactIdentifier.test(expectedContactId)) {
+    throw new Error("FindMeStill contact identifier is not canonical.");
+  }
   if (compactJws.length > maxCardBytes) throw new Error("FindMeStill card is too large.");
   const [header, payload, signature, ...extra] = compactJws.split(".");
   if (header !== protectedHeader || !payload || !signature || extra.length > 0) {

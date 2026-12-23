@@ -125,7 +125,6 @@ export const createApiKey = defineService({
   output: row({
     id: uuid,
     name: z.string(),
-    tokenHash: z.string(),
     prefix: z.string(),
     scopes: listed(z.string()),
     createdBy: uuid.nullable(),
@@ -153,7 +152,18 @@ export const createApiKey = defineService({
           ? sql`now() + ${`${input.expiresInDays} days`}::interval`
           : null,
       })
-      .returning()
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        prefix: apiKeys.prefix,
+        scopes: apiKeys.scopes,
+        createdBy: apiKeys.createdBy,
+        lastUsedAt: apiKeys.lastUsedAt,
+        expiresAt: apiKeys.expiresAt,
+        revokedAt: apiKeys.revokedAt,
+        createdAt: apiKeys.createdAt,
+        updatedAt: apiKeys.updatedAt,
+      })
       .catch((error: unknown) => {
         if (violates(error, "api_keys_live_name_idx")) {
           throw new ServiceError(

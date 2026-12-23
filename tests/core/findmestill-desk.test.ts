@@ -12,8 +12,9 @@ import { closeDb, db } from "@/core/db";
 import { resetEnvForTests } from "@/core/env";
 import { auditLog } from "@/core/events/schema";
 import {
-  checkFindMeStillBookingLink, getFindMeStillDesk, linkFindMeStillCustomer, listFindMeStillDesks, pinFindMeStillDesk,
-  publishFindMeStillDesk, readFindMeStillCustomerLink, setFindMeStillDeskGrant,
+  checkFindMeStillBookingLink, getFindMeStillDesk, linkFindMeStillCustomer, listFindMeStillDeskGrants,
+  listFindMeStillDesks, pinFindMeStillDesk, publishFindMeStillDesk, readFindMeStillCustomerLink,
+  setFindMeStillDeskGrant, unpublishFindMeStillDesk,
 } from "@/core/findmestill/service";
 import { findMeStillDesks, findMeStillDeskGrants } from "@/core/findmestill/schema";
 import { actorFromRequest } from "@/core/http/actor";
@@ -23,7 +24,7 @@ import { createBooking } from "@/core/scheduling/bookings";
 import { createCalendar } from "@/core/scheduling/service";
 import { getService, listExternalServices } from "@/core/service";
 import { DeskPublication } from "../../app/(admin)/admin/findmestill/DeskPublication";
-import { GET as getPublicCard } from "../../app/api/findmestill/discovery/[identity]/route";
+import { GET as getPublicCard, HEAD as headPublicCard } from "../../app/api/findmestill/discovery/[identity]/route";
 import predecessorFixture from "../fixtures/findmestill-discovery-predecessor-v0.1.json";
 import fixture from "../fixtures/findmestill-discovery-v0.1.json";
 import { bookingTime } from "../helpers/booking-time";
@@ -181,7 +182,27 @@ describe.runIf(hasDatabase)("FindMeStill local desks", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
     expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
+    expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toBe(card.document);
+
+    const headResponse = await headPublicCard(new Request(card.url, { method: "HEAD" }), {
+      params: Promise.resolve({ identity: card.identity }),
+    });
+    expect(headResponse.status).toBe(200);
+    expect(headResponse.headers.get("content-length")).toBe(String(Buffer.byteLength(card.document, "utf8")));
+    expect(await headResponse.text()).toBe("");
+
+    await setFindMeStillDeskGrant.call({ identity: card.identity, userId: CUSTOMER.userId, grant: { expiresAt: null } }, OWNER);
+    expect(await listFindMeStillDeskGrants.call({ identity: card.identity }, OWNER)).toEqual([
+      { userId: CUSTOMER.userId, email: "findmestill-customer@example.test", expiresAt: null },
+    ]);
+    expect((await failure(listFindMeStillDeskGrants.call({ identity: card.identity }, actorWithBusinessAccess))).code).toBe("permission");
+
+    await unpublishFindMeStillDesk.call({ identity: card.identity }, OWNER);
+    expect((await request()).status).toBe(404);
+    expect((await request()).headers.get("content-type")).toBeNull();
   });
 
   it.each([

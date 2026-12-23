@@ -70,7 +70,7 @@ import { login, logout } from "@/core/auth/service";
 import { setModuleEnabled } from "@/core/settings/service";
 import { createDepositAndBalanceInvoices } from "@/modules/invoicing/advanced-money-service";
 import { createContact } from "@/core/contacts/service";
-import { ANONYMOUS, OWNER, closeDb as closeSpineDb, hasDatabase, truncateSpine } from "../helpers/spine";
+import { ANONYMOUS, OWNER, UNVERIFIED_OWNER, closeDb as closeSpineDb, hasDatabase, truncateSpine } from "../helpers/spine";
 
 it("requires explicit opt-in for each editing action", () => {
   for (const name of ["cms.testSendEmail", "cms.sendSmsTemplate", "cms.futurePrivilege", "auth.login", "auth.requestMagicLink", "roles.create", "platform.requestHostUpdate", "media.upload", "contacts.fulfillDataRequest", "analytics.track"]) {
@@ -622,7 +622,7 @@ describe.runIf(hasDatabase)("disposable playground", () => {
 
   it("requires a fresh owner factor before contacting the host", async () => {
     vi.stubEnv("FREEHOLDER_PLAYGROUND", "0"); resetEnvForTests();
-    await expect(requestHostUpdate.call({}, OWNER)).rejects.toMatchObject({ code: "step_up_required" });
+    await expect(requestHostUpdate.call({}, UNVERIFIED_OWNER)).rejects.toMatchObject({ code: "step_up_required" });
     await expect(requestHostUpdate.call({}, { kind: "agent", keyName: "test", scopes: ["platform:write"] })).rejects.toMatchObject({ code: "permission" });
   });
 });

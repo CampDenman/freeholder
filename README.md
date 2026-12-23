@@ -31,7 +31,7 @@ Installs the self-contained Linux release tarball, PostgreSQL, Caddy with
 automatic HTTPS, systemd units, and nightly checksummed backups:
 
 ```sh
-curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.1.0/install.sh
+curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.1.1/install.sh
 sudo sh install.sh                 # enter your domain, or press Enter for https://<ip>.sslip.io
 sudo freeholder claim-link         # open once to create your owner account
 sudo freeholder status             # verify health, HTTPS, storage, and backups
@@ -43,7 +43,7 @@ backups, updates, and rollback.
 ### 2. Docker Compose (automatic HTTPS or localhost)
 
 ```sh
-git clone --depth 1 --branch v1.1.0 https://github.com/CampDenman/freeholder.git
+git clone --depth 1 --branch v1.1.1 https://github.com/CampDenman/freeholder.git
 cd freeholder
 deploy/docker-selfhost/selfhost.sh prepare --domain example.com   # or --localhost
 deploy/docker-selfhost/selfhost.sh start
@@ -108,6 +108,14 @@ and AI coding-agent setup: [`GETTING_STARTED.md`](GETTING_STARTED.md) and
 - **Community, Members & Federation** — member profiles, posts, encrypted
   direct/group messaging (OpenMLS), voice/video rooms, seller payouts, and
   signed ActivityPub federation.
+- **Portable Contact Identity ([FindMeStill](https://findmestill.org))** —
+  native support for the open, zero-dependency
+  [FindMeStill Discovery v0.1](https://github.com/CampDenman/findmestill)
+  protocol (`/admin/findmestill`, `/api/findmestill/discovery/[identity]`):
+  verify and pin Ed25519-signed contact chains (`fms1-...`) that survive domain
+  moves, explicitly publish or unpublish your business desk's signed discovery
+  document, manage per-account desk grants, and link verified desks privately to
+  CRM contacts and bookings (with full merge/undo and privacy-erasure support).
 - **AI Assistant & Scoped MCP Server** — connect Claude, Codex, Cursor, or your
   own automation over Model Context Protocol (`/api/mcp`) with named, expiring,
   least-privilege API keys issued at `/admin/connect`.

@@ -17,9 +17,23 @@ export const hasDatabase = Boolean(process.env.DATABASE_URL);
 /** Narrowed so tests can read `.userId` when asserting on audit attribution. */
 type UserActor = Extract<Actor, { kind: "user" }>;
 
+export const VERIFIED_SECURITY = {
+  twoFactorRequired: true,
+  twoFactorEnrolled: true,
+  twoFactorVerified: true,
+  stepUpValid: true,
+} as const;
+
 export const OWNER: UserActor = {
   kind: "user",
   userId: "00000000-0000-4000-8000-000000000001",
+  role: "owner",
+  grants: [{ module: "*", access: "manage" }],
+  security: VERIFIED_SECURITY,
+};
+export const UNVERIFIED_OWNER: UserActor = {
+  kind: "user",
+  userId: OWNER.userId,
   role: "owner",
   grants: [{ module: "*", access: "manage" }],
 };
@@ -28,6 +42,7 @@ export const STAFF: UserActor = {
   userId: "00000000-0000-4000-8000-000000000002",
   role: "staff",
   grants: [{ module: "*", access: "manage" }],
+  security: VERIFIED_SECURITY,
 };
 export const CUSTOMER: UserActor = {
   kind: "user",

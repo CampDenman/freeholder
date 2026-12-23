@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { hashPassword, verifyPassword } from "@/core/auth/passwords";
+import { hashPassword, passwordNeedsRehash, verifyPassword } from "@/core/auth/passwords";
 
 describe("password hashing", () => {
   it("verifies the password it hashed", async () => {
@@ -26,18 +26,20 @@ describe("password hashing", () => {
     await expect(verifyPassword("same password twice", b)).resolves.toBe(true);
   });
 
-  it("stores its own parameters, so they can be raised later", async () => {
+  it("stores OWASP-aligned parameters and flags legacy cost hashes for rehash", async () => {
     const stored = await hashPassword("whatever");
     const [scheme, n, r, p, salt, key] = stored.split(":");
     expect(scheme).toBe("scrypt");
-    expect(Number(n)).toBeGreaterThanOrEqual(16384);
-    expect(Number(r)).toBeGreaterThan(0);
-    expect(Number(p)).toBeGreaterThan(0);
+    expect(Number(n)).toBeGreaterThanOrEqual(65536);
+    expect(Number(r)).toBeGreaterThanOrEqual(8);
+    expect(Number(p)).toBeGreaterThanOrEqual(2);
     expect(salt).toBeTruthy();
     expect(key).toBeTruthy();
+    expect(passwordNeedsRehash(stored)).toBe(false);
+    expect(passwordNeedsRehash("scrypt:16384:8:1:c2FsdA==:a2V5")).toBe(true);
   });
 
-  it("never treats a malformed stored value as a match", async () => {
+  it("never treats a malformed or adversarial-cost stored value as a match", async () => {
     for (const junk of [
       "",
       "not-a-hash",
@@ -50,6 +52,13 @@ describe("password hashing", () => {
       "scrypt:abc:8:1:c2FsdA==:a2V5",
       "scrypt:0:8:1:c2FsdA==:a2V5",
       "scrypt:16384:0:1:c2FsdA==:a2V5",
+      // Non-power-of-two or excessive CPU/memory cost (including boundary
+      // values where OpenSSL memory overhead exceeds maxmem) must fail closed.
+      "scrypt:12345:8:1:c2FsdA==:a2V5",
+      "scrypt:131072:8:1:c2FsdA==:a2V5",
+      "scrypt:1048576:8:1:c2FsdA==:a2V5",
+      "scrypt:65536:64:1:c2FsdA==:a2V5",
+      "scrypt:65536:8:99:c2FsdA==:a2V5",
     ]) {
       await expect(verifyPassword("anything", junk)).resolves.toBe(false);
     }

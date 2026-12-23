@@ -17,7 +17,7 @@ import { pluginScopeHash } from "@/core/plugins/permission-policy";
 import { installedPlugins, pluginPublisherKeys } from "@/core/plugins/schema";
 import { addPluginRegistry, cachePluginRegistry, enablePlugin, installPlugin, listInstalledPlugins, listPluginCatalog, listPluginRegistries, rollbackPlugin, updatePlugin } from "@/core/plugins/service";
 import { type Actor } from "@/core/service";
-import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, STAFF, truncateSpine } from "../helpers/spine";
+import { ANONYMOUS, closeDb, failure, hasDatabase, OWNER, STAFF, truncateSpine, UNVERIFIED_OWNER } from "../helpers/spine";
 
 const old = generateKeyPairSync("ed25519");
 const next = generateKeyPairSync("ed25519");
@@ -46,7 +46,7 @@ describe.runIf(hasDatabase)("publisher trust transactions (C3.42)", { timeout: 3
   it("requires a freshly verified owner, refusing agents, personal keys, staff and system elevation", async () => {
     const refused: Actor[] = [ANONYMOUS, STAFF, { kind: "system" }, { kind: "agent", keyName: "trust-test", scopes: ["plugins.*"] }, { ...reviewer, keyScopes: ["plugins.*"] }];
     for (const actor of refused) expect(await failure(trustPublisherKey.call(keyInput(), actor))).toMatchObject({ code: "permission" });
-    expect(await failure(trustPublisherKey.call(keyInput(), OWNER))).toMatchObject({ code: "step_up_required" });
+    expect(await failure(trustPublisherKey.call(keyInput(), UNVERIFIED_OWNER))).toMatchObject({ code: "step_up_required" });
     expect(await db().select().from(pluginPublisherKeys)).toHaveLength(0);
     const key = await trustPublisherKey.call(keyInput(), reviewer);
     const [audit] = await db().select().from(auditLog).where(eq(auditLog.action, "plugins.trustPublisherKey"));
@@ -101,7 +101,7 @@ describe.runIf(hasDatabase)("publisher trust transactions (C3.42)", { timeout: 3
     const original = await artifact(); const replacement = await artifact("0.2.0");
     await db().insert(installedPlugins).values({ name: "sample", version: "0.1.0", source: original.path, integrity: original.expectedIntegrity, signature, status: "disabled", license: "Apache-2.0", freeholder: ">=0.0.0", installedBy: `user:${OWNER.userId}` });
     expect(await failure(enablePlugin.call({ name: "sample" }, reviewer))).toMatchObject({ code: "permission" });
-    expect(await failure(updatePlugin.call({ path: replacement.path, signature: replacement.signature }, OWNER))).toMatchObject({ code: "step_up_required" });
+    expect(await failure(updatePlugin.call({ path: replacement.path, signature: replacement.signature }, UNVERIFIED_OWNER))).toMatchObject({ code: "step_up_required" });
     expect(await updatePlugin.call({ path: replacement.path, signature: replacement.signature }, reviewer)).toMatchObject({ signature: replacement.signature, status: "disabled" });
     await approvePluginPermissions.call({ name: "sample", scopeHash: pluginScopeHash("sample", ["contacts:read"]), confirmation: true }, reviewer);
     expect(await enablePlugin.call({ name: "sample" }, OWNER)).toMatchObject({ status: "enabled" });
