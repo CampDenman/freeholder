@@ -5,3 +5,5 @@
 C1.38. Explore Aurora Coast Photography in a new coastal theme, then follow six guided stops through the shared Freeholder admin. Tour progress stays in the current tab.
 
 C2.05 and C2.25. Format selected text, insert blocks between sections and publish from the sticky editor toolbar. The compact inspector and focus view keep the page in sight.
+
+C1.38. Browse an illustrated studio journal and explore six months of projects, equipment hire, client rewards, referrals, campaigns and client documents in the demo.

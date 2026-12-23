@@ -231,7 +231,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
 
   // ---------------------------------------------------------- shop orders
   const SHIPPING = 1_200;
-  const ORDER_COUNT = sellable.length ? 30 : 0;
+  const ORDER_COUNT = sellable.length ? 60 : 0;
   for (let i = 0; i < ORDER_COUNT; i += 1) {
     const person = nextCustomer();
     const contactId = contactOf(person);

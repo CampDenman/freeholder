@@ -185,7 +185,78 @@ function giftCard(): string {
 </svg>`;
 }
 
+const repeat = (count: number, draw: (i: number) => string) =>
+  Array.from({ length: count }, (_, i) => draw(i)).join("");
+
+function tabletop(kit: boolean) {
+  const lens = (x: number, y: number) => `<g transform="translate(${x} ${y})">
+    ${[140,130,117,110,95,72,60,40].map((r,i) => `<circle r="${r}" fill="${[DUSK.near,FOG.mid,DUSK.near,DAWN.mid,DUSK.near,FOG.near,DAWN.near,DUSK.near][i]}"/>`).join("")}
+    <ellipse cx="-35" cy="-35" rx="22" ry="11" fill="${FOG.sun}" opacity=".6"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${OUT_W}" height="${OUT_H}" viewBox="0 0 1600 1067">
+    <defs><linearGradient id="linen" x2="1" y2="1"><stop stop-color="${FOG.sun}"/><stop offset="1" stop-color="${DAWN.skyBottom}"/></linearGradient></defs>
+    <rect width="1600" height="1067" fill="url(#linen)"/>
+    <g stroke="${DUSK.near}" opacity=".1">${repeat(210,i=>`<path d="M0 ${6*i}h1600M${8*i} 0v1067"/>`)}</g>
+    ${kit ? `<path d="M0 0H590L545 357 227 566 0 502Z" fill="${FOG.sun}" stroke="${DUSK.near}" stroke-width="42"/>
+    <path d="M380 489L670 1067" stroke="${FOG.near}" stroke-width="25"/>
+    <g transform="rotate(-12 970 510)"><rect x="650" y="300" width="640" height="404" rx="40" fill="${DUSK.near}"/>
+    <path d="M660 399V310H850L885 215H1070L1110 310H1280V399" fill="${FOG.mid}"/>
+    <rect x="701" y="273" width="110" height="44" rx="8" fill="${DAWN.near}"/>${lens(980,516)}</g>${lens(1320,870)}${lens(310,818)}`
+    : repeat(3,i=>`<g transform="translate(${80+i*430} ${150+i*78}) rotate(${i*9-10} 270 330)">
+    <rect width="553" height="711" fill="${DUSK.near}" opacity=".25"/>
+    <rect width="530" height="690" fill="${FOG.sun}" stroke="${DUSK.mid}" stroke-width="27"/>
+    <rect x="65" y="72" width="400" height="510" fill="${[DAWN.mid,FOG.water,DUSK.skyBottom][i]}"/>
+    <circle cx="345" cy="273" r="54" fill="${DAWN.sun}"/>
+    <path d="M65 320L155 244 237 348 465 302V582H65Z" fill="${DUSK.near}"/>
+    <path d="M65 395H465V582H65Z" fill="${FOG.mid}"/></g>`)+
+    `<g transform="translate(210 947) rotate(-7)"><rect width="788" height="67" fill="${DUSK.shine}"/>${repeat(77,i=>`<path stroke="${DUSK.near}" d="M${10+i*10} 0v${i%5?13:30}"/>`)}</g>`}
+    <path d="M0 0H1400L0 480M1600 365V1067H423" fill="${DAWN.near}" opacity=".12"/></svg>`;
+}
+
+function sheet(title: string, body: string) {
+  const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  const lines = body.match(/.{1,49}(?:\s|$)/g) ?? [];
+  return landscape(DAWN, 77, `
+    <rect x="95" y="120" width="1410" height="765" fill="${FOG.sun}"/>
+    <g fill="${DAWN.near}" font-family="serif">
+      <text x="190" y="276" font-size="34" letter-spacing="6">AURORA COAST   /   STUDIO NOTES</text>
+      <text x="190" y="410" font-size="60">${escape(title)}</text>
+      ${lines.map((line,i)=>`<text x="190" y="${540+68*i}" font-size="40">${escape(line)}</text>`).join("")}
+    </g>`);
+}
+
 export const ILLUSTRATIONS = {
+  sheet,
+  framingTable: () => tabletop(false),
+  gearKit: () => tabletop(true),
+  weddingArch: () => landscape(DUSK, 22, `
+    <path d="M390 1067L710 877H1300L1550 1067" fill="${DUSK.near}"/>
+    <path d="M765 895V542a245 245 0 0 1 490 0V895" fill="none" stroke="${DAWN.sun}" stroke-width="19"/>
+    ${repeat(68,i=>`<g transform="translate(1010 542) rotate(${i*2.72-90})"><ellipse cy="-250" rx="29" ry="10" fill="${i%2?FOG.near:DUSK.mid}"/><circle cy="-${235+i%5*7}" r="${5+i%13}" fill="${i%2?DAWN.skyBottom:FOG.sun}"/></g>`)}
+    ${figures(DUSK.near)}<path d="M1013 810L955 897H1060L1047 810Z" fill="${FOG.sun}"/>`, 940),
+  tidalPool: () => landscape(DAWN, 47, `
+    <path d="M0 781Q1100 982 1600 710V1067H0Z" fill="${DAWN.mid}"/>
+    <ellipse cx="782" cy="911" rx="620" ry="102" fill="${DAWN.skyBottom}" stroke="${DAWN.sun}" stroke-width="6"/>
+    <path d="M251 864L476 949 770 835 1090 889 1293 853Q800 753 251 864" fill="${DAWN.far}"/>
+    <ellipse cx="865" cy="947" rx="70" ry="25" fill="${DAWN.sun}"/>`,865,565),
+  cedarForest: () => landscape(FOG, 85, `
+    ${repeat(28,i=>`<path d="M${i*61} 0l${33*Math.sin(i)} 1067h${12+i*2}L${i*61+17} 0Z" fill="${DUSK.near}" opacity="${.28+i%5*.15}"/>`)}
+    ${repeat(8,i=>`<path d="M${1130+i*45} 0L${i*175-440} 1067h145Z" fill="${DAWN.sun}" opacity=".34"/>`)}
+    <path fill="${DUSK.near}" d="M0 790Q840 993 1600 754V1067H0Z"/>${figures(DUSK.near)}`),
+  lighthouseDusk: () => landscape(DAWN, 56, `
+    <path d="M0 280L1090 405 0 585Z" fill="${DAWN.sun}" opacity=".48"/>
+    <path d="M665 1067L952 715 1300 680 1600 850V1067" fill="${DAWN.near}"/>
+    <path d="M1020 718L1054 442H1132L1160 718" fill="${FOG.sun}"/>
+    <path d="M1042 536H1142L1149 602H1034Z" fill="${DAWN.skyBottom}"/>
+    <path d="M1033 456V387L1094 342 1151 387V456Z" fill="${DUSK.near}"/><rect x="1044" y="389" width="95" height="51" fill="${DAWN.sun}"/>`,401),
+  harbourBoats: () => landscape(FOG, 33, repeat(7,i=>`<g transform="translate(${420+i*171} ${687+i%3*78}) scale(${.56+i%3*.25})">
+    <path d="M-87 0H99L55 32H-48Z" fill="${DUSK.near}"/><path d="M0 -284V0" stroke="${DUSK.mid}" stroke-width="6"/>
+    <path d="M-79 -9L-7 -263V-9M7 -223L74 -13H7Z" fill="${FOG.sun}"/>
+    ${repeat(16,j=>`<ellipse cy="${43+j*12}" rx="${64-j*3}" ry="3" fill="${FOG.sun}" opacity=".55"/>`)}</g>`),780,620),
+  beachWorkshop: () => landscape(DUSK, 65, `
+    <path d="M0 852Q830 1067 1600 785V1067H0Z" fill="${DUSK.mid}"/>
+    ${repeat(4,i=>`<g transform="translate(${301+i*263} ${945+i%2*39}) scale(${1+i*.1})" fill="${DUSK.near}">
+    <circle cx="-39" cy="-157" r="22"/><path d="M-64 -130L-31 -135 13 -104 47 -146 55 -133 17 -82 -23 -92 -20 0H-37L-53 -62 -73 0H-89Z"/>
+    <rect x="24" y="-162" width="68" height="36" rx="6"/><path d="M7 0L50 -127 99 0M50 -127V0" fill="none" stroke="${DUSK.near}" stroke-width="7"/></g>`)}`,1270),
   coastline: () => landscape(DUSK, 11),
   portrait: () => landscape(DUSK, 17, figures("#1a2430")),
   studio,

@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// Aurora Coast Photography — the demo business (MASTER.md §3, §15.2, §25).
+// Aurora Coast Photography - the demo business (MASTER.md §3, §15.2, §25).
 //
 // This is data, not a fixture. Three things depend on it being *good* rather
 // than merely present:
@@ -26,6 +26,18 @@ import { ILLUSTRATIONS } from "./illustrations";
 
 /** Which generated image a block wants. Resolved to asset ids at install. */
 export type ImageSlot =
+  | "weddingArch"
+  | "tidalPool"
+  | "cedarForest"
+  | "lighthouseDusk"
+  | "framingTable"
+  | "gearKit"
+  | "harbourBoats"
+  | "beachWorkshop"
+  | "wardrobeGuide"
+  | "printGuide"
+  | "licenceGuide"
+  | "timelineGuide"
   | "coastline"
   | "portrait"
   | "studio"
@@ -105,13 +117,69 @@ export const HOURS = [
   { weekday: 0, closed: true },
 ];
 
+export const GUIDES = [
+    ["Coastal Wardrobe & Weather Guide","Layer wool over a solid base. Pack dry socks and a windproof shell. We confirm the beach at breakfast.","wardrobeGuide"],
+    ["Archival Print Care Sheet","Handle the edges with clean dry hands. Use an acid-free mat and hang away from direct sunlight and salt spray.","printGuide"],
+    ["Commercial Image Licensing Terms","One year of web and print use for the commissioning business. Contact the studio for resale or a second campaign.","licenceGuide"],
+    ["Wedding Day Timeline Checklist","Confirm the rain shelter, name a family group coordinator and leave twenty minutes before sunset for portraits.","timelineGuide"],
+  ] as const;
+
+function guideSheet(index: number) {
+  const [title, body, slot] = GUIDES[index]!;
+  return { filename: `studio-${slot}.jpg`, alt: title + ". " + body, svg: ILLUSTRATIONS.sheet(title, body) };
+}
+
 /**
  * The demo's images: generated illustrations (seed/demo/illustrations.ts),
  * original to this repository, rasterised at install. Every one carries alt
- * text that describes what is drawn — §5 wants images described, and
+ * text that describes what is drawn - §5 wants images described, and
  * "image1.jpg" passing a gate is how alt text becomes decoration.
  */
 export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg: string }> = {
+  weddingArch: {
+    filename: "aurora-weddingarch.jpg",
+    alt: "A flower-covered arch frames a couple above the strait in the last gold light at the boatyard",
+    svg: ILLUSTRATIONS.weddingArch(),
+  },
+  tidalPool: {
+    filename: "aurora-tidalpool.jpg",
+    alt: "A rose sky and the shapes of violet peaks reflected in a shallow pool on the exposed sandbar",
+    svg: ILLUSTRATIONS.tidalPool(),
+  },
+  cedarForest: {
+    filename: "aurora-cedarforest.jpg",
+    alt: "Two walkers among tall cedar trunks crossed by diagonal shafts of morning light",
+    svg: ILLUSTRATIONS.cedarForest(),
+  },
+  lighthouseDusk: {
+    filename: "aurora-lighthousedusk.jpg",
+    alt: "A warm lantern beam sweeps over the strait from the white lighthouse on Comox headland",
+    svg: ILLUSTRATIONS.lighthouseDusk(),
+  },
+  framingTable: {
+    filename: "aurora-framingtable.jpg",
+    alt: "Three cotton rag prints in oak frames beside a long brass ruler on the workbench",
+    svg: ILLUSTRATIONS.framingTable(),
+  },
+  gearKit: {
+    filename: "aurora-gearkit.jpg",
+    alt: "Medium-format camera with spare lenses and an octagonal studio softbox laid out on linen",
+    svg: ILLUSTRATIONS.gearKit(),
+  },
+  harbourBoats: {
+    filename: "aurora-harbourboats.jpg",
+    alt: "Seven white sails and their broken reflections in the dawn mist of Comox harbour",
+    svg: ILLUSTRATIONS.harbourBoats(),
+  },
+  beachWorkshop: {
+    filename: "aurora-beachworkshop.jpg",
+    alt: "Four photographers working at tripods in golden light on the beach at Goose Spit",
+    svg: ILLUSTRATIONS.beachWorkshop(),
+  },
+  wardrobeGuide: guideSheet(0),
+  printGuide: guideSheet(1),
+  licenceGuide: guideSheet(2),
+  timelineGuide: guideSheet(3),
   coastline: {
     filename: "aurora-coast-shoreline.jpg",
     alt: "Illustration of a low sun over the strait at dusk, headlands layered blue behind a dark pebble shore",
@@ -155,8 +223,8 @@ export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg: str
 };
 
 /**
- * The site's menu. It lives in the Navigation chrome section — the platform's
- * one menu (C2.11) — rather than on a nav block inside the header, which is
+ * The site's menu. It lives in the Navigation chrome section - the platform's
+ * one menu (C2.11) - rather than on a nav block inside the header, which is
  * the older shape `cms.ensureDefaults` migrates out of headers.
  */
 export const NAV_LINKS = [
@@ -209,7 +277,7 @@ export function footer(): BlockNode[] {
           // Not a text block with the address typed into it, which is what
           // this was. §4.10's rule is that the render helper is the only way
           // to output NAP, and a footer keeping its own copy is exactly the
-          // drift the rule exists to stop — edit the location and this text
+          // drift the rule exists to stop - edit the location and this text
           // would have gone on saying the old thing. The block reads the
           // primary location instead.
           id: "seed-footer-nap",
@@ -229,7 +297,7 @@ export function footer(): BlockNode[] {
               { label: "Newsletters", href: "/newsletters" },
               { label: "Gifts", href: "/c/gifts" },
               // C9.39: the link-in-bio page is a real page, so it is linked
-              // like one — an address only social profiles point at would be
+              // like one - an address only social profiles point at would be
               // an orphan to a crawler.
               { label: "Links", href: "/links" },
               { label: "Search", href: "/search" },
@@ -252,7 +320,7 @@ export function footer(): BlockNode[] {
  * The forms the demo ships with.
  *
  * One, and a real one: the contact page's enquiry form. It exists so the
- * public surface has a form on it — which is what makes the a11y smoke test
+ * public surface has a form on it - which is what makes the a11y smoke test
  * check real labels against real controls, and the SEO crawler walk a page
  * that writes as well as reads.
  */
@@ -268,7 +336,7 @@ export const FORMS: Array<{
     name: "Enquiry",
     submitLabel: "Send enquiry",
     successMessage:
-      "Thank you — I read everything myself and will reply within a day.",
+      "Thank you - I read everything myself and will reply within a day.",
     fields: [
       { key: "name", label: "Your name", kind: "text", required: true },
       { key: "email", label: "Email", kind: "email", required: true },
@@ -345,7 +413,7 @@ export const FACTS: Array<{
 /**
  * The demo's two calculators (C5.26): an affordability figure and a
  * rebate-eligibility figure. Both are plain lists of named steps over
- * published figures — never an expression — and both carry assumptions in
+ * published figures - never an expression - and both carry assumptions in
  * the owner's voice that say plainly what the number is not. Seeded through
  * the services, not the table, so the demo can only contain what an owner
  * could have made by hand: publishing refuses a calculator whose figures do
@@ -416,7 +484,7 @@ export const CALCULATORS: Array<{
     resultLabel: "Estimated wedding coverage",
     resultUnit: "$",
     assumptions:
-      "The published base day plus the published hourly rate for each hour past eight, worked in cents and shown in dollars. A planning number for sizing a budget — not a quote; ferry travel and mainland venues are talked through before you book.",
+      "The published base day plus the published hourly rate for each hour past eight, worked in cents and shown in dollars. A planning number for sizing a budget - not a quote; ferry travel and mainland venues are talked through before you book.",
   },
   {
     slug: "print-credit",
@@ -459,7 +527,7 @@ export const CALCULATORS: Array<{
     resultLabel: "Print credit you would be eligible for",
     resultUnit: "$",
     assumptions:
-      "Four dollars a print on up to twenty prints, for sessions booked November through April, worked in cents and shown in dollars. A planning number — whether a specific order qualifies is confirmed when the order is placed, not by this arithmetic.",
+      "Four dollars a print on up to twenty prints, for sessions booked November through April, worked in cents and shown in dollars. A planning number - whether a specific order qualifies is confirmed when the order is placed, not by this arithmetic.",
   },
 ];
 
@@ -489,7 +557,7 @@ function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[]
       products: ["driftwood-dawn-print", "strait-in-fog-print", "headland-low-tide-print"].map((slug) => ({ slug })),
     } },
     title("home-work", copy("Island studies", "Études insulaires")),
-    pair("home-portfolio", photo("home-people", a.portrait), photo("home-fog", a.fog)),
+    pair("home-portfolio", photo("home-people", a.weddingArch), photo("home-fog", a.harbourBoats)),
     text("home-quote", copy("“Our favourite frame is the walk back to the car. We’d forgotten you were there.”  /  Jo & Sam, Comox", "« Notre photo préférée, c’est le retour à la voiture. On avait oublié que tu étais là. »  /  Jo et Sam, Comox")),
     pair("home-cols",
       link("home-portraits", copy("View portrait sessions", "Voir les portraits"), "/services/portraits"),
@@ -556,7 +624,7 @@ export const NEWSLETTER = {
 /**
  * The studio's link-in-bio page at /links (C9.39): the one address on every
  * social profile. Every entry but one is a smart link to something the demo
- * already publishes, so it shows the feature's point — the links follow the
+ * already publishes, so it shows the feature's point - the links follow the
  * site. The booking entry is resolved to its service id at install time.
  */
 export const LINK_IN_BIO = {
@@ -616,7 +684,7 @@ export const PAGES: SeedPage[] = [
     seo: {
       title: "Photography services and pricing",
       description:
-        "Wedding coverage, portrait sessions and commercial work on Vancouver Island — what each includes and what it costs.",
+        "Wedding coverage, portrait sessions and commercial work on Vancouver Island - what each includes and what it costs.",
     },
     blocks: (a) => [
       { id: "svc-h1", type: "heading", props: { text: "What I photograph", level: 1, align: "start" } },
@@ -672,7 +740,7 @@ export const PAGES: SeedPage[] = [
           { id: "svc-por-b", type: "button", props: { label: "Portrait sessions", href: "/services/portraits", variant: "quiet" } },
         ],
       },
-      { id: "svc-img", type: "image", props: { assetId: a.headland, width: "wide", rounded: true } },
+      { id: "svc-img", type: "image", props: { assetId: a.beachWorkshop, width: "wide", rounded: true } },
       { id: "svc-shop", type: "button", props: { label: "Prints and gift cards", href: "/c/prints", variant: "quiet" } },
       { id: "svc-book", type: "button", props: { label: "Book a session online", href: "/book", variant: "solid" } },
     ],
@@ -696,7 +764,7 @@ export const PAGES: SeedPage[] = [
           measure: true,
         },
       },
-      { id: "wed-img", type: "image", props: { assetId: a.dawn, width: "wide", rounded: true } },
+      { id: "wed-img", type: "image", props: { assetId: a.weddingArch, width: "wide", rounded: true } },
       {
         id: "wed-faq",
         type: "faq",
@@ -715,7 +783,7 @@ export const PAGES: SeedPage[] = [
             {
               question: "What if it rains?",
               answer:
-                "It rains. We shoot anyway — the light under cloud is kinder than sun, and the pictures people frame are usually the wet ones.",
+                "It rains. We shoot anyway - the light under cloud is kinder than sun, and the pictures people frame are usually the wet ones.",
             },
             {
               question: "When do we get the photographs?",
@@ -747,7 +815,7 @@ export const PAGES: SeedPage[] = [
           measure: true,
         },
       },
-      { id: "por-img", type: "image", props: { assetId: a.portrait, width: "wide", rounded: true } },
+      { id: "por-img", type: "image", props: { assetId: a.cedarForest, width: "wide", rounded: true } },
       {
         id: "por-faq",
         type: "faq",
@@ -782,7 +850,7 @@ export const PAGES: SeedPage[] = [
         id: "plan-intro",
         type: "text",
         props: {
-          body: "Two calculators, both worked out from figures this studio has published and dated. Each answer arrives with the assumptions behind it and the date of the oldest figure it used — and if a figure goes out of date, the calculator says so instead of guessing.",
+          body: "Two calculators, both worked out from figures this studio has published and dated. Each answer arrives with the assumptions behind it and the date of the oldest figure it used - and if a figure goes out of date, the calculator says so instead of guessing.",
           align: "start",
           measure: true,
         },
@@ -813,7 +881,7 @@ export const PAGES: SeedPage[] = [
         id: "abt-body",
         type: "text",
         props: {
-          body: "Aurora Coast is one person, a bag of prime lenses, and a small studio above a boatyard in the Comox Valley.\n\nI have photographed on this coast since 2014 — long enough to know which beaches work at which tide, and which venues have a window that does something extraordinary for eleven minutes in August.\n\nEverything is edited by me. Nothing is outsourced, and there is no second photographer unless you asked for one.",
+          body: "Aurora Coast is one person, a bag of prime lenses, and a small studio above a boatyard in the Comox Valley.\n\nI have photographed on this coast since 2014 - long enough to know which beaches work at which tide, and which venues have a window that does something extraordinary for eleven minutes in August.\n\nEverything is edited by me. Nothing is outsourced, and there is no second photographer unless you asked for one.",
           align: "start",
           measure: true,
         },
@@ -836,7 +904,7 @@ export const PAGES: SeedPage[] = [
         id: "con-body",
         type: "text",
         props: {
-          body: "Tell me the date, roughly where, and what you have in mind. I answer everything within a day, usually sooner.\n\nhello@auroracoast.example\n+1 250 555 0142\n\nStudio visits by appointment — the boatyard gate is locked outside working hours.",
+          body: "Tell me the date, roughly where, and what you have in mind. I answer everything within a day, usually sooner.\n\nhello@auroracoast.example\n+1 250 555 0142\n\nStudio visits by appointment - the boatyard gate is locked outside working hours.",
           align: "start",
           measure: true,
         },
@@ -872,7 +940,7 @@ export const PAGES: SeedPage[] = [
 export interface SeedProduct {
   slug: string;
   name: string;
-  kind: "physical" | "digital";
+  kind: "physical" | "digital" | "rental";
   subtitle: string;
   description: string;
   image: ImageSlot;
@@ -957,6 +1025,26 @@ export const CATALOG: SeedProduct[] = [
     price: "450.00",
     collections: ["gifts"],
   },
+  {
+    slug: "gear-1", name: "Profoto Strobe Kit", kind: "rental",
+    subtitle: "Battery head, radio trigger and octagonal softbox", description: "Battery head, radio trigger and octagonal softbox. Day hire from the Comox studio, including a fitting check at pickup.",
+    image: "gearKit", price: "95.00", collections: [],
+  },
+  {
+    slug: "gear-2", name: "Medium-Format Portrait Lens", kind: "rental",
+    subtitle: "A 110 mm portrait prime with a hood and padded case", description: "A 110 mm portrait prime with a hood and padded case. Day hire from the Comox studio, including a fitting check at pickup.",
+    image: "gearKit", price: "65.00", collections: [],
+  },
+  {
+    slug: "gear-3", name: "Seamless Linen Backdrop Rig", kind: "rental",
+    subtitle: "Oat linen sweep with telescoping crossbar and clamps", description: "Oat linen sweep with telescoping crossbar and clamps. Day hire from the Comox studio, including a fitting check at pickup.",
+    image: "gearKit", price: "50.00", collections: [],
+  },
+  {
+    slug: "gear-4", name: "Reflector & C-Stand Pack", kind: "rental",
+    subtitle: "Silver and white bounce discs, grip arm and sandbag", description: "Silver and white bounce discs, grip arm and sandbag. Day hire from the Comox studio, including a fitting check at pickup.",
+    image: "gearKit", price: "35.00", collections: [],
+  },
 ];
 
 /** How the shop's physical products reach people (C5.18). */
@@ -983,7 +1071,7 @@ export const COLLECTIONS = [
 /**
  * Bookable services (C1.38): what /book offers. Each is a service product
  * with an offering, a full-payment price rule and the studio calendar behind
- * it, which has weekly hours — so /book shows real open times.
+ * it, which has weekly hours - so /book shows real open times.
  */
 export const SERVICES = [
   {
@@ -1042,7 +1130,7 @@ export const EVENTS = [
     slug: "golden-hour-workshop",
     name: "Golden-hour beach workshop",
     summary:
-      "Two hours on Goose Spit learning to read evening light with whatever camera you own — a phone is fine. Eight places.",
+      "Two hours on Goose Spit learning to read evening light with whatever camera you own - a phone is fine. Eight places.",
     daysAhead: 16,
     startHour: 17,
     hours: 2,
@@ -1064,7 +1152,7 @@ export const EVENTS = [
 
 /**
  * Pages that are the site rather than content (C1.38). The share bar belongs
- * on things people pass along — journal posts, products, events — not on the
+ * on things people pass along - journal posts, products, events - not on the
  * contact form; these are switched off through the owner's own share
  * control, so an owner can switch any of them back on.
  */
