@@ -144,6 +144,7 @@ export function editorLabels(t: Translate): EditorLabels {
   return {
     preview: {
       region: t("cms.editor.preview"),
+      tablet: t("cms.editor.tablet"),
       desktop: t("cms.editor.desktop"),
       mobile: t("cms.editor.mobile"),
       replaceImage: t("cms.editor.replaceImage"),
@@ -156,6 +157,7 @@ export function editorLabels(t: Translate): EditorLabels {
       noProduct: t("cms.editor.noProduct"),
       noProducts: t("cms.editor.noProducts"),
     },
+    inspector: t("cms.editor.inspector"),
     addBlock: t("cms.editor.addBlock"),
     cancel: t("common.cancel"),
     remove: t("cms.editor.remove"),

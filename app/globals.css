@@ -162,8 +162,8 @@
 [data-coastal] article > a.inline-flex { justify-self: start; }
 [data-coastal] article a.inline-flex:hover { text-decoration: underline; text-underline-offset: .25em; }
 .coastal-cover { display: grid; gap: 2rem; }
-.coastal-cover picture { position: relative; min-height: 17rem; }
-.coastal-cover picture img {
+.coastal-cover > picture { position: relative; min-height: 17rem; }
+.coastal-cover > picture img {
   position: absolute;
   height: 100%;
   width: 100%;
@@ -197,3 +197,17 @@
   [data-coastal] > main { padding-top: 1.75rem; }
   .coastal-cover { gap: 1.5rem; }
 }
+
+/* Page studio. Give the canvas the space normally reserved for reading. */
+div:has(> main#main-content [data-studio]).max-w-7xl,
+main#main-content:has([data-studio]) { max-width: none; }
+[data-studio] :is(ol,li,[data-outline-id] > div) { min-width: 0; }
+[data-outline-id] > div > div:first-child { padding-inline: .5rem; gap: .3rem; }
+[data-outline-id] input, [data-outline-id] select { max-width: 100%; min-width: 0; }
+.fh-before, .fh-after { position: relative; }
+.fh-before::before, .fh-after::after {
+  content: ""; position: absolute; inset-inline: 0; top: -.4rem;
+  height: 3px; background: var(--fh-accent); box-shadow: 0 0 .5rem var(--fh-accent);
+}
+.fh-after::after { top: auto; bottom: -.4rem; }
+body:has([data-studio][role="dialog"]) { overflow: hidden; }

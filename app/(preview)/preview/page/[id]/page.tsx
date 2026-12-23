@@ -44,6 +44,7 @@ export default async function PagePreview({
 
   return (
     <>
+      {page.slug === "" && <template data-editorial-home="" />}
       {await renderBlocks((page.workingBlocks ?? page.blocks) as BlockNode[], {
         locale,
         t,

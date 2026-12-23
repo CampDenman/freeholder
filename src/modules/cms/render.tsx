@@ -131,6 +131,7 @@ async function renderBlockContents(
       key={node.id}
       data-block-id={node.id}
       data-block-type={node.type}
+      data-block-label={ctx.t(definition.labelKey)}
       // The canvas drag script offers a nest zone ("inside") only where the
       // schema says children can live; this flag is how the wrapper says so.
       data-container={definition.container ? "true" : undefined}
@@ -138,7 +139,17 @@ async function renderBlockContents(
       {/* First, so the parser has placed it before any script could ask
           whether this block already has one. */}
       <CanvasGrip label={ctx.t("cms.editor.dragBlock")} />
+      <div className="fh-actions">
+        <span>{ctx.t(definition.labelKey)}</span>
+        {(["moveUp", "moveDown", "duplicate", "remove"] as const).map((action, index) => (
+          <button key={action} type="button" data-action={action} title={ctx.t(`cms.editor.${action}`)}
+            aria-label={ctx.t(`cms.editor.${action}`)}>{["↑", "↓", "⧉", "×"][index]}</button>
+        ))}
+      </div>
       {rendered}
+      {definition.container && <button type="button" className="fh-seam fh-inside" data-seam="inside"
+        aria-label={ctx.t("cms.editor.addBlock")}>+</button>}
+      <button type="button" className="fh-seam" data-seam="after">+ {ctx.t("cms.editor.addBlock")}</button>
     </div>
   ) : (
     <BlockFrame key={node.id}>{rendered}</BlockFrame>

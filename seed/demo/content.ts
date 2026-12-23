@@ -565,7 +565,7 @@ export const LINK_IN_BIO = {
   links: [
     { label: "Book a portrait session", kind: "booking", service: "Portrait session" },
     { label: "Golden-hour beach workshop", kind: "event", target: "golden-hour-workshop" },
-    { label: "Driftwood at dawn — fine-art print", kind: "product", target: "driftwood-dawn-print" },
+    { label: "Driftwood at dawn, fine-art print", kind: "product", target: "driftwood-dawn-print" },
     { label: "Wedding photography", kind: "page", target: "services/weddings" },
     { label: "Get the Aurora Coast Letter", kind: "newsletter", target: "" },
     { label: "Plan your wedding day", kind: "page", target: "planning" },

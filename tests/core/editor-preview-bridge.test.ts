@@ -6,7 +6,7 @@
 // of its logic.
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
-import { CANVAS_BRIDGE } from "../../app/(preview)/canvas-bridge";
+import { CANVAS_BRIDGE, CANVAS_STUDIO } from "../../app/(preview)/canvas-bridge";
 
 const ORIGIN = "http://localhost";
 
@@ -425,4 +425,32 @@ describe("the canvas bridge entity pick", () => {
     expect(document.querySelector(".fh-asset-body li")?.textContent).toBe("Coast print");
     expect(document.querySelector("[data-asset-prop]")).toBeNull();
   });
+});
+
+it("sends each block action and anchors nested and end-of-container insertions", () => {
+  const actions = ["moveUp", "moveDown", "duplicate", "remove"];
+  const { window, document, parentPost } = canvas(`
+    <div class="fh-format" hidden><form><input></form></div>
+    <div data-block-id="container">
+      <div data-block-id="child">
+        ${actions.map(action => `<button data-action="${action}"></button>`).join("")}
+        <button data-seam="after"></button>
+      </div>
+      <button data-seam="inside"></button>
+    </div>`);
+  window.eval(CANVAS_STUDIO);
+  for (const action of actions) {
+    document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.click();
+    expect(parentPost).toHaveBeenLastCalledWith({
+      source: "freeholder-preview", blockId: "child", action,
+    }, ORIGIN);
+  }
+  for (const seam of ["after", "inside"]) {
+    document.querySelector<HTMLButtonElement>(`[data-seam="${seam}"]`)!.click();
+    expect(parentPost).toHaveBeenLastCalledWith(expect.objectContaining({
+      insertAfterId: seam === "after" ? "child" : undefined,
+      parentId: "container", anchor: { x: 0, y: 0 },
+    }), ORIGIN);
+  }
+  window.close();
 });

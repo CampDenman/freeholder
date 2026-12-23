@@ -240,6 +240,29 @@ describe("canvas edits at the editor", () => {
     });
   }
 
+  it.each([
+    ["Bold", "Body **copy**"],
+    ["Italic", "Body *copy*"],
+    ["Code", "Body `copy`"],
+    ["Link", "Body [copy](https://)"],
+    ["Bullet", "- Body copy"],
+    ["Numbered", "1. Body copy"],
+  ])("applies %s at the selected range and keeps it selected", async (label, expected) => {
+    await renderEditor();
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-outline-id="p1"] button[aria-expanded]')!.click();
+    });
+    const field = container.querySelector<HTMLTextAreaElement>("#p1-body")!;
+    expect(container.querySelectorAll('label[for="p1-body"]')).toHaveLength(1);
+    field.setSelectionRange(5, 9);
+    await act(async () => {
+      Array.from(container.querySelectorAll("button")).find(button => button.textContent === label)!.click();
+    });
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    expect(field.value).toBe(expected);
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe("copy");
+  });
+
   async function flushAutosave() {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1_300));

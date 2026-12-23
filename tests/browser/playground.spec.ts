@@ -179,10 +179,10 @@ test.describe("hardened public playground (C1.38)", () => {
         await visitor.getByLabel("Email").fill("ada@example.test");
         await visitor.getByLabel("Message").fill("A second, carefully written message.");
         await visitor.getByRole("button", { name: "Send" }).click();
-        await expect(visitor.getByRole("alert")).toContainText(/wait a moment/i);
-        await expect(visitor.getByRole("alert")).not.toContainText(/check the fields/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).toContainText(/wait a moment/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).not.toContainText(/check the fields/i);
         await expect(visitor.getByLabel("Message")).toHaveValue("A second, carefully written message.");
-        await expect(visitor.getByRole("alert")).toContainText(/still in the form below/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).toContainText(/still in the form below/i);
         // Where people type contact details, the demo asks for made-up ones.
         await expect(visitor.getByText(/use made-up details/i).first()).toBeVisible();
 

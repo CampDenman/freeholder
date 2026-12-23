@@ -14,12 +14,12 @@ import {
   EditorHistory,
   insertAfter,
   moveSiblings,
-  readClipboard,
+  readClipboard, removeNodes,
   setPropAtPath,
   writeClipboard,
 } from "@/modules/cms/blocks/edit";
 import { replaceNodes } from "@/modules/cms/section-instances";
-import { PreviewCanvas, type FrameAnchor } from "./PreviewCanvas";
+import { PreviewCanvas, type FrameAnchor, type CanvasAction, type InsertTarget } from "./PreviewCanvas";
 import type { ImageAspect, ImageCrop } from "@/core/media/framing";
 import { CropFocalEditor, defaultLoadImage, defaultUploadImage } from "./block-editor/crop-focal";
 import type {
@@ -31,7 +31,9 @@ import type {
   StorePick,
 } from "./block-editor/types";
 import { A11yHints, EditorToolbar, PublishControl, SaveStatus } from "./block-editor/toolbar";
-import { BlockList, SectionActions } from "./block-editor/block-list";
+import { newId } from "./block-editor/types";
+import { AnchoredPopover } from "./block-editor/popover";
+import { AddBlock, BlockList, SectionActions } from "./block-editor/block-list";
 import { AltEditor, AnchoredPicker, CollectionPicker, ProductPicker } from "./block-editor/pickers";
 
 export type {
@@ -131,8 +133,19 @@ export function BlockEditor({
   loadImage?: (assetId: string) => Promise<CropImage | null>;
 }) {
   const [blocks, setBlocks] = useState<EditorNode[]>(initialBlocks);
-  const [selectedId, setSelectedId] = useState<string | undefined>();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState<string | undefined>(initialBlocks[0]?.id);
+  const [inspector, setInspector] = useState(true);
+  const [insert, setInsert] = useState<InsertTarget>();
+  const rail = useRef<HTMLDivElement>(null);
+  const selectCanvas = useCallback((id?: string) => {
+    setSelectedId(id);
+    setSelectedIds(id ? [id] : []);
+    if (id) requestAnimationFrame(() => {
+      const item = rail.current?.querySelector<HTMLElement>('[data-outline-id="' + CSS.escape(id) + '"]');
+      item?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    });
+  }, []);
+  const [selectedIds, setSelectedIds] = useState<string[]>(initialBlocks[0] ? [initialBlocks[0].id] : []);
   const history = useRef(new EditorHistory());
   /** Bumped on every history change so the undo chrome re-renders. */
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -202,7 +215,7 @@ export function BlockEditor({
 
   const persist = useCallback(async () => {
     const snapshot = JSON.stringify(blocksRef.current);
-    if (snapshot === savedRef.current) return;
+    if (snapshot === savedRef.current) { setStatus("saved"); return; }
     setStatus("saving");
     const result = await save(blocksRef.current);
     if (result.error) {
@@ -429,7 +442,7 @@ export function BlockEditor({
       }
       if (event.key === "/") {
         event.preventDefault();
-        window.dispatchEvent(new Event("freeholder-slash"));
+        setInsert({ x: 24, y: 100 });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -660,7 +673,23 @@ export function BlockEditor({
     version: savedVersion,
     draft: blocks,
     selectedId,
-    onSelect: setSelectedId,
+    onSelect: selectCanvas,
+    onInsert: setInsert,
+    onAction: (id: string, action: CanvasAction) => {
+      const source = blocksRef.current;
+      const ids = new Set([id]);
+      const node = collectById(source, ids)[0];
+      if (!node) return;
+      const next = action === "duplicate" ? duplicateNodes(source, ids)
+        : action === "remove" ? removeNodes(source, ids)
+        : moveSiblings(source, ids, action === "moveUp" ? -1 : 1);
+      const label = action === "duplicate" ? labels.historyDuplicate
+        : action === "remove" ? labels.historyRemove : labels.historyMove;
+      mutate(next, { label: historyLabel(label, node.type) });
+      selectCanvas(action === "remove" ? undefined : id);
+      if (action === "duplicate" || action === "remove") void persist();
+      else announcePosition(id, next);
+    },
     onEdit: applyInlineEdit,
     onMove: applyMove,
     // Media assets and commerce entity picks both raise the one anchored
@@ -683,7 +712,10 @@ export function BlockEditor({
     historyVersion < 0 ? { undoable: [], redoable: [] } : history.current.entries();
 
   return (
-    <div className="grid gap-4">
+    <div data-studio="" role={zen ? "dialog" : undefined} aria-label={zen ? labels.focusMode : undefined}
+      className={cx("min-w-0", zen && "fixed inset-0 z-50 overflow-auto bg-paper p-3")}
+      onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented) setZen(false); }}>
+      <div className="sticky top-0 z-30 mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-rule bg-surface p-2 shadow-sm">
       <EditorToolbar
         labels={labels}
         canUndo={history.current.canUndo()}
@@ -699,54 +731,41 @@ export function BlockEditor({
           applyHistory(tree);
         }}
         zen={zen}
-        onToggleZen={() => setZen((value) => !value)}
+        onToggleZen={() => { setInspector(zen); setZen(!zen); }}
       />
 
-      <div
-        className={cx("grid gap-6 lg:grid-cols-2 lg:items-start", zen && "hidden")}
-        aria-hidden={zen}
-        inert={zen ? true : undefined}
-      >
-        <div className="grid gap-4">
-          <SectionActions
-            labels={labels}
-            selected={collectById(blocks, selectedSet())}
-            onSaveAsSection={onSaveAsSection}
-            onDetachSection={onDetachSection}
-            onReplace={(ids, next) =>
-              mutate(replaceNodes(blocks, ids, next), {
-                label: historyLabel(labels.historyAdd, collectById(blocks, ids)[0]?.type),
-              })
-            }
-          />
-          <BlockList
-            nodes={blocks}
-            onChange={mutate}
-            byType={byType}
-            blockTypes={effectiveTypes}
-            labels={labels}
-            selectedId={selectedId}
-            selectedIds={selectedIds}
-            historyLabel={historyLabel}
-            onAnnounce={announcePosition}
-            onSelect={(id, additive) => {
-              setSelectedId(id);
-              if (!id) {
-                setSelectedIds([]);
-                return;
-              }
-              setSelectedIds((current) => {
-                if (!additive) return [id];
-                return current.includes(id)
-                  ? current.filter((item) => item !== id)
-                  : [...current, id];
-              });
-            }}
-          />
-          <A11yHints
-            hints={analyzeAccessibility(blocks, { context: a11yContext })}
-            labels={labels.a11y}
-          />
+        <Button type="button" variant="quiet" onClick={event => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setInsert({ x: box.left, y: box.bottom });
+        }}><span aria-hidden="true">+</span>{labels.addBlock}</Button>
+        <button type="button" className="rounded-md border border-rule px-3 py-2 text-xs font-semibold"
+          aria-pressed={inspector} onClick={() => setInspector(!inspector)}>{labels.inspector ?? labels.preview.region}</button>
+            <button
+              type="button"
+              aria-pressed={outlines}
+              onClick={() => setOutlines((value) => !value)}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded-md border border-rule px-2.5 py-1.5 text-xs font-medium",
+                outlines ? "bg-accent text-on-accent" : "text-ink-muted",
+              )}
+            >
+              <ListBullets size={14} weight="bold" />
+              {outlines ? labels.hideOutlines : labels.showOutlines}
+            </button>
+            <label className="ms-auto flex items-center gap-2 text-xs font-medium text-ink-muted">
+              {labels.zoom}
+              <select
+                value={String(zoom)}
+                onChange={(event) => setZoom(Number(event.target.value))}
+                className="rounded-md border border-rule bg-field px-2 py-1 text-xs text-ink"
+              >
+                {["1", "0.75", "0.5"].map((value) => (
+                  <option key={value} value={value}>
+                    {Math.round(Number(value) * 100)}%
+                  </option>
+                ))}
+              </select>
+            </label>
           <SaveStatus
             status={status}
             error={error}
@@ -799,71 +818,81 @@ export function BlockEditor({
           {onPublish ? (
             <PublishControl
               published={published === true}
+              focus={zen}
               busy={publishing}
               labels={labels}
               onPublish={() => void publishNow()}
             />
           ) : null}
+      </div>
+      <div className={cx("grid min-w-0 gap-4 lg:items-start", inspector && "lg:grid-cols-[minmax(300px,340px)_minmax(0,1fr)]")}>
+        <div ref={rail} className={cx("grid max-h-[38svh] min-w-0 gap-3 overflow-auto overscroll-contain p-1 lg:max-h-[calc(100svh-9rem)]", !inspector && "hidden")}>
+          <BlockList
+            nodes={blocks}
+            onChange={mutate}
+            byType={byType}
+            blockTypes={effectiveTypes}
+            labels={labels}
+            selectedId={selectedId}
+            selectedIds={selectedIds}
+            historyLabel={historyLabel}
+            onAnnounce={announcePosition}
+            onSelect={(id, additive) => {
+              setSelectedId(id);
+              if (!id) {
+                setSelectedIds([]);
+                return;
+              }
+              setSelectedIds((current) => {
+                if (!additive) return [id];
+                return current.includes(id)
+                  ? current.filter((item) => item !== id)
+                  : [...current, id];
+              });
+            }}
+          />
+          <SectionActions
+            labels={labels}
+            selected={collectById(blocks, selectedSet())}
+            onSaveAsSection={onSaveAsSection}
+            onDetachSection={onDetachSection}
+            onReplace={(ids, next) =>
+              mutate(replaceNodes(blocks, ids, next), {
+                label: historyLabel(labels.historyAdd, collectById(blocks, ids)[0]?.type),
+              })
+            }
+          />
+          <A11yHints
+            hints={analyzeAccessibility(blocks, { context: a11yContext })}
+            labels={labels.a11y}
+          />
         </div>
 
         {/* Sticky so the canvas stays in view while the controls scroll —
             otherwise editing the fourth block means losing sight of the page. */}
-        <div className="lg:sticky lg:top-4">
-          <PreviewCanvas {...canvasProps} />
+        <div className="min-w-0 lg:sticky lg:top-28">
+          <div style={{ zoom }}><PreviewCanvas {...canvasProps} /></div>
         </div>
       </div>
 
-      {/* The zen surface (audit gap 10): the page at its true height, the
-          canvas as the primary surface, persistent outlines and a zoom — the
-          admin chrome steps aside entirely. */}
-      {zen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={labels.focusMode}
-          className="fixed inset-0 z-50 grid grid-rows-[auto_1fr] bg-paper"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setZen(false);
-          }}
-        >
-          <div className="flex flex-wrap items-center gap-2 border-b border-rule bg-surface px-4 py-2">
-            <Button type="button" variant="quiet" onClick={() => setZen(false)}>
-              {labels.exitFocus}
-            </Button>
-            <button
-              type="button"
-              aria-pressed={outlines}
-              onClick={() => setOutlines((value) => !value)}
-              className={cx(
-                "inline-flex items-center gap-1.5 rounded-md border border-rule px-2.5 py-1.5 text-xs font-medium",
-                outlines ? "bg-accent text-on-accent" : "text-ink-muted",
-              )}
-            >
-              <ListBullets size={14} weight="bold" />
-              {outlines ? labels.hideOutlines : labels.showOutlines}
-            </button>
-            <label className="ms-auto flex items-center gap-2 text-xs font-medium text-ink-muted">
-              {labels.zoom}
-              <select
-                value={String(zoom)}
-                onChange={(event) => setZoom(Number(event.target.value))}
-                className="rounded-md border border-rule bg-field px-2 py-1 text-xs text-ink"
-              >
-                {["1", "0.75", "0.5"].map((value) => (
-                  <option key={value} value={value}>
-                    {Math.round(Number(value) * 100)}%
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="overflow-auto">
-            <div style={{ zoom }} className="mx-auto w-full max-w-[80rem] px-4 py-6">
-              <PreviewCanvas {...canvasProps} heightMode="auto" />
-            </div>
-          </div>
+      {insert && <AnchoredPopover x={insert.x} y={insert.y} width={Math.min(380, window.innerWidth - 16)}
+        height={430} label={labels.addBlock} onClose={() => setInsert(undefined)}>
+        <div className="max-h-[min(26rem,75vh)] overflow-auto">
+          <AddBlock labels={labels} blockTypes={effectiveTypes} onClose={() => setInsert(undefined)}
+            onAdd={(type, starter) => {
+              const definition = byType.get(type);
+              if (!definition) return;
+              const node = { id: newId(type), type, props: structuredClone(starter ?? definition.starter),
+                ...(definition.container ? { children: [] } : {}) };
+              const next = insertAtSeam(blocksRef.current, insert, node);
+              if (!next) return;
+              mutate(next, { label: historyLabel(labels.historyAdd, type) });
+              setInspector(true);
+              selectCanvas(node.id);
+              void persist();
+            }} />
         </div>
-      ) : null}
+      </AnchoredPopover>}
 
       {/* The anchored popovers ride above everything, zen surface included. */}
       {propPick && activePicker ? (
@@ -980,4 +1009,21 @@ export function BlockEditor({
       ) : null}
     </div>
   );
+}
+
+
+// Refuse stale targets instead of silently appending in a different container.
+export function insertAtSeam(nodes: EditorNode[], target: InsertTarget, incoming: EditorNode): EditorNode[] | undefined {
+  if (target.parentId) {
+    for (const node of nodes) {
+      if (!node.children) continue;
+      const children = insertAtSeam(node.children, node.id === target.parentId
+        ? { ...target, parentId: undefined } : target, incoming);
+      if (children) return nodes.map(item => item === node ? { ...item, children } : item);
+    }
+    return undefined;
+  }
+  const at = target.insertAfterId ? nodes.findIndex(node => node.id === target.insertAfterId) + 1 : nodes.length;
+  if (target.insertAfterId && !at) return undefined;
+  return [...nodes.slice(0, at), incoming, ...nodes.slice(at)];
 }

@@ -29,7 +29,7 @@ import { DeviceMobile, Desktop } from "@phosphor-icons/react/dist/ssr";
 import { cx } from "@/ui/primitives";
 
 /** The canvas's typeable elements — the same test the bridge uses. */
-const EDITABLE = "[data-editable-prop], [data-editable-rich]";
+const EDITABLE = "[data-editable-prop], [data-editable-rich], .fh-format";
 
 /**
  * Is the owner mid-edit in this frame: the frame has focus and its caret sits
@@ -46,9 +46,13 @@ export function isTypingIn(frame: HTMLIFrameElement | null | undefined): boolean
   }
 }
 
+export type CanvasAction = "moveUp" | "moveDown" | "duplicate" | "remove";
+export type InsertTarget = FrameAnchor & { insertAfterId?: string; parentId?: string };
+
 export interface PreviewLabels {
   region: string;
   desktop: string;
+  tablet?: string;
   mobile: string;
   /** The image block's on-canvas replace affordance, and the picker's name. */
   replaceImage: string;
@@ -96,7 +100,7 @@ export function PreviewCanvas({
   selectedId,
   onSelect,
   onEdit,
-  onMove,
+  onMove, onAction, onInsert,
   onAssetPick,
   onPropPick,
   onCollectionPick,
@@ -136,6 +140,8 @@ export function PreviewCanvas({
    * feedback, but that is a preview of the request — the editor decides
    * whether the move is legal and what the tree becomes.
    */
+  onAction?: (id: string, action: CanvasAction) => void;
+  onInsert?: (target: InsertTarget) => void;
   onMove: (blockId: string, targetId: string, position: string) => void;
   /**
    * The replace affordance on an image block was clicked. `anchor` is the
@@ -191,7 +197,7 @@ export function PreviewCanvas({
   heightMode?: "fixed" | "auto";
   labels: PreviewLabels;
 }) {
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   /**
    * The invisible-reload pair. `urls` holds each slot's address (one slot may
    * be empty); `live` is the slot the owner sees. A save puts the new version
@@ -409,15 +415,21 @@ export function PreviewCanvas({
         frameOf(live)?.contentWindow?.postMessage(message, window.location.origin);
       };
       const anchor = (x?: number, y?: number) => {
-        const frameBox = frameOf(live)?.getBoundingClientRect();
+        const frame = frameOf(live);
+        const frameBox = frame?.getBoundingClientRect();
+        const scale = frame?.offsetWidth && frameBox ? frameBox.width / frame.offsetWidth : 1;
         return {
-          x: (frameBox?.left ?? 0) + (x ?? 0),
-          y: (frameBox?.top ?? 0) + (y ?? 0),
+          x: (frameBox?.left ?? 0) + (x ?? 0) * scale,
+          y: (frameBox?.top ?? 0) + (y ?? 0) * scale,
         };
       };
       const data = event.data as {
         source?: string;
         blockId?: string | null;
+        action?: CanvasAction;
+        insertAfterId?: string;
+        parentId?: string;
+        anchor?: FrameAnchor;
         ready?: boolean;
         height?: number;
         edit?: { blockId?: string; prop?: string; value?: unknown };
@@ -446,6 +458,15 @@ export function PreviewCanvas({
       }
       if (typeof data.height === "number") {
         setFrameHeight(data.height);
+        return;
+      }
+      if (data.action && data.blockId && ["moveUp", "moveDown", "duplicate", "remove"].includes(data.action)) {
+        onAction?.(data.blockId, data.action);
+        return;
+      }
+      if (data.anchor && (data.insertAfterId || data.parentId) &&
+          Number.isFinite(data.anchor.x) && Number.isFinite(data.anchor.y)) {
+        onInsert?.({ ...anchor(data.anchor.x, data.anchor.y), insertAfterId: data.insertAfterId, parentId: data.parentId });
         return;
       }
       if (data.edit?.blockId && data.edit.prop !== undefined) {
@@ -492,7 +513,7 @@ export function PreviewCanvas({
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [onSelect, onEdit, onMove, onAssetPick, onPropPick, onCollectionPick, onProductPick, onAltEdit, onCropEdit, live]);
+  }, [onSelect, onEdit, onMove, onAction, onInsert, onAssetPick, onPropPick, onCollectionPick, onProductPick, onAltEdit, onCropEdit, live]);
 
   // …and selecting in the editor outlines it in the frame.
   useEffect(() => {
@@ -515,6 +536,9 @@ export function PreviewCanvas({
         >
           <Desktop size={14} weight="bold" />
         </DeviceButton>
+        {labels.tablet && <DeviceButton active={device === "tablet"} label={labels.tablet} onClick={() => setDevice("tablet")}>
+          <DeviceMobile size={16} weight="bold" />
+        </DeviceButton>}
         <DeviceButton
           active={device === "mobile"}
           label={labels.mobile}
@@ -537,7 +561,7 @@ export function PreviewCanvas({
               onLoad={() => onSlotLoad(slot)}
               className={cx(
                 "block border-0 bg-paper transition-all",
-                device === "mobile" ? "mx-auto w-[24rem]" : "w-full",
+                device === "mobile" ? "mx-auto w-[24rem] max-w-full" : device === "tablet" ? "mx-auto w-[48rem] max-w-full" : "w-full",
                 slot !== live && "hidden",
                 // The editing window fills the viewport (less the editor chrome)
                 // rather than a fixed 32rem that cut most pages off mid-section.

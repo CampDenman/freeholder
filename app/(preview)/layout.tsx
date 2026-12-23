@@ -21,7 +21,8 @@ import { headers } from "next/headers";
 import { CSP_NONCE_HEADER } from "@/core/http/csp";
 import { serializeInlineJson } from "@/core/http/inline-json";
 import { getT } from "../i18n";
-import { CANVAS_BRIDGE, CANVAS_DRAG } from "./canvas-bridge";
+import { CanvasReady } from "./CanvasReady";
+import { CANVAS_BRIDGE, CANVAS_DRAG, CANVAS_STUDIO } from "./canvas-bridge";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Selection affordances exist only here, never on the real page. */
 const CANVAS_CSS = `
-  .fh-canvas { display: grid; gap: 2rem; max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem 2.5rem 3rem; }
+  .fh-canvas { display: grid; gap: 2rem; max-width: var(--fh-measure, 64rem); margin: 0 auto; padding: 3rem var(--fh-gutter, 1.5rem); }
   [data-block-id] { outline-offset: 3px; cursor: pointer; }
   [data-editable-prop] { cursor: text; }
   [data-editable-prop]:focus { outline: 2px solid var(--fh-accent); outline-offset: 2px; }
@@ -156,6 +157,64 @@ const CANVAS_CSS = `
   .fh-outlines [data-block-id][data-selected] { outline: 2px solid var(--fh-accent); }
   .fh-outlines [data-block-id][data-hovered]:not([data-selected]) { outline: 1px dashed var(--fh-accent); }
 
+  .fh-format, .fh-actions {
+    display: flex; align-items: center; gap: .2rem; padding: .2rem;
+    border: 1px solid var(--fh-rule); background: var(--fh-surface);
+    color: var(--fh-ink); border-radius: .65rem; box-shadow: var(--fh-shadow-float);
+  }
+  .fh-format { position: fixed; z-index: 100; flex-wrap: wrap; width: 16rem; max-width: 97vw; }
+  .fh-format [hidden], .fh-format[hidden] { display: none; }
+  .fh-format form { display: flex; gap: .25rem; max-width: 100%; }
+  .fh-format input { min-width: 0; background: var(--fh-field); padding: .25rem; border: 1px solid var(--fh-rule-strong); }
+  .fh-format button, .fh-actions button { border-radius: .4rem; cursor: pointer; padding: .2rem .45rem; min-width: 1.8rem; min-height: 1.8rem; font-weight: 600; }
+  .fh-format > button { flex: 1; }
+  .fh-format [data-command="italic"] { font-style: italic; }
+  .fh-format button:hover, .fh-actions button:hover { background: var(--fh-accent); color: var(--fh-on-accent); }
+  .fh-actions {
+    position: absolute; z-index: 12; inset-block-end: 100%; inset-inline-start: 0;
+    opacity: 0; pointer-events: none; width: max-content; max-width: 100%;
+    font: 600 .75rem var(--fh-font-sans, sans-serif);
+  }
+  .fh-actions span { padding-inline: .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fh-grip { inset-inline-start: -1.45rem; z-index: 10; }
+  .fh-seam {
+    position: absolute; z-index: 11; inset-inline: 0; top: 100%; height: 1.65rem;
+    opacity: 0; cursor: pointer; color: var(--fh-accent); background: var(--fh-paper);
+    font: 600 .75rem var(--fh-font-sans, sans-serif); border-block: 1px solid currentColor;
+  }
+  .fh-inside { top: auto; bottom: 0; inset-inline: auto 0; width: 1.7rem; }
+  :is([data-hovered],[data-selected]) > .fh-actions, .fh-actions:focus-within,
+  .fh-seam:is(:hover,:focus-visible) { opacity: 1; pointer-events: auto; }
+  .fh-seam:is(:hover,:focus-visible) { z-index: 16; }
+  [data-drop]::before, [data-drop]::after { z-index: 20; box-shadow: 0 0 .6rem var(--fh-accent); }
+  [data-container="true"] { min-height: 2rem; }
+  [data-editable-rich] :is(ol,ul) { padding-inline-start: 1.5rem; list-style: revert; }
+  .fh-canvas > [data-block-id] { min-width: 0; }
+  .fh-canvas:has([data-editorial-home]) :is(h1,h2) {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.04em; line-height: 1.04;
+  }
+  .fh-canvas:has([data-editorial-home]) h1 { font-size: clamp(2.8rem, 5vw, 4.45rem); }
+  .fh-canvas:has([data-editorial-home]) h2 { font-size: clamp(2rem, 4vw, 3rem); }
+  .fh-canvas:has([data-editorial-home]) [data-block-id="home-hero"] .fh-asset-body > picture img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 58% center;
+    border-radius: 48% 48% .25rem .25rem / 36% 36% .25rem .25rem;
+  }
+  [data-block-id="home-actions"] > .grid { display: flex; flex-wrap: wrap; gap: .75rem; }
+  [data-block-id="home-actions"] a { padding: .85rem 1rem; border-radius: 2rem; }
+  @media (min-width: 48rem) {
+    .fh-canvas:has([data-editorial-home] + [data-block-id="home-h1"] + [data-block-id="home-intro"] + [data-block-id="home-hero"] + [data-block-id="home-actions"]) {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+    }
+    .fh-canvas:has([data-editorial-home] + [data-block-id="home-h1"] + [data-block-id="home-intro"] + [data-block-id="home-hero"] + [data-block-id="home-actions"]) > [data-block-id] {
+      grid-column: 1 / -1;
+      &:is([data-block-id="home-h1"],[data-block-id="home-intro"],[data-block-id="home-actions"]) { grid-column: 1; }
+      &[data-block-id="home-h1"] { align-self: end; }
+      &[data-block-id="home-actions"] { align-self: start; }
+      &[data-block-id="home-hero"] { grid-area: 1 / 2 / 4 / 3; min-height: 29rem; }
+      &[data-block-id="home-hero"] :is(.fh-asset,.fh-asset-body,.fh-asset-body > picture) { display: block; height: 100%; }
+    }
+  }
 `;
 
 export default async function PreviewLayout({
@@ -176,16 +235,32 @@ export default async function PreviewLayout({
     <>
       <style nonce={nonce} dangerouslySetInnerHTML={{ __html: CANVAS_CSS }} />
       <div className="fh-canvas">{children}</div>
+      <div className="fh-format" role="group" aria-label={t("cms.editor.format")} hidden>
+        {(["bold", "italic", "code", "link", "bullet", "numbered"] as const).map((key, i) => (
+          <button key={key} type="button" title={t(`cms.editor.${key}`)} aria-label={t(`cms.editor.${key}`)}
+            data-command={["bold", "italic", "code", "link", "insertUnorderedList", "insertOrderedList"][i]}>
+            {["B", "I", "<>", "↗", "• ≡", "1."][i]}
+          </button>
+        ))}
+        <form hidden>
+          <input aria-label={t("cms.editor.linkUrl")} placeholder={t("cms.editor.linkUrl")} required />
+          <button type="submit">{t("common.save")}</button>
+          <button type="button" data-cancel="">{t("common.cancel")}</button>
+        </form>
+      </div>
+      <CanvasReady />
       <script
         nonce={nonce}
         dangerouslySetInnerHTML={{
           __html:
+            `document.addEventListener("fh-hydrated", function () {
+` +
             `var FH_DRAG_LABEL = ${dragLabel};` +
             `var FH_ANNOUNCE_UP = ${announceUp};` +
             `var FH_ANNOUNCE_DOWN = ${announceDown};` +
             `var FH_ANNOUNCE_MOVE = ${announceMove};` +
             CANVAS_BRIDGE +
-            CANVAS_DRAG,
+            CANVAS_DRAG + CANVAS_STUDIO + "\n}, {once:true});",
         }}
       />
     </>

@@ -256,9 +256,12 @@ describe("slice C editor chrome", () => {
       type(textInput(), "First edit");
     });
     // A different field is a different edit — typing runs coalesce per field.
-    const fields = [...container.querySelectorAll<HTMLInputElement>('input[type="text"]')];
+    const select = async (id: string) => act(async () => {
+      container.querySelector<HTMLButtonElement>(`[data-outline-id="${id}"] [aria-expanded]`)!.click();
+    });
+    await select("s1");
     await act(async () => {
-      type(fields[1]!, "wall");
+      type(textInput(), "wall");
     });
 
     const summary = container.querySelector("details > summary") as HTMLElement;
@@ -277,6 +280,7 @@ describe("slice C editor chrome", () => {
     await act(async () => {
       (container.querySelector("details ol button") as HTMLButtonElement).click();
     });
+    await select("h1");
     expect(textInput().value).toBe("Hello");
   });
 

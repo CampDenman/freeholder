@@ -15,7 +15,7 @@ import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import {
-  BlockEditor,
+  BlockEditor, insertAtSeam,
   type EditorBlockType,
   type EditorLabels,
   type EditorNode,
@@ -184,12 +184,41 @@ describe("editor reorder round-trip", () => {
     });
   }
 
-  /** The order the form panel lists blocks in, read from each card's field ids. */
   function panelOrder(): string[] {
-    return Array.from(container.querySelectorAll("input[id$='-text'], textarea"))
-      .map((el) => (el.id || "").split("-")[0]!)
-      .filter(Boolean);
+    return Array.from(container.querySelectorAll<HTMLElement>("[data-outline-id]"), row => row.dataset.outlineId!);
   }
+
+  it("inserts at exactly one seam, including an empty container, and refuses stale targets", () => {
+    const row = { id: "row", type: "columns", props: {}, children: initialBlocks };
+    const other = { ...row, id: "other", children: [] };
+    const node = { id: "added", type: "text", props: {} };
+    const target = { x: 0, y: 0, parentId: "row", insertAfterId: "b" };
+    const next = insertAtSeam([row, other], target, node)!;
+    expect(next[0]!.children!.map(item => item.id)).toEqual(["a", "b", "added", "c"]);
+    expect(next[1]).toBe(other);
+    expect(insertAtSeam([row], { ...target, insertAfterId: "gone" }, node)).toBeUndefined();
+    expect(insertAtSeam([other], { x: 0, y: 0, parentId: "other" }, node)?.[0]?.children).toEqual([node]);
+  });
+
+  it("selects one inspector and routes canvas actions through history", async () => {
+    await renderEditor();
+    const send = (action: string) => act(async () => {
+      window.dispatchEvent(new MessageEvent("message", { origin: location.origin,
+        data: { source: "freeholder-preview", blockId: "b", action } }));
+    });
+    expect(container.querySelectorAll("li[draggable]")).toHaveLength(0);
+    expect(container.querySelectorAll("[data-outline-id] input")).toHaveLength(1);
+    await send("moveUp");
+    expect(panelOrder()).toEqual(["b", "a", "c"]);
+    await send("moveDown");
+    expect(panelOrder()).toEqual(["a", "b", "c"]);
+    await send("duplicate");
+    expect(panelOrder()).toHaveLength(4);
+    await send("remove");
+    expect(panelOrder()).not.toContain("b");
+    await act(async () => { container.querySelector<HTMLButtonElement>("[data-studio] button")!.click(); });
+    expect(panelOrder()).toContain("b");
+  });
 
   function latestDraft(): string[] | undefined {
     const drafts = postMessage.mock.calls
@@ -246,13 +275,7 @@ describe("editor reorder round-trip", () => {
 
   it("editor-side moves announce their position to screen readers", async () => {
     await renderEditor();
-    // Select the first card, then the keyboard move path (Alt+ArrowDown).
-    const header = Array.from(container.querySelectorAll("span.font-semibold")).find(
-      (el) => el.textContent === "Heading",
-    )!.parentElement!;
-    await act(async () => {
-      header.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
+    expect(container.querySelector('[data-outline-id="a"] [aria-expanded="true"]')).not.toBeNull();
     await act(async () => {
       window.dispatchEvent(
         new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),

@@ -86,6 +86,7 @@ export interface StoreChoice {
 
 export interface EditorLabels {
   preview: PreviewLabels;
+  inspector?: string;
   addBlock: string;
   cancel: string;
   remove: string;

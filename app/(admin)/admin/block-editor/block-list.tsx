@@ -2,19 +2,18 @@
 
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   Copy,
   DotsSixVertical,
-  Plus,
   Trash,
 } from "@phosphor-icons/react/dist/ssr";
 import { Button, cx } from "@/ui/primitives";
 import { duplicateNodes, filterPalette, removeNodes } from "@/modules/cms/blocks/edit";
 import { sectionKeyOf } from "@/modules/cms/section-instances";
-import { type EditorBlockType, type EditorLabels, type EditorNode, newId } from "./types";
+import { type EditorBlockType, type EditorLabels, type EditorNode } from "./types";
 import { IconButton } from "./toolbar";
 import { Field } from "./field";
 
@@ -55,23 +54,7 @@ export function BlockList({
     onAnnounce?.(moved!.id, next);
   };
 
-  const add = (type: string, starter?: Record<string, unknown>) => {
-    const definition = byType.get(type);
-    if (!definition) return;
-    onChange(
-      [
-        ...nodes,
-        {
-          id: newId(type),
-          type,
-          props: structuredClone(starter ?? definition.starter),
-          ...(definition.container ? { children: [] } : {}),
-        },
-      ],
-      { label: historyLabel(labels.historyAdd, type) },
-    );
-  };
-
+  const [line, setLine] = useState<number>();
   return (
     <div className="grid gap-3">
       {nodes.length === 0 ? (
@@ -83,22 +66,30 @@ export function BlockList({
           {nodes.map((node, index) => (
             <li
               key={node.id}
-              draggable
-              onDragStart={() => setDragging(index)}
-              onDragEnd={() => setDragging(undefined)}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
+              data-outline-id={node.id}
+              onDragOver={(event) => {
+                if (dragging === undefined) return;
                 event.preventDefault();
-                if (dragging !== undefined) move(dragging, index);
-                setDragging(undefined);
+                event.stopPropagation();
+                const box = event.currentTarget.getBoundingClientRect();
+                setLine(index + Number(event.clientY > box.top + box.height / 2));
               }}
-              onFocusCapture={() => onSelect(node.id)}
+              onDrop={(event) => {
+                if (dragging === undefined || line === undefined) return;
+                event.preventDefault();
+                event.stopPropagation();
+                move(dragging, line > dragging ? line - 1 : line);
+                setDragging(undefined);
+                setLine(undefined);
+              }}
               className={cx(
                 "rounded-lg border bg-surface transition-colors",
                 selectedId === node.id || selectedIds.includes(node.id)
                   ? "border-accent"
                   : "border-rule",
                 dragging === index && "opacity-50",
+                line === index && "fh-before",
+                line === nodes.length && index === nodes.length - 1 && "fh-after",
               )}
             >
               <BlockCard
@@ -111,6 +102,8 @@ export function BlockList({
                 blockTypes={blockTypes}
                 byType={byType}
                 historyLabel={historyLabel}
+                onLift={() => setDragging(index)}
+                onEnd={() => { setDragging(undefined); setLine(undefined); }}
                 isFirst={index === 0}
                 isLast={index === nodes.length - 1}
                 onAnnounce={onAnnounce}
@@ -138,9 +131,15 @@ export function BlockList({
         </ol>
       )}
 
-      <AddBlock blockTypes={blockTypes} labels={labels} onAdd={add} />
+
     </div>
   );
+}
+
+function snippet(props: Record<string, unknown>) {
+  const value = props.text ?? props.label ?? props.heading ?? props.body;
+  if (typeof value === "string") return value.slice(0, 42);
+  return JSON.stringify(value)?.match(/"text":"([^"]+)/)?.[1]?.slice(0, 42);
 }
 
 function BlockCard({
@@ -153,6 +152,7 @@ function BlockCard({
   selectedIds,
   historyLabel,
   onSelect,
+  onLift, onEnd,
   isFirst,
   isLast,
   onAnnounce,
@@ -171,6 +171,7 @@ function BlockCard({
   selectedIds: string[];
   historyLabel: (template: string, type: string | undefined) => string;
   onSelect: (id: string | undefined, additive?: boolean) => void;
+  onLift: () => void; onEnd: () => void;
   isFirst: boolean;
   isLast: boolean;
   onAnnounce?: (blockId: string, tree?: EditorNode[]) => void;
@@ -195,12 +196,19 @@ function BlockCard({
     <div>
       <div
         className="flex items-center gap-2 border-b border-rule bg-surface-muted px-3 py-2"
-        onClick={(event) => onSelect(node.id, event.shiftKey)}
       >
-        <span aria-hidden="true" title={labels.reorder} className="cursor-grab text-ink-muted">
+        <span draggable onDragStart={event => {
+          event.dataTransfer.setData("text/plain", node.id);
+          onLift();
+        }} onDragEnd={onEnd} aria-hidden="true" title={labels.reorder} className="cursor-grab text-ink-muted">
           <DotsSixVertical size={15} weight="bold" />
         </span>
-        <span className="text-sm font-semibold">{definition?.label ?? node.type}</span>
+        <button type="button" className="min-w-0 grow truncate text-start text-xs font-semibold"
+          aria-expanded={selectedId === node.id}
+          onClick={event => onSelect(selectedId === node.id && !event.shiftKey ? undefined : node.id, event.shiftKey)}>
+          {definition?.label ?? node.type}
+          <span className="ms-2 font-normal text-ink-muted">{snippet(node.props)}</span>
+        </button>
         <div className="ms-auto flex items-center gap-1">
           <IconButton label={labels.moveUp} onClick={onMoveUp} disabled={isFirst}>
             <ArrowUp size={14} weight="bold" />
@@ -217,8 +225,8 @@ function BlockCard({
         </div>
       </div>
 
-      <div className="grid gap-4 px-3 py-3">
-        {(definition?.fields ?? []).map((field) => (
+      <div className={selectedId === node.id ? "grid min-w-0 gap-4 p-3" : "min-w-0"}>
+        {selectedId === node.id && (definition?.fields ?? []).map((field) => (
           <Field
             key={field.name}
             field={field}
@@ -230,7 +238,7 @@ function BlockCard({
         ))}
 
         {definition?.container ? (
-          <div className="border-s-2 border-rule ps-3">
+          <div className="border-s-2 border-rule ps-1">
             <BlockList
               nodes={node.children ?? []}
               onChange={(children, options) => onChange({ ...node, children }, options)}
@@ -339,22 +347,18 @@ export function SectionActions({
 
 /* ------------------------------------------------------------ add a block */
 
-function AddBlock({
+export function AddBlock({
+  onClose,
   blockTypes,
   labels,
   onAdd,
 }: {
   blockTypes: EditorBlockType[];
   labels: EditorLabels;
+  onClose: () => void;
   onAdd: (type: string, starter?: Record<string, unknown>) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    const openSlash = () => setOpen(true);
-    window.addEventListener("freeholder-slash", openSlash);
-    return () => window.removeEventListener("freeholder-slash", openSlash);
-  }, []);
   const matches = filterPalette(
     blockTypes.map((block) => ({
       type: block.paletteId ?? block.type,
@@ -364,17 +368,6 @@ function AddBlock({
     })),
     query,
   );
-
-  if (!open) {
-    return (
-      <div>
-        <Button type="button" variant="quiet" onClick={() => setOpen(true)}>
-          <Plus size={15} weight="bold" />
-          {labels.addBlock}
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <div className="grid gap-2 rounded-lg border border-rule bg-surface p-3">
@@ -388,11 +381,11 @@ function AddBlock({
             if (event.key === "Enter" && matches[0]) {
               event.preventDefault();
               onAdd(matches[0].insertType, matches[0].starter);
-              setOpen(false);
+              onClose();
               setQuery("");
             }
             if (event.key === "Escape") {
-              setOpen(false);
+              onClose();
               setQuery("");
             }
           }}
@@ -400,14 +393,14 @@ function AddBlock({
           className="w-full rounded-md border border-rule bg-field px-3 py-2 text-sm text-ink"
         />
       </label>
-      <ul className="grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3">
+      <ul className="grid list-none grid-cols-2 gap-2 p-0">
         {matches.map((block) => (
           <li key={block.type}>
             <button
               type="button"
               onClick={() => {
                 onAdd(block.insertType, block.starter);
-                setOpen(false);
+                onClose();
                 setQuery("");
               }}
               className="w-full rounded-md border border-rule px-3 py-2 text-start text-sm text-ink"
@@ -421,7 +414,7 @@ function AddBlock({
         <button
           type="button"
           onClick={() => {
-            setOpen(false);
+            onClose();
             setQuery("");
           }}
           className="text-xs text-ink-muted underline decoration-rule underline-offset-2"

@@ -152,7 +152,7 @@ export function SaveStatus({
   onReload?: () => void | Promise<void>;
   onKeepMine?: () => void | Promise<void>;
 }) {
-  if (status === "clean") return null;
+
   if (status === "failed") {
     return (
       <p role="status" className="flex flex-wrap items-center gap-3 text-sm text-danger">
@@ -192,6 +192,7 @@ export function SaveStatus({
     );
   }
   const text = {
+    clean: labels.saved,
     dirty: labels.unsaved,
     saving: labels.saving,
     saved: labels.saved,
@@ -216,11 +217,13 @@ export function SaveStatus({
  */
 export function PublishControl({
   published,
+  focus,
   busy,
   labels,
   onPublish,
 }: {
   published: boolean;
+  focus?: boolean;
   busy: boolean;
   labels: EditorLabels;
   onPublish: () => void;
@@ -235,7 +238,7 @@ export function PublishControl({
       >
         {published ? labels.live : labels.draft}
       </span>
-      {published ? (
+      {published || focus ? (
         <Button type="button" onClick={onPublish} disabled={busy}>
           {busy ? labels.publishing : labels.publishChanges}
         </Button>

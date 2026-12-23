@@ -117,7 +117,7 @@ test.describe("canvas drag-and-drop reordering", () => {
       await expect(canvas.locator(".fh-canvas h1")).toHaveText(
         "Coastal light, honestly made",
       );
-      await expect(canvasBlocks).toHaveCount(6);
+      await expect(canvasBlocks).toHaveCount(16);
       // The gap-8 chrome: the page is live, and pushing edits live is one action.
       await expect(page.getByText("Live", { exact: true })).toBeVisible();
       await expect(
@@ -166,8 +166,8 @@ test.describe("canvas drag-and-drop reordering", () => {
     });
 
     await test.step("the form panel lists the same order", async () => {
-      const introField = page.locator("#home-intro-body");
-      const headingField = page.locator("#home-h1-text");
+      const introField = page.locator('[data-outline-id="home-intro"]');
+      const headingField = page.locator('[data-outline-id="home-h1"]');
       await expect(introField).toBeVisible();
       await expect(headingField).toBeVisible();
       const [introBox, headingBox] = await Promise.all([
@@ -242,8 +242,8 @@ test.describe("canvas drag-and-drop reordering", () => {
       await expect(canvas.locator(".fh-sr-only")).toHaveText("Block moved down");
       // The editor's form panel agrees.
       const [headingBox, introBox] = await Promise.all([
-        page.locator("#home-h1-text").boundingBox(),
-        page.locator("#home-intro-body").boundingBox(),
+        page.locator('[data-outline-id="home-h1"]').boundingBox(),
+        page.locator('[data-outline-id="home-intro"]').boundingBox(),
       ]);
       expect(headingBox!.y).toBeLessThan(introBox!.y);
     });
@@ -255,5 +255,136 @@ test.describe("canvas drag-and-drop reordering", () => {
         .poll(async () => (await canvasOrder(pageFrame(page))).slice(0, 2))
         .toEqual(["home-h1", "home-intro"]);
     });
+  });
+
+  test("studio controls, rich selections and precise canvas insertion", async ({ page, context }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", entry => { if (entry.type() === "error") errors.push(entry.text()); });
+    await context.addCookies([{ name: SESSION_COOKIE, value: sessionToken, url: BASE_URL }]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/admin/pages/${homePageId}`);
+    const canvas = pageFrame(page);
+    const frame = page.locator('iframe[title="Preview"]');
+    const studio = page.locator("[data-studio]");
+    const button = (name: string) => studio.getByRole("button", { name, exact: true });
+    await expect(canvas.locator("[data-editorial-home]")).toHaveCount(1);
+    await expect(button("Publish changes")).toBeInViewport();
+    const panels = page.locator("main details").filter({ has: page.locator("summary.cursor-pointer.p-4") });
+    await expect(panels).toHaveCount(5);
+    for (const panel of await panels.all()) await expect(panel).toHaveJSProperty("open", false);
+    await expect(canvas.locator('[data-block-id="home-h1"] h1')).toHaveCSS("font-family", /Georgia/);
+    await expect(canvas.locator('[data-block-id="home-hero"] picture img')).toHaveCSS("border-top-left-radius", /48%/);
+    expect((await frame.boundingBox())!.width).toBeGreaterThan(750);
+    await expect(page.locator("[data-outline-id] li[draggable]")).toHaveCount(0);
+    await button("Focus mode").click();
+    await button("Mobile").click();
+    await expect(frame).toHaveCSS("width", "384px");
+    await button("Tablet").click();
+    await expect(frame).toHaveCSS("width", "768px");
+    await button("Desktop").click();
+    await button("Show block outlines").click();
+    await expect(canvas.locator("html")).toHaveClass(/fh-outlines/);
+    await button("Inspector").click();
+    await expect(button("Add a block")).toBeVisible();
+    await button("Exit focus mode").click();
+
+    const intro = canvas.locator('[data-block-id="home-intro"]');
+    const rich = intro.locator("[data-editable-rich]");
+    await rich.click();
+    const field = page.locator("#home-intro-body");
+    await expect(field).toBeVisible();
+    await expect(page.locator('label[for="home-intro-body"]')).toHaveCount(1);
+    const original = await field.inputValue();
+    await field.evaluate(el => (el as HTMLTextAreaElement).setSelectionRange(0, 8));
+    await button("Bold").click();
+    await expect(field).toHaveValue("**" + original.slice(0, 8) + "**" + original.slice(8));
+    await expect(rich.locator("strong")).toHaveText(original.slice(0, 8));
+
+    const select = async () => {
+      await rich.evaluate(el => {
+        (el as HTMLElement).focus();
+        const range = document.createRange();
+        const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+        range.setStart(text, 0);
+        range.setEnd(text, 8);
+        const selection = window.getSelection()!;
+        selection.removeAllRanges();
+        selection.addRange(range);
+      });
+      await expect(canvas.locator(".fh-format")).toBeVisible();
+    };
+    await select();
+    await page.keyboard.press("ControlOrMeta+b");
+    await expect(field).toHaveValue(original);
+    await select();
+    await page.keyboard.press("ControlOrMeta+b");
+    await expect(field).toHaveValue("**" + original.slice(0, 8) + "**" + original.slice(8));
+    await select();
+    await page.keyboard.press("ControlOrMeta+i");
+    await expect(rich.locator("i,em")).toContainText(original.slice(0, 8));
+    await select();
+    await canvas.locator('[data-command="code"]').click();
+    await expect(rich.locator("code")).toContainText(original.slice(0, 8));
+    await select();
+    await page.keyboard.press("ControlOrMeta+k");
+    const url = canvas.getByLabel("Link URL");
+    await url.fill("https://example.com/prints");
+    await url.press("Enter");
+    await expect(rich.locator('a[href="https://example.com/prints"]')).toBeVisible();
+    for (const [command, tag] of [["insertUnorderedList", "ul"], ["insertOrderedList", "ol"]] as const) {
+      await select();
+      await canvas.locator(`[data-command="${command}"]`).click();
+      await expect(rich.locator(tag + " li").first()).toBeVisible();
+    }
+    await expect(field).toHaveValue(/^1\. /);
+    await page.keyboard.press("Escape");
+    await field.focus();
+    await expect(studio.locator('[role="status"]')).toHaveText("Saved", { timeout: 15_000 });
+    await expect(studio.locator('section[aria-label="Preview"]')).not.toHaveAttribute("aria-busy", "true");
+    await intro.locator(':scope > [data-seam="after"]').click();
+    const picker = page.getByRole("dialog", { name: "Add a block" });
+    await picker.getByRole("textbox").fill("Heading");
+    await picker.getByRole("button", { name: "Heading", exact: true }).click();
+    const rows = studio.locator("ol > [data-outline-id]");
+    await expect(rows.nth(2)).toContainText("Heading");
+    await button("Undo").click();
+    await expect(rows.nth(2)).toHaveAttribute("data-outline-id", "home-hero");
+    await button("Redo").click();
+    await expect(rows.nth(2)).toContainText("Heading");
+    expect(errors).toEqual([]);
+  });
+
+  test("canvas actions and outline grip share the same history", async ({ page, context }) => {
+    await context.addCookies([{ name: SESSION_COOKIE, value: sessionToken, url: BASE_URL }]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/admin/pages/${homePageId}`);
+    const canvas = pageFrame(page);
+    const heading = canvas.locator('[data-block-id="home-h1"]');
+    const rows = page.locator("[data-studio] [data-outline-id]");
+    await expect(heading).toBeVisible();
+    const count = await rows.count();
+    const action = async (name: string) => {
+      const button = heading.locator(`:scope > .fh-actions [data-action="${name}"]`);
+      await button.focus();
+      await button.click();
+    };
+    await action("moveDown");
+    await expect(rows.nth(1)).toHaveAttribute("data-outline-id", "home-h1");
+    await action("moveUp");
+    await expect(rows.first()).toHaveAttribute("data-outline-id", "home-h1");
+    await action("duplicate");
+    await expect(page.locator('[data-studio] [role="status"]')).toHaveText("Saved", { timeout: 15_000 });
+    await expect(page.locator('section[aria-label="Preview"]')).not.toHaveAttribute("aria-busy", "true");
+    await expect(rows).toHaveCount(count + 1);
+    await action("remove");
+    await expect(rows).toHaveCount(count);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(rows).toHaveCount(count + 1);
+    const grip = rows.first().locator('[draggable="true"]').first();
+    const target = rows.nth(1);
+    await grip.dragTo(target, { targetPosition: { x: 20, y: (await target.boundingBox())!.height - 3 } });
+    await expect(rows.nth(1)).toHaveAttribute("data-outline-id", "home-h1");
   });
 });
