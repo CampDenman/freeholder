@@ -177,6 +177,7 @@ describe("the demo content, before anything installs it", () => {
     const known = new Set([
       ...PAGES.map((p) => `/${p.slug}`.replace(/\/$/, "") || "/"),
       "/book",
+      `/locations/${LOCATION.slug}`,
       "/products",
       "/events",
       ...COLLECTIONS.map((collection) => `/c/${collection.slug}`),

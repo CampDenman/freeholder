@@ -19,6 +19,8 @@ import { defineOrchestratedService, defineService, ServiceError } from "@/core/s
 import { env } from "@/core/env";
 import { seedDemoPluginPermissions } from "@/core/plugins/permissions";
 import { pages } from "@/modules/cms/schema";
+import { coastalColors } from "@/core/design/tokens";
+import { updateDesign } from "@/core/design/service";
 import { updateBusiness, completeSetup } from "@/core/settings/service";
 import { uploadAsset } from "@/core/media/service";
 import {
@@ -92,6 +94,7 @@ const installDemoApply = defineService({
     if (env().FREEHOLDER_PLAYGROUND === "1") await ctx.callAsSystem(seedDemoPluginPermissions, {});
 
     await ctx.callAsSystem(updateBusiness, BUSINESS);
+    await ctx.callAsSystem(updateDesign, { colors: coastalColors, measure: "56rem" });
 
     // Forms before pages, for the same reason images are: a form block names
     // a form by slug, and a page referring to one that does not exist yet

@@ -146,3 +146,54 @@
     }
   }
 }
+
+/* Aurora Coast, scoped to the installed studio chrome. */
+[data-coastal] > header a.grid > span:first-child,
+[data-coastal] main :is(h1,h2) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: 1.04;
+}
+[data-coastal] > header a.grid > span:first-child { font-size: 1.7rem; }
+[data-coastal] > header nav a:hover { color: var(--fh-accent); text-decoration: underline; }
+[data-coastal] main h1 { font-size: clamp(2.8rem, 5vw, 4.45rem); }
+[data-coastal] main h2 { font-size: clamp(2rem, 4vw, 3rem); }
+[data-coastal] article > a.inline-flex { justify-self: start; }
+[data-coastal] article a.inline-flex:hover { text-decoration: underline; text-underline-offset: .25em; }
+.coastal-cover { display: grid; gap: 2rem; }
+.coastal-cover picture { position: relative; min-height: 17rem; }
+.coastal-cover picture img {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+  border-radius: 48% 48% .25rem .25rem / 36% 36% .25rem .25rem;
+}
+.coastal-cover > div > div:last-child { display: flex; flex-wrap: wrap; gap: .75rem; }
+.coastal-cover a { padding: .85rem 1rem; border-radius: 2rem; }
+[data-coastal] article > div:has(> address),
+[data-coastal] article > div:has(> div.max-w-prose + div.max-w-prose) > div {
+  background: var(--fh-surface);
+  padding: 1.5rem;
+  border: 1px solid var(--fh-rule);
+  align-items: center;
+}
+[data-coastal] article > div:has(> picture + picture) + div.max-w-prose {
+  margin: 1rem auto;
+  text-align: center;
+  font: italic 1.65rem/1.4 Georgia, serif;
+  color: var(--fh-accent);
+  max-width: 36ch;
+}
+@media (min-width: 48rem) {
+  .coastal-cover { grid-template-columns: 1fr 1fr; min-height: 29rem; }
+}
+[data-coastal] article:has(> .coastal-cover) ul.grid:has(> li:nth-child(3):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+@media (max-width: 40rem) {
+  [data-coastal] > main { padding-top: 1.75rem; }
+  .coastal-cover { gap: 1.5rem; }
+}

@@ -44,7 +44,7 @@ export interface SeedPage {
 
 export const BUSINESS = {
   name: "Aurora Coast Photography",
-  tagline: "Coastal light, honestly made",
+  tagline: "Comox Valley · Vancouver Island",
   // §13 calls the schema.org choice "identity, not decoration", and the demo
   // has to demonstrate that rather than settle for LocalBusiness.
   schemaType: "Photographer",
@@ -129,7 +129,7 @@ export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg: str
   },
   fog: {
     filename: "aurora-coast-strait-in-fog.jpg",
-    alt: "Illustration of the strait in morning fog, pale headlands fading into a white sky",
+    alt: "Illustration of a sailboat crossing the strait in morning fog, pale headlands fading into a white sky",
     svg: ILLUSTRATIONS.fog(),
   },
   dawn: {
@@ -463,15 +463,51 @@ export const CALCULATORS: Array<{
   },
 ];
 
-/**
- * One page, translated. Enough to make §4.9 demonstrable end to end: a
- * prefixed URL that resolves, an hreflang set with something true in it, and a
- * per-locale sitemap that lists exactly what that locale has.
- *
- * Written by a human for the demo rather than machine-drafted, so it ships as
- * `reviewed` — §4.9 forbids publishing a machine draft silently, and the seed
- * should model the rule rather than skirt it.
- */
+function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[] {
+  const copy = (en: string, fr: string) => french ? fr : en;
+  const title = (id: string, text: string, level = 2): BlockNode =>
+    ({ id, type: "heading", props: { text, level, align: "start" } });
+  const text = (id: string, body: string): BlockNode =>
+    ({ id, type: "text", props: { body, align: "start", measure: true } });
+  const photo = (id: string, assetId: string): BlockNode =>
+    ({ id, type: "image", props: { assetId, width: "wide", rounded: false } });
+  const link = (id: string, label: string, href: string, variant = "quiet"): BlockNode =>
+    ({ id, type: "button", props: { label, href, variant } });
+  const pair = (id: string, ...children: BlockNode[]): BlockNode =>
+    ({ id, type: "columns", props: { count: 2, gap: "tight" }, children });
+
+  return [
+    title("home-h1", copy("Coastal light, honestly made", "La lumière de la côte, sans artifice"), 1),
+    text("home-intro", copy("Weddings and portraits on the east coast of Vancouver Island. We follow the tide, the weather and your pace.", "Mariages et portraits sur la côte est de l’île de Vancouver. On suit la marée, le temps et votre rythme.")),
+    photo("home-hero", a.coastline),
+    pair("home-actions",
+      link("home-cta", copy("Book a Session", "Réserver une séance"), "/book", "solid"),
+      link("home-shop", copy("Explore Prints & Shop", "Voir la boutique"), "/c/prints")),
+    { id: "home-rule", type: "divider", props: {} },
+    { id: "home-prints", type: "productRow", props: {
+      heading: copy("The print room", "Les tirages"), width: "contained", showPrices: true,
+      products: ["driftwood-dawn-print", "strait-in-fog-print", "headland-low-tide-print"].map((slug) => ({ slug })),
+    } },
+    title("home-work", copy("Island studies", "Études insulaires")),
+    pair("home-portfolio", photo("home-people", a.portrait), photo("home-fog", a.fog)),
+    text("home-quote", copy("“Our favourite frame is the walk back to the car. We’d forgotten you were there.”  /  Jo & Sam, Comox", "« Notre photo préférée, c’est le retour à la voiture. On avait oublié que tu étais là. »  /  Jo et Sam, Comox")),
+    pair("home-cols",
+      link("home-portraits", copy("View portrait sessions", "Voir les portraits"), "/services/portraits"),
+      link("home-weddings", copy("Explore weddings", "Voir les mariages"), "/services/weddings")),
+    title("home-diary", copy("On the calendar", "Au calendrier")),
+    pair("home-dates",
+      text("home-session", copy("Studio portraits  /  90 min\n\nBring the whole family, or come solo. For ten frames in half an hour, choose a mini session.", "Portraits en studio  /  90 min\n\nEn famille ou en solo. Pour dix images en trente minutes, choisissez une mini-séance.")),
+      text("home-event", copy("Golden hour on Goose Spit  /  2 hrs\n\nEight places on the beach. Learn to read the last light of the day with the camera in your pocket.", "Heure dorée à Goose Spit  /  2 h\n\nHuit places sur la plage. Apprenez à lire la lumière du soir avec votre téléphone."))),
+    pair("home-reserve",
+      link("home-book", copy("Find a studio time", "Choisir une heure"), "/book", "solid"),
+      link("home-events", copy("Workshop dates & seats", "Dates et places disponibles"), "/events")),
+    title("home-visit", copy("At the studio", "À l’atelier")),
+    pair("home-studio", photo("home-room", a.studio),
+      { id: "home-address", type: "nap", props: { showAddress: true, showPhone: true, showEmail: true } }),
+    link("home-directions", copy("Visit us in Courtenay", "Nous trouver à Courtenay"), "/locations/courtenay"),
+  ];
+}
+
 export const TRANSLATIONS: Array<{
   slug: string;
   locale: string;
@@ -488,32 +524,7 @@ export const TRANSLATIONS: Array<{
       description:
         "Photographie de mariage et de portrait sur la côte est de l'île de Vancouver, en lumière naturelle.",
     },
-    blocks: (a) => [
-      {
-        id: "home-h1",
-        type: "heading",
-        props: { text: "La lumière de la côte, sans artifice", level: 1, align: "start" },
-      },
-      {
-        id: "home-intro",
-        type: "text",
-        props: {
-          body: "Mariages et portraits sur la côte est de l'île de Vancouver, photographiés dans la lumière qui est là.\n\nAucune pose imposée. On marche, on jase, et les photos sortent de la journée plutôt que d'être arrangées par-dessus.",
-          align: "start",
-          measure: true,
-        },
-      },
-      {
-        id: "home-hero",
-        type: "image",
-        props: { assetId: a.coastline, width: "wide", rounded: true },
-      },
-      {
-        id: "home-cta",
-        type: "button",
-        props: { label: "Voir les tarifs", href: "/fr-CA/services", variant: "solid" },
-      },
-    ],
+    blocks: (assets) => coastalHome(assets, true),
   },
 ];
 
@@ -597,54 +608,7 @@ export const PAGES: SeedPage[] = [
       description:
         "Wedding and portrait photography on Vancouver Island's east coast, made in available light.",
     },
-    blocks: (a) => [
-      {
-        id: "home-h1",
-        type: "heading",
-        props: { text: "Coastal light, honestly made", level: 1, align: "start" },
-      },
-      {
-        id: "home-intro",
-        type: "text",
-        props: {
-          body: "Weddings and portraits on the east coast of Vancouver Island, photographed in the light that is actually there.\n\nNo posing you into somebody else's photographs. We walk, we talk, and the pictures come out of the day rather than being arranged on top of it.",
-          align: "start",
-          measure: true,
-        },
-      },
-      {
-        id: "home-hero",
-        type: "image",
-        props: { assetId: a.coastline, width: "wide", rounded: true },
-      },
-      { id: "home-cta", type: "button", props: { label: "See what a day costs", href: "/services", variant: "solid" } },
-      { id: "home-rule", type: "divider", props: {} },
-      {
-        id: "home-cols",
-        type: "columns",
-        props: { count: 2, gap: "normal" },
-        children: [
-          {
-            id: "home-col-a",
-            type: "text",
-            props: {
-              body: "Based in the Comox Valley, working from Victoria to Port Hardy and across to the mainland when the ferry cooperates.",
-              align: "start",
-              measure: true,
-            },
-          },
-          {
-            id: "home-col-b",
-            type: "text",
-            props: {
-              body: "Every booking includes a pre-shoot call, the edited gallery within three weeks, and print rights you actually own.",
-              align: "start",
-              measure: true,
-            },
-          },
-        ],
-      },
-    ],
+    blocks: (assets) => coastalHome(assets, false),
   },
   {
     slug: "services",
@@ -660,7 +624,7 @@ export const PAGES: SeedPage[] = [
         id: "svc-intro",
         type: "text",
         props: {
-          body: "Two things, done properly, rather than everything done adequately — and prints from the studio wall for anyone who would rather take the coast home.",
+          body: "Two things, done properly, rather than everything done adequately, and prints from the studio wall for anyone who would rather take the coast home.",
           align: "start",
           measure: true,
         },

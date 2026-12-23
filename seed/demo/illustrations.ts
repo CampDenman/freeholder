@@ -23,7 +23,7 @@ const OUT_W = 1200;
 const OUT_H = 800;
 
 /** Deterministic wobble so every ridge is irregular but identical per build. */
-function ridge(seed: number, base: number, amplitude: number, steps = 24): string {
+function ridge(seed: number, base: number, amplitude: number, steps = 120): string {
   let state = seed;
   const next = () => {
     state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
@@ -32,7 +32,7 @@ function ridge(seed: number, base: number, amplitude: number, steps = 24): strin
   const points: string[] = [`0,${H}`];
   for (let i = 0; i <= steps; i += 1) {
     const x = (W / steps) * i;
-    const y = base - Math.sin((i / steps) * Math.PI) * amplitude * 0.6 - next() * amplitude * 0.5;
+    const y = base - Math.sin((i / steps) * Math.PI) * amplitude * 0.6 - (Math.sin(i * 0.17 + seed) * 0.19 + Math.sin(i * 0.43) * 0.05 + next() * 0.09) * amplitude;
     points.push(`${x.toFixed(0)},${y.toFixed(0)}`);
   }
   points.push(`${W},${H}`);
@@ -83,8 +83,7 @@ const DAWN: Palette = {
   shine: "#fbd7c0",
 };
 
-function landscape(p: Palette, seed: number, extra = ""): string {
-  const horizon = 690;
+function landscape(p: Palette, seed: number, extra = "", sunX = 1080, horizon = 690): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OUT_W}" height="${OUT_H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -101,18 +100,25 @@ function landscape(p: Palette, seed: number, extra = ""): string {
     </radialGradient>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
-  <circle cx="1080" cy="560" r="260" fill="url(#glow)"/>
-  <circle cx="1080" cy="560" r="62" fill="${p.sun}"/>
+  <circle cx="${sunX}" cy="${horizon - 214}" r="485" fill="url(#glow)"/>
+  <circle cx="${sunX}" cy="${horizon - 214}" r="105" fill="${p.sun}"/>
   <polygon points="${ridge(seed, horizon - 40, 160)}" fill="${p.far}" opacity="0.85"/>
   <polygon points="${ridge(seed + 7, horizon + 10, 120)}" fill="${p.mid}"/>
   <rect y="${horizon}" width="${W}" height="${H - horizon}" fill="url(#sea)"/>
-  ${[0, 1, 2, 3, 4, 5, 6]
-    .map(
-      (i) =>
-        `<rect x="${960 - i * 18}" y="${horizon + 16 + i * 26}" width="${240 + i * 36}" height="3" rx="1.5" fill="${p.shine}" opacity="${(0.7 - i * 0.08).toFixed(2)}"/>`,
-    )
-    .join("\n  ")}
-  <polygon points="0,${H} 0,${horizon + 120} 260,${horizon + 70} 520,${horizon + 150} 760,${H}" fill="${p.near}"/>
+  ${Array.from({ length: 180 }, (_, i) => {
+    const depth = (i / 180) ** 1.4;
+    const x = sunX + Math.sin(i * 71) * (50 + depth * 240);
+    return `<ellipse cx="${x}" cy="${horizon + depth * (H - horizon)}" rx="${8 + (i % 13) * 4}" ry="${1 + depth * 2}" opacity="${0.76 - depth * 0.6}" fill="${p.shine}"/>`;
+  }).join("")}
+  <path d="M0 720 Q240 766 400 860 T900 1067 H0Z" fill="${p.mid}"/>
+  <path d="M0 785 Q250 810 360 937 L730 1067 H0Z" fill="${p.near}"/>
+  <g fill="${p.near}">
+    ${Array.from({ length: 44 }, (_, i) => {
+      const height = (1 - i / 49) * (210 + Math.sin(i * 41) * 118);
+      return `<path transform="translate(${i * 13} ${805 + i * i * 0.09}) scale(${height / 100})" d="M0 -100L-9 -61L-5 -64L-16 -30L-10 -33L-23 2H23L10 -35L16 -32L5 -65L9 -62Z"/>`;
+    }).join("")}
+    <path d="M660 351q26 -7 43 9q14 -23 47 -24q-31 7 -46 34q-18 -17 -44 -19M760 294q15 -6 28 5q10 -16 31 -14q-20 3 -30 21q-14 -11 -29 -12"/>
+  </g>
   ${extra}
 </svg>`;
 }
@@ -183,9 +189,14 @@ export const ILLUSTRATIONS = {
   coastline: () => landscape(DUSK, 11),
   portrait: () => landscape(DUSK, 17, figures("#1a2430")),
   studio,
-  fog: () => landscape(FOG, 29),
-  dawn: () => landscape(DAWN, 5),
-  headland: () => landscape({ ...DUSK, skyBottom: "#c7d3da", sun: "#eef2f3" }, 37),
+  fog: () => landscape(FOG, 29, `
+    <rect width="${W}" height="${H}" fill="${FOG.sun}" opacity=".54"/>
+    <path d="M850 720h149l-27 22h-96z M932 710V537l-73 173z M942 710V580l45 130z" fill="${FOG.near}"/>`, 760, 635),
+  dawn: () => landscape(DAWN, 5, `
+    <path d="M0 980l330 -40 348 -41 122 -58 -52 54 313 -14 -510 80 -188 106H0Z" fill="${DAWN.near}"/>`, 550, 755),
+  headland: () => landscape({ ...DUSK, skyBottom: "#c7d3da", sun: "#eef2f3" }, 37, `
+    <path d="M1600 296L1320 515 1270 658 967 766 740 807 896 829 1600 770Z" fill="${DUSK.near}"/>
+    <path d="M1600 824Q1020 855 860 1067H1600Z" fill="${DUSK.shine}" opacity=".42"/>`, 722, 572),
   calendar,
   giftCard,
 };

@@ -19,6 +19,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { currentBusiness } from "@/core/settings/read";
 import { headers } from "next/headers";
+import { enterPlaygroundAction } from "./playground/actions";
 import { themeStylesheet } from "@/core/design/tokens";
 import { currentDesign } from "@/core/design/read";
 import { CSP_NONCE_HEADER } from "@/core/http/csp";
@@ -78,12 +79,21 @@ export default async function RootLayout({
           // entered, so the link offers the public site instead.
           <div className="flex min-h-svh flex-col">
             <div className="flex-1">{children}</div>
-            <aside className="order-first border-b border-rule bg-surface px-6 py-3 text-center text-sm">
-              {t("playground.banner")}{" "}
-              {insideAdmin ? (
-                <a className="text-accent underline" href="/">{t("playground.viewSite")}</a>
+            <aside className="order-first flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-rule bg-surface-muted px-4 py-3 text-sm">
+              <div className="grid gap-1">
+                <strong>{t("playground.brand")}</strong>
+                <span className="text-xs text-ink-muted">{t("playground.banner")}</span>
+              </div>
+              <a className="text-accent underline" href="https://freeholder.ai">{t("playground.platform")}</a>
+              {insideAdmin || path === "/playground" ? (
+                <a className="font-semibold text-accent underline" href="/">{t("playground.viewSite")}</a>
               ) : (
-                <a className="text-accent underline" href="/playground">{t("playground.enter")}</a>
+                <>
+                  <a className="text-accent underline" href="/playground">{t("playground.title")}</a>
+                  <form action={enterPlaygroundAction}>
+                    <button type="submit" className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">{t("playground.admin")}</button>
+                  </form>
+                </>
               )}
             </aside>
           </div>

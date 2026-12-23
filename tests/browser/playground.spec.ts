@@ -68,6 +68,19 @@ test.describe("hardened public playground (C1.38)", () => {
       await expect(page).toHaveURL(/\/admin$/);
       // The banner is in the root layout, so it rides every admin surface too.
       await expect(page.getByText(/resets every hour/i).first()).toBeVisible();
+      const tour = page.locator("main section").filter({ hasText: "Inside the studio" });
+      await expect(tour.getByRole("listitem")).toHaveCount(6);
+      await tour.getByRole("link", { name: "Pages", exact: true }).click();
+      await expect(page).toHaveURL(/\/admin\/pages$/);
+      await expect(page.getByText(/Next stop.*Storefront/)).toBeVisible();
+      // The server renders the cue before hydration records the visit.
+      await page.waitForFunction(() => sessionStorage.getItem("freeholder.tour.v1.0") === "1");
+      await page.goto("/admin");
+      await expect(tour.getByText("Stops visited 1 / 6")).toBeVisible();
+      await tour.getByRole("button", { name: "Hide tour" }).click();
+      await page.reload();
+      await expect(tour.getByRole("list")).toHaveCount(0);
+      await tour.getByRole("button", { name: "Show tour" }).click();
       await page.goto("/admin/pages");
       await expect(page.getByText(/resets every hour/i).first()).toBeVisible();
       await expect(page.getByText("Reseeded sample page")).toBeVisible();

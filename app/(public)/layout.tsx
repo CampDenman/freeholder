@@ -150,14 +150,19 @@ export default async function PublicLayout({
   };
 
   const [announcementNodes, headerNodes, navNodes, footerNodes] = await Promise.all([
-    announcement ? renderBlocks(announcement.blocks as BlockNode[], ctx) : [],
+    announcement ? renderBlocks(
+      (announcement.blocks as BlockNode[]).filter(block =>
+        block.type !== "announcement" || (typeof block.props.text === "string" && block.props.text.trim() !== "")),
+      ctx,
+    ) : [],
     header ? renderBlocks(header.blocks as BlockNode[], ctx) : [],
     navigation ? renderBlocks(navigation.blocks as BlockNode[], ctx) : [],
     footer ? renderBlocks(footer.blocks as BlockNode[], ctx) : [],
   ]);
 
   return (
-    <div className="flex min-h-svh flex-col bg-paper">
+    <div className="flex min-h-svh flex-col bg-paper"
+      data-coastal={(header?.blocks as BlockNode[] | undefined)?.[0]?.id === "seed-header" || undefined}>
       <SkipLink>{t("a11y.skipToContent")}</SkipLink>
       {announcementNodes.some(Boolean) ? (
         <div
