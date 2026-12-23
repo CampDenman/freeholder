@@ -16,6 +16,7 @@
 // This is also where §4.9's URL strategy lands when the public surface goes
 // multilingual: non-default locales are path-prefixed, and stripping that
 // prefix before the route sees it is exactly this layer's job.
+import { documentProbe } from "@/core/passport/probe";
 import { NextResponse, type NextRequest } from "next/server";
 import instanceConfig from "./freeholder.config";
 import { legacyRedirect } from "@/core/seo/legacy-proxy";
@@ -159,6 +160,20 @@ export function requestContextProxy(request: NextRequest): NextResponse {
   if (preview) {
     const refused = privatePreview(request, path, previewKey);
     if (refused) return refused;
+  }
+  headers.delete("x-fh-passport-document");
+  if (!playground && documentProbe(headers, path, request.method,
+    request.cookies.has("freeholder_session"), request.cookies.has("fh_passport_probed"))) {
+    headers.set("x-fh-passport-document", "1");
+    if (env().FREEHOLDER_PASSPORT_MODE === "spoke" &&
+        !["0", "false"].includes(env().FREEHOLDER_PASSPORT_PROBE ?? "")) {
+      const probe = new URL("/api/passport/probe", env().APP_URL);
+      probe.searchParams.set("returnTo", path + request.nextUrl.search);
+      return NextResponse.redirect(probe, {
+        status: 303,
+        headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+      });
+    }
   }
   headers.set(PATH_HEADER, path);
   headers.set(REQUEST_TARGET_HEADER, `${path}${request.nextUrl.search}`);

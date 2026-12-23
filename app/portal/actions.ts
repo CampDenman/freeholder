@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 "use server";
+import { passportConfig, planLogout, logoutUrl } from "@/core/passport/protocol";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -136,6 +137,11 @@ export async function confirmMagicLinkAction(
     secure,
     maxAge: 0,
   });
+  const resume = safeCustomerReturnPath(jar.get(CUSTOMER_RETURN_COOKIE)?.value);
+  if (resume.startsWith("/api/passport/authorize?")) {
+    jar.delete(CUSTOMER_RETURN_COOKIE);
+    redirect(resume);
+  }
   if (result.linked) {
     try {
       const offer = await getSignupContactImportOffer.call(
@@ -279,6 +285,8 @@ export async function portalSignOutAction(): Promise<void> {
   const [locale, business] = await Promise.all([getLocale(), currentBusiness()]);
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
+  const config = await passportConfig().catch(() => undefined);
+  const finish = config && await planLogout(token ?? "", config).catch(() => undefined);
   if (token) {
     await logout
       .call({ token }, await currentPortalActor())
@@ -286,6 +294,12 @@ export async function portalSignOutAction(): Promise<void> {
   }
   jar.delete(SESSION_COOKIE);
   jar.delete(CSRF_COOKIE);
+  await finish?.().catch(() => undefined);
+  if (config?.mode === "spoke") {
+    jar.delete("fh_passport_probed");
+    jar.delete("fh_passport_tx");
+    redirect(logoutUrl(config));
+  }
   redirect(
     business
       ? localizeCustomerHref("/portal/login", locale, business)

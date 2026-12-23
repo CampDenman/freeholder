@@ -139,6 +139,7 @@ export default defineModule({
       "staffInvitation.revoked",
       "staffInvitation.accepted",
       "auth.sessionRevoked",
+      "passport.configured", "passport.spokeChanged", "passport.codeReplay", "passport.logout",
       "auth.otherSessionsRevoked",
       "contact.magicLinkRequested",
       "contact.portalAccountLinked",

@@ -6,6 +6,7 @@
 // session. Sliding expiration: validating within the renewal window extends
 // the session rather than logging the user out mid-work.
 import { createHmac, randomBytes } from "node:crypto";
+import { passportSpokeSessions } from "@/core/passport/schema";
 import { and, count, eq, sql } from "drizzle-orm";
 import { contacts } from "@/core/contacts/schema";
 import {
@@ -237,6 +238,10 @@ export async function validateSession(
     .select({ module: roleGrants.module, access: roleGrants.access })
     .from(roleGrants)
     .where(eq(roleGrants.roleKey, row.role));
+  if ((row.role !== "customer" || grants.length) &&
+      (await tx.select().from(passportSpokeSessions).where(eq(passportSpokeSessions.sessionId, row.sessionId))).length) {
+    return undefined;
+  }
   const [[totp], [webauthn]] = await Promise.all([
     tx.select({ n: count() }).from(totpFactors).where(eq(totpFactors.userId, row.userId)),
     tx.select({ n: count() }).from(webauthnCredentials).where(eq(webauthnCredentials.userId, row.userId)),

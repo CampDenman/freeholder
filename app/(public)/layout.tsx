@@ -11,6 +11,7 @@
 // So this fetches two rows and renders their block trees. Changing the site's
 // header is an UPDATE, live on the next request, with a revision kept — and
 // nobody has to touch this file to do it.
+import { maybePassportProbe } from "../passport-probe";
 import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
 import { PATH_HEADER, REQUEST_TARGET_HEADER } from "@/core/http/headers";
@@ -64,6 +65,7 @@ export default async function PublicLayout({
 }: {
   children: ReactNode;
 }) {
+  await maybePassportProbe();
   const [locale, t, business, requestHeaders, cookieJar, analytics] = await Promise.all([
     getLocale(),
     getT(),

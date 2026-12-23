@@ -9,6 +9,7 @@
 //
 // `revalidatePath("/portal", "layout")` already existed in the locale action,
 // written against a layout that did not. This is that layout.
+import { maybePassportProbe } from "../../passport-probe";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/core/auth/sessions";
@@ -38,6 +39,7 @@ export default async function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
+  await maybePassportProbe();
   const [business, locale, t, jar] = await Promise.all([
     currentBusiness(),
     getLocale(),

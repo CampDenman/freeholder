@@ -1,5 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
+import { SignInForm } from "../../(admin)/login/SignInForm";
+import { passportConfig } from "@/core/passport/config";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Storefront } from "@phosphor-icons/react/dist/ssr";
@@ -40,7 +42,10 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
     cookies(),
   ]);
   const actor = await actorFromToken(jar.get(SESSION_COOKIE)?.value);
-  const signedIn = actor.kind === "user" && actor.grants.length === 0;
+  const passport = await passportConfig();
+  const resume = passport.mode === "hub" && returnTo.startsWith("/api/passport/authorize?");
+  const signedIn = actor.kind === "user" && actor.grants.length === 0 && (!resume || actor.role === "customer");
+  if (signedIn && resume) redirect(returnTo);
   const policy = {
     defaultLocale: business?.defaultLocale ?? "en",
     enabledLocales: business?.enabledLocales ?? ["en"],
@@ -80,6 +85,13 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
         <Callout>{t("portal.login.playground")}</Callout>
       ) : (
         <>
+        {resume && <Callout>{t("passport.resume")}</Callout>}
+        {passport.mode === "spoke" && <section className="mb-8 space-y-3">
+          <a className="block rounded-lg bg-accent p-3 text-center font-semibold text-on-accent" href={"/api/passport/login?returnTo=" + encodeURIComponent(returnTo)}>
+            {t("passport.continue", {network: passport.networkName})}
+          </a>
+          <p>{t("passport.explain", {network: passport.networkName})}</p>
+        </section>}
         <PortalPasskeySignIn returnTo={returnTo} labels={{
           heading: t("portal.passkey.heading"),
           intro: t("portal.passkey.intro"),
@@ -94,6 +106,16 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
           pending: t("portal.login.pending"),
           sent: t("portal.login.sent"),
         }} /> : <Callout>{t("portal.login.unavailable")}</Callout>}
+        {resume && <details className="mt-6">
+          <summary className="cursor-pointer font-semibold">{t("auth.login.password")}</summary>
+          <SignInForm passportReturn={returnTo} labels={{
+            email: t("auth.login.email"),
+            password: t("auth.login.password"),
+            submit: t("auth.login.submit"),
+            pending: t("auth.login.pending"),
+            passkey: { submit: t("auth.passkey.submit"), intro: t("auth.passkey.intro"), failed: t("auth.passkey.failed") },
+          }} />
+        </details>}
         </>
       )}
     </main>

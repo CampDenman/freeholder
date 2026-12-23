@@ -26,6 +26,8 @@ import {
 import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { actorFromToken } from "@/core/http/actor";
 import { CSRF_COOKIE, issueCsrfToken } from "@/core/http/csrf";
+import { safeCustomerReturnPath } from "@/core/portal/return-path";
+import { equal, signPassportWebhook } from "@/core/passport/crypto";
 import { safeLocalPath } from "@/core/http/local-path";
 import { ServiceError } from "@/core/service";
 import {
@@ -77,6 +79,17 @@ async function establishSession(result: { token: string; expiresAt: Date }) {
   jar.delete(LOGIN_CHALLENGE_COOKIE);
 }
 
+// Only resume a customer request bound to this completed second factor.
+async function loginDestination(token: string) {
+  const jar = await cookies();
+  const resume = jar.get("fh_passport_resume")?.value;
+  if (!resume) return "/admin";
+  jar.delete("fh_passport_resume");
+  const path = safeCustomerReturnPath(resume.slice(65));
+  return path.startsWith("/api/passport/authorize?") &&
+    equal(resume.slice(0, 64), signPassportWebhook(token, 0, path)) ? path : "/admin";
+}
+
 export async function completeLoginCodeAction(
   _previous: SecurityActionState,
   form: FormData,
@@ -92,7 +105,7 @@ export async function completeLoginCodeAction(
   } catch (error) {
     return present(error);
   }
-  redirect("/admin");
+  redirect(await loginDestination(token));
 }
 
 export async function completeLoginWebAuthnAction(
@@ -109,7 +122,7 @@ export async function completeLoginWebAuthnAction(
   } catch (error) {
     return present(error);
   }
-  redirect("/admin");
+  redirect(await loginDestination(token));
 }
 
 export async function beginTotpAction(): Promise<SecurityActionState> {

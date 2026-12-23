@@ -5,6 +5,7 @@
 // Validation is lazy so `next build` succeeds without a database attached;
 // anything that *uses* env at runtime gets a plain-English failure instead.
 import { z } from "zod";
+import { normalizePassportOrigin } from "./passport/probe";
 import { MEASUREMENT_PROVIDERS } from "../adapters/measurement/config";
 import { normalizeAgentProviderId } from "../adapters/agent/aliases";
 import { FORM_SCREENING_PROVIDERS } from "../adapters/form-screening/types";
@@ -31,6 +32,12 @@ const envSchema = z.object({
     .pipe(z.number().int().min(1).max(65535)).optional(),
   /** Node's listen host; internal requests select only a loopback address. */
   HOSTNAME: z.string().optional(),
+  FREEHOLDER_PASSPORT_MODE: z.enum(["off","hub","spoke"]).optional(),
+  FREEHOLDER_PASSPORT_NETWORK_NAME: z.string().max(120).optional(),
+  FREEHOLDER_PASSPORT_HUB_URL: z.string().url().optional(),
+  FREEHOLDER_PASSPORT_CLIENT_ID: z.string().min(4).max(128).optional(),
+  FREEHOLDER_PASSPORT_CLIENT_SECRET: z.string().min(32).max(256).optional(),
+  FREEHOLDER_PASSPORT_PROBE: z.enum(["0","1","true","false"]).optional(),
   /** Only for a separate disposable instance with blocked network egress. */
   FREEHOLDER_PLAYGROUND: z.enum(["0", "1"]).optional(),
   /** Public playground link on the main website; absent on ordinary client sites. */
@@ -654,6 +661,11 @@ export function env(): Env {
         .map((i) => `  ${i.path.join(".")}: ${i.message}`)
         .join("\n");
       throw new Error(`Invalid environment:\n${details}\nSee .env.example.`);
+    }
+    if (parsed.data.FREEHOLDER_PASSPORT_HUB_URL) {
+      parsed.data.FREEHOLDER_PASSPORT_HUB_URL = normalizePassportOrigin(
+        parsed.data.FREEHOLDER_PASSPORT_HUB_URL, parsed.data.NODE_ENV !== "production",
+      );
     }
     cached = parsed.data;
   }

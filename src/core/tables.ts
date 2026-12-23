@@ -216,3 +216,4 @@ export {mediaStorageTransferPlans,mediaStorageTransferObjects,mediaStorageTransf
 export {mediaStorageTransferRequests,mediaStorageTransferRequestObservations} from "./media/transfer/transfer-request-schema";
 
 export {mediaStorageProviderInventories,mediaStorageProviderInventoryPages,mediaStorageProviderInventoryEntries} from "./media/transfer/transfer-inventory-schema";
+export * from "@/core/passport/schema";

@@ -71,6 +71,7 @@ function navLabels(t: Translate): AdminNavLabels {
     locations: t("admin.nav.locations"),
     translations: t("admin.nav.translations"),
     settings: t("admin.nav.settings"),
+    passport: t("passport.title"),
     retention: t("admin.nav.retention"),
     redirects: t("seo.redirects.title"),
     roles: t("admin.nav.roles"),
@@ -227,6 +228,7 @@ export default async function AdminLayout({
             multilingual={(business?.enabledLocales ?? []).length > 1}
             grants={actor.kind === "user" ? actor.grants : []}
             owner={actor.kind === "user" && actor.role === "owner"}
+            playground={env().FREEHOLDER_PLAYGROUND === "1"}
             labels={navLabels(t)}
             groupLabels={{
               menu: t("admin.nav.menu"),

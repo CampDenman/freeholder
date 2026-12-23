@@ -15,7 +15,7 @@ export interface SignInFormLabels {
   passkey: { submit: string; intro: string; failed: string };
 }
 
-export function SignInForm({ labels }: { labels: SignInFormLabels }) {
+export function SignInForm({ labels, passportReturn }: { labels: SignInFormLabels; passportReturn?: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
     signInAction,
     {},
@@ -38,10 +38,10 @@ export function SignInForm({ labels }: { labels: SignInFormLabels }) {
           autoComplete="username webauthn"
           defaultValue={state.values?.email ?? ""}
           required
-          autoFocus
+          autoFocus={!passportReturn}
         />
       </Field>
-      <PasskeySignIn labels={labels.passkey} disabled={pending} />
+      {passportReturn ? <input type="hidden" name="passportReturn" value={passportReturn} /> : <PasskeySignIn labels={labels.passkey} disabled={pending} />}
       <Field label={labels.password} htmlFor="password">
         <Input
           id="password"

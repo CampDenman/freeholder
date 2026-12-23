@@ -469,6 +469,17 @@ const INTERNAL = [
 ] as const;
 
 const CALLER_AUTHORIZED_PHASES = [
+  // Passport trust settings and one-time credentials require an owner session.
+  "passport.getStatus",
+  "passport.configureHub",
+  "passport.registerSpoke",
+  "passport.rotateSpokeSecret",
+  "passport.setSpokeStatus",
+  "passport.removeSpoke",
+  "passport.configureSpoke",
+  "passport.disable",
+  "passport.testConnection",
+  "passport.listLogoutEvents",
   // The desk uses server actions. Its signed public document has one purpose-built GET.
   "findMeStill.pinDesk",
   "findMeStill.publishDesk",
