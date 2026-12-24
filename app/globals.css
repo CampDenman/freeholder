@@ -197,6 +197,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%,14rem),1fr));
 }
 /* Page studio. Give the canvas the space normally reserved for reading. */
+html:has([data-studio]) { scroll-padding-top: 5rem; }
 div:has(> main#main-content [data-studio]).max-w-7xl,
 main#main-content:has([data-studio]) { max-width: none; }
 [data-studio] :is(ol,li,[data-outline-id] > div) { min-width: 0; }

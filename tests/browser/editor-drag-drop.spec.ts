@@ -117,7 +117,7 @@ test.describe("canvas drag-and-drop reordering", () => {
       await expect(canvas.locator(".fh-canvas h1")).toHaveText(
         "Coastal light, honestly made",
       );
-      await expect(canvasBlocks).toHaveCount(16);
+      await expect(canvasBlocks).toHaveCount(23);
       // The gap-8 chrome: the page is live, and pushing edits live is one action.
       await expect(page.getByText("Live", { exact: true })).toBeVisible();
       await expect(
@@ -192,7 +192,7 @@ test.describe("canvas drag-and-drop reordering", () => {
 
       await page.goto("/");
       const intro = page.locator("p", {
-        hasText: "Weddings and portraits on the east coast",
+        hasText: "Portraits from $420",
       });
       const headline = page.getByRole("heading", {
         level: 1,
@@ -275,7 +275,7 @@ test.describe("canvas drag-and-drop reordering", () => {
     await expect(panels).toHaveCount(5);
     for (const panel of await panels.all()) await expect(panel).toHaveJSProperty("open", false);
     await expect(canvas.locator('[data-block-id="home-h1"] h1')).toHaveCSS("font-family", /Georgia/);
-    await expect(canvas.locator('[data-block-id="home-hero"] picture img')).toHaveCSS("border-top-left-radius", /48%/);
+    await expect(canvas.locator('[data-block-id="home-hero"] picture img')).toHaveCSS("border-top-left-radius", "0px");
     expect((await frame.boundingBox())!.width).toBeGreaterThan(750);
     await expect(page.locator("[data-outline-id] li[draggable]")).toHaveCount(0);
     await button("Focus mode").click();

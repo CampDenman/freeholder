@@ -315,11 +315,12 @@ export const publishedPaths = defineService({
       .from(sites)
       .where(eq(sites.status, "published"))
       .orderBy(desc(sites.updatedAt));
+    if (rows.length === 0) return [];
     return [
       {
         slug: "showcase",
         title: "Freeholder",
-        updatedAt: rows[0]?.updatedAt ?? new Date(0),
+        updatedAt: rows[0]!.updatedAt,
         kind: "article" as const,
       },
       ...rows.map((s) => ({

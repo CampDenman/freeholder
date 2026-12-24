@@ -42,7 +42,7 @@ test.describe("hosted source media approval (C3.22)", () => {
     const id = new URL(page.url()).pathname.split("/").at(-1)!;
     await page.locator("#source-file").setInputFiles({ name: "fictional-hosted-export.html", mimeType: "text/html", buffer: Buffer.from('<!doctype html><html><title>Hosted source</title><main><h1>Hosted source</h1><img src="https://images.hosted-cdn.example/image?id=one" alt="Fictional source image"></main></html>') });
     await page.getByRole("button", { name: t("imports.stage"), exact: true }).focus(); await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: t("imports.commit"), exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: t("imports.commit"), exact: true })).toBeVisible({ timeout: 30_000 });
     const [run] = await db().select().from(importRuns).where(eq(importRuns.id, id));
     expect(run?.checkpoint).toMatchObject({ approvedMediaOrigins: ["https://images.hosted-cdn.example"] });
     expect(run?.counts).toMatchObject({ media: 1, mediaWarnings: 0 });

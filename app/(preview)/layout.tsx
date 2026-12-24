@@ -174,7 +174,9 @@ const CANVAS_CSS = `
     position: absolute; z-index: 12; inset-block-end: 100%; inset-inline-start: 0;
     opacity: 0; pointer-events: none; width: max-content; max-width: 100%;
     font: 600 .75rem var(--fh-font-sans, sans-serif);
+    scroll-margin-top: 6rem;
   }
+  .fh-actions button { scroll-margin-top: 6rem; }
   .fh-actions span { padding-inline: .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fh-grip { inset-inline-start: -24px; z-index: 10; }
   .fh-seam {
@@ -190,6 +192,7 @@ const CANVAS_CSS = `
   [data-container="true"] { min-height: 2rem; }
   [data-editable-rich] :is(ol,ul) { padding-inline-start: 1.5rem; list-style: revert; }
   .fh-canvas > [data-block-id] { min-width: 0; }
+  .fh-canvas > [data-block-id]:is([data-hovered],[data-selected],:focus-within) { z-index: 25; }
   .fh-canvas:has([data-editorial-home]) :is(h1,h2) {
     font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 400; letter-spacing: -.025em; line-height: .98;
   }

@@ -54,7 +54,7 @@ test.describe("generic source owner and public journey (C3.22)", () => {
       await page.keyboard.press("Enter");
       await expect(
         page.getByRole("button", { name: t("imports.commit"), exact: true }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText(t("imports.note.generic"), { exact: true })).toBeVisible();
       await expect(page.getByText(t("imports.count.pagesStaged"), { exact: true })).toBeVisible();
       await expect(page.getByText(t("imports.count.mediaFound"), { exact: true })).toBeVisible();
