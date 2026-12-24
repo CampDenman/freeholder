@@ -19,7 +19,7 @@ import { OWNER } from "../helpers/spine";
 import { resetBrowserDatabase } from "./database";
 
 const BASE_URL = process.env.APP_URL ?? "http://localhost:3100";
-const HEADLINE = "Coastal light, edited where it renders";
+const HEADLINE = "New Vibe City, edited where it renders";
 const INTRO = "Canvas-written intro copy.";
 
 async function callService(
@@ -58,7 +58,7 @@ test.describe("inline canvas editing", () => {
       encryptedSecret: "c224-canvas-fixture",
     });
     // demo.install writes the business profile itself (the demo IS the
-    // Aurora Coast setup), so nothing else is seeded here.
+    // New Vibe City Photography setup), so nothing else is seeded here.
     const session = await db().transaction((tx) =>
       createSession(tx, OWNER.userId, { twoFactorVerified: true }),
     );
@@ -113,7 +113,7 @@ test.describe("inline canvas editing", () => {
     await test.step("open the editor", async () => {
       await page.goto(`/admin/pages/${homePageId}`);
       await expect(canvas.locator(".fh-canvas h1")).toHaveText(
-        "Coastal light, honestly made",
+        "Commission pictures & videos from New Vibe City",
       );
     });
 
@@ -147,7 +147,7 @@ test.describe("inline canvas editing", () => {
 
       const picker = page.getByRole("dialog", { name: "Replace image" });
       await expect(picker).toBeVisible();
-      await picker.getByRole("button", { name: "studio-loft.jpg" }).click();
+      await picker.getByRole("button", { name: "rivera-storefront.jpg" }).click();
 
       // The canvas swaps the picture before any save round-trip.
       await expect

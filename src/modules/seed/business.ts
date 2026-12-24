@@ -5,7 +5,7 @@
 // Same rule as the rest of the demo installer: everything goes through the
 // ordinary services, inside the caller's transaction, so the demo can only
 // contain what an owner could have set up by hand. That rule is the reason
-// this file exists — the old demo seeded a shop with nothing in it, because
+// this file exists · the old demo seeded a shop with nothing in it, because
 // the path to a sellable product (a tax setup, a category, variants, a price
 // list, stock) was never walked end to end. Walking it here keeps it walkable.
 import { eq } from "drizzle-orm";
@@ -177,7 +177,7 @@ export async function installDemoBusiness(
       subtitle: item.subtitle,
       taxCategoryId: standard.id,
       description: describe(item.description, item.slug),
-      seo: { description: `${item.name} — ${item.subtitle}.`.slice(0, 155) },
+      seo: { description: `${item.name} · ${item.subtitle}.`.slice(0, 155) },
     });
     if (item.sizes) {
       product = await ctx.callAsSystem(assignProductOption, {
@@ -238,7 +238,7 @@ export async function installDemoBusiness(
   }
 
   // Services: a product, an offering, a way to pay, and the studio calendar
-  // with weekly hours — the four things /book needs before it can offer a time.
+  // with weekly hours · the four things /book needs before it can offer a time.
   const calendar = await ctx.callAsSystem(createCalendar, {
     kind: "business",
     name: "Studio sessions",
@@ -291,7 +291,7 @@ export async function installDemoBusiness(
     });
     const hero = await ctx.callAsSystem(attachProductMedia, {
       productId: product.id, expectedVersion: withVariant.version, role: "hero",
-      assetId: input.assets[service.slug === "portrait-session" || service.slug === "mini-session" ? "portrait" : "studio"]!,
+      assetId: input.assets[service.image]!,
     });
     await ctx.callAsSystem(activateProduct, {
       id: product.id,
@@ -299,8 +299,8 @@ export async function installDemoBusiness(
     });
   }
 
-  // Who may book (§41): everyone, these three services, on the calendar's
-  // own hours. Without an audience /book answers "no times" for every date —
+  // Who may book (§41): everyone, these services, on the calendar's
+  // own hours. Without an audience /book answers "no times" for every date ·
   // bookability belongs to the audience, not the calendar. Written as the
   // two rows `audiences.create` + `audiences.setServices` write, because
   // those refuse any actor but a signed-in person (the seed has none).
@@ -317,7 +317,7 @@ export async function installDemoBusiness(
       name: entry.name,
       slug: entry.slug,
       summary: entry.summary,
-      venueName: "Aurora Coast studio",
+      venueName: "New Vibe City Photography studio",
       venueLocationId: input.locationId,
     });
     const startsAt = studioTime(entry.daysAhead, entry.startHour);
@@ -337,8 +337,8 @@ export async function installDemoBusiness(
     await ctx.callAsSystem(publishEvent, { id: event.id, expectedVersion: event.version });
     const [page] = await ctx.tx.select().from(pages).where(eq(pages.slug, `events/${entry.slug}`));
     if (page) {
-      const key = entry.slug === "golden-hour-workshop" ? "beachWorkshop"
-        : entry.slug === "open-studio-print-sale" ? "framingTable" : "portrait";
+      const key = entry.slug === "golden-hour-workshop" ? "waterfront"
+        : entry.slug === "open-studio-print-sale" ? "courtyard" : "portrait";
       const blocks = [...page.blocks as BlockNode[]];
       blocks.splice(1, 0, { id: "event-image", type: "image", props: { assetId: input.assets[key], width: "wide" } });
       await ctx.callAsSystem(updatePage, { id: page.id, expectedVersion: page.version, blocks });

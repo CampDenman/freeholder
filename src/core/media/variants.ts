@@ -156,7 +156,7 @@ export async function buildRenditions(
   // so the largest variant came out one step below the original and full-width
   // heroes were upscaled by the browser. On the site this was reported from,
   // 62 of 185 originals were exactly 1600 wide and topped out at 800.
-  // Demo art has a fixed 1200px original. Keep one modern rendition per
+  // Demo photographs range from 960 to 1440 pixels wide. Keep one modern rendition per
   // format, with the larger original as the fallback for wide placements.
   const targets = WIDTHS.filter((width) => width <= facts.width && (!fastEncode || width === 800));
   // A small image still deserves modern formats, just at its own size.

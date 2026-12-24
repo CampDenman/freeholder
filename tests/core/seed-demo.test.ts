@@ -427,16 +427,17 @@ describe.runIf(hasDatabase)("installing the demo", { timeout: 120_000 }, () => {
   });
 
   it("builds real images with real renditions", async () => {
-    // The images are generated rather than committed, so this is also the
-    // check that generation produced something sharp could actually read.
     await installDemo.call({ publish: true }, OWNER);
 
     const rows = await db().select().from(assets);
     expect(rows).toHaveLength(Object.keys(IMAGES).length);
     for (const asset of rows) {
-      expect(asset.width).toBe(1200);
+      expect(asset.filename).toMatch(/^[a-z-]+\.jpg$/);
+      expect(asset.width).toBe(asset.filename === "hero-arts-district.jpg" ? 1440
+        : asset.filename.startsWith("portrait-") || asset.filename === "studio-sienna.jpg" ? 960
+        : ["main-street-golden.jpg", "waterfront-promenade.jpg", "arts-courtyard.jpg"].includes(asset.filename) ? 1200 : 1080);
       expect(asset.altText ?? "").not.toBe("");
-      // AVIF and WebP at several widths — the §36 performance promise.
+      // The demo keeps one 800px rendition per available modern format.
       expect(Object.keys(asset.variants as object).length).toBeGreaterThan(0);
     }
   });
@@ -453,7 +454,7 @@ describe.runIf(hasDatabase)("installing the demo", { timeout: 120_000 }, () => {
       // failing, which is exactly the kind of thing a demo hides.
       expect((node.props as { assetId?: string }).assetId).toMatch(/^[0-9a-f-]{36}$/);
     });
-    expect(imageBlocks).toBeGreaterThan(0);
+    expect(imageBlocks).toBe(15);
   });
 
   it("opens the planning calculators on figures that actually compute", async () => {

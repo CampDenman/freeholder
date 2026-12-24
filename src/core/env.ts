@@ -220,7 +220,7 @@ const envSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_SECURE: z.enum(["true", "false"]).optional(),
   SMTP_TLS_CA: z.string().max(65_536).optional(),
-  /** The address mail comes from: "Aurora Coast <hello@auroracoast.ca>". */
+  /** The address mail comes from: "New Vibe City Photography <hello@newvibecityphotography.example>". */
   MAIL_FROM: z.string().optional(),
 
   /** OAuth applications used to connect user-held transactional mailboxes. */
@@ -560,7 +560,7 @@ const envSchema = z.object({
     .optional(),
 
   /**
-   * Control Aurora Coast demo installation at boot.
+   * Control New Vibe City Photography demo installation at boot.
    *
    * Unset means on in development and off everywhere else. `1` asks for it
    * explicitly (demo deploys, the plugin harness and CI); `0` gives a

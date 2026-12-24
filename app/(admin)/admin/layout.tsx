@@ -139,7 +139,7 @@ function navLabels(t: Translate): AdminNavLabels {
  * §5: admin is noindexed. It is behind auth as well, but robots directives
  * cost nothing and a crawler that finds a link should not try.
  *
- * Each screen is titled by its own name ("Products — Aurora Coast"), not one
+ * Each screen is titled by its own name ("Products · New Vibe City"), not one
  * title for the whole admin: the title is what a screen reader announces on
  * arrival and what a tab strip shows, and twenty identical tabs say nothing.
  */

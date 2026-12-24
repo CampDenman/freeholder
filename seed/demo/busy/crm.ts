@@ -8,15 +8,15 @@ import { tasks } from "@/core/tasks/schema";
 import { DAY, ORGANISATIONS, type AreaSeeder } from "./world";
 
 const NOTE_BODIES = [
-  "Prefers email over phone — works night shifts at the hospital.",
+  "Prefers email over phone · works night shifts at the hospital.",
   "Asked about the linen album; send the sample spreads before the consult.",
   "Mother of the bride is the real decision-maker. Copy her on the timeline.",
-  "Allergic to the boatyard dog. Meet at the beach, not the studio.",
+  "Allergic to the studio dog. Meet at the Waterfront, not the studio.",
   "Came in through the wedding fair. Loved the fog prints.",
   "Wants a winter session for the whole family, including two grandparents.",
   "Referred by a past couple. Mention the referral credit.",
-  "Ordered a 24 × 36 of Strait in Fog for the office lobby.",
-  "Rescheduled once for a ferry cancellation — no fee, obviously.",
+  "Ordered a 24 × 36 of Arts District Courtyard for the office lobby.",
+  "Rescheduled once for a train cancellation · no fee, obviously.",
   "Interested in the golden-hour workshop next spring.",
 ];
 
@@ -28,7 +28,7 @@ const TASKS = [
   { title: "Order the album proofs", priority: "normal" },
   { title: "Chase the overdue balance", priority: "urgent" },
   { title: "Ask for a review after delivery", priority: "low" },
-  { title: "Confirm the ferry booking for the mainland wedding", priority: "normal" },
+  { title: "Confirm the video crew for the Midtown wedding", priority: "normal" },
 ] as const;
 
 export const seedCrm: AreaSeeder = async (tx, w) => {

@@ -93,10 +93,10 @@ function indexBlocks(title: string): BlockNode[] {
  * What to call a location's page.
  *
  * The place, not the business. For the common case — one location, named after
- * the business — titling it by name produced "Aurora Coast Photography ·
- * Aurora Coast Photography" once the layout appended the site name, and §5
+ * the business · titling it by name produced "New Vibe City Photography ·
+ * New Vibe City Photography" once the layout appended the site name, and §5
  * wants a unique title on every page. The town is also what somebody searching
- * for a photographer in Courtenay actually typed.
+ * for a photographer in New Vibe City actually typed.
  */
 function titleFor(location: { name: string; city: string | null }): string {
   return location.city ?? location.name;

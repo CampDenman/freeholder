@@ -5,7 +5,7 @@
 // A service rather than a script, for the reason §11 gives: the admin, the
 // REST API, MCP and CI all have to reach the same code, and a script would be
 // a fifth way in that skips permission checks, the transaction and the audit
-// row. Seeding writes an owner's business profile and their public pages —
+// row. Seeding writes an owner's business profile and their public pages ·
 // exactly the kind of thing that should be attributable.
 //
 // Everything it writes goes through the ordinary services, so the demo can
@@ -13,7 +13,6 @@
 // of the exercise: if the seed needs a table write the service layer forbids,
 // the seed is wrong or the service layer is.
 import { z } from "zod";
-import sharp from "sharp";
 import { count } from "drizzle-orm";
 import { defineOrchestratedService, defineService, ServiceError } from "@/core/service";
 import { env } from "@/core/env";
@@ -123,8 +122,8 @@ const installDemoApply = defineService({
 
     // The same path an owner walks: finishing setup gives you a header, a
     // footer and a home page, and then you edit them. `ensureDefaults` is what
-    // creates the two sections at all — `updateSection` updates, it does not
-    // conjure — so the demo asks for the defaults rather than reaching past
+    // creates the two sections at all · `updateSection` updates, it does not
+    // conjure · so the demo asks for the defaults rather than reaching past
     // the service layer to insert rows the platform owns.
     await ctx.callAsSystem(ensureDefaults, {});
 
@@ -199,7 +198,7 @@ const installDemoApply = defineService({
 
     // The planning page's calculators (C5.26). Facts first: publishing a
     // calculator is refused while any figure it names is unpublished, so the
-    // seed walks the same path an owner does — record the figures, then open
+    // seed walks the same path an owner does · record the figures, then open
     // the calculators.
     const { recordFact } = await import("@/core/attestations/service");
     const { createCalculator, publishCalculator } = await import(
@@ -221,7 +220,7 @@ const installDemoApply = defineService({
       await ctx.callAsSystem(publishCalculator, { id: made.id });
     }
 
-    // The shop, the bookable services, the events and the share settings —
+    // The shop, the bookable services, the events and the share settings ·
     // the parts of the business a visitor can buy, book and attend (C1.38).
     await installDemoBusiness(ctx, { assets, locationId: location.id });
 
@@ -297,7 +296,7 @@ const installDemoApply = defineService({
 
 export const installDemo = defineOrchestratedService({
   name: "demo.install",
-  summary: "Fill an empty instance with the Aurora Coast Photography demo.",
+  summary: "Fill an empty instance with the New Vibe City Photography demo.",
   kind: "mutation",
   // Owner rather than staff: this rewrites the business profile, which is the
   // instance's identity. `system` reaches it through ctx.callAsSystem at boot
@@ -322,16 +321,9 @@ export const installDemo = defineOrchestratedService({
     // Bound concurrent encoders and storage writes on small hosts.
     async function worker() {
       for (const [slot, image] of queue) {
-        const jpeg = image.svg
-          ? await sharp(Buffer.from(image.svg)).jpeg({ quality: 82 }).toBuffer()
-          : await sharp(
-              await readFile("seed/demo/photos/" + image.filename).catch(() =>
-                readFile("demo-photos/" + image.filename),
-              ),
-            )
-              .resize(1200)
-              .jpeg({ quality: 92 })
-              .toBuffer();
+        const jpeg = await readFile("seed/demo/photos/" + image.filename).catch(() =>
+          readFile("demo-photos/" + image.filename),
+        );
         const asset = await uploadAsset.call(
           {
             filename: image.filename,

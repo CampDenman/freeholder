@@ -1,23 +1,23 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // The studio's diary: six months of sittings, the next six weeks booked,
-// a waitlist for the Saturdays everyone wants, and the events — past ones
+// a waitlist for the Saturdays everyone wants, and the events · past ones
 // with check-ins, upcoming ones with seats sold (C1.38 busy demo).
 //
 // Written as rows rather than service calls, so it holds itself to what the
 // services would have refused:
 //
 //   - no two holding bookings overlap on one calendar (`bookings_no_overlap`),
-//     and this seed goes further — no overlap at all, cancelled or not, so the
+//     and this seed goes further · no overlap at all, cancelled or not, so the
 //     week view never draws two sittings on top of each other;
 //   - a booking that has ended is history (completed, no-show, cancelled) and
-//     one that has not started is requested or confirmed — nothing is
+//     one that has not started is requested or confirmed · nothing is
 //     "completed" in the future or "requested" last spring;
 //   - every status change the services would have written to the contact's
 //     timeline is on it, in order, never after `now`;
 //   - a session never holds more occupying seats than its capacity, and a
 //     paid seat is confirmed or checked in only behind a paid invoice with a
-//     succeeded payment — the same rule `events.checkIn` enforces.
+//     succeeded payment · the same rule `events.checkIn` enforces.
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Tx } from "@/core/service";
@@ -51,8 +51,9 @@ const TZ = "America/Vancouver";
 
 /** The bookable services and how often each is booked. */
 const SERVICES = [
-  { slug: "portrait-session", fallbackMin: 90, weight: 0.45, note: "Family portraits on the beach" },
-  { slug: "mini-session", fallbackMin: 30, weight: 0.35, note: "Mini session, two outfits" },
+  { slug: "portrait-session", fallbackMin: 90, weight: 0.30, note: "Family portraits on Main Street" },
+  { slug: "mini-session", fallbackMin: 30, weight: 0.30, note: "Arts District portraits and reel" },
+  { slug: "custom-video", fallbackMin: 120, weight: 0.2, note: "New Vibe City video commission" },
   { slug: "headshot-session", fallbackMin: 45, weight: 0.2, note: "Headshots for a new website" },
 ] as const;
 
@@ -68,9 +69,9 @@ const OPEN: Record<number, [number, number] | null> = {
 };
 
 const CANCEL_REASONS = [
-  "Family illness — will rebook in the spring.",
-  "Weather: storm warning on the coast.",
-  "Client moved away from the Island.",
+  "Family illness · will rebook in the spring.",
+  "Weather: storm warning on the Waterfront.",
+  "Client moved away from the city.",
   "Double-booked with a school event.",
 ];
 
@@ -88,7 +89,7 @@ const PAST_EVENTS = [
   {
     slug: "summer-print-walk",
     name: "Summer print walk",
-    summary: "An evening walk along the Courtenay riverway, ending at the studio wall.",
+    summary: "An evening walk along the New Vibe City riverway, ending at the studio wall.",
     daysAgo: 96,
     hour: 18,
     hours: 2,
@@ -96,9 +97,9 @@ const PAST_EVENTS = [
     priceMinor: 0,
   },
   {
-    slug: "golden-hour-on-goose-spit",
-    name: "Golden hour on Goose Spit",
-    summary: "A small-group shooting workshop at low tide: light, composition, and patience.",
+    slug: "golden-hour-on-main-street",
+    name: "Golden hour on Main Street",
+    summary: "A small-group shooting workshop at sunset: light, composition, and patience.",
     daysAgo: 61,
     hour: 18,
     hours: 3,
@@ -217,7 +218,7 @@ async function paidAdmission(
     position: 0,
     sourceType: "event_ticket",
     sourceId: args.ticket.id,
-    description: `${args.eventName} — ${args.ticket.name}`,
+    description: `${args.eventName} · ${args.ticket.name}`,
     quantityMicros: args.quantity * 1_000_000,
     unitAmountMinor: args.ticket.priceMinor,
     subtotalMinor: total,
@@ -667,7 +668,7 @@ export const seedCalendar: AreaSeeder = async (tx, w) => {
           slug: event.slug,
           summary: event.summary,
           venueLocationId: primaryLocation?.id ?? null,
-          venueName: primaryLocation ? null : "Aurora Coast studio",
+          venueName: primaryLocation ? null : "New Vibe City Photography studio",
           status: "published" as const,
           seo: { description: event.summary },
           workingName: event.name,
@@ -780,7 +781,7 @@ export const seedCalendar: AreaSeeder = async (tx, w) => {
     const target = Math.floor(session.capacity * plan.fill);
     // Registrations arrive between the sale opening (six weeks out, or when
     // the session was set up if that was earlier) and an hour before it
-    // starts — and never after now.
+    // starts · and never after now.
     const lastDay = Math.min(now - HOUR, session.startsAt.getTime() - HOUR);
     const firstDay = Math.min(
       lastDay - HOUR,

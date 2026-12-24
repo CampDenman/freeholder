@@ -102,7 +102,7 @@ profiles point at is an orphan to a crawler, and the SEO gate reports
 
 ## Demo
 
-The Aurora Coast sample site installs `/links` with a booking, an event, a
+The New Vibe City sample site installs `/links` with a booking, an event, a
 product, two pages and the newsletter sign-up, all smart links
 (`seed/demo/content.ts`, `LINK_IN_BIO`).
 

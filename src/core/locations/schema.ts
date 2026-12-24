@@ -43,8 +43,8 @@ export const businessLocations = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     /**
-     * The N in NAP. Usually the business name, sometimes qualified — "Aurora
-     * Coast Photography (Studio)" — and it is stored rather than derived
+     * The N in NAP. A business name can include a location qualifier such as
+     * "New Vibe City Photography (Studio)" and is stored separately
      * because a directory listing an owner cannot edit may already say
      * something slightly different, and matching it exactly is the point.
      */

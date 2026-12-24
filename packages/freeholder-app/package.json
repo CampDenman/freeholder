@@ -1,6 +1,6 @@
 {
   "name": "freeholder-app",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "npx freeholder-app init — pull instance branding and write store-ready icons, splash, metadata and an auditable Expo config diff",
   "license": "Apache-2.0",
   "author": "Tony Aly <tony@paradisemodern.com> (https://tonyaly.com)",

@@ -1581,7 +1581,7 @@ freeholder/                          # Apache-2.0
 │
 ├── locales/                         # ICU MessageFormat catalogs: en.json, fr.json, es.json…
 ├── db/migrations/
-├── seed/                            # Aurora Coast Photography demo fixture
+├── seed/                            # New Vibe City Photography demo fixture
 ├── scripts/                         # setup, seed, doctor (env checks), export
 ├── tests/
 │
@@ -2268,7 +2268,7 @@ await inspectPluginFolder("plugins/gift-registry");             // validates the
 
 **Planned, not published:** a `create-freeholder-plugin` command that wraps `scaffoldPlugin`, an `npm run dev` that boots a seeded demo Freeholder with the plugin hot-reloading inside it, and an `npm run share` that validates and publishes to npm as `freeholder-plugin-<name>`.
 
-The bar: **zero-config from idea to installable in under an hour.** The dev harness (part of Apache-2.0 `plugin-kit`, like every package in this repository — §22's license policy) is the make-or-break piece — nobody should need to set up a whole Freeholder to write a widget. Today the harness checks a plugin folder (`inspectPluginFolder`); the planned `npm run dev` gives them Aurora Coast Photography with their plugin live inside it.
+The bar: **zero-config from idea to installable in under an hour.** The dev harness (part of Apache-2.0 `plugin-kit`, like every package in this repository · §22's license policy) is the make-or-break piece · nobody should need to set up a whole Freeholder to write a widget. Today the harness checks a plugin folder (`inspectPluginFolder`); the planned `npm run dev` gives them New Vibe City Photography with their plugin live inside it.
 
 **Installing (owner side):**
 - Admin → Plugins installs a plugin from a directory on the server, verifies its integrity and mandatory publisher signature (§26), asks the freshly verified owner to approve its exact permissions, and then enables it; it also browses the cached catalogue of added registries. One-click npm fetch remains planned; local source additions require a rebuild.
@@ -6432,7 +6432,7 @@ reading chat logs.
   `ownership-recovery.md` **F04** N/A — backup/restore drill, not a screen. **F05** N/A — not an agent capability. **F07** `tests/core/ownership-export.test.ts` covers validation and failure-mode refusal; scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** operator runbook `deploy/ownership-recovery.md`. **F12** `tests/core/ownership-export.test.ts` is the composition proof.)
 - [x] **C1.24** Make a fresh development/demo install serve a complete seeded
   home at `/`, with no route depending on manually repaired database content.
-  (pristine development databases now install Aurora Coast automatically while
+  (pristine development databases now install New Vibe City Photography automatically while
   production remains opt-in and `FREEHOLDER_SEED_DEMO=0` preserves an explicit
   blank-setup mode; implicit seeding refuses any owner or business already in
   progress; blank optional values from a copied `.env.example` normalize to
@@ -6656,10 +6656,8 @@ project without silent telemetry, and ready to carry money.
   analytics events with seasonality; members, automations with runs and
   pending approvals; attributed audit history. On in the playground and
   with `FREEHOLDER_SEED_DEMO=busy`; plain development stays site-only.
-  Measured locally: plain demo 13–41 s (image renditions dominate, now
-  1200 px), busy layer ~2 s, database 55 MB. **Polish:** generated coastal
-  illustrations replace the gradient placeholders (`seed/demo/illustrations.ts`,
-  original, described alt text); titles no longer double the brand
+  C1.38 now features 18 New Vibe City photographs with descriptive alt text,
+  resident portraits, and photo and video commissions. Titles no longer double the brand
   (`composeDocumentTitle`); `/book` and `/memberships` carry description,
   canonical and branded title (`app/(public)/utility-metadata.ts`); `/search`
   searches page titles/summaries via public `cms.searchPublishedPages`
@@ -9383,7 +9381,7 @@ owner operations, never substitute for them.
   locale's words, with no English leak on refusal. **F09** N/A as C11.14 —
   calculators write no records and carry no personal data; withdrawal and
   staleness are the attestations spine's operational story. **F12** the
-  Aurora Coast demo seeds two calculators through the services on a new
+  New Vibe City Photography demo seeds two calculators through the services on a new
   /planning page — a wedding-day affordability figure and an off-season
   print-credit eligibility figure — resting on dated, sourced facts in
   integer minor units, the print terms carrying a `valid_until` so the demo
@@ -12283,7 +12281,7 @@ the spine without surveillance, shadow ledgers or channel-specific silos.
   **Verification is the provider confirming this address or domain may send.** Settings name what Resend, Postmark and Amazon SES each need, and show only the known keys of the stored check (domain, identity, provider status, DKIM, return path). A failed check stays on the sender. Drafts stay editable until it passes.
   **A test send is one copy of the wording.** The template editor posts through the same `broadcasts.testSend` the broadcast screen uses.
   **The words on the form are the consent.** `newsletterSubscribe` takes an optional owner-written statement, rendered as text. Ticking the box records it on `newsletters.subscribe` with `popup: "newsletter-subscribe"`. A statement posted without the box is refused. No statement leaves the previous form. Someone who unsubscribed can join again: the row returns to pending, the confirm token rotates, and confirm grants contact again. Confirm of an unsubscribed row still refuses.
-  **The demo letter is an ordinary site.** Install creates The Aurora Coast Letter, publishes First light on the coast onto the existing `/newsletters` archive, and saves a campaign template, after pages exist so the archive index is not created twice.
+  **The demo letter is an ordinary site.** Install creates The New Vibe City Letter, publishes First light on Main Street onto the existing `/newsletters` archive, and saves a campaign template, after pages exist so the archive index is not created twice.
   **What stays the owner's acceptance.** SMTP and HTTP doubles prove the behavior (`tests/modules/broadcasts.test.ts`, `tests/core/newsletters.test.ts`). Provider credentials and live inbox placement remain the owner's acceptance (`deploy/customer-surfaces-2026-10-07.md`). The browser journey (`tests/browser/newsletters.spec.ts`) runs with jobs off, so it proves the screens and a staged test copy. The demo site is `tests/core/seed-demo.test.ts`. Block-editor issue editing, cadence, from-identity, archive-public, issue stats and the per-customer preference center are outside this change. Changeset `c9-37-newsletter-journey.md`.
   **F04** `/admin/newsletters/broadcasts`, the broadcast detail page, `/admin/newsletters/templates` test-send, mail settings `#mail-verification`, and the public archive. **F05** `broadcasts.audiencePreview`, plus additive `broadcasts.start` and `mail.status` fields, at `/api/v1/broadcasts.*` and `/api/v1/mail.*`, MCP `broadcasts_*` and `mail_*`; `packages/sdk/src/generated.ts`. **F07** `tests/modules/broadcasts.test.ts` and `tests/core/newsletters.test.ts` cover unverified senders, suppressed addresses, missing consent, archived wording and a refused subscribe; scoped permission enforcement on the service boundary is proven for every service by `tests/core/api.test.ts` (C0.11 audit narrowing). **F09** readiness is `assertMailReady` in `src/core/mail/service.ts`; live inbox placement stays owner acceptance in `deploy/customer-surfaces-2026-10-07.md`. Product-wide export/restore/retention remains C11.14; this item rides the shared audit/outbox (`tests/core/record-participation.test.ts`). **F12** `tests/modules/broadcasts.test.ts` is the composition proof, with the owner path in `tests/browser/newsletters.spec.ts` and the demo site in `tests/core/seed-demo.test.ts`.)
 - [x] **C9.38** Deliver public membership plan discovery and customer signup, canonical invoice/payment handoff, payment-bound entitlement activation, safe retries, and portal change/cancel. Automatic renewal requires the existing provider contract; live settlement remains C11.05.

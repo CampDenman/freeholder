@@ -42,7 +42,7 @@ pnpm db:migrate
 pnpm dev                      # first visit serves the complete demo at /
 ```
 
-Development seeds Aurora Coast Photography only when the database has no owner
+Development seeds New Vibe City Photography only when the database has no owner
 and no business profile. Visit `/setup` to claim that demo with the first owner
 account. Set `FREEHOLDER_SEED_DEMO=0` when you deliberately need the blank
 setup journey instead; production remains blank unless the switch is `1`.

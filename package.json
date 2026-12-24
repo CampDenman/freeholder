@@ -1,7 +1,7 @@
 {
   "name": "freeholder",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "The open-source operating system for a one-person business — public site + CMS, admin, unified CRM spine, commerce, booking, galleries, mail, analytics, and MCP server",
   "homepage": "https://freeholder.ai",
   "license": "Apache-2.0",
@@ -20,7 +20,7 @@
     "postbuild": "node scripts/standalone-artifact-gate.mjs --scrub",
     "start": "node scripts/start.mjs",
     "start:replit": "node scripts/start-replit.mjs",
-    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=14336 eslint .",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
     "test": "vitest run",
     "gates": "node scripts/fast-gates.mjs",

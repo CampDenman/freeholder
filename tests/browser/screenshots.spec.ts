@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // Living screenshots: every screen of the current app, in light and dark, at
-// desktop and mobile sizes, over the Aurora Coast demo plus a signed-in
+// desktop and mobile sizes, over the New Vibe City Photography demo plus a signed-in
 // customer. Runs only when SCREENSHOTS=1. Output: test-results/screenshots
 // (WebP images plus manifest.json), published by .github/workflows/screenshots.yml.
 import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
@@ -120,7 +120,7 @@ async function installDemo(ownerToken: string): Promise<void> {
 
 /**
  * A believable small business for the screens people will see. `demo.install`
- * already seeds Aurora Coast's shop, services, studio calendar, public
+ * already seeds New Vibe City Photography's shop, services, studio calendar, public
  * audience, CAD retail price list and BC GST/PST registration (C1.38), so the
  * fixture reuses those by slug and name and adds only what the demo leaves
  * out: a cancellation policy on the portrait session, a membership plan, a

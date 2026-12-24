@@ -31,7 +31,7 @@ Installs the self-contained Linux release tarball, PostgreSQL, Caddy with
 automatic HTTPS, systemd units, and nightly checksummed backups:
 
 ```sh
-curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.2.0/install.sh
+curl -fsSLO https://github.com/CampDenman/freeholder/releases/download/v1.2.1/install.sh
 sudo sh install.sh                 # enter your domain, or press Enter for https://<ip>.sslip.io
 sudo freeholder claim-link         # open once to create your owner account
 sudo freeholder status             # verify health, HTTPS, storage, and backups
@@ -43,7 +43,7 @@ backups, updates, and rollback.
 ### 2. Docker Compose (automatic HTTPS or localhost)
 
 ```sh
-git clone --depth 1 --branch v1.2.0 https://github.com/CampDenman/freeholder.git
+git clone --depth 1 --branch v1.2.1 https://github.com/CampDenman/freeholder.git
 cd freeholder
 deploy/docker-selfhost/selfhost.sh prepare --domain example.com   # or --localhost
 deploy/docker-selfhost/selfhost.sh start

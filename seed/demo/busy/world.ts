@@ -3,21 +3,20 @@
 // The deterministic world the busy demo is drawn from (C1.38).
 //
 // The playground resets every hour, and an evaluator who opens it at 3pm
-// should see a studio that has been trading for six months *up to 3pm* — not
+// should see a studio that has been trading for six months *up to 3pm* · not
 // a snapshot frozen on the day somebody wrote the seed. So every date here is
 // relative to `now`, and every choice comes from a seeded generator so the
 // same `now` always yields the same business: tests can assert exact shapes
 // and a screenshot taken twice an hour apart differs only by the hour.
 //
-// Everyone in it is fictional. Addresses are @example.com (RFC 2606), phone
-// numbers sit in the 555-01xx block reserved for fiction, and the names are
-// drawn from common first and last names so no row resembles one real person.
+// The history is fictional. Addresses are @example.com (RFC 2606), phone
+// numbers sit in the 555-01xx block reserved for fiction, and the studio activity is simulated.
 import type { Tx } from "@/core/service";
 
 export const DAY = 86_400_000;
 export const HOUR = 3_600_000;
 
-/** mulberry32 — tiny, fast, and identical on every platform. */
+/** mulberry32 · tiny, fast, and identical on every platform. */
 export function rng(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -69,16 +68,11 @@ const LAST = [
 
 const FRENCH_FIRST = new Set(["Chloé", "Léa", "Camille", "Félix", "Amélie", "Gabrielle", "Juliette", "Benoît", "Louis"]);
 
-export const TOWNS = [
-  { city: "Courtenay", region: "BC" },
-  { city: "Comox", region: "BC" },
-  { city: "Cumberland", region: "BC" },
-  { city: "Campbell River", region: "BC" },
-  { city: "Nanaimo", region: "BC" },
-  { city: "Victoria", region: "BC" },
-  { city: "Vancouver", region: "BC" },
-  { city: "Montréal", region: "QC" },
-] as const;
+const RESIDENTS = [
+  "Teresa Fuentes", "Valerie Osei", "Omar Nasser", "Layla Ahmad",
+  "Leon Okonkwo", "Mei Nguyen", "Marco Williams", "Marcus Hollis",
+  "Ruth Kaminski", "Lily Chen", "Nina Chow", "Samuel Lavoie",
+];
 
 export const SOURCES = ["contact", "instagram", "referral", "google", "wedding-fair", "newsletter", "import", "manual"] as const;
 
@@ -129,14 +123,13 @@ export function people(r: Random, count = 220): Person[] {
   const out: Person[] = [];
   let phone = 100;
   for (let i = 0; i < count; i += 1) {
-    const first = r.pick(FIRST);
-    const last = r.pick(LAST);
+    const [first = r.pick(FIRST), last = r.pick(LAST)] = RESIDENTS[i]?.split(" ") ?? [];
     let local = `${slugPart(first)}.${slugPart(last)}`;
     let n = 2;
     while (used.has(local)) local = `${slugPart(first)}.${slugPart(last)}${n++}`;
     used.add(local);
     const french = FRENCH_FIRST.has(first) && r.chance(0.7);
-    const town = french && r.chance(0.5) ? TOWNS[7] : r.pick(TOWNS.slice(0, 7));
+    const town = { city: "New Vibe City", region: "BC" };
     const firstSeenDaysAgo = Math.floor(Math.pow(r.next(), 0.8) * 180);
     const roll = r.next();
     const lifecycle = roll < 0.35 ? "lead" : roll < 0.55 ? "prospect" : roll < 0.85 ? "customer" : "repeat";
