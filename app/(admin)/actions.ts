@@ -11,7 +11,7 @@
 // carries its own CSRF defence.
 import { passportConfig } from "@/core/passport/config";
 import { safeCustomerReturnPath } from "@/core/portal/return-path";
-import { signPassportWebhook } from "@/core/passport/crypto";
+import { passportMac } from "@/core/passport/crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -195,7 +195,7 @@ export async function signInAction(
     (await passportConfig()).mode === "hub";
   if (result.twoFactorRequired) {
     if (resume) {
-      const signature = signPassportWebhook(result.challengeToken, 0, path);
+      const signature = passportMac(result.challengeToken, "password-resume", path);
       jar.set("fh_passport_resume", signature + "." + path, {
         httpOnly: true, sameSite: "strict", secure, path: "/", maxAge: 600,
       });

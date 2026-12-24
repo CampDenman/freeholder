@@ -9531,5 +9531,8 @@
   "passport.setSpokeStatus": "Acceso al sitio actualizado",
   "passport.removeSpoke": "Sitio conectado eliminado",
   "passport.disable": "Passport desactivado",
-  "passport.testConnection": "Conexión de Passport probada"
+  "passport.testConnection": "Conexión de Passport probada",
+  "passport.loginError": "No se pudo iniciar sesión con Passport. Inténtalo de nuevo o usa el acceso local.",
+  "passport.configError": "No se pudo leer la configuración de Passport. Revisa la clave de cifrado y vuelve a introducir los datos de conexión.",
+  "passport.retry": "Reintentar entrega"
 }

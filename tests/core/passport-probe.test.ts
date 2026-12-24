@@ -7,6 +7,7 @@ import { passportConfig } from "@/core/passport/config";
 import { resetEnvForTests } from "@/core/env";
 import { normalizePassportOrigin, safePassportReturnPath, shouldProbePassport } from "@/core/passport/probe";
 import {
+  passportMac,
   hashSpokeSecret,
   verifySpokeSecret,
   derivePkceChallenge,
@@ -42,6 +43,14 @@ describe("Passport boundaries", () => {
       vi.unstubAllEnvs();
       resetEnvForTests();
     }
+  });
+  it("separates cookie, browser logout and delivery keys", () => {
+    const secret = generatePkceVerifier();
+    const tags = (["tx-cookie", "logout-redirect", "backchannel-logout"] as const).map((p) =>
+      passportMac(secret, p, "123.data"),
+    );
+    expect(new Set(tags).size).toBe(3);
+    expect(verifyPassportWebhook(secret, 123, "data", tags[0]!, 123)).toBe(false);
   });
   it("probes only fresh document navigations", () => {
     const fresh = { mode: "spoke", method: "GET", secFetchDest: "document", path: "/shop" };
@@ -88,7 +97,9 @@ describe("Passport boundaries", () => {
             headers: { "sec-fetch-dest": "document", cookie },
           }),
         );
-      expect(visit().headers.get("location")).toBe("https://site.example/api/passport/probe?returnTo=%2Fshop%3Fq%3Da");
+      expect(visit().headers.get("location")).toBe(
+        "https://site.example/api/passport/probe?returnTo=%2Fshop%3Fq%3Da",
+      );
       expect(visit("fh_passport_probed=1").status).toBe(200);
       expect(visit("freeholder_session=token").status).toBe(200);
       vi.stubEnv("FREEHOLDER_PASSPORT_MODE", "off");

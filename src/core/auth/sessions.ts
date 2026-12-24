@@ -211,7 +211,8 @@ export async function validateSession(
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.tokenHash, hashSessionToken(token)), sql`not exists(select 1 from ${contacts} where ${contacts.userId}=${users.id} and ${contacts.source}='privacy-erasure')`))
+    .where(and(eq(sessions.tokenHash, hashSessionToken(token)), sql`(not exists(select 1 from ${passportSpokeSessions} where ${passportSpokeSessions.sessionId}=${sessions.id})
+      or (${users.role}='customer' and not exists(select 1 from ${roleGrants} where ${roleGrants.roleKey}=${users.role})))`, sql`not exists(select 1 from ${contacts} where ${contacts.userId}=${users.id} and ${contacts.source}='privacy-erasure')`))
     .limit(1);
   const row = rows[0];
   if (!row) return undefined;
@@ -238,10 +239,6 @@ export async function validateSession(
     .select({ module: roleGrants.module, access: roleGrants.access })
     .from(roleGrants)
     .where(eq(roleGrants.roleKey, row.role));
-  if ((row.role !== "customer" || grants.length) &&
-      (await tx.select().from(passportSpokeSessions).where(eq(passportSpokeSessions.sessionId, row.sessionId))).length) {
-    return undefined;
-  }
   const [[totp], [webauthn]] = await Promise.all([
     tx.select({ n: count() }).from(totpFactors).where(eq(totpFactors.userId, row.userId)),
     tx.select({ n: count() }).from(webauthnCredentials).where(eq(webauthnCredentials.userId, row.userId)),

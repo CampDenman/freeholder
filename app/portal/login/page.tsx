@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { SignInForm } from "../../(admin)/login/SignInForm";
-import { passportConfig } from "@/core/passport/config";
+import { safePassportConfig } from "@/core/passport/config";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Storefront } from "@phosphor-icons/react/dist/ssr";
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; passportError?:string }> }) {
   const query = await searchParams;
   const returnTo = safeCustomerReturnPath(query.returnTo);
   const availability = await customerSignInStatus.call({}, {kind:"anonymous"});
@@ -42,7 +42,7 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
     cookies(),
   ]);
   const actor = await actorFromToken(jar.get(SESSION_COOKIE)?.value);
-  const passport = await passportConfig();
+  const passport = await safePassportConfig();
   const resume = passport.mode === "hub" && returnTo.startsWith("/api/passport/authorize?");
   const signedIn = actor.kind === "user" && actor.grants.length === 0 && (!resume || actor.role === "customer");
   if (signedIn && resume) redirect(returnTo);
@@ -85,6 +85,7 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
         <Callout>{t("portal.login.playground")}</Callout>
       ) : (
         <>
+        {query.passportError==="1" && <Callout tone="danger">{t("passport.loginError")}</Callout>}
         {resume && <Callout>{t("passport.resume")}</Callout>}
         {passport.mode === "spoke" && <section className="mb-8 space-y-3">
           <a className="block rounded-lg bg-accent p-3 text-center font-semibold text-on-accent" href={"/api/passport/login?returnTo=" + encodeURIComponent(returnTo)}>

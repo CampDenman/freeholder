@@ -9531,5 +9531,8 @@
   "passport.setSpokeStatus": "Updated site access",
   "passport.removeSpoke": "Removed a connected site",
   "passport.disable": "Disabled Passport",
-  "passport.testConnection": "Tested the Passport connection"
+  "passport.testConnection": "Tested the Passport connection",
+  "passport.loginError": "Passport sign-in failed. Try again or use local sign-in.",
+  "passport.configError": "Passport settings could not be read. Check the encryption key and enter your connection settings again.",
+  "passport.retry": "Retry delivery"
 }

@@ -1130,7 +1130,16 @@ export const reconcileFormLeadErasure = defineJob({
   },
 });
 
+export const passportMaintenance = defineJob({
+  name: "core.passportMaintenance",
+  summary: "Retry Passport logout notifications and expire protocol records.",
+  schedule: "*/5 * * * *",
+  concurrency: 1,
+  handler: async () => (await import("@/core/passport/protocol")).maintainPassport(),
+});
+
 const coreJobs = [
+  passportMaintenance,
   ...crawlJobs,
   reconcileImportSourceErasure,
   reconcileFormLeadErasure,

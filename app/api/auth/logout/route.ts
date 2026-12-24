@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const finish = config && await planLogout(readSessionToken(request) ?? "", config).catch(() => undefined);
   const response = await localLogout(request);
   if (response.ok) {
-    await finish?.().catch(() => undefined);
+    await finish?.run().catch(() => undefined);
     if (config?.mode === "spoke") {
       response.headers.append("Set-Cookie", cookie("fh_passport_probed"));
       response.headers.append("Set-Cookie", cookie("fh_passport_tx"));

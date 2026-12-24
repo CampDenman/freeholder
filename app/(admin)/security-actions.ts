@@ -27,7 +27,7 @@ import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { actorFromToken } from "@/core/http/actor";
 import { CSRF_COOKIE, issueCsrfToken } from "@/core/http/csrf";
 import { safeCustomerReturnPath } from "@/core/portal/return-path";
-import { equal, signPassportWebhook } from "@/core/passport/crypto";
+import { equal, passportMac } from "@/core/passport/crypto";
 import { safeLocalPath } from "@/core/http/local-path";
 import { ServiceError } from "@/core/service";
 import {
@@ -87,7 +87,7 @@ async function loginDestination(token: string) {
   jar.delete("fh_passport_resume");
   const path = safeCustomerReturnPath(resume.slice(65));
   return path.startsWith("/api/passport/authorize?") &&
-    equal(resume.slice(0, 64), signPassportWebhook(token, 0, path)) ? path : "/admin";
+    equal(resume.slice(0, 64), passportMac(token, "password-resume", path)) ? path : "/admin";
 }
 
 export async function completeLoginCodeAction(

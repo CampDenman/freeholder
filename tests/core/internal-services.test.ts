@@ -16,6 +16,7 @@ import {
 import { hiddenFromMcp, serviceForTool, toolName, toolsFor } from "@/mcp/tools";
 
 const INTERNAL = [
+  "passport.provisionSession",
   "invoicing.retainAtomicAuxiliaryFeeTarget",
   "invoicing.claimAtomicAuxiliaryFeeReturn",
   "invoicing.finalizeAtomicAuxiliaryFeeReturn",
@@ -478,6 +479,7 @@ const CALLER_AUTHORIZED_PHASES = [
   "passport.removeSpoke",
   "passport.configureSpoke",
   "passport.disable",
+  "passport.retryLogoutDelivery",
   "passport.testConnection",
   "passport.listLogoutEvents",
   // The desk uses server actions. Its signed public document has one purpose-built GET.

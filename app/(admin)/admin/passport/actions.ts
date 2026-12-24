@@ -37,6 +37,9 @@ export async function change(_: Result, data: FormData): Promise<Result> {
           actor,
         );
         break;
+      case "retry":
+        await api.retryLogoutDelivery.call({ deliveryId: clientId }, actor);
+        break;
       case "ping":
         await api.testConnection.call({}, actor);
         return { message: "connected" };

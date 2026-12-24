@@ -42,7 +42,15 @@ export async function passportConfig(tx?: Tx): Promise<Config> {
     : (await (tx ?? db()).select().from(moduleSettings).where(eq(moduleSettings.module, "passport")))[0];
   const fields = row?.config as (Partial<Config> & { cipher?: string }) | undefined;
   const mode = e.FREEHOLDER_PASSPORT_MODE ?? fields?.mode;
-  if (mode !== "hub" && mode !== "spoke") return off;
+  if (mode === undefined || mode === "off") return off;
+  if (mode !== "hub" && mode !== "spoke") throw Error("Invalid Passport mode");
+  if (
+    !managed &&
+    (typeof fields?.networkName !== "string" ||
+      !fields.networkName.trim() ||
+      (fields.probe !== undefined && typeof fields.probe !== "boolean"))
+  )
+    throw Error("Invalid Passport settings");
   const networkName = (managed ? e.FREEHOLDER_PASSPORT_NETWORK_NAME : fields?.networkName) || "Freeholder";
   if (mode === "hub") return { ...off, networkName, mode, hubUrl: localOrigin() };
   const hubUrl = origin((managed ? e.FREEHOLDER_PASSPORT_HUB_URL : fields?.hubUrl) ?? "");
@@ -50,7 +58,8 @@ export async function passportConfig(tx?: Tx): Promise<Config> {
   const secret = managed
     ? e.FREEHOLDER_PASSPORT_CLIENT_SECRET
     : decryptSecret(fields?.cipher ?? "", hubUrl + clientId);
-  if (!clientId || !secret || hubUrl === localOrigin()) throw new Error("Invalid Passport configuration");
+  if (!/^fhp_[a-f0-9]{16}$/.test(clientId) || !secret || secret.length < 32 || hubUrl === localOrigin())
+    throw new Error("Invalid Passport configuration");
   return {
     mode,
     networkName,
@@ -60,4 +69,21 @@ export async function passportConfig(tx?: Tx): Promise<Config> {
     secret,
     probe: managed ? !["0", "false"].includes(e.FREEHOLDER_PASSPORT_PROBE ?? "") : fields?.probe !== false,
   };
+}
+
+export async function safePassportConfig(): Promise<Config> {
+  try {
+    return await passportConfig();
+  } catch {
+    console.warn("Passport configuration unavailable. Using local customer sign-in.");
+    return {
+      mode: "off",
+      managed: false,
+      networkName: "Freeholder",
+      probe: false,
+      hubUrl: "",
+      clientId: "",
+      secret: "",
+    };
+  }
 }

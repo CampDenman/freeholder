@@ -3,7 +3,8 @@
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { desc, eq, and, ne } from "drizzle-orm";
-import { defineService, ServiceError, type ServiceContext } from "@/core/service";
+import { provisionSession, retryDelivery } from "./protocol";
+import { defineOrchestratedService, defineService, ServiceError, type ServiceContext } from "@/core/service";
 import { env } from "@/core/env";
 import { moduleSettings } from "@/core/settings/schema";
 import { encryptSecret } from "@/core/connections/crypto";
@@ -38,7 +39,7 @@ const siteSchema = z.object({
   status: z.string(),
   lastUsedAt: z.date().nullable(),
 });
-function owner(ctx: ServiceContext) {
+function owner(ctx: Pick<ServiceContext, "actor">) {
   if (
     ctx.actor.kind !== "user" ||
     ctx.actor.role !== "owner" ||
@@ -219,15 +220,28 @@ export const removeSpoke = defineService({
     return { ok: true as const };
   },
 });
-export const testConnection = defineService({
+export const retryLogoutDelivery = defineOrchestratedService({
+  ...write,
+  name: "passport.retryLogoutDelivery",
+  summary: "Retry a failed Passport logout delivery.",
+  input: z.object({ deliveryId: z.string().uuid() }),
+  output: ok,
+  handler: async ({ deliveryId }, actor) => {
+    owner({ actor });
+    if ((await passportConfig()).mode !== "hub" || !(await retryDelivery(deliveryId, true)))
+      throw new ServiceError("conflict", "Delivery unavailable.");
+    return { ok: true as const };
+  },
+});
+export const testConnection = defineOrchestratedService({
   ...write,
   name: "passport.testConnection",
   summary: "Check the Passport connection.",
   input: empty,
   output: ok,
-  handler: async (_, ctx) => {
-    owner(ctx);
-    const c = await passportConfig(ctx.tx);
+  handler: async (_, actor) => {
+    owner({ actor });
+    const c = await passportConfig();
     if (c.mode !== "spoke") throw new ServiceError("validation", "Connected site required.");
     z.object({ ok: z.literal(true), protocol: z.literal(protocol), origin: z.literal(localOrigin()) }).parse(
       await hub(c, "ping", {}),
@@ -242,6 +256,8 @@ export const listLogoutEvents = defineService({
   input: empty,
   output: z.array(
     z.object({
+      deliveryId: z.string().nullable(),
+      attempts: z.number().nullable(),
       eventId: z.string(),
       createdAt: z.date(),
       name: z.string().nullable(),
@@ -253,6 +269,8 @@ export const listLogoutEvents = defineService({
     owner(ctx);
     return ctx.tx
       .select({
+        deliveryId: receipts.id,
+        attempts: receipts.attempts,
         eventId: events.eventId,
         createdAt: events.createdAt,
         name: sites.name,
@@ -275,6 +293,8 @@ export default [
   removeSpoke,
   configureSpoke,
   disable,
+  provisionSession,
+  retryLogoutDelivery,
   testConnection,
   listLogoutEvents,
 ];

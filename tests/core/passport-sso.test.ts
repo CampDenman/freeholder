@@ -21,7 +21,11 @@ import { auditLog } from "@/core/events/schema";
 import { passportIdentities, passportSpokes, passportInboundLogoutEvents } from "@/core/passport/schema";
 import * as api from "@/core/passport/service";
 import { passportConfig } from "@/core/passport/config";
-import { provision, receive } from "@/core/passport/protocol";
+import { insideServiceTransaction } from "@/core/plugins/context";
+import { passportLogoutDeliveries } from "@/core/passport/schema";
+import { loginSecurityEvents } from "@/core/auth/schema";
+import { safePassportConfig } from "@/core/passport/config";
+import { provision, receive, maintainPassport } from "@/core/passport/protocol";
 import { route } from "@/core/passport/routes";
 import { moduleSettings } from "@/core/settings/schema";
 
@@ -40,6 +44,7 @@ const cookie = (r: Response, name: string) =>
 const connections: ReturnType<typeof postgres>[] = [];
 const stores = new Map<string, database.Database>();
 const requests: Request[] = [];
+let offline = false;
 function visit(req: Request) {
   const u = new URL(req.url);
   return context.run(u.origin, () => route(u.pathname.split("/").pop()!)(req));
@@ -64,7 +69,14 @@ describe.runIf(hasDatabase)("Passport across independent customer stores", () =>
       connections.push(pg);
       await pg.unsafe("create schema " + schema);
       await pg.unsafe("set search_path to " + schema + ",public");
-      for (const table of ["users", "contacts", "sessions", "module_settings"])
+      for (const table of [
+        "users",
+        "contacts",
+        "sessions",
+        "module_settings",
+        "timeline_events",
+        "login_security_events",
+      ])
         await pg.unsafe("create table " + table + " (like public." + table + " including all)");
       await pg.unsafe(readFileSync("db/migrations/0114_passport_sso.sql", "utf8"));
       stores.set(site, drizzle(pg));
@@ -76,6 +88,8 @@ describe.runIf(hasDatabase)("Passport across independent customer stores", () =>
       FREEHOLDER_PASSPORT_MODE: undefined,
     }));
     vi.spyOn(transport, "postWebhook").mockImplementation(async (url, body, headers) => {
+      if (url.endsWith("/ping")) expect(insideServiceTransaction()).toBe(false);
+      if (offline && url.startsWith(A)) throw Error("Offline");
       const req = new Request(url, { method: "POST", body, headers });
       requests.push(req.clone());
       const res = await visit(req);
@@ -129,6 +143,8 @@ describe.runIf(hasDatabase)("Passport across independent customer stores", () =>
       await expect(provision(config, claims, claims.nonce)).rejects.toThrow();
     });
     const start = await get(B + "/api/passport/probe?returnTo=/shop");
+    expect(api.testConnection.def.orchestrated).toBe(true);
+    expect(cookie(start, "fh_passport_probed")).toBe("fh_passport_probed=1");
     const tx = cookie(start, "fh_passport_tx");
     const authorize = location(start);
     for (const key of ["client_id", "redirect_uri"]) {
@@ -183,7 +199,19 @@ describe.runIf(hasDatabase)("Passport across independent customer stores", () =>
     }
     const a = await connect(A, "login"),
       b = await connect(B, "probe");
-    const logout = await get(B + "/api/passport/logout", b);
+    const localLogout = (site: string, cookie = "") =>
+      visit(
+        new Request(site + "/api/passport/logout", { headers: { cookie, "sec-fetch-site": "same-origin" } }),
+      );
+    expect(location(await localLogout(B))).toBe("/portal/login");
+    expect((await get(B + "/api/passport/logout", b)).status).toBe(401);
+    expect(await stores.get(B)!.select().from(loginSecurityEvents)).toHaveLength(1);
+    const logout = await localLogout(B, b);
+    const otherHub = await signIn();
+    expect((await get(location(logout), otherHub)).status).toBe(401);
+    expect(await validate(H, otherHub)).toBeDefined();
+    expect(await validate(H, hub)).toBeDefined();
+    expect((await get(H + "/api/passport/logout", hub)).status).toBe(401);
     expect((await get(location(logout) + "x", hub)).status).toBe(401);
     expect(location(await get(location(logout), hub))).toBe(B + "/portal/login");
     for (const [site, session] of [
@@ -240,17 +268,58 @@ describe.runIf(hasDatabase)("Passport across independent customer stores", () =>
     await stores.get(A)!.update(users).set({ role: "owner" }).where(eq(users.email, email));
     expect(await validate(A, promoted)).toBeUndefined();
     const startAgain = await get(A + "/api/passport/login");
-    expect(
-      (await get(location(await get(location(startAgain), hub)), cookie(startAgain, "fh_passport_tx")))
-        .status,
-    ).toBe(401);
+    const refused = await get(
+      location(await get(location(startAgain), hub)),
+      cookie(startAgain, "fh_passport_tx"),
+    );
+    expect(location(refused)).toBe("/portal/login?passportError=1");
+    const conflict = await get(A + "/api/passport/probe?returnTo=/book");
+    const fallback = await get(
+      location(await get(location(conflict), hub)),
+      cookie(conflict, "fh_passport_tx"),
+    );
+    expect(location(fallback)).toBe("/book");
+    expect(cookie(fallback, "fh_passport_probed")).toBe("fh_passport_probed=1");
+    expect(fallback.headers.get("set-cookie")).not.toContain("freeholder_session=");
     const other = await connect(B, "probe");
-    expect((await get(H + "/api/passport/logout", hub)).status).toBe(303);
+    offline = true;
+    expect((await localLogout(H, hub)).status).toBe(303);
+    const failed = (await api.listLogoutEvents.call({}, OWNER)).find((e) => e.status === "failed")!;
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      await database
+        .db()
+        .update(passportLogoutDeliveries)
+        .set({ updatedAt: new Date(0) })
+        .where(eq(passportLogoutDeliveries.id, failed.deliveryId!));
+      expect((await maintainPassport()).retried).toBe(attempt === 4 ? 0 : 1);
+    }
+    offline = false;
+    await api.retryLogoutDelivery.call({ deliveryId: failed.deliveryId }, OWNER);
+    expect(
+      (await api.listLogoutEvents.call({}, OWNER)).find((e) => e.deliveryId === failed.deliveryId),
+    ).toMatchObject({ attempts: 5, status: "delivered" });
     expect(await validate(B, other)).toBeUndefined();
 
     const clientId = new URL(authorize).searchParams.get("client_id")!;
     await api.setSpokeStatus.call({ clientId, status: "paused" }, OWNER);
-    expect((await get(authorize)).status).toBe(401);
+    const paused = await get(location(await get(authorize)), tx);
+    expect(paused.status).toBe(303);
+    expect(location(paused)).toBe("/shop");
+    expect(cookie(paused, "fh_passport_probed")).toBe("fh_passport_probed=1");
+    expect(cookie(paused, "fh_passport_tx")).toBe("fh_passport_tx=");
+    await context.run(A, async () => {
+      const [saved] = await database
+        .db()
+        .select()
+        .from(moduleSettings)
+        .where(eq(moduleSettings.module, "passport"));
+      await database
+        .db()
+        .update(moduleSettings)
+        .set({ config: { ...(saved!.config as object), cipher: "invalid" } })
+        .where(eq(moduleSettings.module, "passport"));
+      expect((await safePassportConfig()).mode).toBe("off");
+    });
     await api.setSpokeStatus.call({ clientId, status: "active" }, OWNER);
     await api.rotateSpokeSecret.call({ clientId }, OWNER);
     expect((await visit(last("ping"))).status).toBe(401);

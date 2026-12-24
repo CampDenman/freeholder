@@ -1457,6 +1457,26 @@ export const contactStats = defineService({
   },
 });
 
+/** Link a verified customer only after resolving the canonical email record. */
+export async function linkVerifiedCustomer(ctx: ServiceContext, email: string, userId: string, source: string) {
+  const { contact } = await ctx.callAsSystem(resolveContact, { email, source });
+  const [current] = await ctx.tx.select().from(contacts)
+    .where(and(eq(contacts.id, contact.id), eq(contacts.email, email))).for("update");
+  if (!current || current.source === "privacy-erasure" || (current.userId && current.userId !== userId)) {
+    throw new ServiceError("permission", "Contact unavailable.");
+  }
+  ctx.setSubject("contact", current.id);
+  if (!current.userId) {
+    await ctx.tx.update(contacts).set({ userId }).where(eq(contacts.id, current.id));
+    await ctx.emitTimeline({
+      contactId: current.id,
+      eventType: "contact.portalAccountLinked",
+      subjectType: "contact",
+      subjectId: current.id,
+    });
+  }
+}
+
 export default [
   createContact,
   resolveContact,

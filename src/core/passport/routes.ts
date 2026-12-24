@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
+import { requestMetadataFromHeaders } from "@/core/http/request-metadata";
 import { z } from "zod";
 import { db } from "@/core/db";
 import { readBoundedText } from "@/core/http/body";
@@ -8,13 +9,7 @@ import { issueCsrfToken, csrfCookie, clearedCsrfCookie, requireCsrf } from "@/co
 import { decryptSecret } from "@/core/connections/crypto";
 import { revokeSessionByToken, validateSession } from "@/core/auth/sessions";
 import { passportConfig, localOrigin, protocol } from "./config";
-import {
-  derivePkceChallenge,
-  randomToken,
-  signPassportWebhook,
-  verifyPassportWebhook,
-  equal,
-} from "./crypto";
+import { derivePkceChallenge, randomToken, passportMac, verifyPassportWebhook, equal } from "./crypto";
 import { safePassportReturnPath } from "./probe";
 import {
   client,
@@ -63,6 +58,7 @@ const transaction = z.object({
 });
 export function route(endpoint: string) {
   return async (request: Request) => {
+    let verified: z.infer<typeof transaction> | undefined;
     const isCallback = endpoint === "callback";
     try {
       const c = await passportConfig();
@@ -92,39 +88,49 @@ export function route(endpoint: string) {
       const auth = request.headers.get("X-Freeholder-Passport-Auth");
       if (endpoint === "logout" && !auth) {
         if (request.method === "POST") requireCsrf(request);
-        let target = c.mode === "spoke" ? logoutUrl(c) : "/portal/login";
+        let target = "/portal/login";
+        const current = token ? await db().transaction((tx) => validateSession(tx, token)) : undefined;
         if (c.mode === "hub" && q.has("client_id")) {
           const s = await client(q.get("client_id")!);
           target = s.origin + "/portal/login";
-          requireValid(q.get("post_logout_redirect_uri") === target);
+          const time = Number(q.get("time"));
           requireValid(
-            verifyPassportWebhook(
-              decryptSecret(s.signingCipher, s.clientId),
-              Number(q.get("time")),
-              "logout:" + target,
+            current &&
+              current.sessionId === q.get("sid") &&
+              q.get("post_logout_redirect_uri") === target &&
+              Number.isSafeInteger(time) &&
+              Math.abs(Date.now() / 1000 - time) <= 300,
+          );
+          requireValid(
+            equal(
               q.get("signature") ?? "",
+              passportMac(
+                decryptSecret(s.signingCipher, s.clientId),
+                "logout-redirect",
+                JSON.stringify([time, current.sessionId, target]),
+              ),
             ),
           );
         } else if (request.method === "GET")
-          requireValid(!["cross-site", "same-site"].includes(request.headers.get("sec-fetch-site") ?? ""));
-        if (token) {
-          const current = await db().transaction((tx) => validateSession(tx, token));
-          if (current && (current.role !== "customer" || current.grants.length)) return go(target);
-        }
+          requireValid(request.headers.get("sec-fetch-site") === "same-origin");
+        if (current && (current.role !== "customer" || current.grants.length)) return go("/portal/login");
         const finish = await planLogout(token, c);
+        if (c.mode === "spoke" && finish?.sid) target = logoutUrl(c, finish.sid);
         if (token) await db().transaction((tx) => revokeSessionByToken(tx, token));
-        await finish?.().catch(() => undefined);
+        if (c.mode === "hub") await finish?.run().catch(() => undefined);
         return go(target, clearedSessionCookie(), clearedCsrfCookie(), cookie(probed), cookie(txCookie));
       }
       if (c.mode === "hub") {
         if (endpoint === "authorize") {
-          const s = await client(q.get("client_id") ?? "");
+          const s = await client(q.get("client_id") ?? "", undefined, true);
           const redirectUri = s.origin + base + "callback";
           const state = field.parse(q.get("state")),
             nonce = field.parse(q.get("nonce"));
           const codeChallenge = field.length(43).parse(q.get("code_challenge"));
           const mode = z.enum(["probe", "interactive"]).parse(q.get("mode"));
           requireValid(q.get("redirect_uri") === redirectUri && q.get("code_challenge_method") === "S256");
+          if (s.status !== "active")
+            return go(redirectUri + "?" + new URLSearchParams({ state, status: "unavailable" }).toString());
           const code = token
             ? await issue(token, s, { state, nonce, codeChallenge, redirectUri })
             : undefined;
@@ -165,6 +171,8 @@ export function route(endpoint: string) {
       } else {
         const redirect_uri = localOrigin() + base + "callback";
         if (endpoint === "probe" || endpoint === "login") {
+          if (endpoint === "probe" && (!c.probe || readCookie(request, probed)))
+            return go(safePassportReturnPath(q.get("returnTo")));
           if (token && (await db().transaction((tx) => validateSession(tx, token))))
             return go(safePassportReturnPath(q.get("returnTo")));
           const tx = {
@@ -187,14 +195,18 @@ export function route(endpoint: string) {
           });
           return go(
             c.hubUrl + base + "authorize?" + query.toString(),
-            cookie(txCookie, payload + "." + signPassportWebhook(c.secret, 0, payload), 900),
+            cookie(txCookie, payload + "." + passportMac(c.secret, "tx-cookie", payload), 900),
+            ...(tx.mode === "probe" ? [mark()] : []),
           );
         }
         if (isCallback) {
-          const [payload, sig] = (readCookie(request, txCookie) ?? "").split(".");
-          requireValid(payload && sig && equal(sig, signPassportWebhook(c.secret, 0, payload)));
+          const parts = (readCookie(request, txCookie) ?? "").split(".");
+          requireValid(parts.length === 2);
+          const [payload, sig] = parts;
+          requireValid(payload && sig && equal(sig, passportMac(c.secret, "tx-cookie", payload)));
           const tx = transaction.parse(JSON.parse(Buffer.from(payload, "base64url").toString()));
           requireValid(tx.expires > Date.now() && tx.state === q.get("state"));
+          verified = tx;
           if (tx.mode === "probe" && q.get("status") === "anonymous")
             return go(tx.returnTo, cookie(txCookie), mark());
           const data = await hub(
@@ -203,7 +215,7 @@ export function route(endpoint: string) {
             redemption.parse({ code: q.get("code"), redirect_uri, code_verifier: tx.codeVerifier }),
           );
           requireValid(!token || !(await db().transaction((tx) => validateSession(tx, token))));
-          const session = await provision(c, data, tx.nonce);
+          const session = await provision(c, data, tx.nonce, requestMetadataFromHeaders(request.headers));
           return go(
             tx.returnTo,
             cookie(txCookie),
@@ -229,6 +241,16 @@ export function route(endpoint: string) {
       }
       return json({ ok: false }, 404);
     } catch {
+      if (endpoint === "probe")
+        return go(
+          safePassportReturnPath(new URL(request.url).searchParams.get("returnTo")),
+          mark(),
+          cookie(txCookie),
+        );
+      if (verified)
+        return verified.mode === "probe"
+          ? go(verified.returnTo, cookie(txCookie), mark())
+          : go("/portal/login?passportError=1", cookie(txCookie));
       const response = json({ ok: false }, 401);
       if (isCallback) response.headers.append("Set-Cookie", cookie(txCookie));
       return response;

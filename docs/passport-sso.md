@@ -72,6 +72,14 @@ Global logout revokes hub sessions and advances a customer revocation epoch.
 Active sites receive signed notifications with a five-minute clock window.
 Keep clocks synchronized. The initiating site handles its own sessions.
 Receivers deduplicate notifications and reject stale exchanges. Code reuse
-also triggers revocation. Delivery is best effort with no automatic retry.
-After outages check failed receipts and revoke affected local sessions
-directly. Local fallback logins create independent sessions.
+also triggers revocation. The five-minute maintenance job retries failed
+deliveries up to three times, clears expired codes and removes logout records
+after 90 days. Verify your identity and retry failed deliveries in Passport
+sign-in after an outage. Remote sessions may remain valid until delivery.
+
+Use eager sign-in only for a trusted network where the hub can see first
+visits. Disable the first-visit check on each spoke that requires explicit
+sign-in consent. The ten-minute check cookie is set before leaving the
+site, so a return visit can proceed even if the hub is unavailable.
+
+Local fallback logins create independent sessions.

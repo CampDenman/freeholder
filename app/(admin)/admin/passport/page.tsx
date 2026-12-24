@@ -10,7 +10,21 @@ export default async function PassportPage() {
   const preview = env().FREEHOLDER_PLAYGROUND === "1";
   const actor = preview ? await requireStaffActor("settings") : await requireOwnerActor();
   const t = await getT();
-  const config = preview ? null : await getStatus.call({}, actor);
+  let invalid = false;
+  const config = preview
+    ? null
+    : await getStatus.call({}, actor).catch(() => {
+        invalid = true;
+        return {
+          managed: env().FREEHOLDER_PASSPORT_MODE !== undefined,
+          mode: "off",
+          probe: true,
+          hubUrl: "",
+          clientId: "",
+          networkName: "Freeholder",
+          spokes: [],
+        };
+      });
   const events = config?.mode === "hub" ? await listLogoutEvents.call({}, actor) : [];
   const labels = {
     saved: t("passport.saved"),
@@ -47,6 +61,7 @@ export default async function PassportPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("passport.title")}</h1>
       <p>{t("passport.intro")}</p>
+      {invalid && <p role="alert">{t("passport.configError")}</p>}
       {preview && (
         <p role="status" className={card}>
           {t("passport.preview")}
@@ -55,10 +70,15 @@ export default async function PassportPage() {
       {config?.managed && <p className={card}>{t("passport.managed")}</p>}
       <div className="grid gap-4 xl:grid-cols-3">
         {(["off", "hub", "spoke"] as const).map((mode) => (
-          <section key={mode} className={card + (config?.mode === mode ? " ring-2 ring-accent" : "")}>
+          <section
+            key={mode}
+            className={card + (!invalid && config?.mode === mode ? " ring-2 ring-accent" : "")}
+          >
             <h2 className="text-lg font-bold">
               {t(`passport.${mode}`)}{" "}
-              {config?.mode === mode && <span className="text-sm text-accent">{t("passport.current")}</span>}
+              {!invalid && config?.mode === mode && (
+                <span className="text-sm text-accent">{t("passport.current")}</span>
+              )}
             </h2>
             <p>{t(`passport.${mode}Help`)}</p>
             {config && !config.managed && (
@@ -134,10 +154,13 @@ export default async function PassportPage() {
             <h2 className="font-bold">{t("passport.receipts")}</h2>
             {events.length === 0 && <p>{t("passport.empty")}</p>}
             {events.map((e, i) => (
-              <p key={i}>
+              <div key={e.deliveryId ?? i}>
                 <time>{e.createdAt.toISOString()}</time> · {e.name} {e.status && states[e.status]}{" "}
-                {e.httpStatus}
-              </p>
+                {e.httpStatus} ({e.attempts})
+                {e.deliveryId && e.status === "failed" && (
+                  <Form op="retry" labels={labels} button={t("passport.retry")} id={e.deliveryId} />
+                )}
+              </div>
             ))}
           </section>
         </>

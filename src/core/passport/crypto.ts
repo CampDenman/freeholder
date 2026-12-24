@@ -20,10 +20,15 @@ export const generatePkceVerifier = randomToken;
 export const derivePkceChallenge = (s: string) => createHash("sha256").update(s).digest("base64url");
 export const verifyPkceVerifier = (s: string, c: string) =>
   /^[A-Za-z0-9._~-]{43,128}$/.test(s) && equal(derivePkceChallenge(s), c);
+type Purpose = "tx-cookie" | "logout-redirect" | "backchannel-logout" | "password-resume";
+export function passportMac(secret: string, purpose: Purpose, message: string) {
+  const key = createHmac("sha256", secret)
+    .update("freeholder-passport:" + purpose + ":v1")
+    .digest();
+  return createHmac("sha256", key).update(message).digest("hex");
+}
 export const signPassportWebhook = (secret: string, timestampSec: number, rawBody: string) =>
-  createHmac("sha256", secret)
-    .update(timestampSec + "." + rawBody)
-    .digest("hex");
+  passportMac(secret, "backchannel-logout", timestampSec + "." + rawBody);
 export function verifyPassportWebhook(
   secret: string,
   timestampSec: number,

@@ -294,11 +294,11 @@ export async function portalSignOutAction(): Promise<void> {
   }
   jar.delete(SESSION_COOKIE);
   jar.delete(CSRF_COOKIE);
-  await finish?.().catch(() => undefined);
+  if(config?.mode==="hub")await finish?.run().catch(() => undefined);
   if (config?.mode === "spoke") {
     jar.delete("fh_passport_probed");
     jar.delete("fh_passport_tx");
-    redirect(logoutUrl(config));
+    if(finish?.sid)redirect(logoutUrl(config,finish.sid));
   }
   redirect(
     business

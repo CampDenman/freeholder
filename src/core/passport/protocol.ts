@@ -1,17 +1,27 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from "node:crypto";
-import { and, eq, lt, inArray, sql, isNull, gt } from "drizzle-orm";
+import { and, eq, lt, or, inArray, sql, isNull, gt } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/core/db";
-import type { Tx } from "@/core/service";
+import { linkVerifiedCustomer } from "@/core/contacts/service";
+import { recordSuccessfulLogin } from "@/core/auth/session-management/service";
+import { protectSessionMetadata } from "@/core/auth/sessions";
+import { defineService, type RequestMetadata, type Tx } from "@/core/service";
 import { sessions, users, roleGrants } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
 import { auditLog } from "@/core/events/schema";
 import { createSession, validateSession, hashSessionToken } from "@/core/auth/sessions";
 import { decryptSecret } from "@/core/connections/crypto";
 import { passportConfig, localOrigin, type Config } from "./config";
-import { sha256, randomToken, verifyPkceVerifier, verifySpokeSecret, signPassportWebhook } from "./crypto";
+import {
+  sha256,
+  randomToken,
+  verifyPkceVerifier,
+  verifySpokeSecret,
+  passportMac,
+  signPassportWebhook,
+} from "./crypto";
 import { send, hub } from "./http";
 import {
   passportIdentities as identities,
@@ -28,10 +38,12 @@ import {
 export function requireValid(ok: unknown): asserts ok {
   if (!ok) throw new Error("Passport refused");
 }
-export async function client(id: string, secret?: string) {
+export async function client(id: string, secret?: string, allowInactive = false) {
   const [s] = await db().select().from(spokes).where(eq(spokes.clientId, id));
   requireValid(
-    s && s.status === "active" && (secret === undefined || verifySpokeSecret(secret, s.secretHash)),
+    s &&
+      (allowInactive || s.status === "active") &&
+      (secret === undefined || verifySpokeSecret(secret, s.secretHash)),
   );
   return s;
 }
@@ -114,15 +126,34 @@ async function revoke(tx: Tx, id: string, by: "hub" | "spoke" | "replay_defense"
   }
   return { event: event!, jobs };
 }
-async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>) {
+async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>, manual = false) {
   const body = JSON.stringify({
     eventId: event.eventId,
     hubOrigin: localOrigin(),
     subject: event.subject,
     revocationEpoch: event.revocationEpoch,
   });
-  await Promise.all(
+  return Promise.all(
     jobs.map(async ({ site, id }) => {
+      // Claim before sending. Abandoned attempts can be reclaimed after five minutes.
+      const [claim] = await db()
+        .update(deliveries)
+        .set({ status: "pending", updatedAt: new Date(), attempts: sql`${deliveries.attempts}+1` })
+        .where(
+          and(
+            eq(deliveries.id, id),
+            manual ? undefined : lt(deliveries.attempts, 4),
+            or(
+              eq(deliveries.status, "failed"),
+              and(
+                eq(deliveries.status, "pending"),
+                or(eq(deliveries.attempts, 0), lt(deliveries.updatedAt, new Date(Date.now() - 300000))),
+              ),
+            ),
+          ),
+        )
+        .returning();
+      if (!claim) return false;
       let httpStatus: number | null = null;
       try {
         const time = Math.floor(Date.now() / 1000);
@@ -142,14 +173,51 @@ async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>) {
         .set({
           httpStatus,
           status: ok ? "delivered" : "failed",
-          attempts: 1,
+
           deliveredAt: ok ? new Date() : null,
           lastError: ok ? null : "delivery_failed",
           updatedAt: new Date(),
         })
-        .where(eq(deliveries.id, id));
+        .where(and(eq(deliveries.id, id), eq(deliveries.attempts, claim.attempts)));
+      return ok;
     }),
   );
+}
+export async function retryDelivery(id: string, manual = false) {
+  const [row] = await db()
+    .select({ event: events, site: spokes })
+    .from(deliveries)
+    .innerJoin(events, eq(deliveries.logoutEventId, events.id))
+    .innerJoin(spokes, eq(deliveries.spokeId, spokes.id))
+    .where(and(eq(deliveries.id, id), eq(spokes.status, "active")));
+  if (!row) return false;
+  const [ok] = await deliver({ event: row.event, jobs: [{ site: row.site, id }] }, manual);
+  return !!ok;
+}
+export async function maintainPassport() {
+  const c = await passportConfig();
+  if (c.mode === "off") return { retried: 0 };
+  const cutoff = new Date(Date.now() - 90 * 86400000);
+  await db().delete(inbound).where(lt(inbound.processedAt, cutoff));
+  await db().delete(codes).where(lt(codes.expiresAt, new Date()));
+  await db().delete(events).where(lt(events.createdAt, cutoff));
+  if (c.mode !== "hub") return { retried: 0 };
+  const batch = await db()
+    .select({ id: deliveries.id })
+    .from(deliveries)
+    .innerJoin(spokes, eq(spokes.id, deliveries.spokeId))
+    .where(
+      and(
+        eq(spokes.status, "active"),
+        lt(deliveries.attempts, 4),
+        lt(deliveries.updatedAt, new Date(Date.now() - 300000)),
+        or(eq(deliveries.status, "failed"), eq(deliveries.status, "pending")),
+      ),
+    )
+    .orderBy(deliveries.updatedAt)
+    .limit(25);
+  for (const item of batch) await retryDelivery(item.id);
+  return { retried: batch.length };
 }
 export const redemption = z.object({
   code: z.string().length(43),
@@ -268,11 +336,24 @@ export async function receive(n: z.infer<typeof notice>) {
     return (await tx.delete(sessions).where(inArray(sessions.id, ids)).returning({ id: sessions.id })).length;
   });
 }
-export async function provision(c: Config, value: unknown, nonce: string) {
+export async function provision(c: Config, value: unknown, nonce: string, request?: RequestMetadata) {
   const p = claims.parse(value);
   requireValid(p.issuer === c.hubUrl && p.nonce === nonce);
-  const email = p.email.toLowerCase();
-  return db().transaction(async (tx) => {
+  return provisionSession.call(p, { kind: "system", request });
+}
+export const provisionSession = defineService({
+  name: "passport.provisionSession",
+  permission: "system",
+  kind: "mutation",
+  summary: "Link a verified Passport customer session.",
+  input: claims,
+  auditInputFields: [],
+  output: z.object({ sessionId: z.string(), token: z.string(), expiresAt: z.date() }),
+  handler: async (p, ctx) => {
+    const { tx } = ctx;
+    const c = await passportConfig(tx);
+    requireValid(c.mode === "spoke" && p.issuer === c.hubUrl);
+    const email = p.email.toLowerCase();
     await lock(tx, c.hubUrl + p.subject);
     const [revoked] = await tx
       .select()
@@ -295,22 +376,16 @@ export async function provision(c: Config, value: unknown, nonce: string) {
     const [user] = await tx.select().from(users).where(eq(users.email, email)).for("update");
     requireValid(user?.role === "customer" && (!old || old.userId === user.id));
     requireValid(!(await tx.select().from(roleGrants).where(eq(roleGrants.roleKey, user.role))).length);
-    await tx
-      .insert(contacts)
-      .values({ email, userId: user.id, name: email.split("@")[0]!, source: "passport" })
-      .onConflictDoNothing();
-    const [contact] = await tx.select().from(contacts).where(eq(contacts.email, email)).for("update");
-    requireValid(
-      contact && contact.source !== "privacy-erasure" && (!contact.userId || contact.userId === user.id),
-    );
-    if (!contact.userId)
-      await tx.update(contacts).set({ userId: user.id }).where(eq(contacts.id, contact.id));
+    await linkVerifiedCustomer(ctx, email, user.id, "passport");
+    await tx.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
     const sync = { minValidEpoch: p.epoch, lastSyncedAt: new Date(), updatedAt: new Date() };
     await tx
       .insert(links)
       .values({ hubOrigin: c.hubUrl, subject: p.subject, userId: user.id, ...sync })
       .onConflictDoUpdate({ target: [links.hubOrigin, links.subject], set: sync });
-    const session = await createSession(tx, user.id);
+    const metadata = protectSessionMetadata(ctx.actor.request);
+    const session = await createSession(tx, user.id, metadata);
+    await recordSuccessfulLogin(tx, user.id, session.sessionId, metadata);
     await tx.insert(local).values({
       sessionId: session.sessionId,
       hubOrigin: c.hubUrl,
@@ -319,8 +394,8 @@ export async function provision(c: Config, value: unknown, nonce: string) {
       hubSessionId: p.hubSessionId,
     });
     return session;
-  });
-}
+  },
+});
 export async function remoteLogout(s: Spoke, data: unknown) {
   const input = z.object({ subject, hubSessionId: z.string().uuid() }).parse(data);
   const result = await db().transaction(async (tx) => {
@@ -360,31 +435,39 @@ export async function planLogout(token: string, c: Config) {
   if (!session) return;
   if (c.mode === "hub") {
     const [person] = await db().select().from(identities).where(eq(identities.userId, session.userId));
-    if (person) return async () => deliver(await db().transaction((tx) => revoke(tx, person.id, "hub")));
+    if (person)
+      return {
+        sid: undefined,
+        run: async () => deliver(await db().transaction((tx) => revoke(tx, person.id, "hub"))),
+      };
   } else {
     const [link] = await db().select().from(local).where(eq(local.sessionId, session.id));
     if (link && link.hubOrigin === c.hubUrl)
-      return async () => {
-        const result = await hub(c, "logout", { subject: link.subject, hubSessionId: link.hubSessionId });
-        await receive(
-          notice.parse({
-            ...z.object({ revocationEpoch: z.number().int() }).parse(result),
-            subject: link.subject,
-            hubOrigin: c.hubUrl,
-            eventId: randomUUID(),
-          }),
-        );
+      return {
+        sid: link.hubSessionId,
+        run: async () => {
+          const result = await hub(c, "logout", { subject: link.subject, hubSessionId: link.hubSessionId });
+          await receive(
+            notice.parse({
+              ...z.object({ revocationEpoch: z.number().int() }).parse(result),
+              subject: link.subject,
+              hubOrigin: c.hubUrl,
+              eventId: randomUUID(),
+            }),
+          );
+        },
       };
   }
 }
-export function logoutUrl(c: Config) {
+export function logoutUrl(c: Config, sid: string) {
   const time = Math.floor(Date.now() / 1000);
   const target = localOrigin() + "/portal/login";
   const params = new URLSearchParams({
     client_id: c.clientId,
     post_logout_redirect_uri: target,
     time: String(time),
-    signature: signPassportWebhook(c.secret, time, "logout:" + target),
+    sid,
+    signature: passportMac(c.secret, "logout-redirect", JSON.stringify([time, sid, target])),
   });
   return c.hubUrl + "/api/passport/logout?" + params.toString();
 }

@@ -9531,5 +9531,8 @@
   "passport.setSpokeStatus": "تم تحديث الوصول للموقع",
   "passport.removeSpoke": "تمت إزالة موقع متصل",
   "passport.disable": "تم تعطيل Passport",
-  "passport.testConnection": "تم اختبار اتصال Passport"
+  "passport.testConnection": "تم اختبار اتصال Passport",
+  "passport.loginError": "تعذر تسجيل الدخول عبر Passport. حاول مجددا أو استخدم الدخول المحلي.",
+  "passport.configError": "تعذرت قراءة إعدادات Passport. تحقق من مفتاح التشفير وأدخل بيانات الاتصال مجددا.",
+  "passport.retry": "إعادة محاولة التسليم"
 }
