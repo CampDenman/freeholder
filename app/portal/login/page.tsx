@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { SignInForm } from "../../(admin)/login/SignInForm";
+import { demoCustomerSignInAction } from "../../playground/actions";
 import { safePassportConfig } from "@/core/passport/config";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -31,9 +32,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; passportError?:string; passport_error?:string }> }) {
+export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ mode?:string; next?:string; returnTo?: string; passportError?:string; passport_error?:string }> }) {
   const query = await searchParams;
-  const returnTo = safeCustomerReturnPath(query.returnTo);
+  const signup=query.mode==="signup";
+  const returnTo = safeCustomerReturnPath(query.returnTo ?? query.next);
   const availability = await customerSignInStatus.call({}, {kind:"anonymous"});
   const [business, locale, t, jar] = await Promise.all([
     currentBusiness(),
@@ -66,9 +68,9 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
           />
         </div>
       </div>
-      <h1 className="text-2xl font-bold tracking-tight">{t("portal.login.title")}</h1>
-      {env().FREEHOLDER_PLAYGROUND === "1" ? <div className="mb-8" /> : (
-        <p className="mt-2 mb-8 text-ink-muted">{t("portal.login.intro")}</p>
+      <h1 className="text-2xl font-bold tracking-tight">{signup?t("studio.createAccount"):t("portal.login.title")}</h1>
+      {env().FREEHOLDER_PLAYGROUND === "1" ? <p className="mt-2 mb-8 text-ink-muted">{t("portal.login.playground")}</p> : (
+        <p className="mt-2 mb-8 text-ink-muted">{signup?t("studio.signupInfo"):t("portal.login.intro")}</p>
       )}
       {signedIn ? (
         <Callout tone="success">
@@ -82,7 +84,7 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
         // credentials, so neither sign-in below could finish. Say that, and
         // what the portal is, rather than "not available yet", which reads
         // as an unfinished product.
-        <Callout>{t("portal.login.playground")}</Callout>
+        <form action={demoCustomerSignInAction}><button className="rounded-lg bg-accent px-5 py-3 text-on-accent">{t("studio.preview")}</button></form>
       ) : (
         <>
         {(query.passportError==="1" || query.passport_error === "expired") && <Callout tone="danger">{t("passport.loginError")}</Callout>}
@@ -93,13 +95,13 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
           </a>
           <p>{t("passport.explain", {network: passport.networkName})}</p>
         </section>}
-        <PortalPasskeySignIn returnTo={returnTo} labels={{
+        {!signup && <PortalPasskeySignIn returnTo={returnTo} labels={{
           heading: t("portal.passkey.heading"),
           intro: t("portal.passkey.intro"),
           email: t("portal.login.email"),
           submit: t("portal.passkey.submit"),
           failed: t("portal.passkey.failed"),
-        }} />
+        }} />}
         {availability.available ? <MagicLinkForm returnTo={returnTo} labels={{
           name: t("portal.profile.name"),
           email: t("portal.login.email"),

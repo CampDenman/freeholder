@@ -4854,7 +4854,7 @@ or new production/browser/provider qualification is claimed by this fix.
 - **F08** — `tests/core/findmestill-discovery.test.ts` + `tests/core/findmestill-desk.test.ts` — conformance against standalone Python-issued FindMeStill v0.1 fixtures, concurrent fork lock, and merge/undo/erasure.
 - **F09** — `scripts/upgrade-gate.sh` + `src/core/findmestill/service.ts` — per-identity advisory locks, explicit publication semantics, and upgrade-gate schema continuity.
 - **F10** — N/A — FindMeStill desks are explicit owner-verified signed identities, not seeded demo fixtures.
-- **F11** — `README.md` + `CHANGELOG.md` + `MASTER.md` (`C12.41`) + `.changeset/v1-1-1-security-recovery-findmestill.md`.
+- **F11** - `README.md` + `CHANGELOG.md` + `MASTER.md` (`C12.41`) + `deploy/changelog-history.md`.
 - **F12** — `tests/core/findmestill-desk.test.ts` + `tests/core/merge-completeness.test.ts` — composes with contacts merge/undo, privacy export/erasure, scheduling bookings, and staff RBAC.
 
 ## C10.17 — v2-deferred (§43.18) — C10.17

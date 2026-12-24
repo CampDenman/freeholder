@@ -26,6 +26,7 @@ import { ILLUSTRATIONS } from "./illustrations";
 
 /** Which generated image a block wants. Resolved to asset ids at install. */
 export type ImageSlot =
+  | "founder"
   | "weddingArch"
   | "tidalPool"
   | "cedarForest"
@@ -130,17 +131,14 @@ function guideSheet(index: number) {
 }
 
 /**
- * The demo's images: generated illustrations (seed/demo/illustrations.ts),
- * original to this repository, rasterised at install. Every one carries alt
+ * The demo pairs editorial photography with supplemental illustrations
+ * from seed/demo/illustrations.ts, rasterised at install. Every image carries alt
  * text that describes what is drawn - §5 wants images described, and
  * "image1.jpg" passing a gate is how alt text becomes decoration.
  */
-export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg: string }> = {
-  weddingArch: {
-    filename: "aurora-weddingarch.jpg",
-    alt: "A flower-covered arch frames a couple above the strait in the last gold light at the boatyard",
-    svg: ILLUSTRATIONS.weddingArch(),
-  },
+export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg?: string }> = {
+  founder: { filename: "founder-portrait.jpg", alt: "Claire Vance holds her medium-format camera outside a cedar cabin." },
+  weddingArch: { filename: "wedding-editorial.jpg", alt: "A newly married couple among the driftwood on a quiet Pacific beach." },
   tidalPool: {
     filename: "aurora-tidalpool.jpg",
     alt: "A rose sky and the shapes of violet peaks reflected in a shallow pool on the exposed sandbar",
@@ -156,45 +154,21 @@ export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg: str
     alt: "A warm lantern beam sweeps over the strait from the white lighthouse on Comox headland",
     svg: ILLUSTRATIONS.lighthouseDusk(),
   },
-  framingTable: {
-    filename: "aurora-framingtable.jpg",
-    alt: "Three cotton rag prints in oak frames beside a long brass ruler on the workbench",
-    svg: ILLUSTRATIONS.framingTable(),
-  },
-  gearKit: {
-    filename: "aurora-gearkit.jpg",
-    alt: "Medium-format camera with spare lenses and an octagonal studio softbox laid out on linen",
-    svg: ILLUSTRATIONS.gearKit(),
-  },
+  framingTable: { filename: "framed-print.jpg", alt: "A coastal photograph in white oak above a pale plaster credenza." },
+  gearKit: { filename: "gear-kit.jpg", alt: "Camera, prime lenses, leather strap and light meter arranged on oat linen." },
   harbourBoats: {
     filename: "aurora-harbourboats.jpg",
     alt: "Seven white sails and their broken reflections in the dawn mist of Comox harbour",
     svg: ILLUSTRATIONS.harbourBoats(),
   },
-  beachWorkshop: {
-    filename: "aurora-beachworkshop.jpg",
-    alt: "Four photographers working at tripods in golden light on the beach at Goose Spit",
-    svg: ILLUSTRATIONS.beachWorkshop(),
-  },
+  beachWorkshop: { filename: "coastal-workshop.jpg", alt: "Four photographers frame the Pacific tide pools at first light." },
   wardrobeGuide: guideSheet(0),
   printGuide: guideSheet(1),
   licenceGuide: guideSheet(2),
   timelineGuide: guideSheet(3),
-  coastline: {
-    filename: "aurora-coast-shoreline.jpg",
-    alt: "Illustration of a low sun over the strait at dusk, headlands layered blue behind a dark pebble shore",
-    svg: ILLUSTRATIONS.coastline(),
-  },
-  portrait: {
-    filename: "aurora-coast-portrait.jpg",
-    alt: "Illustration of two people walking the tideline at dusk, the sun low over the water behind them",
-    svg: ILLUSTRATIONS.portrait(),
-  },
-  studio: {
-    filename: "aurora-coast-studio.jpg",
-    alt: "Illustration of the studio wall: five prints drying on a line above a window onto the strait",
-    svg: ILLUSTRATIONS.studio(),
-  },
+  coastline: { filename: "hero-coast.jpg", alt: "Mist catches the golden light above a basalt shore lined with island pines." },
+  portrait: { filename: "family-portrait.jpg", alt: "A family walks together across the sand in warm evening light." },
+  studio: { filename: "studio-loft.jpg", alt: "Window light falls across framed monochrome prints in the studio loft." },
   fog: {
     filename: "aurora-coast-strait-in-fog.jpg",
     alt: "Illustration of a sailboat crossing the strait in morning fog, pale headlands fading into a white sky",
@@ -368,7 +342,7 @@ export const FORMS: Array<{
  * The figures the demo's calculators rest on (§4.18, C5.26).
  *
  * Money rides these as integer minor units, the platform-wide convention:
- * 340000 is $3,400.00, not $340,000. The calculators divide by 100 as a
+ * 320000 is $3,200.00, not $320,000. The calculators divide by 100 as a
  * published step, so the working stays in whole cents and the visitor still
  * reads dollars. Each figure carries where it came from and the moment it
  * was true; the print credit's terms stop being true at the end of April,
@@ -384,7 +358,7 @@ export const FACTS: Array<{
 }> = [
   {
     key: "price.wedding-day-base",
-    value: 340000,
+    value: 320000,
     source: "2026 wedding rate card",
     asOf: "2026-09-01",
   },
@@ -546,23 +520,27 @@ function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[]
 
   return [
     title("home-h1", copy("Coastal light, honestly made", "La lumière de la côte, sans artifice"), 1),
-    text("home-intro", copy("Weddings and portraits on the east coast of Vancouver Island. We follow the tide, the weather and your pace.", "Mariages et portraits sur la côte est de l’île de Vancouver. On suit la marée, le temps et votre rythme.")),
+    text("home-intro", copy("Portraits from $420 · Weddings from $3,200 · Archival prints from $140\n\n4.9 / 5 from 184 Vancouver Island clients", "Portraits dès 420 $ · Mariages dès 3 200 $ · Tirages dès 140 $\n\n4,9 / 5 selon 184 clients de l’île de Vancouver")),
     photo("home-hero", a.coastline),
     pair("home-actions",
-      link("home-cta", copy("Book a Session", "Réserver une séance"), "/book", "solid"),
-      link("home-shop", copy("Explore Prints & Shop", "Voir la boutique"), "/c/prints")),
+      link("home-cta", copy("Book a session", "Réserver une séance"), "/book", "solid"),
+      link("home-shop", copy("Explore fine-art prints", "Voir la boutique"), "/c/prints")),
+    title("home-stories",copy("People of the coast","Visages du littoral")),
+    pair("home-stories-grid",photo("home-elopement",a.weddingArch),photo("home-family",a.portrait)),
     { id: "home-rule", type: "divider", props: {} },
     { id: "home-prints", type: "productRow", props: {
       heading: copy("The print room", "Les tirages"), width: "contained", showPrices: true,
       products: ["driftwood-dawn-print", "strait-in-fog-print", "headland-low-tide-print"].map((slug) => ({ slug })),
     } },
     title("home-work", copy("Island studies", "Études insulaires")),
-    pair("home-portfolio", photo("home-people", a.weddingArch), photo("home-fog", a.harbourBoats)),
-    text("home-quote", copy("“Our favourite frame is the walk back to the car. We’d forgotten you were there.”  /  Jo & Sam, Comox", "« Notre photo préférée, c’est le retour à la voiture. On avait oublié que tu étais là. »  /  Jo et Sam, Comox")),
+    pair("home-portfolio", photo("home-people", a.framingTable), photo("home-fog", a.coastline)),
+    text("home-quote", copy("“Our favourite frame is the walk back to the car. We’d forgotten you were there.”  /  Jo & Sam, Comox · Verified session", "« Notre photo préférée, c’est le retour à la voiture. On avait oublié que tu étais là. »  /  Jo et Sam, Comox · Séance vérifiée")),
+    text("home-story", copy("“We hung our print by the kitchen table. At breakfast the tide comes in all over again.”  /  Maya, Courtenay · Verified print order", "« Notre tirage est près de la table. Au déjeuner, on revoit la marée monter. »  /  Maya, Courtenay · Achat vérifié")),
     pair("home-cols",
       link("home-portraits", copy("View portrait sessions", "Voir les portraits"), "/services/portraits"),
       link("home-weddings", copy("Explore weddings", "Voir les mariages"), "/services/weddings")),
     title("home-diary", copy("On the calendar", "Au calendrier")),
+    photo("home-class", a.beachWorkshop),
     pair("home-dates",
       text("home-session", copy("Studio portraits  /  90 min\n\nBring the whole family, or come solo. For ten frames in half an hour, choose a mini session.", "Portraits en studio  /  90 min\n\nEn famille ou en solo. Pour dix images en trente minutes, choisissez une mini-séance.")),
       text("home-event", copy("Golden hour on Goose Spit  /  2 hrs\n\nEight places on the beach. Learn to read the last light of the day with the camera in your pocket.", "Heure dorée à Goose Spit  /  2 h\n\nHuit places sur la plage. Apprenez à lire la lumière du soir avec votre téléphone."))),
@@ -570,7 +548,10 @@ function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[]
       link("home-book", copy("Find a studio time", "Choisir une heure"), "/book", "solid"),
       link("home-events", copy("Workshop dates & seats", "Dates et places disponibles"), "/events")),
     title("home-visit", copy("At the studio", "À l’atelier")),
-    pair("home-studio", photo("home-room", a.studio),
+    pair("home-hire",photo("home-room",a.studio),photo("home-kit",a.gearKit)),
+    link("home-rent",copy("Hire studio equipment","Louer du matériel"),"/products/gear-1"),
+    pair("home-note",photo("home-claire",a.founder),text("home-letter",copy("A note from Claire Vance\n\nI opened the studio above the boatyard in 2014. On a portrait day, we start with a walk. By the time we turn back, the camera feels like an old friend.","Un mot de Claire Vance\n\nJ’ai ouvert mon atelier en 2014. Chaque séance commence par une promenade."))),
+    pair("home-studio", link("home-enquire",copy("Plan your session","Préparer votre séance"),"/contact","solid"),
       { id: "home-address", type: "nap", props: { showAddress: true, showPhone: true, showEmail: true } }),
     link("home-directions", copy("Visit us in Courtenay", "Nous trouver à Courtenay"), "/locations/courtenay"),
   ];
@@ -651,7 +632,7 @@ export const PAGES: SeedPage[] = [
     seo: { description: "Notes from the studio, coastal photography stories and recent work from Aurora Coast Photography." },
     blocks: () => [
       { id: "blog-title", type: "heading", props: { text: "Studio journal", level: 1 } },
-      { id: "blog-index", type: "blogIndex", props: {} },
+      { id: "blog-index", type: "blogIndex", props: { limit: 18 } },
     ],
   },
   {
@@ -715,7 +696,7 @@ export const PAGES: SeedPage[] = [
             id: "svc-wed-t",
             type: "text",
             props: {
-              body: "Full-day coverage from getting ready to the last dance. From $3,400.",
+              body: "Full-day coverage from getting ready to the last dance. From $3,200.",
               align: "start",
               measure: true,
             },
@@ -724,7 +705,7 @@ export const PAGES: SeedPage[] = [
             id: "svc-por-t",
             type: "text",
             props: {
-              body: "Ninety minutes on a beach or in the studio, for families, couples and one person who hates having their photograph taken. From $450.",
+              body: "Ninety minutes on a beach or in the studio, for families, couples and one person who hates having their photograph taken. From $420.",
               align: "start",
               measure: true,
             },
@@ -815,7 +796,7 @@ export const PAGES: SeedPage[] = [
           measure: true,
         },
       },
-      { id: "por-img", type: "image", props: { assetId: a.cedarForest, width: "wide", rounded: true } },
+      { id: "por-img", type: "image", props: { assetId: a.portrait, width: "wide", rounded: true } },
       {
         id: "por-faq",
         type: "faq",
@@ -886,7 +867,7 @@ export const PAGES: SeedPage[] = [
           measure: true,
         },
       },
-      { id: "abt-img", type: "image", props: { assetId: a.studio, width: "wide", rounded: true } },
+      { id: "abt-img", type: "image", props: { assetId: a.founder, width: "wide", rounded: true } },
       { id: "abt-cta", type: "button", props: { label: "Get in touch", href: "/contact", variant: "quiet" } },
     ],
   },
@@ -952,8 +933,8 @@ export interface SeedProduct {
 }
 
 export const PRINT_SIZES = [
-  { name: "8 × 10 in", fragment: "8x10", price: "45.00", stock: 24 },
-  { name: "12 × 18 in", fragment: "12x18", price: "85.00", stock: 12 },
+  { name: "8 × 10 in", fragment: "8x10", price: "140.00", stock: 24 },
+  { name: "12 × 18 in", fragment: "12x18", price: "165.00", stock: 12 },
   { name: "24 × 36 in", fragment: "24x36", price: "180.00", stock: 4 },
 ];
 
@@ -965,7 +946,7 @@ export const CATALOG: SeedProduct[] = [
     subtitle: "Archival print, signed on the back",
     description:
       "Twenty minutes before sunrise at Kye Bay, when the strait turns the colour of the inside of a shell.\n\nPrinted on 310 gsm cotton rag with pigment inks, rated for a hundred years out of direct sun. Shipped flat in a rigid mailer, or collected from the studio.",
-    image: "dawn",
+    image: "framingTable",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
@@ -976,7 +957,7 @@ export const CATALOG: SeedProduct[] = [
     subtitle: "Archival print, signed on the back",
     description:
       "A November morning when the far shore simply was not there. The quietest picture on the studio wall, and the one people ask about most.\n\nCotton rag, pigment inks, shipped flat.",
-    image: "fog",
+    image: "coastline",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
@@ -987,7 +968,7 @@ export const CATALOG: SeedProduct[] = [
     subtitle: "Archival print, signed on the back",
     description:
       "Goose Spit at the bottom of a spring tide, the sand still holding the sky.\n\nCotton rag, pigment inks, shipped flat.",
-    image: "headland",
+    image: "framingTable",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
@@ -1022,7 +1003,7 @@ export const CATALOG: SeedProduct[] = [
     description:
       "One ninety-minute portrait session for a family, a couple or one brave person, with the edited gallery and print rights. The recipient books the date themselves.",
     image: "portrait",
-    price: "450.00",
+    price: "420.00",
     collections: ["gifts"],
   },
   {
@@ -1078,7 +1059,7 @@ export const SERVICES = [
     slug: "portrait-session",
     name: "Portrait session",
     subtitle: "Ninety minutes on the beach or in the studio",
-    price: "450.00",
+    price: "420.00",
     durationMin: 90,
     bufferAfterMin: 30,
   },

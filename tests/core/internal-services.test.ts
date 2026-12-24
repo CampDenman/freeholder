@@ -971,6 +971,8 @@ const CALLER_AUTHORIZED_PHASES = [
   "connections.claimMailReadOAuthCompletion",
   "connections.peekCalendarOAuthReturn",
   "connections.peekMailReadOAuthReturn",
+  // Dashboard projection, restricted to the authenticated customer.
+  "loyalty.myBadge",
   "mail.applyOAuthCompletion",
   "mail.claimOAuthCompletion",
   "media.abortUploadApply",

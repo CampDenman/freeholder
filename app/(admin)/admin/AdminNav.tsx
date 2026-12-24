@@ -93,6 +93,7 @@ export interface AdminNavLabels {
   updates: string;
   jobs: string;
   settings: string;
+  showcase: string;
   passport: string;
   retention: string;
   redirects: string;
@@ -246,6 +247,7 @@ const LINKS = [
   { href: "/admin/roles", key: "roles", module: "roles", Icon: ShieldCheck },
   { href: "/admin/invitations", key: "invitations", module: "invitations", Icon: UserPlus },
   { href: "/admin/settings", key: "settings", module: "settings", Icon: SlidersHorizontal },
+  { href: "/admin/showcase", key: "showcase", module: "showcase", Icon: SlidersHorizontal },
   { href: "/admin/passport", key: "passport", module: "settings", Icon: SlidersHorizontal },
   { href: "/admin/retention", key: "retention", module: "retention", Icon: Hourglass },
   { href: "/admin/redirects", key: "redirects", module: "seo", Icon: ArrowBendUpRight },
@@ -327,7 +329,7 @@ export const ADMIN_NAV_GROUPS: ReadonlyArray<{
   {
     key: "system",
     links: [
-      "settings", "passport", "locations", "roles", "invitations", "retention", "work",
+      "settings", "showcase", "passport", "locations", "roles", "invitations", "retention", "work",
       "contribute", "plugins", "imports", "health", "updates", "jobs",
     ],
   },

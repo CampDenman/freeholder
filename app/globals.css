@@ -147,57 +147,55 @@
   }
 }
 
-/* Aurora Coast, scoped to the installed studio chrome. */
-[data-coastal] > header a.grid > span:first-child,
-[data-coastal] main :is(h1,h2) {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  letter-spacing: -.04em;
-  line-height: 1.04;
+/* Aurora Coast */
+[data-coastal], body:has(main [data-directory]) {
+  --fh-measure: 77.5rem;
 }
-[data-coastal] > header a.grid > span:first-child { font-size: 1.7rem; }
-[data-coastal] > header nav a:hover { color: var(--fh-accent); text-decoration: underline; }
-[data-coastal] main h1 { font-size: clamp(2.8rem, 5vw, 4.45rem); }
-[data-coastal] main h2 { font-size: clamp(2rem, 4vw, 3rem); }
+[data-coastal] { font-family: "Avenir Next", "Segoe UI", sans-serif; line-height: 1.55; }
+[data-coastal] main .max-w-prose, [data-coastal] main article > p { max-width: 42.5rem; }
+[data-coastal] main article > .max-w-prose { font-size: clamp(1rem,1.4vw,1.125rem); }
+[data-coastal] header a.grid > span:first-child,
+[data-coastal] main :is(h1,h2) {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: .98;
+}
+[data-coastal] header a.grid > span:first-child { font-size: clamp(1.375rem,2.4vw,1.75rem); }
+[data-coastal] header nav a:hover { text-decoration: underline; text-underline-offset: .35em; }
+[data-coastal] main h1 { font-size: clamp(2.5rem,5.2vw,4.25rem); }
+[data-coastal] main h2 { font-size: clamp(1.75rem,3.6vw,2.5rem); }
 [data-coastal] article > a.inline-flex { justify-self: start; }
 [data-coastal] article a.inline-flex:hover { text-decoration: underline; text-underline-offset: .25em; }
-.coastal-cover { display: grid; gap: 2rem; }
-.coastal-cover > picture { position: relative; min-height: 17rem; }
-.coastal-cover > picture img {
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: 58% center;
-  border-radius: 48% 48% .25rem .25rem / 36% 36% .25rem .25rem;
-}
-.coastal-cover > div > div:last-child { display: flex; flex-wrap: wrap; gap: .75rem; }
-.coastal-cover a { padding: .85rem 1rem; border-radius: 2rem; }
+[data-coastal] > main:has(.coastal-cover) { padding-top: 0; }
+[data-coastal] article:has(> .coastal-cover) { gap: clamp(1.5rem,3vw,3rem); }
+.coastal-cover { display: grid; margin-inline: calc(-1 * var(--fh-gutter,1.5rem)); background: var(--fh-surface-muted); }
+.coastal-cover > picture { grid-row: 1; }
+.coastal-cover > picture img { width:100%; height:100%; object-fit: cover; border-radius:0; }
+.coastal-cover > div { padding:clamp(1.5rem,3vw,3rem); background: var(--fh-paper); }
+.coastal-cover > div > div:last-child { display:flex; flex-wrap:wrap; gap:.75rem; }
+.coastal-cover a { padding:.9rem 1.1rem; border-radius:.25rem; }
+.coastal-cover p { text-wrap: balance; }
+.coastal-cover p:last-child { color:var(--fh-accent); font-weight:600; }
 [data-coastal] article > div:has(> address),
-[data-coastal] article > div:has(> div.max-w-prose + div.max-w-prose) > div {
-  background: var(--fh-surface);
-  padding: 1.5rem;
-  border: 1px solid var(--fh-rule);
-  align-items: center;
+[data-coastal] article > div:has(> picture + .max-w-prose),
+[data-coastal] article > div:has(> div.max-w-prose + div.max-w-prose) {
+  background:var(--fh-surface-muted); align-items:center; padding:clamp(1.5rem,4vw,4rem);
 }
 [data-coastal] article > div:has(> picture + picture) + div.max-w-prose {
-  margin: 1rem auto;
-  text-align: center;
-  font: italic 1.65rem/1.4 Georgia, serif;
-  color: var(--fh-accent);
-  max-width: 36ch;
+  font: italic clamp(1.375rem,2.5vw,1.75rem)/1.4 Georgia,serif;
+  margin:2rem auto; text-align:center; color:var(--fh-accent);
 }
-@media (min-width: 48rem) {
-  .coastal-cover { grid-template-columns: 1fr 1fr; min-height: 29rem; }
+[data-coastal] article > div:has(> picture) img { width:100%; border-radius:0; }
+@media (min-width: 52rem) {
+  .coastal-cover { position:relative; isolation:isolate; min-height:clamp(34rem,48vw,42rem); align-items:center; }
+  .coastal-cover > picture { position:absolute; inset:0; z-index:0; }
+  .coastal-cover > div { position:relative; z-index:1; width:min(51%,36rem); margin:3rem; border-top:4px solid var(--fh-focus); }
+  [data-coastal] article > h2 + div:has(> picture + picture) { grid-template-columns:1.4fr 1fr; align-items:center; gap:3rem; }
 }
 [data-coastal] article:has(> .coastal-cover) ul.grid:has(> li:nth-child(3):last-child) {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,14rem),1fr));
 }
-@media (max-width: 40rem) {
-  [data-coastal] > main { padding-top: 1.75rem; }
-  .coastal-cover { gap: 1.5rem; }
-}
-
 /* Page studio. Give the canvas the space normally reserved for reading. */
 div:has(> main#main-content [data-studio]).max-w-7xl,
 main#main-content:has([data-studio]) { max-width: none; }

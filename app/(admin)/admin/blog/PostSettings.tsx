@@ -10,7 +10,7 @@ export async function BlogPostSettings({ pageId, actor }: { pageId: string; acto
   const [meta, authors, terms, t] = await Promise.all([
     getPostMeta.call({ pageId }, actor), listAuthors.call({}, actor), listTerms.call({}, actor), getT(),
   ]);
-  return <details className="rounded-xl border border-rule bg-surface">
+  return <details open={meta.isPost || undefined} className="rounded-xl border border-rule bg-surface">
     <summary className="cursor-pointer p-4 font-semibold">{t("blog.postSettings")}
       {meta.isPost && <span className="ms-3 rounded-full bg-success-soft px-3 py-1 text-xs text-success">{t("blog.isPost")}</span>}
     </summary>

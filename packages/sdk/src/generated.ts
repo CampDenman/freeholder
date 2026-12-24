@@ -1583,6 +1583,16 @@ export const SERVICE_NAMES = [
   "share.shareVia",
   "share.targetFor",
   "share.targets",
+  "showcase.adminList",
+  "showcase.adminModerate",
+  "showcase.available",
+  "showcase.create",
+  "showcase.getBySlug",
+  "showcase.list",
+  "showcase.listMine",
+  "showcase.publishedPaths",
+  "showcase.remove",
+  "showcase.update",
   "signupContactImports.beginOAuth",
   "signupContactImports.commit",
   "signupContactImports.completeOAuth",
@@ -8064,6 +8074,46 @@ export interface ServiceCatalog {
     input: Record<string, never>;
     output: { id: string; entityKind: string; path: string; locale: string; shareable: boolean; channels: string[] | null; socialTitle: string | null; socialDescription: string | null; imageUrl: string | null; shares: number; updatedAt: string; [key: string]: unknown }[];
   };
+  "showcase.adminList": {
+    input: Record<string, never>;
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string }[];
+  };
+  "showcase.adminModerate": {
+    input: { id: string; status?: "published" | "draft" | "hidden"; featured?: boolean };
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string };
+  };
+  "showcase.available": {
+    input: Record<string, never>;
+    output: boolean;
+  };
+  "showcase.create": {
+    input: { title: string; url: string; category: string; tagline?: string; thumbnailUrl?: string | null; thumbnailMediaId?: string | null; modulesUsed?: string[]; summary?: string; challenge?: string; solution?: string; results?: string; metrics?: { label: string; value: string }[]; status?: "published" | "draft" };
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string };
+  };
+  "showcase.getBySlug": {
+    input: { slug: string };
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string } | null;
+  };
+  "showcase.list": {
+    input: { category?: string; search?: string };
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string }[];
+  };
+  "showcase.listMine": {
+    input: Record<string, never>;
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string }[];
+  };
+  "showcase.publishedPaths": {
+    input: { locale?: string };
+    output: { slug: string; title: string; updatedAt: string; kind: "article" }[];
+  };
+  "showcase.remove": {
+    input: { id: string };
+    output: { id: string };
+  };
+  "showcase.update": {
+    input: { title?: string; url?: string; category?: string; tagline?: string; thumbnailUrl?: string | null; thumbnailMediaId?: string | null; modulesUsed?: string[]; summary?: string; challenge?: string; solution?: string; results?: string; metrics?: { label: string; value: string }[]; status?: "published" | "draft"; id: string };
+    output: { title: string; url: string; category: string; tagline: string; thumbnailUrl: string | null; thumbnailMediaId: string | null; modulesUsed: string[]; summary: string; challenge: string; solution: string; results: string; metrics: { label: string; value: string }[]; status: "published" | "draft" | "hidden"; id: string; slug: string; featured: boolean; createdAt: string; updatedAt: string };
+  };
   "signupContactImports.beginOAuth": {
     input: { provider: "google" | "microsoft" };
     output: { authorizationUrl: string; [key: string]: unknown };
@@ -10457,6 +10507,18 @@ export interface FreeholderApi {
     shareVia: (input: ServiceCatalog["share.shareVia"]["input"]) => Promise<ServiceCatalog["share.shareVia"]["output"]>;
     targetFor: (input: ServiceCatalog["share.targetFor"]["input"]) => Promise<ServiceCatalog["share.targetFor"]["output"]>;
     targets: (input?: ServiceCatalog["share.targets"]["input"]) => Promise<ServiceCatalog["share.targets"]["output"]>;
+  };
+  showcase: {
+    adminList: (input?: ServiceCatalog["showcase.adminList"]["input"]) => Promise<ServiceCatalog["showcase.adminList"]["output"]>;
+    adminModerate: (input: ServiceCatalog["showcase.adminModerate"]["input"]) => Promise<ServiceCatalog["showcase.adminModerate"]["output"]>;
+    available: (input?: ServiceCatalog["showcase.available"]["input"]) => Promise<ServiceCatalog["showcase.available"]["output"]>;
+    create: (input: ServiceCatalog["showcase.create"]["input"]) => Promise<ServiceCatalog["showcase.create"]["output"]>;
+    getBySlug: (input: ServiceCatalog["showcase.getBySlug"]["input"]) => Promise<ServiceCatalog["showcase.getBySlug"]["output"]>;
+    list: (input?: ServiceCatalog["showcase.list"]["input"]) => Promise<ServiceCatalog["showcase.list"]["output"]>;
+    listMine: (input?: ServiceCatalog["showcase.listMine"]["input"]) => Promise<ServiceCatalog["showcase.listMine"]["output"]>;
+    publishedPaths: (input?: ServiceCatalog["showcase.publishedPaths"]["input"]) => Promise<ServiceCatalog["showcase.publishedPaths"]["output"]>;
+    remove: (input: ServiceCatalog["showcase.remove"]["input"]) => Promise<ServiceCatalog["showcase.remove"]["output"]>;
+    update: (input: ServiceCatalog["showcase.update"]["input"]) => Promise<ServiceCatalog["showcase.update"]["output"]>;
   };
   signupContactImports: {
     beginOAuth: (input: ServiceCatalog["signupContactImports.beginOAuth"]["input"]) => Promise<ServiceCatalog["signupContactImports.beginOAuth"]["output"]>;

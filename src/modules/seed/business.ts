@@ -291,7 +291,7 @@ export async function installDemoBusiness(
     });
     const hero = await ctx.callAsSystem(attachProductMedia, {
       productId: product.id, expectedVersion: withVariant.version, role: "hero",
-      assetId: input.assets[service.slug === "portrait-session" ? "cedarForest" : service.slug === "mini-session" ? "tidalPool" : "studio"]!,
+      assetId: input.assets[service.slug === "portrait-session" || service.slug === "mini-session" ? "portrait" : "studio"]!,
     });
     await ctx.callAsSystem(activateProduct, {
       id: product.id,
@@ -338,7 +338,7 @@ export async function installDemoBusiness(
     const [page] = await ctx.tx.select().from(pages).where(eq(pages.slug, `events/${entry.slug}`));
     if (page) {
       const key = entry.slug === "golden-hour-workshop" ? "beachWorkshop"
-        : entry.slug === "open-studio-print-sale" ? "framingTable" : "cedarForest";
+        : entry.slug === "open-studio-print-sale" ? "framingTable" : "portrait";
       const blocks = [...page.blocks as BlockNode[]];
       blocks.splice(1, 0, { id: "event-image", type: "image", props: { assetId: input.assets[key], width: "wide" } });
       await ctx.callAsSystem(updatePage, { id: page.id, expectedVersion: page.version, blocks });

@@ -358,9 +358,9 @@ export function themeStylesheet(
 export const coastalColors: ThemeTokens = {
   light: {
     ...colors.light,
-    paper: "#f8f5ed", surface: "#fffdf8", surfaceMuted: "#ebece2",
-    ink: "#152f31", inkMuted: "#475e5c", rule: "#d4d8ca", ruleStrong: "#73817b",
-    accent: "#125953", onAccent: "#fffdf8", accentSoft: "#dcece6", focus: "#994424",
+    paper: "#faf7f2", surface: "#ffffff", surfaceMuted: "#f1ebe1",
+    ink: "#131a22", inkMuted: "#485560", rule: "#e4ddd0", ruleStrong: "#73817b",
+    accent: "#0e4d5c", onAccent: "#ffffff", accentSoft: "#dcece6", focus: "#b4532a",
   },
   dark: {
     ...colors.dark,

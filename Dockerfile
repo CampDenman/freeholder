@@ -46,6 +46,7 @@ COPY --from=build --chown=freeholder:freeholder /app/migration-dependencies/driz
 COPY --from=build --chown=freeholder:freeholder /app/migration-dependencies/zod ./node_modules/zod
 COPY --from=build --chown=freeholder:freeholder /app/.next/static ./.next/static
 COPY --from=build --chown=freeholder:freeholder /app/public ./public
+COPY --from=build --chown=freeholder:freeholder /app/seed/demo/photos ./demo-photos
 # Migrations travel with the image so a release can never be newer than the
 # schema it expects.
 COPY --from=build --chown=freeholder:freeholder /app/db ./db

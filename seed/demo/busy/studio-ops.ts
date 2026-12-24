@@ -774,9 +774,15 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
     })),
   );
   await tx.insert(proofNotices).values(
-    ["Verified print edition", "Verified gallery delivery", "Verified colour proof"].map((title, i) => ({
+    // The proof plugin publishes these paths in the sitemap. Point each
+    // notice to the corresponding published studio journal entry.
+    ([
+      ["Verified print edition", "the-print-wall-this-season"],
+      ["Verified gallery delivery", "behind-the-scenes-editing-a-gallery"],
+      ["Verified colour proof", "caring-for-your-prints"],
+    ] as const).map(([title, slug], i) => ({
       title,
-      slug: "studio-proof-" + i,
+      slug: "blog/" + slug,
       published: true,
       ...stamp(75 - i * 24),
     })),

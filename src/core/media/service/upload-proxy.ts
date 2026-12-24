@@ -367,6 +367,7 @@ export const uploadAsset = defineOrchestratedService({
         {
           key,
           kind: validated.kind,
+          demo: input.provenance.note === "Freeholder demo seed",
           scan,
           body,
           uploadId,

@@ -160,7 +160,7 @@ export async function generateMetadata({
     seo.preserveTitle === true,
   );
   const description = composeDescription(
-    seo.description ?? business?.tagline ?? undefined,
+    seo.description ?? (page.slug === "links" || page.slug.startsWith("events/") ? page.title + " · " + (business?.name ?? "") : business?.tagline) ?? undefined,
     seo.preserveDescription === true,
   );
 

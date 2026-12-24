@@ -19,7 +19,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { currentBusiness } from "@/core/settings/read";
 import { headers } from "next/headers";
-import { enterPlaygroundAction } from "./playground/actions";
+import { enterPlaygroundAction,demoCustomerSignInAction,demoEditorAction } from "./playground/actions";
+import { ThemeStyle } from "./ThemeStyle";
 import { themeStylesheet } from "@/core/design/tokens";
 import { currentDesign } from "@/core/design/read";
 import { CSP_NONCE_HEADER } from "@/core/http/csp";
@@ -64,12 +65,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={localeDirection(locale)} data-theme={theme}>
       <head>
-        <style
-          nonce={nonce}
-          dangerouslySetInnerHTML={{
-            __html: themeStylesheet(design.theme, design.extras),
-          }}
-        />
+        <ThemeStyle nonce={nonce} css={themeStylesheet(design.theme, design.extras)} />
       </head>
       <body className="bg-paper font-sans text-ink antialiased">
         {showPlaygroundBanner ? (
@@ -89,9 +85,10 @@ export default async function RootLayout({
                 <a className="font-semibold text-accent underline" href="/">{t("playground.viewSite")}</a>
               ) : (
                 <>
-                  <a className="text-accent underline" href="/playground">{t("playground.title")}</a>
+                  <form action={demoCustomerSignInAction}><button className="text-accent underline">{t("studio.preview")}</button></form>
+                  <form action={demoEditorAction}><button className="text-accent underline">{t("studio.editor")}</button></form>
                   <form action={enterPlaygroundAction}>
-                    <button type="submit" className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">{t("playground.admin")}</button>
+                    <button type="submit" className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">{t("studio.admin")}</button>
                   </form>
                 </>
               )}

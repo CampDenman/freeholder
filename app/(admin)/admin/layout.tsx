@@ -71,6 +71,7 @@ function navLabels(t: Translate): AdminNavLabels {
     locations: t("admin.nav.locations"),
     translations: t("admin.nav.translations"),
     settings: t("admin.nav.settings"),
+    showcase: t("studio.directory"),
     passport: t("passport.title"),
     retention: t("admin.nav.retention"),
     redirects: t("seo.redirects.title"),

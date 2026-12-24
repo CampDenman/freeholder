@@ -42,7 +42,7 @@ const CANVAS_CSS = `
   [data-block-id] { position: relative; }
   .fh-grip {
     position: absolute; inset-inline-start: -2rem; inset-block-start: 0;
-    width: 1.25rem; height: 1.25rem;
+    width: 24px; height: 24px;
     display: flex; align-items: center; justify-content: center;
     cursor: grab; border-radius: 0.25rem; appearance: none; padding: 0;
     background: var(--fh-surface); border: 1px solid var(--fh-rule-strong);
@@ -176,7 +176,7 @@ const CANVAS_CSS = `
     font: 600 .75rem var(--fh-font-sans, sans-serif);
   }
   .fh-actions span { padding-inline: .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fh-grip { inset-inline-start: -1.45rem; z-index: 10; }
+  .fh-grip { inset-inline-start: -24px; z-index: 10; }
   .fh-seam {
     position: absolute; z-index: 11; inset-inline: 0; top: 100%; height: 1.65rem;
     opacity: 0; cursor: pointer; color: var(--fh-accent); background: var(--fh-paper);
@@ -191,27 +191,27 @@ const CANVAS_CSS = `
   [data-editable-rich] :is(ol,ul) { padding-inline-start: 1.5rem; list-style: revert; }
   .fh-canvas > [data-block-id] { min-width: 0; }
   .fh-canvas:has([data-editorial-home]) :is(h1,h2) {
-    font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.04em; line-height: 1.04;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 400; letter-spacing: -.025em; line-height: .98;
   }
-  .fh-canvas:has([data-editorial-home]) h1 { font-size: clamp(2.8rem, 5vw, 4.45rem); }
+  .fh-canvas:has([data-editorial-home]) h1 { font-size: clamp(2.5rem,5.2vw,4.25rem); }
   .fh-canvas:has([data-editorial-home]) h2 { font-size: clamp(2rem, 4vw, 3rem); }
   .fh-canvas:has([data-editorial-home]) [data-block-id="home-hero"] .fh-asset-body > picture img {
     width: 100%; height: 100%; object-fit: cover; object-position: 58% center;
-    border-radius: 48% 48% .25rem .25rem / 36% 36% .25rem .25rem;
+    border-radius: 0;
   }
-  [data-block-id="home-actions"] > .grid { display: flex; flex-wrap: wrap; gap: .75rem; }
-  [data-block-id="home-actions"] a { padding: .85rem 1rem; border-radius: 2rem; }
+  [data-block-id="home-actions"] > .grid { display: flex; flex-wrap: wrap; gap: 1.75rem; padding-inline-start: 1.75rem; }
+  [data-block-id="home-actions"] a { padding: .9rem 1.1rem; border-radius: .25rem; }
   @media (min-width: 48rem) {
     .fh-canvas:has([data-editorial-home] + [data-block-id="home-h1"] + [data-block-id="home-intro"] + [data-block-id="home-hero"] + [data-block-id="home-actions"]) {
-      grid-template-columns: repeat(2,minmax(0,1fr));
+      max-width:77.5rem; isolation:isolate; grid-template-columns: repeat(2,minmax(0,1fr));
       grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
     }
     .fh-canvas:has([data-editorial-home] + [data-block-id="home-h1"] + [data-block-id="home-intro"] + [data-block-id="home-hero"] + [data-block-id="home-actions"]) > [data-block-id] {
       grid-column: 1 / -1;
-      &:is([data-block-id="home-h1"],[data-block-id="home-intro"],[data-block-id="home-actions"]) { grid-column: 1; }
+      &:is([data-block-id="home-h1"],[data-block-id="home-intro"],[data-block-id="home-actions"]) { grid-column: 1; z-index:1; background:var(--fh-paper); padding:1rem; margin-inline-start:2rem; }
       &[data-block-id="home-h1"] { align-self: end; }
       &[data-block-id="home-actions"] { align-self: start; }
-      &[data-block-id="home-hero"] { grid-area: 1 / 2 / 4 / 3; min-height: 29rem; }
+      &[data-block-id="home-hero"] { grid-area: 1 / 1 / 4 / 3; min-height: 34rem; }
       &[data-block-id="home-hero"] :is(.fh-asset,.fh-asset-body,.fh-asset-body > picture) { display: block; height: 100%; }
     }
   }

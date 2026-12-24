@@ -288,7 +288,7 @@ export function SectionActions({
       {onSaveAsSection ? (
         <>
           <label className="grid gap-1">
-            <span className="font-mono text-xs text-ink-muted">
+            <span className="bg-surface font-mono text-xs text-ink">
               {labels.sectionName ?? "Section name"}
             </span>
             <input
@@ -299,7 +299,7 @@ export function SectionActions({
           </label>
           <Button
             type="button"
-            variant="quiet"
+            variant="quiet" className="!bg-surface !text-ink"
             onClick={() => {
               if (!name.trim()) return;
               void onSaveAsSection(selected, name.trim()).then((result) => {
@@ -322,7 +322,7 @@ export function SectionActions({
       {canDetach ? (
         <Button
           type="button"
-          variant="quiet"
+          variant="quiet" className="!bg-surface !text-ink"
           onClick={() => {
             void onDetachSection!(only!).then((result) => {
               if (result.error) {
@@ -375,7 +375,7 @@ export function AddBlock({
   return (
     <div className="grid gap-2 rounded-lg border border-rule bg-surface p-3">
       <label className="grid gap-1">
-        <span className="font-mono text-xs text-ink-muted">{labels.slash}</span>
+        <span className="bg-surface font-mono text-xs text-ink">{labels.slash}</span>
         <input
           autoFocus
           value={query}

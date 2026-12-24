@@ -12,7 +12,7 @@
 // went; consent evidence precedes every send and an unsubscribe is recorded
 // as a withdrawal. Open and click counts are not invented - the platform only
 // counts what it recorded (§30), so broadcasts carry delivery states.
-import { eq, like } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { IMAGES, type ImageSlot } from "../content";
 import { blogPosts } from "@/modules/cms/blog-schema";
 import { assets } from "@/core/media/schema";
@@ -242,6 +242,11 @@ function postBlocks(post: Post, assetId: string): BlockNode[] {
         type: "text",
         props: { body, align: "start", measure: true },
       })),
+      ...(post.slug === "four-tripods-on-goose-spit"
+        ? [{ id: "tide-guide", type: "button", props: {
+            label: "Read our guide to the tide table", href: "/blog/reading-the-tide-table", variant: "quiet",
+          } }]
+        : []),
       ...(post.slug === "booking-mini-sessions"
         ? [{ id: "session-finder", type: "assessment", props: { assessmentSlug: "find-your-session" } }]
         : []),
@@ -352,7 +357,7 @@ async function seedGalleries(tx: Tx, w: World, timeline: Timeline[]) {
   const images = await tx
     .select({ id: assets.id })
     .from(assets)
-    .where(like(assets.filename, "aurora-%"))
+    .where(inArray(assets.filename, Object.values(IMAGES).map(image=>image.filename)))
     .orderBy(assets.filename);
   if (images.length === 0) return { galleries: 0, selections: 0 };
 

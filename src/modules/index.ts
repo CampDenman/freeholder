@@ -14,6 +14,7 @@
 // Toggling a module *off* is a different question from installing it: that is a
 // `module_settings` row (§4.8), read at boot once there is a module anyone
 // would want off. Core refuses to be disabled at all.
+import showcaseManifest from "./showcase/manifest";
 import coreManifest from "@/core/manifest";
 import cmsManifest from "@/modules/cms/manifest";
 import analyticsManifest from "@/modules/analytics/manifest";
@@ -96,6 +97,7 @@ const manifests: ModuleManifest[] = [
   voiceVideoManifest,
   marketplaceManifest,
   renewalAlertsManifest,
+  showcaseManifest,
   ...localPluginManifests,
 ];
 

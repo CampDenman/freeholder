@@ -14,7 +14,9 @@ import { expect, test } from "@playwright/test";
 import { closeDb, db } from "@/core/db";
 import { pages } from "@/modules/cms/schema";
 import { forms, formSubmissions } from "@/modules/forms/schema";
-import { PLAYGROUND_ROW_CAPS } from "@/core/demo/playground-policy";
+import { eq } from "drizzle-orm";
+import { moduleSettings } from "@/core/settings/schema";
+import { PLAYGROUND_BASELINE_MODULE, PLAYGROUND_ROW_CAPS } from "@/core/demo/playground-policy";
 import { initializePlayground } from "@/core/demo/playground";
 import { CSRF_COOKIE, CSRF_HEADER } from "@/core/http/csrf";
 import { resetBrowserDatabase } from "./database";
@@ -43,7 +45,13 @@ test.describe("hardened public playground (C1.38)", () => {
   );
 
   test.beforeAll(async () => {
-    await resetPlaygroundData();
+    // Liveness can turn green while the media workers are still seeding.
+    test.setTimeout(150_000);
+    await expect.poll(async () => {
+      const rows = await db().select({ id: moduleSettings.module }).from(moduleSettings)
+        .where(eq(moduleSettings.module, PLAYGROUND_BASELINE_MODULE));
+      return rows.length;
+    }, { timeout: 120_000 }).toBe(1);
   });
   test.afterAll(async () => {
     // Later browser suites share this database; never leak playground state.
@@ -53,6 +61,19 @@ test.describe("hardened public playground (C1.38)", () => {
 
   test("a visitor edits content, privileged APIs refuse them, and the reset restores a clean playground", async ({ page }) => {
     test.setTimeout(180_000);
+    await test.step("preview the seeded customer before resetting the playground", async () => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Preview Customer Account" }).click();
+      await expect(page).toHaveURL(/\/portal$/);
+      await expect(page.getByText(/Coastal Print Club/)).toBeVisible();
+      await expect(page.locator("main h1")).toBeVisible();
+      expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--fh-accent"))).toBeTruthy();
+      await page.goto("/");
+      await expect(page.getByRole("link", { name: "My Account", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(page).toHaveURL(/\/portal\/login$/);
+    });
+    await resetPlaygroundData();
 
     await test.step("the entry page and every surface carry the reset and privacy notice", async () => {
       await page.goto("/playground");
