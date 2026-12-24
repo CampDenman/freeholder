@@ -6,7 +6,7 @@ import { env } from "@/core/env";
 import { db } from "@/core/db";
 import { moduleSettings } from "@/core/settings/schema";
 import { decryptSecret } from "@/core/connections/crypto";
-import { normalizePassportOrigin } from "./probe";
+import { normalizePassportOrigin, validateSpoke } from "./probe";
 export const protocol = "freeholder-passport-v1";
 export const origin = (s: string) => normalizePassportOrigin(s, env().NODE_ENV !== "production");
 export const localOrigin = () => origin(env().APP_URL);
@@ -52,14 +52,15 @@ export async function passportConfig(tx?: Tx): Promise<Config> {
   )
     throw Error("Invalid Passport settings");
   const networkName = (managed ? e.FREEHOLDER_PASSPORT_NETWORK_NAME : fields?.networkName) || "Freeholder";
+  if (networkName.length > 120 || (managed && !/^(0|1|true|false)$/.test(e.FREEHOLDER_PASSPORT_PROBE ?? "1")))
+    throw Error("Invalid Passport settings");
   if (mode === "hub") return { ...off, networkName, mode, hubUrl: localOrigin() };
   const hubUrl = origin((managed ? e.FREEHOLDER_PASSPORT_HUB_URL : fields?.hubUrl) ?? "");
   const clientId = (managed ? e.FREEHOLDER_PASSPORT_CLIENT_ID : fields?.clientId) ?? "";
   const secret = managed
     ? e.FREEHOLDER_PASSPORT_CLIENT_SECRET
     : decryptSecret(fields?.cipher ?? "", hubUrl + clientId);
-  if (!/^fhp_[a-f0-9]{16}$/.test(clientId) || !secret || secret.length < 32 || hubUrl === localOrigin())
-    throw new Error("Invalid Passport configuration");
+  validateSpoke(hubUrl, clientId, secret, localOrigin());
   return {
     mode,
     networkName,
@@ -71,11 +72,13 @@ export async function passportConfig(tx?: Tx): Promise<Config> {
   };
 }
 
+let warned = false;
 export async function safePassportConfig(): Promise<Config> {
   try {
     return await passportConfig();
   } catch {
-    console.warn("Passport configuration unavailable. Using local customer sign-in.");
+    if (!warned) console.warn("Passport configuration unavailable. Using local customer sign-in.");
+    warned = true;
     return {
       mode: "off",
       managed: false,

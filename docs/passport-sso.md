@@ -70,11 +70,14 @@ logs. Local HTTP is limited to development loopback.
 
 Global logout revokes hub sessions and advances a customer revocation epoch.
 Active sites receive signed notifications with a five-minute clock window.
-Keep clocks synchronized. The initiating site handles its own sessions.
+Keep clocks synchronized. The initiating site clears its linked sessions
+and contacts the hub directly before sending the browser to clear its hub
+cookie. This works even if the hub session has expired. Paused sites keep
+pending deliveries until the next maintenance run after reactivation.
 Receivers deduplicate notifications and reject stale exchanges. Code reuse
 also triggers revocation. The five-minute maintenance job retries failed
 deliveries up to three times, clears expired codes and removes logout records
-after 90 days. Verify your identity and retry failed deliveries in Passport
+after 90 days unless delivery is still pending. Verify your identity and retry failed deliveries in Passport
 sign-in after an outage. Remote sessions may remain valid until delivery.
 
 Use eager sign-in only for a trusted network where the hub can see first

@@ -60,11 +60,49 @@ export function route(endpoint: string) {
   return async (request: Request) => {
     let verified: z.infer<typeof transaction> | undefined;
     const isCallback = endpoint === "callback";
+    let authorizationError: string | undefined;
+    const q = new URL(request.url).searchParams;
     try {
-      const c = await passportConfig();
-      const u = new URL(request.url);
-      const q = u.searchParams;
       const token = readSessionToken(request) ?? "";
+      if (endpoint === "authorize") {
+        const s = await client(q.get("client_id") ?? "", undefined, true);
+        const redirectUri = s.origin + base + "callback";
+        requireValid(q.get("redirect_uri") === redirectUri);
+        const callback = new URL(redirectUri);
+        callback.searchParams.set("state", q.get("state") ?? "");
+        if (q.get("mode") === "probe") callback.searchParams.set("mode", "probe");
+        callback.searchParams.set("status", "error");
+        authorizationError = callback.href;
+        requireValid((await passportConfig()).mode === "hub" && s.status === "active");
+        const state = field.parse(q.get("state")),
+          nonce = field.parse(q.get("nonce"));
+        const codeChallenge = field.length(43).parse(q.get("code_challenge"));
+        const mode = z.enum(["probe", "interactive"]).parse(q.get("mode"));
+        requireValid(q.get("code_challenge_method") === "S256");
+        const code = token ? await issue(token, s, { state, nonce, codeChallenge, redirectUri }) : undefined;
+        if (!code && mode === "interactive") {
+          const resume =
+            base +
+            "authorize?" +
+            new URLSearchParams({
+              client_id: s.clientId,
+              redirect_uri: redirectUri,
+              state,
+              nonce,
+              code_challenge: codeChallenge,
+              code_challenge_method: "S256",
+              mode,
+            }).toString();
+          return go("/portal/login?returnTo=" + encodeURIComponent(resume));
+        }
+        if (code) {
+          callback.searchParams.delete("status");
+          callback.searchParams.set("code", code);
+        } else callback.searchParams.set("status", "anonymous");
+        return go(callback.href);
+      }
+      const c = await passportConfig();
+      if (isCallback) requireValid(c.mode === "spoke");
       if (endpoint === "well-known")
         return json({
           protocol,
@@ -88,15 +126,20 @@ export function route(endpoint: string) {
       const auth = request.headers.get("X-Freeholder-Passport-Auth");
       if (endpoint === "logout" && !auth) {
         if (request.method === "POST") requireCsrf(request);
+        else
+          requireValid(
+            (request.headers.get("sec-fetch-mode") ?? "navigate") === "navigate" &&
+              (request.headers.get("sec-fetch-dest") ?? "document") === "document",
+          );
         let target = "/portal/login";
         const current = token ? await db().transaction((tx) => validateSession(tx, token)) : undefined;
         if (c.mode === "hub" && q.has("client_id")) {
           const s = await client(q.get("client_id")!);
           target = s.origin + "/portal/login";
           const time = Number(q.get("time"));
+          const sid = z.string().uuid().parse(q.get("sid"));
           requireValid(
-            current &&
-              current.sessionId === q.get("sid") &&
+            (!current || current.sessionId === sid) &&
               q.get("post_logout_redirect_uri") === target &&
               Number.isSafeInteger(time) &&
               Math.abs(Date.now() / 1000 - time) <= 300,
@@ -107,54 +150,25 @@ export function route(endpoint: string) {
               passportMac(
                 decryptSecret(s.signingCipher, s.clientId),
                 "logout-redirect",
-                JSON.stringify([time, current.sessionId, target]),
+                JSON.stringify([time, sid, target]),
               ),
             ),
           );
-        } else if (request.method === "GET")
-          requireValid(request.headers.get("sec-fetch-site") === "same-origin");
+          if (!current) return go(target, clearedSessionCookie(), clearedCsrfCookie());
+        } else if (request.method === "GET") {
+          requireValid(
+            request.headers.get("sec-fetch-site") === "same-origin" &&
+              request.headers.get("sec-fetch-mode") === "navigate",
+          );
+        }
         if (current && (current.role !== "customer" || current.grants.length)) return go("/portal/login");
         const finish = await planLogout(token, c);
         if (c.mode === "spoke" && finish?.sid) target = logoutUrl(c, finish.sid);
         if (token) await db().transaction((tx) => revokeSessionByToken(tx, token));
-        if (c.mode === "hub") await finish?.run().catch(() => undefined);
+        await finish?.run().catch(() => undefined);
         return go(target, clearedSessionCookie(), clearedCsrfCookie(), cookie(probed), cookie(txCookie));
       }
       if (c.mode === "hub") {
-        if (endpoint === "authorize") {
-          const s = await client(q.get("client_id") ?? "", undefined, true);
-          const redirectUri = s.origin + base + "callback";
-          const state = field.parse(q.get("state")),
-            nonce = field.parse(q.get("nonce"));
-          const codeChallenge = field.length(43).parse(q.get("code_challenge"));
-          const mode = z.enum(["probe", "interactive"]).parse(q.get("mode"));
-          requireValid(q.get("redirect_uri") === redirectUri && q.get("code_challenge_method") === "S256");
-          if (s.status !== "active")
-            return go(redirectUri + "?" + new URLSearchParams({ state, status: "unavailable" }).toString());
-          const code = token
-            ? await issue(token, s, { state, nonce, codeChallenge, redirectUri })
-            : undefined;
-          if (!code && mode === "interactive") {
-            const resume =
-              base +
-              "authorize?" +
-              new URLSearchParams({
-                client_id: s.clientId,
-                redirect_uri: redirectUri,
-                state,
-                nonce,
-                code_challenge: codeChallenge,
-                code_challenge_method: "S256",
-                mode,
-              }).toString();
-            return go("/portal/login?returnTo=" + encodeURIComponent(resume));
-          }
-          return go(
-            redirectUri +
-              "?" +
-              new URLSearchParams(code ? { state, code } : { state, status: "anonymous" }).toString(),
-          );
-        }
         requireValid(auth && auth.includes(":"));
         const s = await client(auth.slice(0, auth.indexOf(":")), auth.slice(auth.indexOf(":") + 1));
         if (endpoint === "ping")
@@ -241,6 +255,7 @@ export function route(endpoint: string) {
       }
       return json({ ok: false }, 404);
     } catch {
+      if (authorizationError) return go(authorizationError);
       if (endpoint === "probe")
         return go(
           safePassportReturnPath(new URL(request.url).searchParams.get("returnTo")),
@@ -251,9 +266,17 @@ export function route(endpoint: string) {
         return verified.mode === "probe"
           ? go(verified.returnTo, cookie(txCookie), mark())
           : go("/portal/login?passportError=1", cookie(txCookie));
-      const response = json({ ok: false }, 401);
-      if (isCallback) response.headers.append("Set-Cookie", cookie(txCookie));
-      return response;
+      if (isCallback) {
+        // A racing tab may own the current transaction. Never consume it on a state mismatch.
+        if (q.get("mode") === "probe") {
+          const back = new URL(safePassportReturnPath(q.get("returnTo")), "https://local.invalid");
+          // A visitor who blocks all cookies needs a loop breaker on the recovery navigation itself.
+          if (!readCookie(request, probed)) back.searchParams.set("fh_passport_skip", "1");
+          return go(back.pathname + back.search + back.hash, mark());
+        }
+        return go("/portal/login?passport_error=expired");
+      }
+      return json({ ok: false }, 401);
     }
   };
 }

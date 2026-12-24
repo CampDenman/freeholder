@@ -3,8 +3,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { requestContextProxy } from "../../proxy";
-import { passportConfig } from "@/core/passport/config";
-import { resetEnvForTests } from "@/core/env";
+import { passportConfig, safePassportConfig } from "@/core/passport/config";
+import { env, resetEnvForTests } from "@/core/env";
 import { normalizePassportOrigin, safePassportReturnPath, shouldProbePassport } from "@/core/passport/probe";
 import {
   passportMac,
@@ -90,6 +90,9 @@ describe("Passport boundaries", () => {
       vi.stubEnv("FREEHOLDER_PASSPORT_MODE", "spoke");
       resetEnvForTests();
       vi.stubEnv("APP_URL", "https://site.example");
+      vi.stubEnv("FREEHOLDER_PASSPORT_HUB_URL", "https://hub.example");
+      vi.stubEnv("FREEHOLDER_PASSPORT_CLIENT_ID", "fhp_1234567890abcdef");
+      vi.stubEnv("FREEHOLDER_PASSPORT_CLIENT_SECRET", generatePkceVerifier());
       resetEnvForTests();
       const visit = (cookie = "") =>
         requestContextProxy(
@@ -100,12 +103,47 @@ describe("Passport boundaries", () => {
       expect(visit().headers.get("location")).toBe(
         "https://site.example/api/passport/probe?returnTo=%2Fshop%3Fq%3Da",
       );
+      const recovery = new NextRequest("https://site.example/?fh_passport_skip=1", {
+        headers: { "sec-fetch-dest": "document" },
+      });
+      expect(requestContextProxy(recovery).status).toBe(200);
       expect(visit("fh_passport_probed=1").status).toBe(200);
       expect(visit("freeholder_session=token").status).toBe(200);
       vi.stubEnv("FREEHOLDER_PASSPORT_MODE", "off");
       resetEnvForTests();
       expect(visit().status).toBe(200);
     } finally {
+      vi.unstubAllEnvs();
+      resetEnvForTests();
+    }
+  });
+  it("isolates invalid managed settings from public and local login requests", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      vi.stubEnv("APP_URL", "https://shop.example");
+      vi.stubEnv("FREEHOLDER_PASSPORT_MODE", "spoke");
+      vi.stubEnv("FREEHOLDER_PASSPORT_CLIENT_ID", "fhp_1234567890abcdef");
+      for (const [url, key] of [
+        ["https://accounts.example/path", generatePkceVerifier()],
+        ["https://accounts.example", "short"],
+      ] as const) {
+        vi.stubEnv("FREEHOLDER_PASSPORT_HUB_URL", url);
+        vi.stubEnv("FREEHOLDER_PASSPORT_CLIENT_SECRET", key);
+        resetEnvForTests();
+        expect(() => env()).not.toThrow();
+        await expect(passportConfig()).rejects.toThrow();
+        for (const path of ["/", "/portal/login", "/admin"]) {
+          expect(
+            requestContextProxy(
+              new NextRequest("https://shop.example" + path, { headers: { "sec-fetch-dest": "document" } }),
+            ).status,
+          ).toBeLessThan(400);
+          expect((await safePassportConfig()).mode).toBe("off");
+        }
+      }
+      expect(warning).toHaveBeenCalledTimes(1);
+    } finally {
+      warning.mockRestore();
       vi.unstubAllEnvs();
       resetEnvForTests();
     }
@@ -133,6 +171,8 @@ describe("Passport boundaries", () => {
     ])
       expect(safePassportReturnPath(p)).toBe("/");
     expect(safePassportReturnPath("/shop?q=hat")).toBe("/shop?q=hat");
+    expect(safePassportReturnPath("/book?time=10:00#slot:1")).toBe("/book?time=10:00#slot:1");
+    expect(safePassportReturnPath("/book:bad?time=10:00")).toBe("/");
     const resume = "/api/passport/authorize?redirect_uri=https%3A%2F%2Fa.example";
     expect(safeCustomerReturnPath(resume)).toBe(resume);
     expect(safeCustomerReturnPath("/api/passport/logout?x")).toBe("/portal");

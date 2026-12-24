@@ -294,7 +294,7 @@ export async function portalSignOutAction(): Promise<void> {
   }
   jar.delete(SESSION_COOKIE);
   jar.delete(CSRF_COOKIE);
-  if(config?.mode==="hub")await finish?.run().catch(() => undefined);
+  await finish?.run().catch(() => undefined);
   if (config?.mode === "spoke") {
     jar.delete("fh_passport_probed");
     jar.delete("fh_passport_tx");

@@ -200,6 +200,29 @@ describe("editor reorder round-trip", () => {
     expect(insertAtSeam([other], { x: 0, y: 0, parentId: "other" }, node)?.[0]?.children).toEqual([node]);
   });
 
+  it("moves outline rows with only a private drag type and exposes modal focus mode", async () => {
+    await renderEditor();
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? "",
+    };
+    const drag = (selector: string, type: string) => act(async () => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY: 10 });
+      Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+      container.querySelector(selector)!.dispatchEvent(event);
+    });
+    await drag('[data-outline-id="a"] [draggable]', "dragstart");
+    expect([...data]).toEqual([["application/x-freeholder-block-id", "a"]]);
+    await drag('[data-outline-id="c"]', "dragover");
+    await drag('[data-outline-id="c"]', "drop");
+    expect(panelOrder()).toEqual(["b", "c", "a"]);
+
+    const focus = Array.from(container.querySelectorAll("button")).find(button => button.textContent?.includes("Focus mode"));
+    await act(async () => { focus!.click(); });
+    expect(container.querySelector('[data-studio][role="dialog"]')?.getAttribute("aria-modal")).toBe("true");
+  });
+
   it("selects one inspector and routes canvas actions through history", async () => {
     await renderEditor();
     const send = (action: string) => act(async () => {

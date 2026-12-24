@@ -228,7 +228,7 @@ export const retryLogoutDelivery = defineOrchestratedService({
   output: ok,
   handler: async ({ deliveryId }, actor) => {
     owner({ actor });
-    if ((await passportConfig()).mode !== "hub" || !(await retryDelivery(deliveryId, true)))
+    if ((await passportConfig()).mode !== "hub" || !(await retryDelivery(deliveryId, actor)))
       throw new ServiceError("conflict", "Delivery unavailable.");
     return { ok: true as const };
   },

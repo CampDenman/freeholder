@@ -42,7 +42,7 @@ async function pageAt(ctx: ServiceContext, slug: string, locale: string) {
   return page ?? null;
 }
 
-async function pageOwnedBy(ctx: ServiceContext, eventId: string, locale: string): Promise<string | null> {
+async function pageOwnedBy(ctx: ServiceContext, eventId: string, locale: string) {
   const rows = await ctx.tx
     .select({ id: pages.id, blocks: pages.blocks })
     .from(pages)
@@ -50,7 +50,7 @@ async function pageOwnedBy(ctx: ServiceContext, eventId: string, locale: string)
   for (const row of rows) {
     const blocks = row.blocks as BlockNode[];
     if (blocks.some((block) => block.type === "eventDetail" && block.props.eventId === eventId)) {
-      return row.id;
+      return { id: row.id, blocks };
     }
   }
   return null;
@@ -92,7 +92,8 @@ export async function syncEventPublicPage(ctx: ServiceContext, eventId: string):
   const locale = await localeOf(ctx);
   await ensureIndex(ctx, locale);
   const target = pathFor(event.slug);
-  const owned = await pageOwnedBy(ctx, event.id, locale);
+  const existing = await pageOwnedBy(ctx, event.id, locale);
+  const owned = existing?.id;
   const shouldPublish = event.status === "published";
   if (!owned && !shouldPublish) return;
   const layout = await blocksFromTemplate(
@@ -119,6 +120,9 @@ export async function syncEventPublicPage(ctx: ServiceContext, eventId: string):
     if (shouldPublish) await ctx.callAsSystem(publishPage, { id: created.id, published: true });
     return;
   }
+  // The event cover belongs to the event, even when the body follows a template.
+  const cover = existing.blocks.find((block) => block.id === "event-image" && block.type === "image");
+  if (cover && !layout.blocks.some((block) => block.id === cover.id)) layout.blocks.splice(1, 0, cover);
   const attachment = await ctx.callAsSystem(getLayout, { pageId: owned });
   await ctx.callAsSystem(updatePage, {
     id: owned,

@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
+import { env } from "@/core/env";
 import { proofNotices } from "@/modules/proof/schema";
 import { timeRates, timeEntries } from "@/modules/projects/time-schema";
 import {
@@ -723,7 +724,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
       kind: "image",
       ...size,
       assetId: image("harbourBoats"),
-      clickUrl: "/products",
+      clickUrl: new URL("/products", env().APP_URL).toString(),
       altText: IMAGES.harbourBoats.alt,
       status: "active",
       reviewState: "approved",

@@ -53,6 +53,7 @@ export const OWNER_ACTIVITY_LABELS: Readonly<Record<string, string>> = {
   "passport.setSpokeStatus": "passport.setSpokeStatus",
   "passport.removeSpoke": "passport.removeSpoke",
   "passport.disable": "passport.disable",
+  "passport.retryLogoutDelivery": "passport.retryLogoutDelivery",
   "passport.testConnection": "passport.testConnection",
   "imports.resolveReaderOwnership": "admin.activity.originalReaderAssigned",
   "imports.resolveReaderOwnershipBatch": "admin.activity.originalReadersAssigned",

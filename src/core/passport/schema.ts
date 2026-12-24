@@ -75,22 +75,29 @@ export const passportLogoutEvents = pgTable("passport_logout_events", {
   initiatedBy: text("initiated_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
-export const passportLogoutDeliveries = pgTable("passport_logout_deliveries", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  logoutEventId: uuid("logout_event_id")
-    .notNull()
-    .references(() => passportLogoutEvents.id, { onDelete: "cascade" }),
-  spokeId: uuid("spoke_id")
-    .notNull()
-    .references(() => passportSpokes.id, { onDelete: "cascade" }),
-  status: text("status").notNull().default("pending"),
-  attempts: integer("attempts").notNull().default(0),
-  httpStatus: integer("http_status"),
-  lastError: text("last_error"),
-  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const passportLogoutDeliveries = pgTable(
+  "passport_logout_deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logoutEventId: uuid("logout_event_id")
+      .notNull()
+      .references(() => passportLogoutEvents.id, { onDelete: "cascade" }),
+    spokeId: uuid("spoke_id")
+      .notNull()
+      .references(() => passportSpokes.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    httpStatus: integer("http_status"),
+    lastError: text("last_error"),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("passport_logout_deliveries_due_idx").on(t.status, t.updatedAt),
+    index("passport_logout_deliveries_event_idx").on(t.logoutEventId, t.spokeId),
+  ],
+);
 export const passportSpokeLinks = pgTable(
   "passport_spoke_links",
   {
@@ -123,7 +130,7 @@ export const passportSpokeSessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    index("passport_spoke_sessions_idx0").on(t.hubOrigin, t.subject),
+    index("passport_spoke_sessions_idx0").on(t.hubOrigin, t.subject, t.epoch),
     index("passport_spoke_sessions_idx1").on(t.hubOrigin, t.hubSessionId),
   ],
 );

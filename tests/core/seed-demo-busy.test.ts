@@ -30,7 +30,8 @@ import {
 } from "@/modules/catalog/service";
 import { bookableServices } from "@/modules/catalog/public-booking";
 import { availableSlots } from "@/core/scheduling/resolver-service";
-import { listPublicEvents } from "@/modules/events/service";
+import { safeClickUrl } from "@/modules/ads/clicks";
+import { listPublicEvents, publishEvent, updateEvent } from "@/modules/events/service";
 import { targetFor } from "@/modules/share/service";
 import { mergeContacts } from "@/core/contacts/service";
 import { recordOfflinePayment } from "@/modules/invoicing/payment-provider-service";
@@ -613,6 +614,25 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   );
 
   // The seeded rows are only as good as what the real services make of them.
+  it("keeps house ads clickable and covers intact through an event update", async () => {
+    const [creative] = await rows<{ click_url: string }>(sql`select click_url from ad_creatives limit 1`);
+    expect(safeClickUrl(creative!.click_url)).toMatch(/^https?:\/\/[^/]+\/products$/);
+    const [event] = await rows<{ id: string; version: number }>(sql`
+      select id, version from events where slug='golden-hour-workshop'`);
+    const cover = () => rows(sql`select block from pages p, jsonb_array_elements(p.blocks) block
+        where p.slug='events/golden-hour-workshop' and block->>'id'='event-image'`);
+    const before = await cover();
+    expect(before).toHaveLength(1);
+    const draft = await updateEvent.call({
+      id: event!.id, expectedVersion: event!.version, slug: "golden-hour-workshop", name: "Golden hour on the beach",
+    }, OWNER);
+    expect(await cover()).toEqual(before);
+    await publishEvent.call({ id: draft.id, expectedVersion: draft.version }, OWNER);
+    expect(await cover()).toEqual(before);
+    expect(await rows(sql`select title from pages where slug='events/golden-hour-workshop'`))
+      .toEqual([{ title: "Golden hour on the beach" }]);
+  });
+
   it("merges a seeded look-alike pair through the real merge service", async () => {
     const [candidate] = await rows<{ id: string; a: string; b: string }>(sql`
       select id, contact_a_id as a, contact_b_id as b from merge_candidates where status = 'open' order by score desc limit 1`);

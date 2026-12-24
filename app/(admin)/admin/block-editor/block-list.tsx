@@ -19,6 +19,8 @@ import { Field } from "./field";
 
 /* -------------------------------------------------------------- block list */
 
+const blockMime = "application/x-freeholder-block-id";
+
 export function BlockList({
   nodes,
   onChange,
@@ -76,6 +78,7 @@ export function BlockList({
               }}
               onDrop={(event) => {
                 if (dragging === undefined || line === undefined) return;
+                if (event.dataTransfer.getData(blockMime) !== nodes[dragging]?.id) return;
                 event.preventDefault();
                 event.stopPropagation();
                 move(dragging, line > dragging ? line - 1 : line);
@@ -198,7 +201,7 @@ function BlockCard({
         className="flex items-center gap-2 border-b border-rule bg-surface-muted px-3 py-2"
       >
         <span draggable onDragStart={event => {
-          event.dataTransfer.setData("text/plain", node.id);
+          event.dataTransfer.setData(blockMime, node.id);
           onLift();
         }} onDragEnd={onEnd} aria-hidden="true" title={labels.reorder} className="cursor-grab text-ink-muted">
           <DotsSixVertical size={15} weight="bold" />

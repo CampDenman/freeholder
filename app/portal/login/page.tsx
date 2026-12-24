@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; passportError?:string }> }) {
+export default async function PortalLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; passportError?:string; passport_error?:string }> }) {
   const query = await searchParams;
   const returnTo = safeCustomerReturnPath(query.returnTo);
   const availability = await customerSignInStatus.call({}, {kind:"anonymous"});
@@ -85,7 +85,7 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
         <Callout>{t("portal.login.playground")}</Callout>
       ) : (
         <>
-        {query.passportError==="1" && <Callout tone="danger">{t("passport.loginError")}</Callout>}
+        {(query.passportError==="1" || query.passport_error === "expired") && <Callout tone="danger">{t("passport.loginError")}</Callout>}
         {resume && <Callout>{t("passport.resume")}</Callout>}
         {passport.mode === "spoke" && <section className="mb-8 space-y-3">
           <a className="block rounded-lg bg-accent p-3 text-center font-semibold text-on-accent" href={"/api/passport/login?returnTo=" + encodeURIComponent(returnTo)}>

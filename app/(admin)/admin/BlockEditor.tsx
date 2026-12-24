@@ -712,7 +712,7 @@ export function BlockEditor({
     historyVersion < 0 ? { undoable: [], redoable: [] } : history.current.entries();
 
   return (
-    <div data-studio="" role={zen ? "dialog" : undefined} aria-label={zen ? labels.focusMode : undefined}
+    <div data-studio="" role={zen ? "dialog" : undefined} aria-modal={zen || undefined} aria-label={zen ? labels.focusMode : undefined}
       className={cx("min-w-0", zen && "fixed inset-0 z-50 overflow-auto bg-paper p-3")}
       onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented) setZen(false); }}>
       <div className="sticky top-0 z-30 mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-rule bg-surface p-2 shadow-sm">

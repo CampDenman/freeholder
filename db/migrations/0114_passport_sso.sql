@@ -98,7 +98,11 @@ CREATE TABLE passport_spoke_sessions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX passport_spoke_sessions_idx0 ON passport_spoke_sessions (hub_origin, subject);
+CREATE INDEX passport_spoke_sessions_idx0 ON passport_spoke_sessions (hub_origin, subject, epoch);
+--> statement-breakpoint
+CREATE INDEX passport_logout_deliveries_due_idx ON passport_logout_deliveries (status, updated_at);
+--> statement-breakpoint
+CREATE INDEX passport_logout_deliveries_event_idx ON passport_logout_deliveries (logout_event_id, spoke_id);
 --> statement-breakpoint
 CREATE INDEX passport_spoke_sessions_idx1 ON passport_spoke_sessions (hub_origin, hub_session_id);
 --> statement-breakpoint

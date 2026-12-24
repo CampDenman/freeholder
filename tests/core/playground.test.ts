@@ -759,6 +759,7 @@ describe.runIf(hasDatabase)("playground separation and reset recovery", () => {
     await initializePlayground();
     const seeded = await seedDemoIfRequested();
     expect(seeded.status).toBe("installed");
+    await markPlaygroundBaseline();
     const seededPages = await db().select({ id: pages.id }).from(pages);
     expect(seededPages.length).toBeGreaterThan(0);
 
@@ -782,6 +783,7 @@ describe.runIf(hasDatabase)("playground separation and reset recovery", () => {
     await initializePlayground();
     const reseeded = await seedDemoIfRequested();
     expect(reseeded.status).toBe("installed");
+    await markPlaygroundBaseline();
 
     // Recovery: the old session no longer authorizes anyone, the visitor
     // page is gone, and the sample content is back.

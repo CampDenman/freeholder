@@ -7,7 +7,7 @@ import { db } from "@/core/db";
 import { linkVerifiedCustomer } from "@/core/contacts/service";
 import { recordSuccessfulLogin } from "@/core/auth/session-management/service";
 import { protectSessionMetadata } from "@/core/auth/sessions";
-import { defineService, type RequestMetadata, type Tx } from "@/core/service";
+import { auditActorString, type Actor, defineService, type RequestMetadata, type Tx } from "@/core/service";
 import { sessions, users, roleGrants } from "@/core/auth/schema";
 import { contacts } from "@/core/contacts/schema";
 import { auditLog } from "@/core/events/schema";
@@ -107,6 +107,7 @@ async function revoke(tx: Tx, id: string, by: "hub" | "spoke" | "replay_defense"
       originSpokeId,
     })
     .returning();
+  await tx.delete(grants).where(eq(grants.identityId, id));
   await tx.delete(sessions).where(eq(sessions.userId, person.userId));
   await tx.insert(auditLog).values({
     actor: "system",
@@ -117,16 +118,16 @@ async function revoke(tx: Tx, id: string, by: "hub" | "spoke" | "replay_defense"
   const targets = await tx.select().from(spokes);
   const jobs = [];
   for (const site of targets) {
-    const skip = site.status !== "active" || site.id === originSpokeId;
+    const skip = site.status === "revoked" || site.id === originSpokeId;
     const [delivery] = await tx
       .insert(deliveries)
       .values({ logoutEventId: event!.id, spokeId: site.id, status: skip ? "skipped" : "pending" })
       .returning();
-    if (!skip) jobs.push({ site, id: delivery!.id });
+    if (!skip && site.status === "active") jobs.push({ site, id: delivery!.id });
   }
   return { event: event!, jobs };
 }
-async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>, manual = false) {
+async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>, actor?: Actor) {
   const body = JSON.stringify({
     eventId: event.eventId,
     hubOrigin: localOrigin(),
@@ -136,23 +137,33 @@ async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>, manu
   return Promise.all(
     jobs.map(async ({ site, id }) => {
       // Claim before sending. Abandoned attempts can be reclaimed after five minutes.
-      const [claim] = await db()
-        .update(deliveries)
-        .set({ status: "pending", updatedAt: new Date(), attempts: sql`${deliveries.attempts}+1` })
-        .where(
-          and(
-            eq(deliveries.id, id),
-            manual ? undefined : lt(deliveries.attempts, 4),
-            or(
-              eq(deliveries.status, "failed"),
-              and(
-                eq(deliveries.status, "pending"),
-                or(eq(deliveries.attempts, 0), lt(deliveries.updatedAt, new Date(Date.now() - 300000))),
+      const claim = await db().transaction(async (tx) => {
+        const [attempt] = await tx
+          .update(deliveries)
+          .set({ status: "pending", updatedAt: new Date(), attempts: sql`${deliveries.attempts}+1` })
+          .where(
+            and(
+              eq(deliveries.id, id),
+              actor ? undefined : lt(deliveries.attempts, 4),
+              or(
+                eq(deliveries.status, "failed"),
+                and(
+                  eq(deliveries.status, "pending"),
+                  or(eq(deliveries.attempts, 0), lt(deliveries.updatedAt, new Date(Date.now() - 300000))),
+                ),
               ),
             ),
-          ),
-        )
-        .returning();
+          )
+          .returning();
+        if (attempt && actor)
+          await tx.insert(auditLog).values({
+            actor: auditActorString(actor),
+            action: "passport.retryLogoutDelivery",
+            subjectType: "passport_logout_delivery",
+            subjectId: id,
+          });
+        return attempt;
+      });
       if (!claim) return false;
       let httpStatus: number | null = null;
       try {
@@ -183,7 +194,7 @@ async function deliver({ event, jobs }: Awaited<ReturnType<typeof revoke>>, manu
     }),
   );
 }
-export async function retryDelivery(id: string, manual = false) {
+export async function retryDelivery(id: string, actor?: Actor) {
   const [row] = await db()
     .select({ event: events, site: spokes })
     .from(deliveries)
@@ -191,7 +202,7 @@ export async function retryDelivery(id: string, manual = false) {
     .innerJoin(spokes, eq(deliveries.spokeId, spokes.id))
     .where(and(eq(deliveries.id, id), eq(spokes.status, "active")));
   if (!row) return false;
-  const [ok] = await deliver({ event: row.event, jobs: [{ site: row.site, id }] }, manual);
+  const [ok] = await deliver({ event: row.event, jobs: [{ site: row.site, id }] }, actor);
   return !!ok;
 }
 export async function maintainPassport() {
@@ -200,7 +211,14 @@ export async function maintainPassport() {
   const cutoff = new Date(Date.now() - 90 * 86400000);
   await db().delete(inbound).where(lt(inbound.processedAt, cutoff));
   await db().delete(codes).where(lt(codes.expiresAt, new Date()));
-  await db().delete(events).where(lt(events.createdAt, cutoff));
+  await db()
+    .delete(events)
+    .where(
+      and(
+        lt(events.createdAt, cutoff),
+        sql`not exists(select 1 from ${deliveries} where ${deliveries.logoutEventId}=${events.id} and ${deliveries.status}='pending')`,
+      ),
+    );
   if (c.mode !== "hub") return { retried: 0 };
   const batch = await db()
     .select({ id: deliveries.id })
@@ -210,7 +228,7 @@ export async function maintainPassport() {
       and(
         eq(spokes.status, "active"),
         lt(deliveries.attempts, 4),
-        lt(deliveries.updatedAt, new Date(Date.now() - 300000)),
+        or(eq(deliveries.attempts, 0), lt(deliveries.updatedAt, new Date(Date.now() - 300000))),
         or(eq(deliveries.status, "failed"), eq(deliveries.status, "pending")),
       ),
     )
@@ -403,13 +421,17 @@ export async function remoteLogout(s: Spoke, data: unknown) {
       .select({ id: identities.id })
       .from(identities)
       .innerJoin(grants, eq(grants.identityId, identities.id))
-      .innerJoin(sessions, eq(sessions.userId, identities.userId))
+      .innerJoin(users, eq(users.id, identities.userId))
       .where(
         and(
           eq(identities.subject, input.subject),
           eq(grants.spokeId, s.id),
-          eq(sessions.id, input.hubSessionId),
-          gt(sessions.expiresAt, new Date()),
+          eq(users.role, "customer"),
+          // Grants survive expiry of the browser session but are consumed on revocation.
+          or(
+            eq(grants.hubSessionId, input.hubSessionId),
+            sql`exists(select 1 from ${sessions} where ${sessions.id}=${input.hubSessionId} and ${sessions.userId}=${identities.userId})`,
+          ),
         ),
       )
       .for("update", { of: identities });
@@ -446,6 +468,11 @@ export async function planLogout(token: string, c: Config) {
       return {
         sid: link.hubSessionId,
         run: async () => {
+          const ids = db()
+            .select({ id: local.sessionId })
+            .from(local)
+            .where(and(eq(local.hubOrigin, c.hubUrl), eq(local.subject, link.subject)));
+          await db().delete(sessions).where(inArray(sessions.id, ids));
           const result = await hub(c, "logout", { subject: link.subject, hubSessionId: link.hubSessionId });
           await receive(
             notice.parse({

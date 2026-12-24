@@ -9531,6 +9531,7 @@
   "passport.setSpokeStatus": "Accès au site modifié",
   "passport.removeSpoke": "Site connecté supprimé",
   "passport.disable": "Passport désactivé",
+  "passport.retryLogoutDelivery": "Nouvel envoi d’une notification de déconnexion Passport",
   "passport.testConnection": "Connexion Passport testée",
   "passport.loginError": "La connexion Passport a échoué. Réessayez ou utilisez la connexion locale.",
   "passport.configError": "Impossible de lire les paramètres Passport. Vérifiez la clé de chiffrement et saisissez à nouveau les paramètres de connexion.",
