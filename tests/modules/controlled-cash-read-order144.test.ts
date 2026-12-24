@@ -250,12 +250,13 @@ describe.runIf(hasDatabase)(
           await db().select().from(payments).where(eq(payments.invoiceId, targetInvoiceId)),
         ).toHaveLength(0);
         expect(beforeInvoices.find((row) => row.id === targetInvoiceId)?.paidMinor).toBe(0);
-        expect(
-          await db()
-            .select()
-            .from(entitlementGrants)
-            .where(eq(entitlementGrants.sourceSubscriptionId, f.parent.id)),
-        ).toEqual(f.grants);
+        const afterGrants = await db()
+          .select()
+          .from(entitlementGrants)
+          .where(eq(entitlementGrants.sourceSubscriptionId, f.parent.id));
+        expect(afterGrants.sort((x, y) => x.id.localeCompare(y.id))).toEqual(
+          [...f.grants].sort((x, y) => x.id.localeCompare(y.id)),
+        );
         expect(f.remote.counts()).toEqual({ ...beforeCounts, cashGets: beforeCounts.cashGets + 2 });
       } finally {
         resume.resolve();

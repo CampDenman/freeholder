@@ -160,7 +160,7 @@ export async function generateMetadata({
     seo.preserveTitle === true,
   );
   const description = composeDescription(
-    seo.description ?? business?.tagline ?? undefined,
+    seo.description ?? (page.slug === "links" || page.slug.startsWith("events/") ? page.title + " · " + (business?.name ?? "") : business?.tagline) ?? undefined,
     seo.preserveDescription === true,
   );
 
@@ -437,7 +437,17 @@ export default async function PublicPage({
         />
       ))}
       <article className="grid gap-8">
-        {rendered}
+        {!post && ["home-h1", "home-intro", "home-hero", "home-actions"].every((id, i) => blocks[i]?.id === id) ? (
+          <>
+            <div className="coastal-cover">
+              <div className="grid content-center gap-6">
+                {rendered[0]}{rendered[1]}{rendered[3]}
+              </div>
+              {rendered[2]}
+            </div>
+            {rendered.slice(4)}
+          </>
+        ) : rendered}
         {post ? <PostFooter meta={post} t={t} href={localize} /> : null}
         {post ? <ReaderComments pageValue={typeof query.commentPage === "string" ? query.commentPage : undefined} pageId={page.id} enabled={post.commentsEnabled} returnTo={localize(`/${path}`)} result={typeof query.comment === "string" ? query.comment : undefined} locale={locale} t={t} /> : null}
       </article>

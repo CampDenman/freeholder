@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
+import { env } from "@/core/env";
 import type { Metadata } from "next";
 import { listContacts } from "@/core/contacts/service";
 import {
@@ -24,6 +25,19 @@ const reported = new Set(["saved", "confirmed", "retained", "published", "unpubl
 export default async function FindMeStillPage({ searchParams }: {
   searchParams: Promise<{ desk?: string; status?: string; customer?: string }>;
 }) {
+  if (env().FREEHOLDER_PLAYGROUND === "1") {
+    await requireStaffActor("admin");
+    const t = await getT();
+    return <div className="grid max-w-2xl gap-5">
+      <h1 className="text-2xl font-bold">{t("findMeStill.title")}</h1>
+      <dl className="grid gap-4 rounded-xl border border-rule bg-surface p-6">
+        <dt className="font-semibold">{t("findMeStill.identity")}</dt>
+        <dd className="text-ink-muted">{t("playground.identity")}</dd>
+        <dt className="font-semibold">{t("findMeStill.backups")}</dt>
+        <dd className="text-ink-muted">{t("playground.backup")}</dd>
+      </dl>
+    </div>;
+  }
   const actor = await requireStaffActor("findMeStill");
   const [params, desks, t, locale, business] = await Promise.all([
     searchParams, listFindMeStillDesks.call({}, actor), getT(), getLocale(), currentBusiness(),

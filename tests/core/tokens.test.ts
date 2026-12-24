@@ -5,6 +5,7 @@
 // renamed role is a breaking change for three consumers at once.
 import { describe, expect, it } from "vitest";
 import {
+  coastalColors, contrastFailures, contrastRatio,
   colors,
   colorsToCss,
   themeStylesheet,
@@ -164,4 +165,13 @@ describe("the scale", () => {
     expect(tokens.fontFamily.mono).toContain("JetBrains Mono");
     expect(tokens.fontFamily.mono).toContain("monospace");
   });
+});
+
+it("keeps Aurora Coast controls and links legible in both schemes", () => {
+  expect(contrastFailures(coastalColors)).toEqual([]);
+  for (const scheme of [coastalColors.light, coastalColors.dark]) {
+    for (const ground of [scheme.surface, scheme.surfaceMuted, scheme.paper, scheme.accentSoft]) {
+      expect(contrastRatio(scheme.accent, ground)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });

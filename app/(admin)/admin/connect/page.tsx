@@ -6,6 +6,19 @@ import { requireStaffActor } from "../guard";
 import { ConnectForm } from "./ConnectForm";
 export const dynamic = "force-dynamic";
 export default async function ConnectPage() {
+  if (env().FREEHOLDER_PLAYGROUND === "1") {
+    await requireStaffActor("admin");
+    const t = await getT();
+    return <div className="grid max-w-2xl gap-5">
+      <h1 className="text-2xl font-bold">{t("connect.title")}</h1>
+      <dl className="grid gap-4 rounded-xl border border-rule bg-surface p-6">
+        <dt className="font-semibold">{t("connect.read")}</dt>
+        <dd className="text-ink-muted">{t("connect.readHint")}</dd>
+        <dt className="font-semibold">{t("connect.website")}</dt>
+        <dd className="text-ink-muted">{t("connect.websiteHint")}</dd>
+      </dl>
+    </div>;
+  }
   await requireStaffActor("apikeys", "manage");
   const t = await getT();
   return (

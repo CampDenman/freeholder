@@ -156,8 +156,6 @@ export default async function EditPagePage({
         </div>
       </div>
 
-      <BlogPostSettings pageId={page.id} actor={actor} />
-
       <PageEditor
         id={page.id}
         initialVersion={page.version}
@@ -189,12 +187,16 @@ export default async function EditPagePage({
         labels={editorLabels(t)}
       />
 
+      <BlogPostSettings pageId={page.id} actor={actor} />
+
       {query.saved === "help" ? (
         <p className="rounded-md border border-success bg-success-soft px-3 py-2 text-sm text-success">
           {t("help.admin.saved")}
         </p>
       ) : null}
 
+      <details className="rounded-xl border border-rule bg-surface">
+        <summary className="cursor-pointer p-4 font-semibold">{t("help.admin.file")}</summary>
       <Card>
         <CardHeader title={t("help.admin.file")} />
         <CardBody>
@@ -215,7 +217,10 @@ export default async function EditPagePage({
           </form>
         </CardBody>
       </Card>
+      </details>
 
+      <details className="rounded-xl border border-rule bg-surface">
+        <summary className="cursor-pointer p-4 font-semibold">{t("cms.pages.schedule")}</summary>
       <PageLifecycle
         page={{
           id: page.id,
@@ -253,7 +258,10 @@ export default async function EditPagePage({
           leaseHeld: t("cms.pages.editLeaseHeld"),
         }}
       />
+      </details>
 
+      <details className="rounded-xl border border-rule bg-surface">
+        <summary className="cursor-pointer p-4 font-semibold">{t("cms.comments.title")}</summary>
       <PageComments
         pageId={page.id}
         comments={comments}
@@ -277,7 +285,10 @@ export default async function EditPagePage({
           teammate: t("cms.comments.teammate"),
         }}
       />
+      </details>
 
+      <details className="rounded-xl border border-rule bg-surface" open={Boolean(diff)}>
+        <summary className="cursor-pointer p-4 font-semibold">{t("cms.revisions.title")}</summary>
       <Card>
         <CardHeader
           icon={<ClockCounterClockwise size={17} weight="bold" />}
@@ -341,6 +352,9 @@ export default async function EditPagePage({
           )}
         </CardBody>
       </Card>
+      </details>
+
+
     </div>
   );
 }

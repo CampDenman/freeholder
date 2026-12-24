@@ -10,7 +10,7 @@
 // transaction — so a failure leaves the plain demo intact rather than half a
 // business.
 import { z } from "zod";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { defineService, ServiceError } from "@/core/service";
 import { users } from "@/core/auth/schema";
 import { db } from "@/core/db";
@@ -20,6 +20,7 @@ import { businessProfile } from "@/core/settings/schema";
 import { BUSINESS } from "../../../seed/demo/content";
 import { seedBusyBusiness, world } from "../../../seed/demo/busy";
 import { PAST_EVENT_SLUGS } from "../../../seed/demo/busy/calendar";
+import { issueContract } from "@/modules/contracts/service";
 import { events } from "@/modules/events/schema";
 import { syncEventPublicPage } from "@/modules/events/public-pages";
 import { demoSeedBusy } from "./boot";
@@ -101,6 +102,36 @@ export const installBusyDemo = defineService({
       .from(events)
       .where(and(inArray(events.slug, [...PAST_EVENT_SLUGS]), eq(events.status, "published")));
     for (const event of past) await syncEventPublicPage(ctx, event.id);
+    if (env().FREEHOLDER_PLAYGROUND === "1") {
+      // Only bind the synthetic identity while seeding the disposable database.
+      const [sample] = await ctx.tx.execute<{ id: string }>(sql`
+            select c.id from contacts c where c.user_id is null and c.email like '%@example.com'
+            order by (
+              select count(distinct room) from (
+                select 1 room from galleries where contact_id=c.id union all
+                select 2 from orders where contact_id=c.id union all
+                select 3 from bookings where contact_id=c.id union all
+                select 4 from invoices where contact_id=c.id union all
+                select 5 from contract_documents where contact_id=c.id union all
+                select 6 from loyalty_accounts where contact_id=c.id union all
+                select 7 from affiliate_codes where contact_id=c.id
+              ) rooms
+            ) desc,c.email limit 1`);
+      if (sample) {
+        const [customer] = await ctx.tx
+          .insert(users)
+          .values({ email: "preview@demo.freeholder.test", role: "customer" })
+          .returning();
+        await ctx.tx.execute(sql`update contacts set user_id=${customer!.id} where id=${sample.id}`);
+        await ctx.callAsSystem(issueContract, {
+          contactId: sample.id,
+          subjectType: "portrait",
+          title: "Family portrait print release",
+          body: "You may print your portraits for personal use. Please contact the studio for commercial use.",
+        });
+      }
+    }
+
     ctx.queueEvent("demo.busyInstalled", { contacts: counts.crm?.contacts ?? 0 });
     return { counts };
   },

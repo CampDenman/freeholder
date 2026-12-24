@@ -10,7 +10,11 @@ export async function BlogPostSettings({ pageId, actor }: { pageId: string; acto
   const [meta, authors, terms, t] = await Promise.all([
     getPostMeta.call({ pageId }, actor), listAuthors.call({}, actor), listTerms.call({}, actor), getT(),
   ]);
-  return <section className="rounded-lg border border-rule bg-surface p-6" aria-labelledby="post-settings-title">
+  return <details open={meta.isPost || undefined} className="rounded-xl border border-rule bg-surface">
+    <summary className="cursor-pointer p-4 font-semibold">{t("blog.postSettings")}
+      {meta.isPost && <span className="ms-3 rounded-full bg-success-soft px-3 py-1 text-xs text-success">{t("blog.isPost")}</span>}
+    </summary>
+    <section className="rounded-lg border border-rule bg-surface p-6" aria-labelledby="post-settings-title">
     <h2 id="post-settings-title" className="text-lg font-semibold">{t("blog.postSettings")}</h2>
     <form action={savePostSettingsAction} className="mt-4 grid gap-4">
       <input type="hidden" name="pageId" value={pageId} />
@@ -22,5 +26,5 @@ export async function BlogPostSettings({ pageId, actor }: { pageId: string; acto
       <label className="flex items-center gap-2"><input type="checkbox" name="commentsEnabled" defaultChecked={meta.commentsEnabled} />{t("blog.commentsEnabled")}</label>
       <Button type="submit">{t("blog.save")}</Button>
     </form>
-  </section>;
+  </section></details>;
 }

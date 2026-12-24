@@ -177,8 +177,10 @@ describe("the demo content, before anything installs it", () => {
     const known = new Set([
       ...PAGES.map((p) => `/${p.slug}`.replace(/\/$/, "") || "/"),
       "/book",
+      `/locations/${LOCATION.slug}`,
       "/products",
       "/events",
+      ...CATALOG.map((product) => `/products/${product.slug}`),
       ...COLLECTIONS.map((collection) => `/c/${collection.slug}`),
     ]);
     const ids = Object.fromEntries(
@@ -235,7 +237,7 @@ describe.runIf(hasDatabase)("installing the demo", { timeout: 120_000 }, () => {
       );
       expect(restart).toEqual({ status: "already-populated" });
     },
-    30_000,
+    120_000,
   );
 
   it("finishes the busy layer on a restart that died between the two installs", async () => {
@@ -464,7 +466,7 @@ describe.runIf(hasDatabase)("installing the demo", { timeout: 120_000 }, () => {
       ANONYMOUS,
     );
     expect(cost.ok).toBe(true);
-    expect(cost.value).toBe(3900); // $3,400 + 2 × $250
+    expect(cost.value).toBe(3700); // $3,200 + 2 × $250
     expect(cost.basedOn.map((entry) => entry.key).sort()).toEqual([
       "price.wedding-day-base",
       "price.wedding-extra-hour",

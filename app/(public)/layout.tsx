@@ -11,7 +11,12 @@
 // So this fetches two rows and renders their block trees. Changing the site's
 // header is an UPDATE, live on the next request, with a revision kept — and
 // nobody has to touch this file to do it.
+import { maybePassportProbe } from "../passport-probe";
 import type { ReactNode } from "react";
+import { list as showcaseList } from "@/modules/showcase/service";
+import { myProfile } from "@/core/portal/service";
+import { portalSignOutAction } from "../portal/actions";
+import { demoCustomerSignInAction } from "../playground/actions";
 import { cookies, headers } from "next/headers";
 import { PATH_HEADER, REQUEST_TARGET_HEADER } from "@/core/http/headers";
 import {
@@ -64,6 +69,7 @@ export default async function PublicLayout({
 }: {
   children: ReactNode;
 }) {
+  await maybePassportProbe();
   const [locale, t, business, requestHeaders, cookieJar, analytics] = await Promise.all([
     getLocale(),
     getT(),
@@ -89,6 +95,9 @@ export default async function PublicLayout({
   // (never the analytics visitor session cookie) for owner controls, popups,
   // and §44.7 incoming member calls.
   const publicActor = await actorFromToken(cookieJar.get(SESSION_COOKIE)?.value);
+  const directory = (await showcaseList.call({}, publicActor)).length > 0;
+  const customer = publicActor.kind==="user" ? await myProfile.call({},publicActor).catch(()=>null) : null;
+  const accountHref = (path:string) => business ? localizeCustomerHref(path,locale,business) : path;
   const showBuilder = publicActor.kind === "user" && publicActor.role === "owner";
   const member = publicActor.kind === "user" ? await myMembership.call({}, publicActor).catch(() => null) : null;
 
@@ -150,14 +159,19 @@ export default async function PublicLayout({
   };
 
   const [announcementNodes, headerNodes, navNodes, footerNodes] = await Promise.all([
-    announcement ? renderBlocks(announcement.blocks as BlockNode[], ctx) : [],
+    announcement ? renderBlocks(
+      (announcement.blocks as BlockNode[]).filter(block =>
+        block.type !== "announcement" || (typeof block.props.text === "string" && block.props.text.trim() !== "")),
+      ctx,
+    ) : [],
     header ? renderBlocks(header.blocks as BlockNode[], ctx) : [],
     navigation ? renderBlocks(navigation.blocks as BlockNode[], ctx) : [],
     footer ? renderBlocks(footer.blocks as BlockNode[], ctx) : [],
   ]);
 
   return (
-    <div className="flex min-h-svh flex-col bg-paper">
+    <div className="flex min-h-svh flex-col bg-paper"
+      data-coastal={(header?.blocks as BlockNode[] | undefined)?.[0]?.id === "seed-header" || undefined}>
       <SkipLink>{t("a11y.skipToContent")}</SkipLink>
       {announcementNodes.some(Boolean) ? (
         <div
@@ -168,14 +182,23 @@ export default async function PublicLayout({
           <div className="mx-auto px-[var(--fh-gutter,1.5rem)] py-2" style={{ maxWidth: "var(--fh-measure, 48rem)" }}>{announcementNodes}</div>
         </div>
       ) : null}
-      {headerNodes.length > 0 || navNodes.length > 0 ? (
         <header className="border-b border-rule bg-surface">
           <div className="mx-auto flex w-full flex-col gap-3 px-[var(--fh-gutter,1.5rem)] py-4" style={{ maxWidth: "var(--fh-measure, 48rem)" }}>
-            {headerNodes}
+            <div className="flex flex-wrap items-center justify-between gap-3">{headerNodes}
+              <nav aria-label={t("portal.nav.label")} className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+                {publicActor.kind === "user" ? <>
+                  <a href={accountHref("/portal")} className="inline-flex items-center gap-2"><span aria-hidden className="rounded-full bg-accent px-3 py-2 text-on-accent">{(customer?.name ?? t("studio.account")).split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</span>{t("studio.account")}</a>
+                  <form action={portalSignOutAction}><button>{t("portal.signOut")}</button></form>
+                </> : <>
+                  <a href={accountHref("/portal/login")}>{t("studio.login")}</a>
+                  <a className="rounded-full border border-rule-strong px-4 py-2" href={accountHref("/portal/login?mode=signup")}>{t("studio.signup")}</a>
+                  {env().FREEHOLDER_PLAYGROUND==="1" && <form action={demoCustomerSignInAction}><button className="text-accent underline">{t("studio.demo")}</button></form>}
+                </>}
+              </nav>
+            </div>
             {navNodes}
           </div>
         </header>
-      ) : null}
 
       <main
         id="main-content"
@@ -195,10 +218,15 @@ export default async function PublicLayout({
         {children}
       </main>
 
-      {footerNodes.length > 0 ? (
+      {footerNodes.length > 0 || directory ? (
         <footer className="border-t border-rule bg-surface">
           <div className="mx-auto px-[var(--fh-gutter,1.5rem)] py-6 text-sm text-ink-muted" style={{ maxWidth: "var(--fh-measure, 48rem)" }}>
             {footerNodes}
+            {directory && (
+              <a className="mt-4 inline-block font-semibold text-accent underline" href={accountHref("/showcase")}>
+                {t("studio.directory")}
+              </a>
+            )}
           </div>
         </footer>
       ) : null}

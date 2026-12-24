@@ -16,6 +16,7 @@ import {
 import { hiddenFromMcp, serviceForTool, toolName, toolsFor } from "@/mcp/tools";
 
 const INTERNAL = [
+  "passport.provisionSession",
   "invoicing.retainAtomicAuxiliaryFeeTarget",
   "invoicing.claimAtomicAuxiliaryFeeReturn",
   "invoicing.finalizeAtomicAuxiliaryFeeReturn",
@@ -469,6 +470,18 @@ const INTERNAL = [
 ] as const;
 
 const CALLER_AUTHORIZED_PHASES = [
+  // Passport trust settings and one-time credentials require an owner session.
+  "passport.getStatus",
+  "passport.configureHub",
+  "passport.registerSpoke",
+  "passport.rotateSpokeSecret",
+  "passport.setSpokeStatus",
+  "passport.removeSpoke",
+  "passport.configureSpoke",
+  "passport.disable",
+  "passport.retryLogoutDelivery",
+  "passport.testConnection",
+  "passport.listLogoutEvents",
   // The desk uses server actions. Its signed public document has one purpose-built GET.
   "findMeStill.pinDesk",
   "findMeStill.publishDesk",
@@ -958,6 +971,8 @@ const CALLER_AUTHORIZED_PHASES = [
   "connections.claimMailReadOAuthCompletion",
   "connections.peekCalendarOAuthReturn",
   "connections.peekMailReadOAuthReturn",
+  // Dashboard projection, restricted to the authenticated customer.
+  "loyalty.myBadge",
   "mail.applyOAuthCompletion",
   "mail.claimOAuthCompletion",
   "media.abortUploadApply",

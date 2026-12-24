@@ -11274,6 +11274,24 @@ customer has one secure, comprehensible home for the relationship.
 - [x] **C8.17** Complete usable session-bound customer portal records and sign-in return journeys. Customers can open their own bookings, quotes, orders, projects, rentals and files without exposing bearer credentials or another contact’s records.
   *(Closed 2026-10-14 against `C8.17` on `main` (`f9b155be`, released as 0.2.0-beta.3 and live on freeholder.ai). Evidence: `tests/modules/customer-surfaces.test.ts` (ownership, quote acceptance, private document access, one-use email proof) plus the 2026-10-08 adversarial regressions in `security/adversarial-audit-2026-10-08.md`; portal responses carry no bearer credentials, provider references or staff notes; scope and limits in `deploy/customer-surfaces-2026-10-07.md`; F01–F12 rows in `deploy/f-criteria-matrix.md`. **F04** `app/portal/(account)/records/[section]/[id]/page.tsx`. **F05** `portal.myRecord`/`actOnMyRecord` in `src/core/portal/record-service.ts`, projected to HTTP/MCP and `packages/sdk/src/generated.ts`. **F07** customer ownership and privacy in `tests/modules/customer-surfaces.test.ts`. **F09** provider and deployment limits recorded in `deploy/customer-surfaces-2026-10-07.md`. **F12** `tests/browser/customer-surfaces.spec.ts` composed journey. Live payment-provider settlement stays with C11.05.)*
 
+- [x] **C8.18** Freeholder Passport SSO. Optional self-hosted cross-site
+  customer sign-in and global single logout. Standalone is the default.
+  One hub and its spokes form one trusted network. Staff access stays local.
+  Operators accept that the hub can observe first visits and that connected
+  sites receive revocation notices for network subjects. Keep the eager
+  pre-paint probe for zero-click sign-in across a single brand, or disable
+  it per spoke in admin or with `FREEHOLDER_PASSPORT_PROBE=0` to require
+  an explicit sign-in click. A failed probe must preserve local browsing.
+  The hub advances `revocationEpoch` and signs back-channel notifications.
+  Spokes reject older exchanges and delete older linked sessions. Receipts
+  show delivery status and attempts. Retry automatically up to three times,
+  then allow verified owners to retry manually. Disconnected spokes cannot
+  enforce a new epoch until they receive it. Evidence lives in
+  `tests/core/passport-sso.test.ts` and `tests/core/passport-probe.test.ts`.
+  **F04**: owner controls and portal sign-in. **F05**: N/A, trust changes require
+  a human owner session. **F07**: signed, session-bound logout and staff isolation.
+  **F09**: scheduled cleanup and retry receipts. **F12**: PostgreSQL hub and two spokes.
+
 ### 43.14 C9 — Automations, audience growth, recurring access, and media reach
 
 #### Automation, email, and reporting

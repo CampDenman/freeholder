@@ -7,6 +7,8 @@ export const CUSTOMER_RETURN_COOKIE = "freeholder_customer_return";
 const CUSTOMER_JOURNEY = /^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?(?:book|memberships|portal|checkout)(?:[/?]|$)/;
 
 export function safeCustomerReturnPath(value: unknown): string {
+  if (typeof value === "string" && value.length <= 2048 &&
+      /^\/api\/passport\/authorize\?[A-Za-z0-9&%=_.~+-]+$/.test(value)) return value;
   if (typeof value !== "string" || value.length > 1000 || !CUSTOMER_JOURNEY.test(value)) return "/portal";
   const local = safeLocalPath(value, "/portal");
   // Checked again after resolution, so `/portal/../admin` cannot step out.

@@ -71,6 +71,8 @@ function navLabels(t: Translate): AdminNavLabels {
     locations: t("admin.nav.locations"),
     translations: t("admin.nav.translations"),
     settings: t("admin.nav.settings"),
+    showcase: t("studio.directory"),
+    passport: t("passport.title"),
     retention: t("admin.nav.retention"),
     redirects: t("seo.redirects.title"),
     roles: t("admin.nav.roles"),
@@ -227,6 +229,7 @@ export default async function AdminLayout({
             multilingual={(business?.enabledLocales ?? []).length > 1}
             grants={actor.kind === "user" ? actor.grants : []}
             owner={actor.kind === "user" && actor.role === "owner"}
+            playground={env().FREEHOLDER_PLAYGROUND === "1"}
             labels={navLabels(t)}
             groupLabels={{
               menu: t("admin.nav.menu"),
@@ -241,8 +244,20 @@ export default async function AdminLayout({
           />
         </div>
         <main id="main-content" tabIndex={-1} className="min-w-0 max-w-5xl py-6 lg:py-8">
-          {env().FREEHOLDER_PLAYGROUND === "1" ? (
-            <PlaygroundReadOnlyNotice text={t("playground.readOnly")} />
+          {env().FREEHOLDER_PLAYGROUND === "1" || (actor.kind === "user" && actor.role === "playground") ? (
+            <PlaygroundReadOnlyNotice labels={{
+              title: t("playground.tour"), hide: t("playground.hide"), show: t("playground.show"),
+              next: t("playground.next"), visited: t("playground.visited"),
+              overview: t("admin.overview.title"), readOnly: t("playground.readOnly"),
+              stops: [
+                { title: t("playground.stop1"), hint: t("playground.hint1"), links: [["/admin/pages", t("admin.nav.pages")], ["/admin/design", t("admin.nav.design")]] },
+                { title: t("playground.stop2"), hint: t("playground.hint2"), links: [["/admin/products", t("catalog.title")], ["/admin/orders", t("catalog.orders.title")]] },
+                { title: t("playground.stop3"), hint: t("playground.hint3"), links: [["/admin/appointments", t("appointments.title")], ["/admin/events", t("events.title")]] },
+                { title: t("playground.stop4"), hint: t("playground.hint4"), links: [["/admin/contacts", t("admin.nav.contacts")]] },
+                { title: t("playground.stop5"), hint: t("playground.hint5"), links: [["/admin/invoices", t("invoices.title")], ["/admin/galleries", t("galleries.title")]] },
+                { title: t("playground.stop6"), hint: t("playground.hint6"), links: [["/admin/connect", t("connect.title")], ["/admin/findmestill", t("findMeStill.title")]] },
+              ],
+            }} />
           ) : null}
           <Suspense fallback={null}>
             <ActionErrorFallback />

@@ -146,6 +146,7 @@ export async function buildRenditions(
   original: Uint8Array<ArrayBuffer>,
   facts: ImageFacts,
   keyFor: (format: VariantFormat, width: number) => string,
+  fastEncode = false,
 ): Promise<BuiltRendition[]> {
   // Callers read facts first, which already refuses non-raster bytes; this
   // keeps the resizer safe on its own if a caller ever skips that step.
@@ -155,7 +156,9 @@ export async function buildRenditions(
   // so the largest variant came out one step below the original and full-width
   // heroes were upscaled by the browser. On the site this was reported from,
   // 62 of 185 originals were exactly 1600 wide and topped out at 800.
-  const targets = WIDTHS.filter((width) => width <= facts.width);
+  // Demo art has a fixed 1200px original. Keep one modern rendition per
+  // format, with the larger original as the fallback for wide placements.
+  const targets = WIDTHS.filter((width) => width <= facts.width && (!fastEncode || width === 800));
   // A small image still deserves modern formats, just at its own size.
   if (targets.length === 0) targets.push(facts.width as (typeof WIDTHS)[number]);
 
@@ -169,8 +172,8 @@ export async function buildRenditions(
         });
         const encoded =
           format === "avif"
-            ? pipeline.avif({ quality: 55 })
-            : pipeline.webp({ quality: 78 });
+            ? pipeline.avif({ quality: 55, effort: fastEncode ? 0 : 4 })
+            : pipeline.webp({ quality: 78, effort: fastEncode ? 1 : 4 });
         const { data, info } = await encoded.toBuffer({ resolveWithObject: true });
         built.push({
           format,

@@ -189,9 +189,9 @@ export function Field({
 
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="font-mono text-xs font-medium text-ink-muted">
+      {field.kind !== "rich" && <label htmlFor={id} className="font-mono text-xs font-medium text-ink-muted">
         {field.label}
-      </label>
+      </label>}
       {field.kind === "rich" ? (
         <RichField
           id={id}

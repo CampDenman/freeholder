@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The deployable server must contain runtime code, not the repository or the
 // environment from the machine that built it.
-import { lstat, readdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, lstat, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 // Next 16/Turbopack splits this route-rich application into thousands of small
@@ -76,6 +76,14 @@ function isEnvironmentFile(name) {
 async function scrubBuildOnlyFiles() {
   const entries = await readdir(STANDALONE, { withFileTypes: true });
   const removed = [];
+  const photos = path.join(STANDALONE, "seed/demo/photos");
+  if (entries.some((entry) => entry.isDirectory() && entry.name === "seed")) {
+    for (const file of await readdir(photos, { withFileTypes: true }).catch(() => [])) {
+      if (!file.isFile() || !/^[a-z-]+\.jpg$/.test(file.name)) continue;
+      await mkdir(path.join(STANDALONE, "demo-photos"), { recursive: true });
+      await copyFile(path.join(photos, file.name), path.join(STANDALONE, "demo-photos", file.name));
+    }
+  }
   for (const entry of entries) {
     const removeDirectory = entry.isDirectory() && FORBIDDEN_ROOTS.has(entry.name);
     const removeLink = entry.isSymbolicLink() && FORBIDDEN_ROOTS.has(entry.name);

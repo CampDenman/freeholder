@@ -31,7 +31,7 @@ export const APP_ROUTE_ROOTS: ReadonlySet<string> = new Set([
   // app/(public), except the catch-all
   "book", "browse", "buy", "c", "call", "cart", "checkout", "community",
   "components", "contribute", "feed", "gifts", "join", "m", "market", "memberships",
-  "messages", "orders", "p", "report", "search", "tags",
+  "messages", "orders", "p", "report", "search", "showcase", "tags",
 ]);
 
 /** A CMS slug segment, optionally behind a locale prefix the proxy strips. */

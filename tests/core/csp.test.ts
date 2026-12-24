@@ -219,10 +219,12 @@ describe("CSP at the edge", () => {
 describe("handwritten inline elements", () => {
   it("passes the request nonce to every inline script and style element", () => {
     const root = readFileSync("app/layout.tsx", "utf8");
+    const themeStyle = readFileSync("app/ThemeStyle.tsx", "utf8");
     const preview = readFileSync("app/(preview)/layout.tsx", "utf8");
     const page = readFileSync("app/(public)/[[...slug]]/page.tsx", "utf8");
 
-    expect(root).toMatch(/<style[\s\S]{0,80}nonce=\{nonce\}/);
+    expect(root).toMatch(/<ThemeStyle[\s\S]{0,80}nonce=\{nonce\}/);
+    expect(themeStyle).toMatch(/<style[\s\S]{0,80}nonce=\{documentNonce\}/);
     expect(preview).toMatch(/<style[\s\S]{0,80}nonce=\{nonce\}/);
     expect(preview).toMatch(/<script\s+nonce=\{nonce\}/);
     expect(page).toMatch(/<script[\s\S]{0,100}nonce=\{nonce\}/);

@@ -448,6 +448,7 @@ export async function prepareDerivedObjects(
     scan: MalwareScanResult;
     body?: Uint8Array<ArrayBuffer>;
     physicalKey?: string;
+    demo?: boolean;
     uploadId?: string;
   },
   mark: WatermarkMark | undefined,
@@ -480,6 +481,7 @@ export async function prepareDerivedObjects(
       body,
       facts,
       (format, width) => `${input.key}.r-${renditionVersion}.${width}.${format}`,
+      actor.kind === "system" && input.demo,
     );
     await putTrackedObjects(
       built.map((rendition) => ({

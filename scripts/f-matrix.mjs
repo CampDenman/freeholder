@@ -34,7 +34,7 @@ export const CRITERIA = Array.from(
   (_, index) => `F${String(index + 1).padStart(2, "0")}`,
 );
 
-const ROW_HEADING = /^## ((?:C\d{1,2}\.\d{2}|packages\/[a-z0-9-]+|plugins\/[a-z0-9-]+)) — (.+)$/;
+const ROW_HEADING = /^## ((?:C\d{1,2}\.\d{2}|packages\/[a-z0-9-]+|plugins\/[a-z0-9-]+)) (?:-|\u2014) (.+)$/;
 const CELL_LINE = /^- \*\*(F\d{2})\*\*[ —:](.*)$/;
 const BACKTICK = /`([^`\n]+)`/g;
 const CITED_PATH =

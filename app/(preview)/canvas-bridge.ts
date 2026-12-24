@@ -33,6 +33,7 @@ if (fhFirstEmptyAsset) fhAssetEmptyLabel = fhFirstEmptyAsset.textContent;
 
 document.addEventListener("click", function (event) {
   var target = event.target instanceof Element ? event.target : null;
+  if (target && target.closest(".fh-format")) return;
   if (target && target.closest("a")) event.preventDefault();
   var el = target ? target.closest("[data-block-id]") : null;
   var message = {
@@ -246,7 +247,7 @@ function fhInlineSpans(node, marks, into) {
     }
     if (tag === "A") {
       var linkChildren = [];
-      fhInlineSpans(child, [], linkChildren);
+      fhInlineSpans(child, marks, linkChildren);
       var href = child.getAttribute("href") || "#";
       into.push({
         type: "link",
@@ -567,7 +568,7 @@ function fhApplyDraft(draft) {
 
   // Rich regions: a matching document is a no-op, a different one rebuilds.
   document.querySelectorAll("[data-editable-rich]").forEach(function (el) {
-    if (el.contains(document.activeElement)) return;
+    if (el.contains(document.activeElement) || (typeof region !== "undefined" && region === el && tools.contains(document.activeElement))) return;
     var block = el.closest("[data-block-id]");
     if (!block) return;
     var node = byId[block.getAttribute("data-block-id")];
@@ -856,11 +857,20 @@ document.addEventListener("dragstart", function (event) {
   }
 });
 
+var fhEdge = 0;
+var fhScrollFrame;
+function fhScroll() {
+  if (!fhDragId || !fhEdge) { fhScrollFrame = null; return; }
+  window.scrollBy(0, fhEdge);
+  fhScrollFrame = requestAnimationFrame(fhScroll);
+}
 document.addEventListener("dragover", function (event) {
   if (!fhDragId) return;
   event.preventDefault();
   var target = event.target instanceof Element ? event.target : null;
   var block = target ? target.closest("[data-block-id]") : null;
+  fhEdge = event.clientY < 48 ? -10 : event.clientY > innerHeight - 48 ? 10 : 0;
+  if (fhEdge && !fhScrollFrame && typeof requestAnimationFrame === "function") fhScrollFrame = requestAnimationFrame(fhScroll);
   fhClearIndicator();
   if (!block) { fhDrop = null; return; }
 
@@ -869,11 +879,11 @@ document.addEventListener("dragover", function (event) {
 
   var box = block.getBoundingClientRect();
   var container = block.querySelector(":scope > * > [data-block-id]") !== null
-    || block.hasAttribute("data-container");
+    || block.getAttribute("data-container") === "true";
   var empty = container && block.querySelector("[data-block-id]") === null;
 
   var position;
-  if (empty) {
+  if (empty || (container && event.clientY > box.top + box.height * .35 && event.clientY < box.bottom - box.height * .35)) {
     position = "inside";
   } else {
     position = event.clientY < box.top + box.height / 2 ? "before" : "after";
@@ -910,4 +920,188 @@ document.addEventListener("dragend", function () {
   if (fhGhost && fhGhost.parentNode) fhGhost.parentNode.removeChild(fhGhost);
   fhGhost = null;
 });
+`;
+
+// C2.05. This runs after React has hydrated the server-rendered tree.
+export const CANVAS_STUDIO = `
+var tools = document.querySelector(".fh-format");
+var urlForm = tools.querySelector("form");
+var address = urlForm.querySelector("input");
+var region, savedRange;
+
+function positionTools() {
+  if (!savedRange || tools.hidden || !region.isConnected) return;
+  var box = savedRange.getBoundingClientRect();
+  tools.style.left = Math.max(4, Math.min(box.left, innerWidth - tools.offsetWidth - 4)) + "px";
+  var above = box.top - tools.offsetHeight - 6;
+  tools.style.top = Math.max(4, above >= 4 ? above : Math.min(box.bottom + 6, innerHeight - tools.offsetHeight - 4)) + "px";
+}
+document.addEventListener("selectionchange", function () {
+  if (tools.contains(document.activeElement)) return;
+  var selection = window.getSelection();
+  var range = selection.rangeCount && selection.getRangeAt(0);
+  var node = range && range.commonAncestorContainer;
+  var root = node && (node.nodeType === 1 ? node : node.parentElement).closest("[data-editable-rich]");
+  if (!root || selection.isCollapsed) {
+    tools.hidden = true;
+    return;
+  }
+  region = root;
+  savedRange = range.cloneRange();
+  tools.hidden = false;
+  positionTools();
+});
+window.addEventListener("scroll", positionTools);
+window.addEventListener("resize", positionTools);
+tools.addEventListener("mousedown", function (event) {
+  if (event.target.closest("button")) event.preventDefault();
+});
+function restoreRange() {
+  region.focus({ preventScroll: true });
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(savedRange);
+  urlForm.hidden = true;
+  return selection;
+}
+function format(command, value) {
+  if (!savedRange || !region.isConnected) return;
+  if (command === "link") {
+    urlForm.hidden = false;
+    address.value = "";
+    address.setCustomValidity("");
+    address.focus();
+    positionTools();
+    return;
+  }
+  var selection = restoreRange();
+  // Keep offsets in text, independent of the elements added around it.
+  var prefix = document.createRange();
+  prefix.selectNodeContents(region);
+  prefix.setEnd(savedRange.startContainer, savedRange.startOffset);
+  var startOffset = prefix.toString().length;
+  var endOffset = startOffset + savedRange.toString().length;
+  if (command === "code") {
+    var walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
+    var runs = [];
+    while (walker.nextNode()) {
+      var text = walker.currentNode;
+      if (!savedRange.intersectsNode(text)) continue;
+      var start = savedRange.startContainer === text ? savedRange.startOffset : 0;
+      var end = savedRange.endContainer === text ? savedRange.endOffset : text.length;
+      if (end > start) runs.push({ text: text, start: start, end: end });
+    }
+    runs.reverse().forEach(function (run) {
+      var code = run.text.parentElement.closest("code");
+      var range = document.createRange();
+      range.setStart(run.text, run.start);
+      range.setEnd(run.text, run.end);
+      if (!code) {
+        range.surroundContents(document.createElement("code"));
+      } else {
+        var right = document.createRange();
+        right.selectNodeContents(code);
+        right.setStart(run.text, run.end);
+        var tail = right.extractContents();
+        var plain = range.extractContents();
+        var rest = document.createElement("code");
+        rest.appendChild(tail);
+        code.after(plain, rest);
+        if (!rest.textContent) rest.remove();
+        if (!code.textContent) code.remove();
+      }
+    });
+  } else if (command === "insertOrderedList" || command === "insertUnorderedList") {
+    // Chromium can put a list inside a paragraph. Build the exact flat
+    // structure consumed by fhSerializeRich, retaining marks and links.
+    var tag = command === "insertOrderedList" ? "OL" : "UL";
+    var rows = Array.from(region.children).filter(function (row) { return savedRange.intersectsNode(row); });
+    var unwrap = rows.length && rows.every(function (row) { return row.tagName === tag; });
+    var output = document.createDocumentFragment();
+    var list = document.createElement(tag);
+    if (!unwrap) output.appendChild(list);
+    rows.forEach(function (row) {
+      var items = /^(OL|UL)$/.test(row.tagName) ? Array.from(row.children) : [row];
+      items.forEach(function (item) {
+        var replacement = document.createElement(unwrap ? "p" : "li");
+        replacement.append(...item.childNodes);
+        (unwrap ? output : list).appendChild(replacement);
+      });
+    });
+    if (rows.length) {
+      rows[0].before(output);
+      rows.forEach(function (row) { row.remove(); });
+    }
+  } else {
+    document.execCommand(command, false, value || null);
+  }
+  region.normalize();
+  var cursor = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
+  var offset = 0;
+  var restored = document.createRange();
+  while (cursor.nextNode()) {
+    var run = cursor.currentNode;
+    if (startOffset >= offset && startOffset < offset + run.length) restored.setStart(run, startOffset - offset);
+    if (endOffset <= offset + run.length) {
+      restored.setEnd(run, endOffset - offset);
+      selection.removeAllRanges();
+      selection.addRange(restored);
+      break;
+    }
+    offset += run.length;
+  }
+  if (selection.rangeCount) savedRange = selection.getRangeAt(0).cloneRange();
+  region.dispatchEvent(new Event("input", { bubbles: true }));
+  positionTools();
+}
+tools.addEventListener("click", function (event) {
+  if (event.target.closest("[data-cancel]")) { restoreRange(); tools.hidden = true; return; }
+  var button = event.target.closest("[data-command]");
+  if (button) format(button.dataset.command);
+});
+urlForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  var href = address.value.trim();
+  if (!/^(https?:\\/\\/|mailto:|tel:|\\/(?![\\/\\\\])|#)/i.test(href)) {
+    address.setCustomValidity(address.getAttribute("aria-label"));
+    address.reportValidity();
+    return;
+  }
+  format("createLink", href);
+});
+address.addEventListener("input", function () { address.setCustomValidity(""); });
+tools.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") { restoreRange(); tools.hidden = true; }
+});
+document.addEventListener("keydown", function (event) {
+  if (!(event.metaKey || event.ctrlKey) || !event.target.closest("[data-editable-rich]")) return;
+  var command = { b: "bold", i: "italic", k: "link" }[event.key.toLowerCase()];
+  var selection = window.getSelection();
+  if (!command || selection.isCollapsed) return;
+  event.preventDefault();
+  region = event.target.closest("[data-editable-rich]");
+  savedRange = selection.getRangeAt(0).cloneRange();
+  tools.hidden = false;
+  format(command);
+});
+document.addEventListener("click", function (event) {
+  var target = event.target;
+  if (tools.contains(target)) return;
+  urlForm.hidden = true;
+  var control = target.closest("[data-action], [data-seam]");
+  if (!control) return;
+  event.stopImmediatePropagation();
+  var block = control.closest("[data-block-id]");
+  var parentBlock = block.parentElement.closest("[data-block-id]");
+  var message = { source: "freeholder-preview", blockId: block.dataset.blockId };
+  if (control.dataset.action) message.action = control.dataset.action;
+  else {
+    var box = control.getBoundingClientRect();
+    var inside = control.dataset.seam === "inside";
+    message.insertAfterId = inside ? undefined : block.dataset.blockId;
+    message.parentId = inside ? block.dataset.blockId : parentBlock && parentBlock.dataset.blockId;
+    message.anchor = { x: box.left + box.width / 2, y: box.bottom };
+  }
+  parent.postMessage(message, location.origin);
+}, true);
 `;

@@ -67,8 +67,19 @@ export function RichField({
     }
   };
 
-  const wrap = (before: string, after: string) => {
-    commit(`${text}${before}text${after}`);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const wrap = (before: string, after: string, list = false) => {
+    const field = input.current;
+    if (!field) return;
+    const { selectionStart: start, selectionEnd: end } = field;
+    const from = list && start ? text.lastIndexOf("\n", start - 1) + 1 : start;
+    const selected = text.slice(from, end);
+    const body = list ? selected.split("\n").map((line, index) =>
+      (before === "- " ? before : String(index + 1) + ". ") + line).join("\n")
+      : before + selected + after;
+    commit(text.slice(0, from) + body + text.slice(end));
+    field.focus();
+    requestAnimationFrame(() => field.setSelectionRange(start + before.length, from + body.length - after.length));
   };
 
   return (
@@ -81,10 +92,10 @@ export function RichField({
         <MarkButton label={labels.italic} onClick={() => wrap("*", "*")} />
         <MarkButton label={labels.code} onClick={() => wrap("`", "`")} />
         <MarkButton label={labels.link} onClick={() => wrap("[", "](https://)")} />
-        <MarkButton label={labels.bullet} onClick={() => commit(`${text}\n\n- `)} />
-        <MarkButton label={labels.numbered} onClick={() => commit(`${text}\n\n1. `)} />
+        <MarkButton label={labels.bullet} onClick={() => wrap("- ", "", true)} />
+        <MarkButton label={labels.numbered} onClick={() => wrap("1. ", "", true)} />
       </div>
-      <textarea
+      <textarea ref={input}
         id={id}
         rows={6}
         value={text}

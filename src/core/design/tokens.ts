@@ -353,3 +353,19 @@ export function themeStylesheet(
     `:root[data-theme="light"] {\n  ${colorsToCss(theme.light)}${extra}\n}`,
   ].join("\n");
 }
+
+// C1.38. Linen, spruce and sea glass for the Aurora Coast seed.
+export const coastalColors: ThemeTokens = {
+  light: {
+    ...colors.light,
+    paper: "#faf7f2", surface: "#ffffff", surfaceMuted: "#f1ebe1",
+    ink: "#131a22", inkMuted: "#485560", rule: "#e4ddd0", ruleStrong: "#73817b",
+    accent: "#0e4d5c", onAccent: "#ffffff", accentSoft: "#dcece6", focus: "#b4532a",
+  },
+  dark: {
+    ...colors.dark,
+    paper: "#102123", surface: "#162c2d", surfaceMuted: "#213938", field: "#102123",
+    ink: "#faf1df", inkMuted: "#bed0c9", rule: "#395452", ruleStrong: "#91a9a3",
+    accent: "#9ee1cc", onAccent: "#102123", accentSoft: "#1f4440", focus: "#ffbd89",
+  },
+};

@@ -113,13 +113,13 @@ export const enterPlayground = defineService({
   kind: "mutation",
   permission: "public",
   external: false,
-  input: z.object({}),
+  input: z.object({ customer: z.boolean().optional() }),
   output: z.object({ token: z.string(), expiresAt: z.date() }),
   rateLimit: { limit: 120, windowSeconds: 60, subject: () => "playground-entry", message: "The playground is busy. Please try again shortly." },
-  handler: async (_input, ctx) => {
+  handler: async (input, ctx) => {
     if (env().FREEHOLDER_PLAYGROUND !== "1") throw new ServiceError("not_found", "This instance is not a public playground.");
-    const [visitor] = await ctx.tx.select().from(users).where(eq(users.email, VISITOR)).limit(1);
-    if (!visitor || visitor.role !== "playground") throw new ServiceError("conflict", "The playground is being prepared. Try again shortly.");
+    const [visitor] = await ctx.tx.select().from(users).where(eq(users.email, input.customer ? "preview@demo.freeholder.test" : VISITOR)).limit(1);
+    if (!visitor || visitor.role !== (input.customer ? "customer" : "playground")) throw new ServiceError("conflict", "The playground is being prepared. Try again shortly.");
     const session = await createSession(ctx.tx, visitor.id);
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
     await ctx.tx.update(sessions).set({ expiresAt }).where(eq(sessions.id, session.sessionId));

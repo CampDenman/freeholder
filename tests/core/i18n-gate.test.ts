@@ -253,6 +253,14 @@ describe("the families built from a template key", () => {
   // Each is asserted against the list the code actually iterates, so adding a
   // lifecycle stage or a schema.org type without its string fails here.
   it.each([
+    ["studio", [
+      "title", "tagline", "url", "category", "thumbnailUrl", "modulesUsed", "summary",
+      "challenge", "solution", "results", "metrics", "published", "draft", "hidden",
+    ]],
+    ["portal.room", [
+      "bookings", "contracts", "documents", "earnings", "galleries", "invoices", "messages",
+      "orders", "projects", "quotes", "rentals", "subscriptions", "renewals",
+    ]],
     ["contacts.stage", CONTACT_STAGES],
     ["contacts.stagePlural", CONTACT_STAGES],
     ["business.type", BUSINESS_TYPES],

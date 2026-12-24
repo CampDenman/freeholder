@@ -9,6 +9,9 @@
 // REST API and MCP server call (§11) — the admin is a caller, never a
 // shortcut. Next verifies the Origin header for Server Actions, so this path
 // carries its own CSRF defence.
+import { passportConfig } from "@/core/passport/config";
+import { safeCustomerReturnPath } from "@/core/portal/return-path";
+import { passportMac } from "@/core/passport/crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -187,7 +190,16 @@ export async function signInAction(
 
   const jar = await cookies();
   const secure = process.env.NODE_ENV === "production";
+  const path = safeCustomerReturnPath(field(form, "passportReturn"));
+  const resume = result.role === "customer" && path.startsWith("/api/passport/authorize?") &&
+    (await passportConfig()).mode === "hub";
   if (result.twoFactorRequired) {
+    if (resume) {
+      const signature = passportMac(result.challengeToken, "password-resume", path);
+      jar.set("fh_passport_resume", signature + "." + path, {
+        httpOnly: true, sameSite: "strict", secure, path: "/", maxAge: 600,
+      });
+    }
     jar.set(LOGIN_CHALLENGE_COOKIE, result.challengeToken, {
       httpOnly: true,
       sameSite: "strict",
@@ -211,7 +223,7 @@ export async function signInAction(
     secure,
     expires: result.expiresAt,
   });
-  redirect("/admin");
+  redirect(resume ? path : "/admin");
 }
 
 /**

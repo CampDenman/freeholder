@@ -8,6 +8,9 @@
 // this file exists — the old demo seeded a shop with nothing in it, because
 // the path to a sellable product (a tax setup, a category, variants, a price
 // list, stock) was never walked end to end. Walking it here keeps it walkable.
+import { eq } from "drizzle-orm";
+import { pages } from "@/modules/cms/schema";
+import { publishPage, updatePage } from "@/modules/cms/service";
 import type { ServiceContext } from "@/core/service";
 import { zonedDate, zonedInstant } from "@/core/i18n/zoned";
 import { installTaxTemplate, setTaxRegistration } from "@/modules/invoicing/tax/tax-service";
@@ -286,9 +289,13 @@ export async function installDemoBusiness(
       serviceOfferingId: offering.id,
       members: [{ calendarId: calendar.id, role: "primary" }],
     });
+    const hero = await ctx.callAsSystem(attachProductMedia, {
+      productId: product.id, expectedVersion: withVariant.version, role: "hero",
+      assetId: input.assets[service.slug === "portrait-session" || service.slug === "mini-session" ? "portrait" : "studio"]!,
+    });
     await ctx.callAsSystem(activateProduct, {
       id: product.id,
-      expectedVersion: withVariant.version,
+      expectedVersion: hero.version,
     });
   }
 
@@ -328,6 +335,15 @@ export async function installDemoBusiness(
       currency: BUSINESS.baseCurrency,
     });
     await ctx.callAsSystem(publishEvent, { id: event.id, expectedVersion: event.version });
+    const [page] = await ctx.tx.select().from(pages).where(eq(pages.slug, `events/${entry.slug}`));
+    if (page) {
+      const key = entry.slug === "golden-hour-workshop" ? "beachWorkshop"
+        : entry.slug === "open-studio-print-sale" ? "framingTable" : "portrait";
+      const blocks = [...page.blocks as BlockNode[]];
+      blocks.splice(1, 0, { id: "event-image", type: "image", props: { assetId: input.assets[key], width: "wide" } });
+      await ctx.callAsSystem(updatePage, { id: page.id, expectedVersion: page.version, blocks });
+      await ctx.callAsSystem(publishPage, { id: page.id, published: true });
+    }
   }
 
   for (const path of SHARE_OFF) {

@@ -6,6 +6,7 @@
 // session. Sliding expiration: validating within the renewal window extends
 // the session rather than logging the user out mid-work.
 import { createHmac, randomBytes } from "node:crypto";
+import { passportSpokeLinks, passportSpokeSessions } from "@/core/passport/schema";
 import { and, count, eq, sql } from "drizzle-orm";
 import { contacts } from "@/core/contacts/schema";
 import {
@@ -210,7 +211,14 @@ export async function validateSession(
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.tokenHash, hashSessionToken(token)), sql`not exists(select 1 from ${contacts} where ${contacts.userId}=${users.id} and ${contacts.source}='privacy-erasure')`))
+    .where(and(eq(sessions.tokenHash, hashSessionToken(token)), sql`not exists (
+      select 1 from ${passportSpokeSessions}
+      left join ${passportSpokeLinks} on ${passportSpokeLinks.hubOrigin}=${passportSpokeSessions.hubOrigin}
+        and ${passportSpokeLinks.subject}=${passportSpokeSessions.subject}
+      where ${passportSpokeSessions.sessionId}=${sessions.id}
+        and (${users.role}<>'customer' or ${passportSpokeSessions.epoch}<coalesce(${passportSpokeLinks.minValidEpoch},1)
+          or exists(select 1 from ${roleGrants} where ${roleGrants.roleKey}=${users.role}))
+    )`, sql`not exists(select 1 from ${contacts} where ${contacts.userId}=${users.id} and ${contacts.source}='privacy-erasure')`))
     .limit(1);
   const row = rows[0];
   if (!row) return undefined;

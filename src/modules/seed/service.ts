@@ -19,6 +19,8 @@ import { defineOrchestratedService, defineService, ServiceError } from "@/core/s
 import { env } from "@/core/env";
 import { seedDemoPluginPermissions } from "@/core/plugins/permissions";
 import { pages } from "@/modules/cms/schema";
+import { coastalColors } from "@/core/design/tokens";
+import { updateDesign } from "@/core/design/service";
 import { updateBusiness, completeSetup } from "@/core/settings/service";
 import { uploadAsset } from "@/core/media/service";
 import {
@@ -92,6 +94,7 @@ const installDemoApply = defineService({
     if (env().FREEHOLDER_PLAYGROUND === "1") await ctx.callAsSystem(seedDemoPluginPermissions, {});
 
     await ctx.callAsSystem(updateBusiness, BUSINESS);
+    await ctx.callAsSystem(updateDesign, { colors: coastalColors, measure: "56rem" });
 
     // Forms before pages, for the same reason images are: a form block names
     // a form by slug, and a page referring to one that does not exist yet
@@ -314,25 +317,36 @@ export const installDemo = defineOrchestratedService({
     await installDemoGuard.call({}, actor);
     const { IMAGES } = demo;
     const assets = {} as Record<string, string>;
-    for (const [slot, image] of Object.entries(IMAGES)) {
-      // Encoded here rather than committed as binaries: a repository people
-      // fork should not carry megabytes of stock photography, and sharp turns
-      // the illustration into a real JPEG the media pipeline treats like any
-      // upload.
-      const jpeg = await sharp(Buffer.from(image.svg))
-        .jpeg({ quality: 82, mozjpeg: true })
-        .toBuffer();
-      const asset = await uploadAsset.call(
-        {
-          filename: image.filename,
-          contentType: "image/jpeg",
-          bytes: new Uint8Array(jpeg),
-          altText: image.alt,
-        },
-        { kind: "system" },
-      );
-      assets[slot] = asset.id;
+    const { readFile } = await import("node:fs/promises");
+    const queue = Object.entries(IMAGES).values();
+    // Bound concurrent encoders and storage writes on small hosts.
+    async function worker() {
+      for (const [slot, image] of queue) {
+        const jpeg = image.svg
+          ? await sharp(Buffer.from(image.svg)).jpeg({ quality: 82 }).toBuffer()
+          : await sharp(
+              await readFile("seed/demo/photos/" + image.filename).catch(() =>
+                readFile("demo-photos/" + image.filename),
+              ),
+            )
+              .resize(1200)
+              .jpeg({ quality: 92 })
+              .toBuffer();
+        const asset = await uploadAsset.call(
+          {
+            filename: image.filename,
+            provenance: { note: "Freeholder demo seed" },
+            contentType: "image/jpeg",
+            bytes: new Uint8Array(jpeg),
+            altText: image.alt,
+          },
+          { kind: "system" },
+        );
+        assets[slot] = asset.id;
+      }
     }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+
     return installDemoApply.call({ publish: input.publish, assets }, actor);
   },
 });

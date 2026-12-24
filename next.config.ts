@@ -55,6 +55,7 @@ const nextConfig: NextConfig = {
   // whose extension is `.42`.
   outputFileTracingIncludes: {
     "/*": [
+      "./seed/demo/photos/*.jpg",
       "./node_modules/sharp/**/*.{js,cjs,mjs,json,node}",
       "./node_modules/@img/**/*.{js,cjs,mjs,json,node}",
       "./node_modules/@img/*/lib/*",
@@ -85,7 +86,7 @@ const nextConfig: NextConfig = {
       "./packages/**/*.md",
       "./plugins/**/*.{ts,tsx,md,json}",
       "./scripts/**",
-      "./seed/**",
+      "./seed/**/*.{ts,tsx,md}",
       "./src/**/*.{ts,tsx,mjs,mts,md}",
       "./tests/**",
       "./README.md",
@@ -188,6 +189,13 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains",
           },
+        ],
+      },
+      {
+        source: "/api/passport/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
         ],
       },
     ];

@@ -147,7 +147,7 @@ test.describe("inline canvas editing", () => {
 
       const picker = page.getByRole("dialog", { name: "Replace image" });
       await expect(picker).toBeVisible();
-      await picker.getByRole("button", { name: "aurora-coast-studio.jpg" }).click();
+      await picker.getByRole("button", { name: "studio-loft.jpg" }).click();
 
       // The canvas swaps the picture before any save round-trip.
       await expect

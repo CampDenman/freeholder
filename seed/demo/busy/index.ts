@@ -21,6 +21,7 @@ import { seedCalendar } from "./calendar";
 import { seedContent } from "./content";
 import { seedLedger } from "./ledger";
 import { seedActivity } from "./activity";
+import { seedStudioOps } from "./studio-ops";
 
 /** In dependency order: everything after CRM refers to its contacts. */
 export const AREAS: Array<[string, AreaSeeder]> = [
@@ -31,6 +32,7 @@ export const AREAS: Array<[string, AreaSeeder]> = [
   ["ledger", seedLedger],
   ["content", seedContent],
   ["activity", seedActivity],
+  ["studio", seedStudioOps],
 ];
 
 export async function seedBusyBusiness(

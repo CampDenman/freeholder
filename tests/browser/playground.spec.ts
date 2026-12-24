@@ -14,7 +14,9 @@ import { expect, test } from "@playwright/test";
 import { closeDb, db } from "@/core/db";
 import { pages } from "@/modules/cms/schema";
 import { forms, formSubmissions } from "@/modules/forms/schema";
-import { PLAYGROUND_ROW_CAPS } from "@/core/demo/playground-policy";
+import { eq } from "drizzle-orm";
+import { moduleSettings } from "@/core/settings/schema";
+import { PLAYGROUND_BASELINE_MODULE, PLAYGROUND_ROW_CAPS } from "@/core/demo/playground-policy";
 import { initializePlayground } from "@/core/demo/playground";
 import { CSRF_COOKIE, CSRF_HEADER } from "@/core/http/csrf";
 import { resetBrowserDatabase } from "./database";
@@ -43,7 +45,13 @@ test.describe("hardened public playground (C1.38)", () => {
   );
 
   test.beforeAll(async () => {
-    await resetPlaygroundData();
+    // Liveness can turn green while the media workers are still seeding.
+    test.setTimeout(150_000);
+    await expect.poll(async () => {
+      const rows = await db().select({ id: moduleSettings.module }).from(moduleSettings)
+        .where(eq(moduleSettings.module, PLAYGROUND_BASELINE_MODULE));
+      return rows.length;
+    }, { timeout: 120_000 }).toBe(1);
   });
   test.afterAll(async () => {
     // Later browser suites share this database; never leak playground state.
@@ -53,6 +61,19 @@ test.describe("hardened public playground (C1.38)", () => {
 
   test("a visitor edits content, privileged APIs refuse them, and the reset restores a clean playground", async ({ page }) => {
     test.setTimeout(180_000);
+    await test.step("preview the seeded customer before resetting the playground", async () => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Preview Customer Account" }).click();
+      await expect(page).toHaveURL(/\/portal$/);
+      await expect(page.getByText(/Coastal Print Club/)).toBeVisible();
+      await expect(page.locator("main h1")).toBeVisible();
+      expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--fh-accent"))).toBeTruthy();
+      await page.goto("/");
+      await expect(page.getByRole("link", { name: "My Account", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(page).toHaveURL(/\/portal\/login$/);
+    });
+    await resetPlaygroundData();
 
     await test.step("the entry page and every surface carry the reset and privacy notice", async () => {
       await page.goto("/playground");
@@ -68,6 +89,19 @@ test.describe("hardened public playground (C1.38)", () => {
       await expect(page).toHaveURL(/\/admin$/);
       // The banner is in the root layout, so it rides every admin surface too.
       await expect(page.getByText(/resets every hour/i).first()).toBeVisible();
+      const tour = page.locator("main section").filter({ hasText: "Inside the studio" });
+      await expect(tour.getByRole("listitem")).toHaveCount(6);
+      await tour.getByRole("link", { name: "Pages", exact: true }).click();
+      await expect(page).toHaveURL(/\/admin\/pages$/);
+      await expect(page.getByText(/Next stop.*Storefront/)).toBeVisible();
+      // The server renders the cue before hydration records the visit.
+      await page.waitForFunction(() => sessionStorage.getItem("freeholder.tour.v1.0") === "1");
+      await page.goto("/admin");
+      await expect(tour.getByText("Stops visited 1 / 6")).toBeVisible();
+      await tour.getByRole("button", { name: "Hide tour" }).click();
+      await page.reload();
+      await expect(tour.getByRole("list")).toHaveCount(0);
+      await tour.getByRole("button", { name: "Show tour" }).click();
       await page.goto("/admin/pages");
       await expect(page.getByText(/resets every hour/i).first()).toBeVisible();
       await expect(page.getByText("Reseeded sample page")).toBeVisible();
@@ -166,10 +200,10 @@ test.describe("hardened public playground (C1.38)", () => {
         await visitor.getByLabel("Email").fill("ada@example.test");
         await visitor.getByLabel("Message").fill("A second, carefully written message.");
         await visitor.getByRole("button", { name: "Send" }).click();
-        await expect(visitor.getByRole("alert")).toContainText(/wait a moment/i);
-        await expect(visitor.getByRole("alert")).not.toContainText(/check the fields/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).toContainText(/wait a moment/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).not.toContainText(/check the fields/i);
         await expect(visitor.getByLabel("Message")).toHaveValue("A second, carefully written message.");
-        await expect(visitor.getByRole("alert")).toContainText(/still in the form below/i);
+        await expect(visitor.getByRole("main").getByRole("alert")).toContainText(/still in the form below/i);
         // Where people type contact details, the demo asks for made-up ones.
         await expect(visitor.getByText(/use made-up details/i).first()).toBeVisible();
 

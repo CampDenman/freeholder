@@ -18,6 +18,7 @@ import { recentActivity } from "@/core/events/service";
 import { formatDateTime } from "@/core/i18n";
 import { collapseOwnerFeed, describeAction, ownerActivityLine } from "./describeAction";
 import { actorLabel } from "./actorLabel";
+import { env } from "@/core/env";
 import { chooseFirstWin } from "@/core/guidance/first-win";
 import { Callout, Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { getT } from "../../i18n";
@@ -86,18 +87,19 @@ export default async function AdminOverviewPage({
     : null;
   const timezone = business?.timezone ?? "UTC";
   const locale = business?.defaultLocale ?? "en";
-  const preferredGuidance = chooseFirstWin(guidance);
+  const demo = env().FREEHOLDER_PLAYGROUND === "1" || (actor.kind === "user" && actor.role === "playground");
+  const preferredGuidance = demo ? null : chooseFirstWin(guidance);
 
   return (
     <div className="grid gap-6">
-      <div>
+      {!demo && <div>
         <h1 className="text-xl font-bold tracking-tight">
           {t("admin.overview.title")}
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
           {t("admin.overview.intro")}
         </p>
-      </div>
+      </div>}
 
       <nav
         aria-label={t("admin.overview.quickActions")}

@@ -24,7 +24,8 @@ import { currencyExponent } from "@/adapters/payments/currency";
 import { registerContactReference, resolveContact } from "@/core/contacts/service";
 import { registerContactPrivacySource } from "@/core/privacy/service";
 import { contacts } from "@/core/contacts/schema";
-import { earnRules, loyaltyAccounts, loyaltyPrograms, pointsLedger } from "./schema";
+import { moduleSettings } from "@/core/settings/schema";
+import { earnRules, loyaltyAccounts, loyaltyPrograms, loyaltyTiers, pointsLedger } from "./schema";
 import { SPINE_SOURCES, spineFact } from "./spine";
 // Tiers, rewards and redemption (C9.12). A sibling file rather than a
 // second module: they are the same programme, and a redemption reads the
@@ -438,6 +439,47 @@ export const statementFor = defineService({
  * account from the actor rather than taking a contact id — the shape that
  * cannot be pointed at somebody else.
  */
+export const myBadge = defineService({
+  name: "loyalty.myBadge",
+  summary: "Display the signed-in customer's active rewards account.",
+  permission: "authenticated",
+  kind: "query",
+  external: false,
+  input: z.object({}),
+  output: z
+    .object({ program: z.string(), tier: z.string().nullable(), points: z.number(), label: z.string() })
+    .nullable(),
+  handler: async (_, ctx) => {
+    if (ctx.actor.kind !== "user") return null;
+    const [setting] = await ctx.tx
+      .select()
+      .from(moduleSettings)
+      .where(eq(moduleSettings.module, "loyalty"));
+    if (setting?.enabled === false) return null;
+    const [badge] = await ctx.tx
+      .select({
+        program: loyaltyPrograms.name,
+        tier: loyaltyTiers.name,
+        points: loyaltyAccounts.pointsBalanceCached,
+        label: loyaltyPrograms.pointsLabel,
+      })
+      .from(loyaltyAccounts)
+      .innerJoin(contacts, eq(contacts.id, loyaltyAccounts.contactId))
+      .innerJoin(loyaltyPrograms, eq(loyaltyPrograms.id, loyaltyAccounts.programId))
+      .leftJoin(loyaltyTiers, eq(loyaltyTiers.id, loyaltyAccounts.tierId))
+      .where(
+        and(
+          eq(contacts.userId, ctx.actor.userId),
+          eq(loyaltyAccounts.status, "active"),
+          eq(loyaltyPrograms.status, "active"),
+        ),
+      )
+      .orderBy(desc(loyaltyAccounts.pointsBalanceCached))
+      .limit(1);
+    return badge ?? null;
+  },
+});
+
 export const myStatement = defineService({
   name: "loyalty.myStatement",
   summary: "Your points, and how you got them.",
@@ -912,6 +954,7 @@ export default [
   earnableEvents,
   enrol,
   statementFor,
+  myBadge,
   myStatement,
   adjustPoints,
   liability,

@@ -46,6 +46,15 @@ function humanizeAction(action: string): string {
  * wrong for an owner's "What changed".
  */
 export const OWNER_ACTIVITY_LABELS: Readonly<Record<string, string>> = {
+  "passport.configureHub": "passport.configureHub",
+  "passport.configureSpoke": "passport.configureSpoke",
+  "passport.registerSpoke": "passport.registerSpoke",
+  "passport.rotateSpokeSecret": "passport.rotateSpokeSecret",
+  "passport.setSpokeStatus": "passport.setSpokeStatus",
+  "passport.removeSpoke": "passport.removeSpoke",
+  "passport.disable": "passport.disable",
+  "passport.retryLogoutDelivery": "passport.retryLogoutDelivery",
+  "passport.testConnection": "passport.testConnection",
   "imports.resolveReaderOwnership": "admin.activity.originalReaderAssigned",
   "imports.resolveReaderOwnershipBatch": "admin.activity.originalReadersAssigned",
   "invoicing.claimMerchantPaymentDispatch": "admin.activity.paymentUpdated",
@@ -643,6 +652,8 @@ export function ownerActivityLine(
   entry: { action: string; actor: string },
   t: Translate,
 ): string | null {
+  // Protocol events originate in the logout transaction, outside the admin services.
+  if (entry.action === "passport.codeReplay" || entry.action === "passport.logout") return t(entry.action);
   const key = OWNER_ACTIVITY_LABELS[entry.action];
   if (key) return t(key);
   if (OWNER_HIDDEN_ACTIONS.has(entry.action)) return null;

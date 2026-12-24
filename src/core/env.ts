@@ -31,6 +31,12 @@ const envSchema = z.object({
     .pipe(z.number().int().min(1).max(65535)).optional(),
   /** Node's listen host; internal requests select only a loopback address. */
   HOSTNAME: z.string().optional(),
+  FREEHOLDER_PASSPORT_MODE: z.string().trim().optional(),
+  FREEHOLDER_PASSPORT_NETWORK_NAME: z.string().trim().optional(),
+  FREEHOLDER_PASSPORT_HUB_URL: z.string().trim().optional(),
+  FREEHOLDER_PASSPORT_CLIENT_ID: z.string().trim().optional(),
+  FREEHOLDER_PASSPORT_CLIENT_SECRET: z.string().trim().optional(),
+  FREEHOLDER_PASSPORT_PROBE: z.string().trim().optional(),
   /** Only for a separate disposable instance with blocked network egress. */
   FREEHOLDER_PLAYGROUND: z.enum(["0", "1"]).optional(),
   /** Public playground link on the main website; absent on ordinary client sites. */

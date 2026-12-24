@@ -93,6 +93,8 @@ export interface AdminNavLabels {
   updates: string;
   jobs: string;
   settings: string;
+  showcase: string;
+  passport: string;
   retention: string;
   redirects: string;
   roles: string;
@@ -245,6 +247,8 @@ const LINKS = [
   { href: "/admin/roles", key: "roles", module: "roles", Icon: ShieldCheck },
   { href: "/admin/invitations", key: "invitations", module: "invitations", Icon: UserPlus },
   { href: "/admin/settings", key: "settings", module: "settings", Icon: SlidersHorizontal },
+  { href: "/admin/showcase", key: "showcase", module: "showcase", Icon: SlidersHorizontal },
+  { href: "/admin/passport", key: "passport", module: "settings", Icon: SlidersHorizontal },
   { href: "/admin/retention", key: "retention", module: "retention", Icon: Hourglass },
   { href: "/admin/redirects", key: "redirects", module: "seo", Icon: ArrowBendUpRight },
   { href: "/admin/work", key: "work", module: "agents", Icon: Kanban },
@@ -325,7 +329,7 @@ export const ADMIN_NAV_GROUPS: ReadonlyArray<{
   {
     key: "system",
     links: [
-      "settings", "locations", "roles", "invitations", "retention", "work",
+      "settings", "showcase", "passport", "locations", "roles", "invitations", "retention", "work",
       "contribute", "plugins", "imports", "health", "updates", "jobs",
     ],
   },
@@ -347,6 +351,7 @@ export function AdminNav({
   multilingual,
   grants,
   owner,
+  playground = false,
 }: {
   labels: AdminNavLabels;
   groupLabels: AdminNavGroupLabels;
@@ -359,11 +364,13 @@ export function AdminNav({
   multilingual: boolean;
   grants: ReadonlyArray<{ module: string; access: "view" | "manage" }>;
   owner: boolean;
+  playground?: boolean;
 }) {
   const pathname = usePathname();
   const links = LINKS.filter((link) => {
     if (link.key === "translations" && !multilingual) return false;
     if (link.key === "builder" && !owner) return false;
+    if (link.key === "passport" && !owner && !playground) return false;
     return grants.some(
       (grant) => grant.module === "*" || grant.module === link.module,
     );

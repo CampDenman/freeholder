@@ -30,7 +30,8 @@ import {
 } from "@/modules/catalog/service";
 import { bookableServices } from "@/modules/catalog/public-booking";
 import { availableSlots } from "@/core/scheduling/resolver-service";
-import { listPublicEvents } from "@/modules/events/service";
+import { safeClickUrl } from "@/modules/ads/clicks";
+import { listPublicEvents, publishEvent, updateEvent } from "@/modules/events/service";
 import { targetFor } from "@/modules/share/service";
 import { mergeContacts } from "@/core/contacts/service";
 import { recordOfflinePayment } from "@/modules/invoicing/payment-provider-service";
@@ -281,6 +282,113 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     await closeDb();
   }, 120_000);
 
+  it("fills every studio workspace and dates its history on the seed clock", async () => {
+    const checks = [
+      ["projects", 6, "created_at"],
+      ["project_links", 6, "created_at"],
+      ["project_outcomes", 6, "created_at"],
+      ["project_testimonials", 6, "created_at"],
+      ["project_collections", 1, "created_at"],
+      ["project_collection_items", 6, "created_at"],
+      ["time_rates", 6, "created_at"],
+      ["time_entries", 36, "created_at"],
+      ["rental_terms", 4, "created_at"],
+      ["rental_agreements", 18, "created_at"],
+      ["loyalty_programs", 1, "created_at"],
+      ["loyalty_tiers", 3, "created_at"],
+      ["earn_rules", 1, "created_at"],
+      ["rewards", 2, "created_at"],
+      ["loyalty_accounts", 45, "created_at"],
+      ["points_ledger", 140, "at"],
+      ["redemptions", 18, "at"],
+      ["affiliate_programs", 1, "created_at"],
+      ["affiliate_codes", 6, "created_at"],
+      ["attribution_touches", 8, "at"],
+      ["referral_invitations", 8, "created_at"],
+      ["commission_events", 8, "created_at"],
+      ["assessments", 1, "created_at"],
+      ["assessment_bands", 3, "created_at"],
+      ["assessment_responses", 45, "created_at"],
+      ["documents", 4, "created_at"],
+      ["document_versions", 4, "created_at"],
+      ["document_shares", 4, "created_at"],
+      ["document_access_logs", 4, "at"],
+      ["social_profiles", 2, "created_at"],
+      ["social_packages", 12, "created_at"],
+      ["social_variants", 12, "created_at"],
+      ["social_publications", 12, "created_at"],
+      ["social_gbp_reviews", 10, "created_at"],
+      ["ad_sizes", 1, "created_at"],
+      ["ad_slots", 1, "created_at"],
+      ["advertisers", 1, "created_at"],
+      ["ad_campaigns", 1, "created_at"],
+      ["ad_line_items", 1, "created_at"],
+      ["ad_creatives", 1, "created_at"],
+      ["ad_stats", 90, "created_at"],
+      ["tracked_subscriptions", 12, "created_at"],
+      ["renewal_alerts", 12, "created_at"],
+      ["proof_notices", 3, "created_at"],
+    ] as const;
+    const stats = await rows<{ area: string; n: number; future: number }>(sql.join(
+      checks.map(([name, , at]) => sql`select ${name}::text as area, count(*)::int as n,
+        count(*) filter (where ${sql.identifier(at)} > ${now.toISOString()}::timestamptz)::int as future
+        from ${sql.identifier(name)}`), sql` union all `,
+    ));
+    console.log("[studio]", JSON.stringify(Object.fromEntries(stats.map(r => [r.area, r.n]))));
+    for (const [name, min] of checks) {
+      const data = stats.find(r => r.area === name)!;
+      expect(data.n, name).toBeGreaterThanOrEqual(min);
+      expect(data.future, name).toBe(0);
+    }
+    expect(await rows(sql`select a.id from loyalty_accounts a left join points_ledger l on l.account_id = a.id
+      group by a.id having a.points_balance_cached <> coalesce(sum(l.delta), 0)
+        or a.lifetime_points <> coalesce(sum(l.delta) filter (where l.delta > 0), 0)`)).toEqual([]);
+    expect(await rows(sql`select r.id from redemptions r left join points_ledger l on l.id = r.ledger_id
+      where l.account_id is distinct from r.account_id or r.points_spent <> -l.delta`)).toEqual([]);
+    expect(await rows(sql`select r.id from assessment_responses r join assessment_bands b on b.id = r.band_id
+      where r.score not between b.min_score and b.max_score or b.assessment_id <> r.assessment_id`)).toEqual([]);
+    expect(await rows(sql`select a.id from rental_agreements a join rental_agreements b
+      on a.variant_id = b.variant_id and a.id < b.id and a.starts_at < b.ends_at and b.starts_at < a.ends_at`)).toEqual([]);
+    expect(await rows(sql`select d.id from documents d left join document_versions v on v.id = d.current_version_id
+      where v.document_id is distinct from d.id`)).toEqual([]);
+    expect(await rows(sql`select id from ad_stats where clicks > viewable_impressions or viewable_impressions > impressions`)).toEqual([]);
+    const journal = await rows<{ images: number; months: number }>(sql`
+      select count(distinct p.id)::int as images, count(distinct floor(extract(epoch from
+        (${now.toISOString()}::timestamptz - p.published_at)) / 2592000))::int as months
+      from blog_posts b join pages p on p.id = b.page_id cross join lateral jsonb_array_elements(p.blocks) node
+      join assets a on a.id::text = node->'props'->>'assetId'
+      where p.status = 'published' and node->>'type' = 'image' and length(a.alt_text) > 20`);
+    expect(journal[0]!.images).toBe(counts.content!.posts);
+    expect(journal[0]!.images).toBeGreaterThanOrEqual(12);
+    expect(journal[0]!.months).toBe(6);
+  });
+
+  it("spreads studio work across the six months before reset", async () => {
+    const history = [
+      ["orders", "created_at"], ["invoices", "created_at"], ["quotes", "created_at"],
+      ["contract_documents", "created_at"], ["bookings", "starts_at"], ["event_sessions", "starts_at"],
+      ["galleries", "created_at"], ["newsletter_issues", "published_at"], ["reviews", "created_at"],
+      ["member_posts", "created_at"], ["form_submissions", "created_at"], ["popup_events", "occurred_at"],
+      ["analytics_events", "at"],
+    ];
+    const at = sql`${now.toISOString()}::timestamptz`;
+    const spans = await rows<{ area: string; months: number; n: number }>(sql.join(
+      history.map(([table, column]) => {
+        const time = sql.identifier(column!);
+        return sql`select ${table}::text as area, count(*)::int as n,
+          count(distinct floor(extract(epoch from (${at} - ${time})) / 2592000))::int as months
+          from ${sql.identifier(table!)} where ${time} between ${at} - interval '180 days' and ${at}`;
+      }), sql` union all `,
+    ));
+    console.log("[history]", JSON.stringify(spans));
+    for (const span of spans) expect(span.months, span.area).toBeGreaterThanOrEqual(4);
+    expect(await rows(sql`select gallery_id from gallery_items group by gallery_id
+      having count(distinct asset_id) < 16`)).toEqual([]);
+    expect(await rows(sql`select id from pages where slug like 'events/%' and
+      slug in ('events/golden-hour-workshop','events/open-studio-print-sale','events/winter-portrait-day')
+      and not blocks @> '[{"type":"image"}]'::jsonb`)).toEqual([]);
+  });
+
   it("seeds within the reset budget and stays small", async () => {
     expect(busyMs).toBeLessThan(BUSY_BUDGET_MS);
     expect(plainMs).toBeLessThan(PLAIN_BUDGET_MS);
@@ -506,6 +614,25 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
   );
 
   // The seeded rows are only as good as what the real services make of them.
+  it("keeps house ads clickable and covers intact through an event update", async () => {
+    const [creative] = await rows<{ click_url: string }>(sql`select click_url from ad_creatives limit 1`);
+    expect(safeClickUrl(creative!.click_url)).toMatch(/^https?:\/\/[^/]+\/products$/);
+    const [event] = await rows<{ id: string; version: number }>(sql`
+      select id, version from events where slug='golden-hour-workshop'`);
+    const cover = () => rows(sql`select block from pages p, jsonb_array_elements(p.blocks) block
+        where p.slug='events/golden-hour-workshop' and block->>'id'='event-image'`);
+    const before = await cover();
+    expect(before).toHaveLength(1);
+    const draft = await updateEvent.call({
+      id: event!.id, expectedVersion: event!.version, slug: "golden-hour-workshop", name: "Golden hour on the beach",
+    }, OWNER);
+    expect(await cover()).toEqual(before);
+    await publishEvent.call({ id: draft.id, expectedVersion: draft.version }, OWNER);
+    expect(await cover()).toEqual(before);
+    expect(await rows(sql`select title from pages where slug='events/golden-hour-workshop'`))
+      .toEqual([{ title: "Golden hour on the beach" }]);
+  });
+
   it("merges a seeded look-alike pair through the real merge service", async () => {
     const [candidate] = await rows<{ id: string; a: string; b: string }>(sql`
       select id, contact_a_id as a, contact_b_id as b from merge_candidates where status = 'open' order by score desc limit 1`);

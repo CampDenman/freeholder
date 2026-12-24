@@ -495,7 +495,7 @@ export const setup = defineService({
       await ctx.call(createPage, {
         slug,
         locale: facts.defaultLocale,
-        title: input.title ?? (facts.name ? `${facts.name} — links` : "Links"),
+        title: input.title ?? (facts.name ? `${facts.name} - links` : "Links"),
         blocks: [
           {
             id: blockId,

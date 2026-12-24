@@ -123,6 +123,7 @@ export default async function AdminSettingsPage({
       ) : null}
       <div>
         <h1 className="text-xl font-bold tracking-tight">{t("admin.settings.title")}</h1>
+        {(actor.kind === "user" && actor.role === "owner" || env().FREEHOLDER_PLAYGROUND === "1") && <a className="underline" href="/admin/passport">{t("passport.title")}</a>}
         <p className="mt-1 text-sm text-ink-muted">{t("admin.settings.intro")}</p>
       </div>
       {query.saved === "module" ? (

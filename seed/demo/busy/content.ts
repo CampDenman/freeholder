@@ -10,9 +10,11 @@
 // revisions; a sent issue is a published issue with its archive page and a
 // broadcast whose recipients were all confirmed subscribers on the day it
 // went; consent evidence precedes every send and an unsubscribe is recorded
-// as a withdrawal. Open and click counts are not invented — the platform only
+// as a withdrawal. Open and click counts are not invented - the platform only
 // counts what it recorded (§30), so broadcasts carry delivery states.
-import { eq, like } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { IMAGES, type ImageSlot } from "../content";
+import { blogPosts } from "@/modules/cms/blog-schema";
 import { assets } from "@/core/media/schema";
 import { timelineEvents } from "@/core/contacts/schema";
 import { consentRecords } from "@/core/privacy/schema";
@@ -61,6 +63,7 @@ function staffActor(w: World): string {
 /* ------------------------------------------------------------------ journal */
 
 interface Post {
+  image: ImageSlot;
   slug: string;
   title: string;
   seoTitle: string;
@@ -75,6 +78,7 @@ interface Post {
  */
 export const POSTS: Post[] = [
   {
+    image: "tidalPool",
     slug: "reading-the-tide-table",
     title: "Reading the tide table before a beach session",
     seoTitle: "Reading the tide table before a beach session",
@@ -82,11 +86,12 @@ export const POSTS: Post[] = [
     daysAgo: 171,
     paragraphs: [
       "Before I look at the weather, I look at the tide. On the Comox side of the strait a summer tide can swing more than four metres between morning and evening, and that decides everything: whether there is sand to stand on, whether the rocks at Goose Spit are dry, and whether the light bounces off wet flats or open water.",
-      "Low tide in the last hour before sunset is the one I hope for. The flats turn into a mirror, the sky doubles, and everyone looks taller than they are. A high tide at the same hour is still beautiful — it just means we work the logs and the grass above the line instead.",
+      "Low tide in the last hour before sunset is the one I hope for. The flats turn into a mirror, the sky doubles, and everyone looks taller than they are. A high tide at the same hour is still beautiful - it just means we work the logs and the grass above the line instead.",
       "If you have booked a beach session, I will send you the tide time with the confirmation. If it moves the start by half an hour, that half hour is worth it.",
     ],
   },
   {
+    image: "cedarForest",
     slug: "what-to-wear-for-coastal-portraits",
     title: "What to wear for coastal portraits",
     seoTitle: "What to wear for coastal portraits",
@@ -94,11 +99,12 @@ export const POSTS: Post[] = [
     daysAgo: 149,
     paragraphs: [
       "Wear what you would wear on a good day off. That is the whole rule, and everything else is detail.",
-      "The detail: colours that sit near the landscape — sand, slate, moss, a muted blue — photograph better than brand-new brights. Pattern is fine if it is small. Bring a warm layer even in August, because the wind off the strait arrives at the exact moment the light gets good.",
+      "The detail: colours that sit near the landscape - sand, slate, moss, a muted blue - photograph better than brand-new brights. Pattern is fine if it is small. Bring a warm layer even in August, because the wind off the strait arrives at the exact moment the light gets good.",
       "And wear shoes you can walk in. We usually cover a kilometre of beach in ninety minutes, and nobody relaxes in shoes they are worried about.",
     ],
   },
   {
+    image: "weddingArch",
     slug: "a-september-wedding-at-the-boatyard",
     title: "A September wedding at the boatyard",
     seoTitle: "A September wedding at the boatyard",
@@ -111,18 +117,20 @@ export const POSTS: Post[] = [
     ],
   },
   {
+    image: "framingTable",
     slug: "caring-for-your-prints",
     title: "Caring for your prints",
     seoTitle: "Caring for your fine art prints",
-    description: "How to hang, light and store archival pigment prints so they look the same in thirty years — including what salt air does to a frame.",
+    description: "How to hang, light and store archival pigment prints so they look the same in thirty years - including what salt air does to a frame.",
     daysAgo: 104,
     paragraphs: [
       "Every print from the studio is pigment ink on cotton rag paper, rated to last well past any of us if it is treated kindly.",
-      "Kindly means out of direct sun, away from a bathroom's steam, and — on this coast — not on a wall that faces the sea with the window open all summer. Salt air is hard on metal frames and harder on the backing board behind them.",
+      "Kindly means out of direct sun, away from a bathroom's steam, and - on this coast - not on a wall that faces the sea with the window open all summer. Salt air is hard on metal frames and harder on the backing board behind them.",
       "Handle unframed prints by the edges with clean, dry hands, and store them flat in the sleeve they arrived in. If something goes wrong, write to me: reprints of anything you bought are at cost.",
     ],
   },
   {
+    image: "studio",
     slug: "behind-the-scenes-editing-a-gallery",
     title: "Behind the scenes: editing a gallery",
     seoTitle: "Behind the scenes: how a gallery gets edited",
@@ -135,6 +143,7 @@ export const POSTS: Post[] = [
     ],
   },
   {
+    image: "fog",
     slug: "winter-light-on-the-strait",
     title: "Winter light on the strait",
     seoTitle: "Winter light on the strait",
@@ -147,6 +156,7 @@ export const POSTS: Post[] = [
     ],
   },
   {
+    image: "portrait",
     slug: "choosing-a-venue-for-the-light",
     title: "Choosing a venue for the light",
     seoTitle: "Choosing a wedding venue for the light",
@@ -159,6 +169,7 @@ export const POSTS: Post[] = [
     ],
   },
   {
+    image: "headland",
     slug: "the-print-wall-this-season",
     title: "The print wall this season",
     seoTitle: "New prints on the studio wall this season",
@@ -171,6 +182,7 @@ export const POSTS: Post[] = [
     ],
   },
   {
+    image: "dawn",
     slug: "booking-mini-sessions",
     title: "How mini sessions work",
     seoTitle: "How mini sessions work at Aurora Coast",
@@ -182,17 +194,65 @@ export const POSTS: Post[] = [
       "Mini session dates open on the booking page a month ahead and tend to go within the week.",
     ],
   },
+  {
+    image: "harbourBoats", daysAgo: 161, slug: "waiting-for-the-harbour-to-wake",
+    title: "Waiting for the harbour to wake", seoTitle: "Waiting for the harbour to wake",
+    description: "A dawn watch on the floating dock and a study in the space between seven sails.",
+    paragraphs: [
+      "At five the dock was moving more than the boats. Each time I leaned on a piling the mast nearest me slipped behind its neighbour.",
+      "I waited for the first launch to come through. Its wake broke the reflections into little white stitches, just enough to separate the boats from the sky.",
+    ],
+  },
+  {
+    image: "gearKit", daysAgo: 92, slug: "one-light-on-a-linen-sweep",
+    title: "One light on a linen sweep", seoTitle: "One light on a linen sweep",
+    description: "How we set up the medium-format portrait kit for a rainy afternoon in the studio.",
+    paragraphs: [
+      "The linen arrived folded in quarters. We hung it overnight and left a single crease in the corner to catch the light.",
+      "With the softbox just above eye level, the weave disappears behind a face. The kit is available by the day, with time to try the trigger before you go.",
+    ],
+  },
+  {
+    image: "beachWorkshop", daysAgo: 34, slug: "four-tripods-on-goose-spit",
+    title: "Four tripods on Goose Spit", seoTitle: "Four tripods on Goose Spit",
+    description: "Field notes from our evening workshop on exposure and moving water.",
+    paragraphs: [
+      "We marked four places in the sand with shells. From the first you could see the ferry. Two steps along, the whole ship vanished behind the point.",
+      "Everyone made a short exposure and a long one. On the contact sheet we circled the frame where the foam still looked like handwriting.",
+    ],
+  },
+  {
+    image: "lighthouseDusk", daysAgo: 3, slug: "after-the-lantern-comes-on",
+    title: "After the lantern comes on", seoTitle: "After the lantern comes on",
+    description: "Printing the twilight blues of the Comox headland in a small signed edition.",
+    paragraphs: [
+      "For six evenings I packed up too soon. On the seventh I stayed until the lantern came on and the last pink stripe slipped under the horizon.",
+      "The first proof lost the rocks in the shadow. A lighter pass on warm rag paper brought back the narrow path to the tower. Come see both prints on the studio wall.",
+    ],
+  },
 ];
 
-function postBlocks(post: Post): BlockNode[] {
+function postBlocks(post: Post, assetId: string): BlockNode[] {
   return parseBlockTree(
     [
       { id: "post-h1", type: "heading", props: { text: post.title, level: 1, align: "start" } },
+      { id: "post-image", type: "image", props: { assetId, width: "wide", rounded: true } },
       ...post.paragraphs.map((body, index) => ({
         id: `post-p${index + 1}`,
         type: "text",
         props: { body, align: "start", measure: true },
       })),
+      ...(post.slug === "four-tripods-on-goose-spit"
+        ? [{ id: "tide-guide", type: "button", props: {
+            label: "Read our guide to the tide table", href: "/blog/reading-the-tide-table", variant: "quiet",
+          } }]
+        : []),
+      ...(post.slug === "booking-mini-sessions"
+        ? [{ id: "session-finder", type: "assessment", props: { assessmentSlug: "find-your-session" } }]
+        : []),
+      ...(post.slug === "the-print-wall-this-season"
+        ? [{ id: "edition", type: "adSlot", props: { code: "journal-footer" } }]
+        : []),
       { id: "post-cta", type: "button", props: { label: "Book a session", href: "/contact", variant: "quiet" } },
     ],
     "page",
@@ -251,19 +311,22 @@ async function insertPublishedPage(
 }
 
 async function seedJournal(tx: Tx, w: World): Promise<number> {
-  let written = 0;
+  const library = new Map((await tx.select({ id: assets.id, filename: assets.filename }).from(assets)).map(row => [row.filename, row.id]));
+  const entries: Array<typeof blogPosts.$inferInsert> = [];
   for (const post of POSTS) {
     const id = await insertPublishedPage(tx, {
       slug: `blog/${post.slug}`,
       title: post.title,
-      blocks: postBlocks(post),
+      blocks: postBlocks(post, library.get(IMAGES[post.image].filename)!),
       seo: { title: post.seoTitle, description: post.description },
       at: w.daysAgo(post.daysAgo, 9),
       actor: staffActor(w),
     });
-    if (id) written += 1;
+    const at = w.daysAgo(post.daysAgo, 9);
+    if (id) entries.push({ pageId: id, createdAt: at, updatedAt: at });
   }
-  return written;
+  if (entries.length) await tx.insert(blogPosts).values(entries);
+  return entries.length;
 }
 
 /* ---------------------------------------------------------------- galleries */
@@ -274,6 +337,11 @@ const GALLERY_TITLES = [
   "Family session, Kye Bay",
   "Headshots in the studio",
   "Engagement walk, Comox Marina",
+  "Harbour first light editorial",
+  "Graduation at Point Holmes",
+  "Three generations under the cedars",
+  "Vineyard at harvest",
+  "Winter vows on the strait",
 ] as const;
 
 function slugOf(text: string): string {
@@ -289,19 +357,20 @@ async function seedGalleries(tx: Tx, w: World, timeline: Timeline[]) {
   const images = await tx
     .select({ id: assets.id })
     .from(assets)
-    .where(like(assets.mime, "image/%"))
-    .orderBy(assets.createdAt);
+    .where(inArray(assets.filename, Object.values(IMAGES).map(image=>image.filename)))
+    .orderBy(assets.filename);
   if (images.length === 0) return { galleries: 0, selections: 0 };
 
   const clients = w.people.filter((p) => p.lifecycle === "customer" || p.lifecycle === "repeat");
+  clients.sort((a, b) => b.firstSeenDaysAgo - a.firstSeenDaysAgo);
   const actor = staffActor(w);
   let selectionCount = 0;
   const made: string[] = [];
   for (let i = 0; i < GALLERY_TITLES.length && i < clients.length; i += 1) {
-    const person = clients[(i * 7) % clients.length]!;
+    const person = clients[i]!;
     const contactId = w.contactIds.get(person.key)!;
-    const createdAt = w.daysAgo(Math.max(3, Math.min(person.firstSeenDaysAgo, 150) - 10 - i * 4), 10);
-    const title = `${GALLERY_TITLES[i]} — ${person.first}`;
+    const createdAt = w.daysAgo(Math.max(3, Math.min(person.firstSeenDaysAgo - 1, 169 - i * 18)), 10);
+    const title = `${GALLERY_TITLES[i]} - ${person.first}`;
     const [gallery] = await tx
       .insert(galleries)
       .values({
@@ -351,7 +420,7 @@ async function seedGalleries(tx: Tx, w: World, timeline: Timeline[]) {
         contactId,
         assetId: image.id,
         kind: n === chosen.length - 1 && chosen.length > 1 ? ("reject" as const) : n % 3 === 0 ? ("favorite" as const) : ("select" as const),
-        comment: n === 0 ? "This one for the hallway, please — the big size." : null,
+        comment: n === 0 ? "This one for the hallway, please - the big size." : null,
         createdAt: past(w, new Date(viewedAt.getTime() + HOUR)),
         updatedAt: past(w, new Date(viewedAt.getTime() + HOUR)),
       }));
@@ -424,13 +493,13 @@ const REVIEW_COPY: Array<{ rating: number; title: string; body: string }> = [
   { rating: 5, title: "Would recommend to anyone", body: "Professional, warm and genuinely talented. Our family photos have never looked this natural." },
   { rating: 3, title: "Nice but not for us", body: "The photographs are well made; the natural style just turned out not to be what my partner pictured. Our fault for not asking more questions." },
   { rating: 5, title: "Mini session, maximum result", body: "Thirty minutes on the beach and we came away with our Christmas card and a print for Grandma." },
-  { rating: 5, title: "Beautiful winter portraits", body: "Booked in the off-season on a foggy morning. Moody, soft, exactly what we hoped for — and the print credit helped." },
+  { rating: 5, title: "Beautiful winter portraits", body: "Booked in the off-season on a foggy morning. Moody, soft, exactly what we hoped for - and the print credit helped." },
   { rating: 4, title: "Lovely work", body: "Our wedding gallery is beautiful. A couple of family group shots were a little rushed, but the candids more than make up for it." },
   { rating: 5, title: "Five stars", body: "Easy booking, great conversation, and photographs we will keep for the rest of our lives." },
 ];
 
 const OWNER_REPLIES: Record<number, string> = {
-  9: "Thank you — and you are right, that reply should have been faster. Extra print sizes now go out the same day.",
+  9: "Thank you - and you are right, that reply should have been faster. Extra print sizes now go out the same day.",
   15: "Thank you for saying so honestly. A short call about style before booking is now part of every enquiry.",
 };
 
@@ -450,7 +519,7 @@ async function seedReviews(tx: Tx, w: World, timeline: Timeline[]) {
     rows.push({
       contactId: w.contactIds.get(person.key)!,
       displayName: `${person.first} ${person.name.split(" ").at(-1)!.charAt(0)}.`,
-      source: index % 4 === 0 ? "manual" : "post_booking",
+      source: index < 10 ? "google_business" : index % 4 === 0 ? "manual" : "post_booking",
       subjectType: "business",
       rating: copy.rating,
       title: copy.title,
@@ -496,9 +565,13 @@ async function seedReviews(tx: Tx, w: World, timeline: Timeline[]) {
 
 const ISSUES = [
   { slug: "spring-tides-and-new-dates", title: "Spring tides and new dates", daysAgo: 152, excerpt: "The big low tides are back, and so are evening beach sessions.", body: "The first big low tides of spring arrive this month, which means evening sessions on the flats are open again.\n\nDates are on the booking page. The Saturday ones go first." },
+  { slug: "harbour-mornings", title: "Before the boats leave", daysAgo: 132, excerpt: "Six places for our dawn walk.", body: "Meet at the head of the float with one lens. We will work with reflections until the first ferry wakes up the water." },
   { slug: "wedding-season-notes", title: "Notes from the start of wedding season", daysAgo: 113, excerpt: "Three weddings in, one ferry missed, and a reminder about timelines.", body: "Three weddings into the season and the light has been kind.\n\nIf your day is coming up, this is your reminder to send the timeline two weeks ahead, so we can move portraits to the best eleven minutes of the evening." },
+  { slug: "borrow-the-kit", title: "A weekend with the studio kit", daysAgo: 91, excerpt: "Try the portrait kit on location.", body: "The strobe and softbox now travel in a single case. Allow ten minutes at pickup and we will show you how to balance flash with afternoon sun." },
   { slug: "three-new-prints", title: "Three new prints on the wall", daysAgo: 71, excerpt: "Driftwood at Dawn, The Strait in Fog and The Headland at Low Tide.", body: "Three new prints are on the studio wall and in the shop: Driftwood at Dawn, The Strait in Fog, and The Headland at Low Tide.\n\nThe studio is open Saturday mornings if you would like to see them in person." },
+  { slug: "cedar-trail", title: "Portraits on the cedar trail", daysAgo: 54, excerpt: "A sheltered spot for short walks.", body: "We found a small clearing with level ground by the trailhead. It is a good choice for families who want a forest portrait without a long hike." },
   { slug: "off-season-sessions-open", title: "Off-season sessions are open", daysAgo: 31, excerpt: "Winter light, fog that burns off by eleven, and the print credit.", body: "Winter sessions are open from November to April, with four dollars of print credit per print on up to twenty prints.\n\nThe light is low and soft all day. It is quietly the best time of year." },
+  { slug: "framing-saturday", title: "A Saturday at the framing table", daysAgo: 8, excerpt: "Test a frame against your own prints.", body: "Bring one small print to the studio on Saturday. We will cut a trial mat and help you choose between oak and maple." },
 ] as const;
 
 const CONSENT_TERMS = "aurora-letter-2026-04";
@@ -636,7 +709,7 @@ async function seedNewsletter(tx: Tx, w: World, timeline: Timeline[]) {
   }
 
   // Each issue went out as a broadcast to whoever was a confirmed subscriber
-  // that morning — never to somebody pending, and never after an unsubscribe.
+  // that morning - never to somebody pending, and never after an unsubscribe.
   const [template] = await tx
     .select({ id: emailTemplates.id })
     .from(emailTemplates)
@@ -682,7 +755,7 @@ async function seedNewsletter(tx: Tx, w: World, timeline: Timeline[]) {
             name: issue.title,
             templateId: template.id,
             segmentId: segment.id,
-            subject: `The Aurora Coast Letter — ${issue.title}`,
+            subject: `The Aurora Coast Letter - ${issue.title}`,
             status: "sent",
             startedAt: sentAt,
             finishedAt,
@@ -726,7 +799,7 @@ const ENQUIRIES: Record<(typeof OCCASIONS)[number], string[]> = {
   "A portrait session": [
     "Family of four plus a very excitable dog. Beach session if possible.",
     "I need new headshots for work and would rather they did not look like headshots.",
-    "My parents' fortieth anniversary — a gift session for them.",
+    "My parents' fortieth anniversary - a gift session for them.",
   ],
   "Something else": [
     "Do you license prints for a restaurant wall? We have three large spaces.",
@@ -792,7 +865,7 @@ async function seedEnquiries(tx: Tx, w: World, timeline: Timeline[]) {
 async function seedPopup(tx: Tx, w: World, timeline: Timeline[]) {
   const [letter] = await tx.select({ id: newsletters.id }).from(newsletters).where(eq(newsletters.slug, "aurora-coast-letter")).limit(1);
   if (!letter) return 0;
-  const startedAt = w.daysAgo(60, 9);
+  const startedAt = w.daysAgo(174, 9);
   const [popup] = await tx
     .insert(popups)
     .values({
@@ -812,7 +885,7 @@ async function seedPopup(tx: Tx, w: World, timeline: Timeline[]) {
       newsletterId: letter.id,
       consentStatement: "Send me the Aurora Coast Letter. I can unsubscribe from any issue.",
       consentVersion: CONSENT_TERMS,
-      successMessage: "Thank you — check your inbox to confirm.",
+      successMessage: "Thank you - check your inbox to confirm.",
       status: "active",
       priority: 10,
       createdAt: startedAt,
@@ -823,12 +896,12 @@ async function seedPopup(tx: Tx, w: World, timeline: Timeline[]) {
   if (!popup) return 0;
   const events: Array<typeof popupEvents.$inferInsert> = [];
   const paths = ["/blog/reading-the-tide-table", "/blog/what-to-wear-for-coastal-portraits", "/services/portraits", "/services/weddings", "/blog/winter-light-on-the-strait"];
-  for (let n = 0; n < 420; n += 1) {
+  for (let n = 0; n < 840; n += 1) {
     const at = new Date(startedAt.getTime() + w.r.next() * (w.now.getTime() - startedAt.getTime()));
     const visitorKey = hex(w, 32);
     const path = w.r.pick(paths);
     events.push({ popupId: popup.id, visitorKey, kind: "shown", path, occurredAt: at });
-    if (n % 4 === 0) events.push({ popupId: popup.id, visitorKey, kind: "dismissed", path, occurredAt: new Date(at.getTime() + 8_000) });
+    if (n % 4 === 0) events.push({ popupId: popup.id, visitorKey, kind: "dismissed", path, occurredAt: past(w, new Date(at.getTime() + 8_000)) });
   }
   // Captures are the subscribers who joined while the popup was live.
   const capturers = w.people.filter((p) => p.firstSeenDaysAgo < 58).slice(0, 18);
