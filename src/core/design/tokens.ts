@@ -354,7 +354,7 @@ export function themeStylesheet(
   ].join("\n");
 }
 
-// C1.38. Linen, spruce and sea glass for the Aurora Coast seed.
+// C1.38. Linen, spruce and sea glass for the New Vibe City Photography seed.
 export const coastalColors: ThemeTokens = {
   light: {
     ...colors.light,

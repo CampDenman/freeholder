@@ -79,7 +79,7 @@ appears in MASTER.md or any New string is missing.
 ### S3 — §25 · plugin-kit license
 - Kind: Narrowed
 - Old: The dev harness (part of MIT `plugin-kit`) is the make-or-break piece
-- New: The dev harness (part of Apache-2.0 `plugin-kit`, like every package in this repository — §22's license policy) is the make-or-break piece
+- New: The dev harness (part of Apache-2.0 `plugin-kit`, like every package in this repository · §22's license policy) is the make-or-break piece
 - Why: flatly false — every package is Apache-2.0 (`packages/plugin-kit/package.json`, the license gate, §22's license policy). C0.10 struck MIT on `create-freeholder`; this was the surviving sibling sentence.
 
 ### S4 — §27 · Hosted canonical registry and web catalog

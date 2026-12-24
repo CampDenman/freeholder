@@ -236,15 +236,15 @@ async function assertScreenReaderTree(page: Page, surface: Surface) {
     await expect(page.getByRole("button", { name: "Check for updates now" })).toBeVisible();
     expect(tree).toContain("Updates");
   } else if (surface === "editor") {
-    await expect(page.getByRole("heading", { level: 1, name: "Aurora Coast Photography" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "New Vibe City Photography" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Add a block" }).first()).toBeVisible();
     await expect(page.getByTitle("Preview")).toBeVisible();
     expect(tree).toContain("Preview");
   } else if (surface === "storefront") {
-    await expect(page.getByRole("heading", { level: 1, name: "Coastal light, honestly made" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Commission pictures & videos from New Vibe City" })).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
-    expect(tree).toContain("Coastal light, honestly made");
+    expect(tree).toContain("Commission pictures & videos from New Vibe City");
   } else {
     await expect(page.getByRole("heading", { level: 1, name: "Privacy centre" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -659,7 +659,7 @@ test.describe("real-browser accessibility", () => {
     // keyboard stop, and it reflows at 320 CSS px, which is the width it is
     // actually opened at from a social profile.
     await test.step("link in bio", async () => {
-      await assertHeadingAxeAndSkip(page, "/links", "Aurora Coast Photography");
+      await assertHeadingAxeAndSkip(page, "/links", "New Vibe City Photography");
       await assertKeyboardAndFocus(page, "link-in-bio");
       await assertReflow(page, "link-in-bio");
     });

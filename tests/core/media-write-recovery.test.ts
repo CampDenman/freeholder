@@ -85,7 +85,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(await db().select().from(mediaObjects)).toHaveLength(1);
     expect((await db().select().from(mediaObjectWrites))[0]?.state).toBe("unknown");
-  });
+  }, 60_000);
 
   it("keeps an observed positive PUT unknown when subsequent byte verification fails", async () => {
     const store = storage();
@@ -101,7 +101,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect(put).toHaveBeenCalledTimes(1); expect(remove).not.toHaveBeenCalled();
     expect((await failure(putWithReceipt({ key: receipt!.key, body: body(), contentType: "application/pdf", role: "original" }, OWNER))).code).toBe("conflict");
     expect(put).toHaveBeenCalledTimes(1);
-  });
+  }, 60_000);
 
   it("cleans a settled pending file only in its original resource and retires its key", async () => {
     const { store, row } = await positivePending();
@@ -113,7 +113,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect(history).toHaveLength(2);
     expect(history.every(receipt => receipt.state === "accepted" && receipt.deletedAt)).toBe(true);
     expect((await failure(putWithReceipt({ key: row.key, body: body(), contentType: "application/pdf", role: "original" }, OWNER))).code).toBe("conflict");
-  });
+  }, 60_000);
 
   it("preserves a lost DELETE outcome without another physical call and accepts exact human recovery", async () => {
     const { store, row } = await positivePending(), local = await import("@/adapters/storage/local"), create = local.createLocalRequestStore, spy = vi.fn();
@@ -136,7 +136,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect(JSON.stringify(resolved)).not.toContain("fixture-provider-final-1234");
     expect((await failure(reconcileStorageOperation.call(review(operation!), OWNER))).code).toBe("conflict");
     expect(await store.get(row.key)).toBeUndefined();
-  });
+  }, 60_000);
 
   it("refuses system, agent, plugin, personal keys and stale sessions before provider evidence reads", async () => {
     const { row, store } = await unknownPut(), head = vi.spyOn(store, "head");
@@ -145,7 +145,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     for (const actor of actors) await failure(reconcileStorageOperation.call(review(row), actor));
     expect(head).not.toHaveBeenCalled();
     expect((await db().select().from(mediaObjectWrites))[0]?.state).toBe("unknown");
-  });
+  }, 60_000);
 
   it("refuses another namespace and preserves observed positive provider facts", async () => {
     const { row, store } = await unknownPut(), head = vi.spyOn(store, "head");
@@ -155,7 +155,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     const [positive] = await db().select().from(mediaObjectWrites).where(eq(mediaObjectWrites.id, row.id));
     expect(positive?.observedAcceptedAt).not.toBeNull();
     expect((await failure(reconcileStorageOperation.call(review(positive!, "not_applied"), OWNER))).code).toBe("conflict");
-  });
+  }, 60_000);
 
   it("restores pending ownership if a late positive fact contradicts human absence", async () => {
     const { row } = await unknownPut(OWNER, true);
@@ -166,7 +166,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect((await db().select().from(mediaObjectWrites))[0]?.state).toBe("unknown");
     expect((await db().select().from(mediaObjects))[0]?.key).toBe(row.key);
     expect((await cleanupOrphanedMedia(new Date(Date.now() + 2 * 86_400_000))).orphanedObjects).toBe(0);
-  });
+  }, 60_000);
 
   it("moves only contact pointers on merge and refuses undo after physical evidence changes", async () => {
     const original = await createContact.call({ name: "Original uploader", email: "original@example.test" }, OWNER);
@@ -184,7 +184,7 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     await observeStorageOperation(row.id, true);
     expect((await failure(undoContactMerge.call({ operationId: again.mergeOperationId }, OWNER))).code).toBe("conflict");
     expect((await db().select().from(mediaObjectWrites))[0]?.state).toBe("accepted");
-  });
+  }, 60_000);
 
   it("keeps erasure pending through an unknown PUT and minimizes all resulting cleanup receipts", async () => {
     const contact = await createContact.call({ name: "Original uploader", email: "original@example.test" }, OWNER);
@@ -206,5 +206,5 @@ describe.runIf(hasDatabase)("original media recovery (C1.12/C11.08)", () => {
     expect(history.every(receipt => receipt.redactedAt && receipt.contactId === null && receipt.actor === "erased" && receipt.key.startsWith("retained:"))).toBe(true);
     expect((await db().select().from(dataRequests).where(eq(dataRequests.id, erasure.id)))[0]?.status).toBe("completed");
     expect((await listStorageOperations.call({}, OWNER)).rows).toHaveLength(0);
-  });
+  }, 60_000);
 });

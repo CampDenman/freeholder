@@ -4,6 +4,14 @@ All notable changes to Freeholder are recorded as changesets and summarized
 here. The heading version is the same string `package.json`, health, OpenAPI
 and the SDK publish.
 
+## 1.2.1
+
+See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
+
+### Patch Changes
+
+- C1.38. Commission custom pictures and videos from New Vibe City in the Freeholder demo. Meet Jess Rivera and the Arts District team, browse resident portraits and fine-art prints, and explore six months of studio work.
+
 ## 1.2.0
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.

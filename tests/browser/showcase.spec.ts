@@ -25,7 +25,7 @@ test("a customer publishes a screenshot and a moderator can feature the case stu
   await form.locator('[name="category"]').fill("Studio");
   await form.locator('[name="url"]').fill("https://studio.example.org/");
   await form.locator('[name="solution"]').fill("A print gallery with online orders.");
-  await form.locator('[name="image"]').setInputFiles("seed/demo/photos/framed-print.jpg");
+  await form.locator('[name="image"]').setInputFiles("seed/demo/photos/main-street-golden.jpg");
   await form.locator('[name="status"]').selectOption("published");
   await form.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator("main article h2")).toContainText("Island Art");

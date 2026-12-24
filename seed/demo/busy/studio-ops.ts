@@ -62,43 +62,43 @@ const series = <T>(n: number, fn: (i: number) => T) => Array.from({ length: n },
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const titles = [
   [
-    "Boatyard wedding album",
+    "Arts District wedding album",
     "weddingArch",
     "Album spreads",
     "28",
     "We can hear the rain on the shed roof when we turn the first page.",
   ],
   [
-    "Tofino surf lodge lookbook",
-    "tidalPool",
+    "Waterfront hotel lookbook",
+    "studio",
     "Rooms photographed",
     "14",
     "Guests recognise their room from the morning light in the photographs.",
   ],
   [
     "Autumn gallery exhibition",
-    "framingTable",
+    "courtyard",
     "Prints framed",
     "32",
     "Every print arrived labelled and ready to hang.",
   ],
   [
-    "Comox harbour editorial",
-    "harbourBoats",
+    "Waterfront editorial",
+    "waterfront",
     "Magazine pages",
     "8",
-    "The opening spread caught the stillness before the first ferry.",
+    "The opening spread caught the stillness before the first bus.",
   ],
   [
-    "Island winery harvest campaign",
-    "cedarForest",
+    "Farmers Market campaign",
+    "mei",
     "Grower portraits",
     "12",
     "Picking began at dawn and nobody had to stop work for a portrait.",
   ],
   [
     "Winter portrait studio refresh",
-    "gearKit",
+    "studio",
     "Lighting setups",
     "4",
     "The linen backdrop keeps the whole team looking consistent.",
@@ -175,10 +175,10 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   const [collection] = await tx
     .insert(projectCollections)
     .values({
-      name: "Island commissions",
-      slug: "island-commissions",
+      name: "New Vibe City commissions",
+      slug: "nvc-commissions",
       kind: "portfolio",
-      coverAssetId: image("harbourBoats"),
+      coverAssetId: image("waterfront"),
       ...stamp(145),
     })
     .returning();
@@ -262,7 +262,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
         depositMinor: 15000,
         unit: "day" as const,
         conditionsBody:
-          "Check the case at pickup. Return dry equipment to the studio with all caps and cables.",
+          "Check the photo and video kit at our Arts District studio before your commission. Return dry equipment to the studio with all caps and cables.",
         ...stamp(179),
       })),
     )
@@ -298,7 +298,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   const [club] = await tx
     .insert(loyaltyPrograms)
     .values({
-      name: "Coastal Print Club",
+      name: "NVC Print Club",
       status: "active",
       earnCurrency: "CAD",
       ...stamp(179),
@@ -308,7 +308,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   const tiers = await tx
     .insert(loyaltyTiers)
     .values(
-      ["Bronze", "Silver", "Gold"].map((name, i) => ({
+      ["Bronze", "Silver", "NVC Print Club"].map((name, i) => ({
         programId,
         name,
         threshold: i * 300,
@@ -402,7 +402,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   const [partners] = await tx
     .insert(affiliatePrograms)
     .values({
-      name: "Island Partner & Client Referrals",
+      name: "New Vibe City Partner & Client Referrals",
       status: "active",
       conversionTypes: ["order"],
       commission: { kind: "percent", value: 80000, basis: "subtotal" },
@@ -506,7 +506,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   const bands = await tx
     .insert(assessmentBands)
     .values(
-      ["Mini Coastal Portrait", "Full Family Story", "Documentary Wedding"].map((label, i) => ({
+      ["Mini Portrait & Reel", "Full Family Story", "Documentary Wedding"].map((label, i) => ({
         assessmentId: quiz!.id,
         key: "session" + i,
         label,
@@ -599,7 +599,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
       ["google_business", "instagram"].map((provider) => ({
         provider,
         providerAccountId: "sample-" + provider,
-        displayName: "Aurora Coast Photography",
+        displayName: "New Vibe City Photography",
         status: "needs_reconnect" as const,
         allowRead: false,
         allowRespond: false,
@@ -612,7 +612,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
   posts.push({
     ...posts[0]!,
     daysAgo: 1,
-    image: "framingTable",
+    image: "courtyard",
     description:
       "Autumn print preview. Join us at the framing table to choose oak or maple for your edition.",
   });
@@ -637,7 +637,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
         packageId: p.id,
         profileId: profiles[i % 2]!.id,
         caption: posts[i]!.description,
-        hashtags: ["Comox", "VancouverIsland"],
+        hashtags: ["New Vibe City", "ArtsDistrict"],
         assetIds: [image(posts[i]!.image)],
         aspectRatio: "1:1" as const,
         safeArea: { top: 0, bottom: 0, start: 0, end: 0 },
@@ -692,7 +692,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
     .returning();
   await tx
     .insert(advertisers)
-    .values({ contactId: client(0), displayName: "Aurora Coast Photography", ...stamp(100) });
+    .values({ contactId: client(0), displayName: "New Vibe City Photography", ...stamp(100) });
   const [campaign] = await tx
     .insert(adCampaigns)
     .values({
@@ -711,7 +711,7 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
     .insert(adLineItems)
     .values({
       campaignId: campaign!.id,
-      name: "Signed harbour prints",
+      name: "Signed Waterfront prints",
       slotIds: [slot!.id],
       status: "active",
       ...stamp(92),
@@ -723,9 +723,9 @@ export const seedStudioOps: AreaSeeder = async (tx, w) => {
       lineItemId: line!.id,
       kind: "image",
       ...size,
-      assetId: image("harbourBoats"),
+      assetId: image("waterfront"),
       clickUrl: new URL("/products", env().APP_URL).toString(),
-      altText: IMAGES.harbourBoats.alt,
+      altText: IMAGES.waterfront.alt,
       status: "active",
       reviewState: "approved",
       reviewedBy: userId,

@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// The busy demo: Aurora Coast after six months on Freeholder (C1.38).
+// The busy demo: New Vibe City Photography after six months on Freeholder (C1.38).
 //
 // The plain demo (seed/demo/content.ts) is a *site*: pages, chrome, a shop,
-// bookable services, events. This layer is the *business* behind it — the
-// people, the money, the calendar and the traffic a studio accumulates — so
+// bookable services, events. This layer is the *business* behind it · the
+// people, the money, the calendar and the traffic a studio accumulates · so
 // every admin screen an evaluator opens in the public playground is full.
 //
 // It is written as bulk inserts inside one transaction rather than thousands

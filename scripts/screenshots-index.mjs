@@ -18,7 +18,7 @@ export function renderIndex(manifest) {
     "# Freeholder screenshots",
     "",
     "Every screen of the current Freeholder app, captured automatically from",
-    "`main` over the Aurora Coast demo business. Light and dark, desktop (1440px)",
+    "`main` over the New Vibe City Photography demo business. Light and dark, desktop (1440px)",
     "and mobile (390px). Do not edit this branch by hand; the Screenshots workflow",
     "replaces it on every change.",
     "",

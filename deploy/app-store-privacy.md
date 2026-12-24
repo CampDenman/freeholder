@@ -63,7 +63,7 @@ over a held session, not a new data type.
 
 ## App Review notes
 
-- **Login:** a demo instance (Aurora Coast Photography) or the owner's own
+- **Login:** a demo instance (New Vibe City Photography) or the owner's own
   site. The app asks for the web address on first launch; it is not compiled
   for a single tenant.
 - **Screenshots:** `npx freeholder-app init` writes branded placeholders when

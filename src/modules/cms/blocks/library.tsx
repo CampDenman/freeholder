@@ -271,7 +271,7 @@ export const columns = defineBlock({
   render: ({ props, children }) => (
     <div
       className={cx(
-        "grid",
+        "grid [&>*]:min-w-0",
         props.count === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3",
         { tight: "gap-4", normal: "gap-8", loose: "gap-12" }[props.gap],
       )}
@@ -815,7 +815,7 @@ export const nap = defineBlock({
     // schema.org's own vocabulary is emitted elsewhere; what a visitor reads
     // is a real address element, which is the semantic tag for exactly this.
     return (
-      <address className="grid gap-1.5 not-italic text-sm text-ink-muted">
+      <address className="grid min-w-0 gap-1.5 not-italic text-sm text-ink-muted">
         <span className="font-semibold text-ink">{nap.name}</span>
         {props.showAddress && nap.addressLines.length > 0 ? (
           <span className="grid">
@@ -830,7 +830,7 @@ export const nap = defineBlock({
           </a>
         ) : null}
         {props.showEmail && nap.email ? (
-          <a href={`mailto:${nap.email}`} className="text-ink-muted">
+          <a href={`mailto:${nap.email}`} className="text-ink-muted [overflow-wrap:anywhere]">
             {nap.email}
           </a>
         ) : null}

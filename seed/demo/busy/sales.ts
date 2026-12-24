@@ -159,11 +159,11 @@ export const seedSales: AreaSeeder = async (tx, w) => {
     .where(and(eq(priceLists.currency, CURRENCY), eq(priceLists.active, true), eq(priceLists.kind, "retail")))
     .limit(1);
   const SHOP_SLUGS = [
-    "driftwood-dawn-print",
-    "strait-in-fog-print",
-    "headland-low-tide-print",
-    "coastal-calendar-2027",
-    "aurora-coast-gift-card",
+    "main-street-print",
+    "arts-courtyard-print",
+    "waterfront-print",
+    "nvc-calendar-2027",
+    "nvc-gift-card",
     "portrait-session-voucher",
   ];
   const sellable = retail
@@ -190,8 +190,8 @@ export const seedSales: AreaSeeder = async (tx, w) => {
         )
     : [];
   const prints = sellable.filter((v) => v.slug.endsWith("-print"));
-  const calendar = sellable.filter((v) => v.slug === "coastal-calendar-2027");
-  const giftCardVariant = sellable.find((v) => v.slug === "aurora-coast-gift-card");
+  const calendar = sellable.filter((v) => v.slug === "nvc-calendar-2027");
+  const giftCardVariant = sellable.find((v) => v.slug === "nvc-gift-card");
   const voucher = sellable.find((v) => v.slug === "portrait-session-voucher");
 
   // ----------------------------------------------------- sequences we continue
@@ -361,7 +361,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
   giftOrders.forEach((spec, idx) => {
     cardCodes.push({
       id: randomUUID(),
-      code: `AURORA-GIFT-${String(1001 + idx)}`,
+      code: `NVC-GIFT-${String(1001 + idx)}`,
       issuedMinor: giftCardVariant!.amountMinor,
       contactId: null,
       createdAt: spec.createdAt,
@@ -369,15 +369,15 @@ export const seedSales: AreaSeeder = async (tx, w) => {
     });
   });
   cardCodes.push(
-    { id: randomUUID(), code: "AURORA-GIFT-2001", issuedMinor: 25_000, contactId: contactOf(nextCustomer()), createdAt: w.daysAgo(95), note: "Raffle prize, Tidepool Arts Collective (sample)." },
-    { id: randomUUID(), code: "AURORA-GIFT-2002", issuedMinor: 10_000, contactId: contactOf(nextCustomer()), createdAt: w.daysAgo(40), note: "Make-good for a late album." },
+    { id: randomUUID(), code: "NVC-GIFT-2001", issuedMinor: 25_000, contactId: contactOf(nextCustomer()), createdAt: w.daysAgo(95), note: "Raffle prize, Tidepool Arts Collective (sample)." },
+    { id: randomUUID(), code: "NVC-GIFT-2002", issuedMinor: 10_000, contactId: contactOf(nextCustomer()), createdAt: w.daysAgo(40), note: "Make-good for a late album." },
   );
 
   // ----------------------------------------------- session invoices (manual)
   const SESSIONS = [
-    { name: "Portrait session (90 min)", minor: 45_000 },
-    { name: "Mini session (30 min)", minor: 17_500 },
-    { name: "Headshot session (45 min)", minor: 22_500 },
+    { name: "Custom NVC photo commission (90 min)", minor: 42_000 },
+    { name: "Arts District portrait and reel (30 min)", minor: 42_000 },
+    { name: "Custom NVC video commission (120 min)", minor: 95_000 },
   ];
   for (let i = 0; i < 24; i += 1) {
     const person = nextCustomer();
@@ -417,9 +417,9 @@ export const seedSales: AreaSeeder = async (tx, w) => {
 
   // ------------------------------------------------------ quotes & weddings
   const QUOTE_TERMS =
-    "A 30% deposit holds the date. The balance is due fourteen days before the wedding. Travel beyond Vancouver Island is quoted separately.";
+    "A 30% deposit holds the date. The balance is due fourteen days before the wedding. Travel beyond New Vibe City is quoted separately.";
   const weddingItems = (hours: number) => [
-    { description: "Full-day wedding coverage (8 hours)", unitPriceMinor: 340_000, quantityMicros: QTY, optional: false, selected: true },
+    { description: "Wedding photography and cinema (8 hours)", unitPriceMinor: 340_000, quantityMicros: QTY, optional: false, selected: true },
     ...(hours > 8
       ? [{ description: "Additional coverage, per hour", unitPriceMinor: 25_000, quantityMicros: (hours - 8) * QTY, optional: false, selected: true }]
       : []),
@@ -431,13 +431,13 @@ export const seedSales: AreaSeeder = async (tx, w) => {
 
   const templateId = randomUUID();
   const TEMPLATE_BODY =
-    "Wedding photography agreement\n\nAurora Coast Photography (sample) will photograph the wedding of {{client.name}} on {{event.date}}.\n\n1. Coverage and deliverables are as listed in the accepted quote.\n2. A 30% deposit holds the date and is non-refundable after thirty days.\n3. The balance is due fourteen days before the wedding.\n4. The client receives a permanent personal print licence for every delivered image.\n\nThis is a fictional sample agreement for the Freeholder demo.";
+    "Wedding photo and video agreement\n\nNew Vibe City Photography (sample) will photograph and film the wedding of {{client.name}} on {{event.date}}.\n\n1. Coverage and deliverables are as listed in the accepted quote.\n2. A 30% deposit holds the date and is non-refundable after thirty days.\n3. The balance is due fourteen days before the wedding.\n4. The client receives a permanent personal print licence for every delivered image.\n\nThis is a fictional sample agreement for the Freeholder demo.";
   const contractTemplateRow = {
     id: templateId,
-    name: "Wedding photography agreement",
+    name: "Wedding photo and video agreement",
     kind: "agreement" as const,
     version: 1,
-    title: "Wedding photography agreement",
+    title: "Wedding photo and video agreement",
     body: TEMPLATE_BODY,
     variables: [
       { key: "client.name", label: "Client name" },
@@ -478,7 +478,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
         : new Date((sentAt ?? createdAt).getTime() + 30 * DAY < now.getTime() + 5 * DAY ? now.getTime() + r.int(5, 25) * DAY : (sentAt ?? createdAt).getTime() + 30 * DAY);
     const acceptedAt = status === "accepted" ? clampPast(new Date(sentAt!.getTime() + r.int(1, 6) * DAY)) : null;
     const declinedAt = status === "declined" ? clampPast(new Date(sentAt!.getTime() + r.int(2, 9) * DAY)) : null;
-    const title = `Wedding photography — ${weddingDate.toISOString().slice(0, 10)}`;
+    const title = `Wedding photography and cinema · ${weddingDate.toISOString().slice(0, 10)}`;
     quoteRows.push({
       id: quoteId,
       contactId,
@@ -496,7 +496,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
       firstViewedAt: ["viewed", "negotiating", "accepted", "declined"].includes(status) && sentAt ? clampPast(new Date(sentAt.getTime() + 6 * 3_600_000)) : null,
       acceptedAt,
       declinedAt,
-      declineReason: status === "declined" ? r.pick(["We found someone closer to the venue.", "Our budget changed — maybe portraits instead."]) : null,
+      declineReason: status === "declined" ? r.pick(["We found someone closer to the venue.", "Our budget changed · maybe portraits instead."]) : null,
       acceptedSnapshot:
         status === "accepted"
           ? {
@@ -533,7 +533,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
     if (status === "negotiating" && sentAt) {
       quoteMessageRows.push(
         { quoteId, version: 1, author: "contact", body: "This looks lovely. Could we swap the album for a box of twenty prints?", createdAt: clampPast(new Date(sentAt.getTime() + 2 * DAY)) },
-        { quoteId, version: 1, author: "owner", authorUserId: w.ownerUserId ?? w.staffUserId, body: "Absolutely — a print box is $600. I'll send a revised version this week.", createdAt: clampPast(new Date(sentAt.getTime() + 3 * DAY)) },
+        { quoteId, version: 1, author: "owner", authorUserId: w.ownerUserId ?? w.staffUserId, body: "Absolutely · a print box is $600. I'll send a revised version this week.", createdAt: clampPast(new Date(sentAt.getTime() + 3 * DAY)) },
       );
     }
     if (sentAt) timeline.push({ contactId, actor: owner, eventType: "quote.sent", subjectType: "quote", subjectId: quoteId, payload: { reference, version: 1 }, occurredAt: sentAt });
@@ -557,7 +557,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
       subjectId: quoteId,
       templateId,
       kind: "agreement",
-      title: `Wedding photography agreement — ${person.name}`,
+      title: `Wedding photo and video agreement · ${person.name}`,
       bodySnapshot: body,
       bodyHash,
       status: signed ? "signed" : "issued",
@@ -575,7 +575,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
       createdAt: issuedAt,
       updatedAt: countersignedAt ?? issuedAt,
     });
-    if (signedAt) timeline.push({ contactId, actor: "system", eventType: "contract.signed", subjectType: "contract", subjectId: quoteId, payload: { title: "Wedding photography agreement" }, occurredAt: signedAt });
+    if (signedAt) timeline.push({ contactId, actor: "system", eventType: "contract.signed", subjectType: "contract", subjectId: quoteId, payload: { title: "Wedding photo and video agreement" }, occurredAt: signedAt });
 
     // The wedding invoice, on a deposit/balance plan.
     const invoiceIssued = clampPast(new Date(acceptedAt.getTime() + 3_600_000));
@@ -616,7 +616,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
     printClubPlanId = randomUUID();
     await tx.insert(products).values({
       id: productId,
-      name: "Print Club — a print a month",
+      name: "Print Club · a print a month",
       slug: "print-club",
       kind: "digital",
       status: "active",
@@ -692,7 +692,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
           sourceId: `${subscriptionId}:${period.start.toISOString()}`,
           lines: [
             {
-              description: `Print Club — a print a month — ${period.start.toISOString().slice(0, 10)} to ${period.end.toISOString().slice(0, 10)}`,
+              description: `Print Club · a print a month · ${period.start.toISOString().slice(0, 10)} to ${period.end.toISOString().slice(0, 10)}`,
               unitMinor: PRINT_CLUB_MINOR,
               qty: 1,
               goods: true,
@@ -717,9 +717,9 @@ export const seedSales: AreaSeeder = async (tx, w) => {
           invoiceId,
           at: period.start,
         });
-        if (unpaid) subscriptionEventRows.push({ subscriptionId, kind: "payment_failed", invoiceId, detail: "Card declined — waiting on an e-transfer.", at: clampPast(new Date(period.start.getTime() + DAY)) });
+        if (unpaid) subscriptionEventRows.push({ subscriptionId, kind: "payment_failed", invoiceId, detail: "Card declined · waiting on an e-transfer.", at: clampPast(new Date(period.start.getTime() + DAY)) });
       });
-      if (status === "cancelled") subscriptionEventRows.push({ subscriptionId, kind: "cancelled", detail: "Moving away — thanks for the prints!", at: current.start });
+      if (status === "cancelled") subscriptionEventRows.push({ subscriptionId, kind: "cancelled", detail: "Moving away · thanks for the prints!", at: current.start });
     }
   }
 
@@ -746,7 +746,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
       case "partial_refund": {
         spec.payments.push({ amountMinor: total, at: payAt(0), method: method() });
         const part = Math.max(100, Math.round(total * 0.2));
-        spec.refunds.push({ paymentIndex: 0, amountMinor: part, at: payAt(r.int(3, 9)), reason: "Partial refund — one print reprinted with a colour shift." });
+        spec.refunds.push({ paymentIndex: 0, amountMinor: part, at: payAt(r.int(3, 9)), reason: "Partial refund · one print reprinted with a colour shift." });
         break;
       }
       case "plan": {

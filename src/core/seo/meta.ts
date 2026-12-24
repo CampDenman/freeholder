@@ -57,9 +57,9 @@ export function composeDocumentTitle(
   // Keep them byte-for-byte instead of silently clipping or appending a brand.
   if (preserve) return title;
   const own = clipSeoText(title, TITLE_LIMIT);
-  // A title that already names the business ("About Aurora Coast
-  // Photography") would otherwise come out doubled: "About Aurora Coast
-  // Photography · Aurora Coast Photography".
+  // A title that already names the business ("About New Vibe City
+  // Photography") would otherwise come out doubled: "About New Vibe City
+  // Photography · New Vibe City Photography".
   if (isHome || !siteName || namesBrand(own, siteName)) return own;
   const combined = `${own} · ${siteName}`;
   return combined.length <= TITLE_LIMIT ? combined : own;
@@ -67,7 +67,7 @@ export function composeDocumentTitle(
 
 /**
  * Whether a title already carries the brand as a whole phrase at its start or
- * end ("About Aurora Coast Photography", "Aurora Coast Photography: FAQ").
+ * end ("About New Vibe City Photography", "New Vibe City Photography: FAQ").
  * Whole words only, so a short brand ("Art") does not swallow "Artists" or a
  * title that merely mentions it mid-sentence.
  */

@@ -24,7 +24,7 @@ moving from one to the other keeps your data.
 On a server with Docker and ports 80 and 443 open:
 
 ```sh
-git clone --depth 1 --branch v1.2.0 https://github.com/CampDenman/freeholder.git
+git clone --depth 1 --branch v1.2.1 https://github.com/CampDenman/freeholder.git
 cd freeholder
 deploy/docker-selfhost/selfhost.sh prepare        # or: prepare --domain example.com
 deploy/docker-selfhost/selfhost.sh start          # prints your private claim link

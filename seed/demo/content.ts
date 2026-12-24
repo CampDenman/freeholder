@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// Aurora Coast Photography - the demo business (MASTER.md §3, §15.2, §25).
+// New Vibe City Photography - the demo business (MASTER.md §3, §15.2, §25).
 //
 // This is data, not a fixture. Three things depend on it being *good* rather
 // than merely present:
@@ -22,31 +22,30 @@ import type {
   CalculatorInput,
   CalculatorStep,
 } from "@/modules/calculators/formula";
-import { ILLUSTRATIONS } from "./illustrations";
+export const IMAGES = {
+  hero: { filename: "hero-arts-district.jpg", alt: "String lights glow above murals, painters and musicians in a New Vibe City Arts District alley." },
+  studio: { filename: "rivera-storefront.jpg", alt: "Neighbours pass the glowing brick storefront of New Vibe City Photography." },
+  weddingArch: { filename: "nvc-wedding-venue.jpg", alt: "Newlyweds on the mansion steps at New Vibe City Wedding Venue at dusk." },
+  teresa: { filename: "community-teresa.jpg", alt: "Teresa Fuentes welcomes neighbours of several generations to an Arts District gallery." },
+  omar: { filename: "dining-omar.jpg", alt: "Omar Nasser shares a laugh over pomegranates at a street café." },
+  mainStreet: { filename: "main-street-golden.jpg", alt: "Golden light filters through the oaks along Main Street toward the Waterfront." },
+  lily: { filename: "florist-lily.jpg", alt: "Lily Chen arranges eucalyptus and peach ranunculus at Lily & Bloom." },
+  founder: { filename: "studio-sienna.jpg", alt: "Jess Rivera in the sunlit Arts District studio overlooking Main Street." },
+  portrait: { filename: "portrait-valerie.jpg", alt: "Valerie Osei smiles beside a café window on Main Street." },
+  leon: { filename: "portrait-leon.jpg", alt: "Leon Okonkwo sketches in a brick plaza as neighbours walk past." },
+  layla: { filename: "portrait-layla.jpg", alt: "Layla Ahmad smiles in a corner coffeehouse overlooking Main Street." },
+  mei: { filename: "portrait-mei.jpg", alt: "Mei Nguyen sketches among shoppers at the New Vibe City Farmers Market." },
+  marco: { filename: "portrait-marco.jpg", alt: "Marco Williams laughs on an oak-lined Main Street sidewalk." },
+  marcus: { filename: "portrait-marcus.jpg", alt: "Marcus Hollis writes in his journal on a bench beside flowers at sunset." },
+  ruth: { filename: "portrait-ruth.jpg", alt: "Ruth Kaminski smiles at an outdoor café table on Main Street." },
+  nina: { filename: "portrait-nina.jpg", alt: "Nina Chow cooks in a sunlit New Vibe City kitchen." },
+  courtyard: { filename: "arts-courtyard.jpg", alt: "Dusk settles over the murals in an Arts District courtyard." },
+  waterfront: { filename: "waterfront-promenade.jpg", alt: "A brick promenade follows the lake at the New Vibe City Waterfront." },
+};
 
-/** Which generated image a block wants. Resolved to asset ids at install. */
-export type ImageSlot =
-  | "founder"
-  | "weddingArch"
-  | "tidalPool"
-  | "cedarForest"
-  | "lighthouseDusk"
-  | "framingTable"
-  | "gearKit"
-  | "harbourBoats"
-  | "beachWorkshop"
-  | "wardrobeGuide"
-  | "printGuide"
-  | "licenceGuide"
-  | "timelineGuide"
-  | "coastline"
-  | "portrait"
-  | "studio"
-  | "fog"
-  | "dawn"
-  | "headland"
-  | "calendar"
-  | "giftCard";
+export type ImageSlot = keyof typeof IMAGES;
+const STUDIO_URL = "https://newvibecity.com/businesses/nvc-photographer";
+export const NEIGHBORHOODS = ["Arts District", "Main Street", "Waterfront", "Midtown", "Greenway", "Heights"];
 
 export interface SeedPage {
   slug: string;
@@ -56,8 +55,8 @@ export interface SeedPage {
 }
 
 export const BUSINESS = {
-  name: "Aurora Coast Photography",
-  tagline: "Comox Valley · Vancouver Island",
+  name: "New Vibe City Photography",
+  tagline: "Arts District · New Vibe City",
   // §13 calls the schema.org choice "identity, not decoration", and the demo
   // has to demonstrate that rather than settle for LocalBusiness.
   schemaType: "Photographer",
@@ -74,7 +73,7 @@ export const BUSINESS = {
 };
 
 /**
- * Where Aurora Coast works (§4.10).
+ * Where New Vibe City Photography works (§4.10).
  *
  * A real, structured address rather than a line of text in the footer, because
  * the point of §4.10 is that those are different things: a text line renders
@@ -82,22 +81,18 @@ export const BUSINESS = {
  * against a directory listing. The demo has to demonstrate the difference, or
  * it demonstrates the failure mode.
  *
- * The street is invented; the town is not. A demo address that resolved to a
- * real business would be a worse kind of wrong.
  */
 export const LOCATION = {
-  name: "Aurora Coast Photography",
-  slug: "courtenay",
-  street: "210 Fifth Street",
-  unit: "Studio 3",
-  city: "Courtenay",
+  name: "New Vibe City Photography",
+  slug: "arts-district",
+  street: "214 Arts District Way",
+  unit: "Suite 2",
+  city: "New Vibe City",
   region: "BC",
   postalCode: "V9N 1A1",
   country: "CA",
-  latitude: 49.687,
-  longitude: -124.993,
   phone: "+1 250-555-0142",
-  email: "hello@auroracoast.example",
+  email: "hello@newvibecityphotography.example",
   priceRange: "$$",
 };
 
@@ -119,82 +114,11 @@ export const HOURS = [
 ];
 
 export const GUIDES = [
-    ["Coastal Wardrobe & Weather Guide","Layer wool over a solid base. Pack dry socks and a windproof shell. We confirm the beach at breakfast.","wardrobeGuide"],
-    ["Archival Print Care Sheet","Handle the edges with clean dry hands. Use an acid-free mat and hang away from direct sunlight and salt spray.","printGuide"],
-    ["Commercial Image Licensing Terms","One year of web and print use for the commissioning business. Contact the studio for resale or a second campaign.","licenceGuide"],
-    ["Wedding Day Timeline Checklist","Confirm the rain shelter, name a family group coordinator and leave twenty minutes before sunset for portraits.","timelineGuide"],
+    ["Street Portrait Wardrobe Guide","Layer wool over a solid base. Pack dry socks and a windproof shell. We confirm the meeting corner at breakfast.","layla"],
+    ["Archival Print Care Sheet","Handle the edges with clean dry hands. Use an acid-free mat and hang away from direct sunlight and moisture.","mainStreet"],
+    ["Commercial Image Licensing Terms","One year of web and print use for the commissioning business. Contact the studio for resale or a second campaign.","omar"],
+    ["Wedding Day Timeline Checklist","Confirm the rain shelter, name a family group coordinator and leave twenty minutes before sunset for portraits.","weddingArch"],
   ] as const;
-
-function guideSheet(index: number) {
-  const [title, body, slot] = GUIDES[index]!;
-  return { filename: `studio-${slot}.jpg`, alt: title + ". " + body, svg: ILLUSTRATIONS.sheet(title, body) };
-}
-
-/**
- * The demo pairs editorial photography with supplemental illustrations
- * from seed/demo/illustrations.ts, rasterised at install. Every image carries alt
- * text that describes what is drawn - §5 wants images described, and
- * "image1.jpg" passing a gate is how alt text becomes decoration.
- */
-export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg?: string }> = {
-  founder: { filename: "founder-portrait.jpg", alt: "Claire Vance holds her medium-format camera outside a cedar cabin." },
-  weddingArch: { filename: "wedding-editorial.jpg", alt: "A newly married couple among the driftwood on a quiet Pacific beach." },
-  tidalPool: {
-    filename: "aurora-tidalpool.jpg",
-    alt: "A rose sky and the shapes of violet peaks reflected in a shallow pool on the exposed sandbar",
-    svg: ILLUSTRATIONS.tidalPool(),
-  },
-  cedarForest: {
-    filename: "aurora-cedarforest.jpg",
-    alt: "Two walkers among tall cedar trunks crossed by diagonal shafts of morning light",
-    svg: ILLUSTRATIONS.cedarForest(),
-  },
-  lighthouseDusk: {
-    filename: "aurora-lighthousedusk.jpg",
-    alt: "A warm lantern beam sweeps over the strait from the white lighthouse on Comox headland",
-    svg: ILLUSTRATIONS.lighthouseDusk(),
-  },
-  framingTable: { filename: "framed-print.jpg", alt: "A coastal photograph in white oak above a pale plaster credenza." },
-  gearKit: { filename: "gear-kit.jpg", alt: "Camera, prime lenses, leather strap and light meter arranged on oat linen." },
-  harbourBoats: {
-    filename: "aurora-harbourboats.jpg",
-    alt: "Seven white sails and their broken reflections in the dawn mist of Comox harbour",
-    svg: ILLUSTRATIONS.harbourBoats(),
-  },
-  beachWorkshop: { filename: "coastal-workshop.jpg", alt: "Four photographers frame the Pacific tide pools at first light." },
-  wardrobeGuide: guideSheet(0),
-  printGuide: guideSheet(1),
-  licenceGuide: guideSheet(2),
-  timelineGuide: guideSheet(3),
-  coastline: { filename: "hero-coast.jpg", alt: "Mist catches the golden light above a basalt shore lined with island pines." },
-  portrait: { filename: "family-portrait.jpg", alt: "A family walks together across the sand in warm evening light." },
-  studio: { filename: "studio-loft.jpg", alt: "Window light falls across framed monochrome prints in the studio loft." },
-  fog: {
-    filename: "aurora-coast-strait-in-fog.jpg",
-    alt: "Illustration of a sailboat crossing the strait in morning fog, pale headlands fading into a white sky",
-    svg: ILLUSTRATIONS.fog(),
-  },
-  dawn: {
-    filename: "aurora-coast-driftwood-dawn.jpg",
-    alt: "Illustration of dawn over the water in rose and violet, a dark driftwood shore in the foreground",
-    svg: ILLUSTRATIONS.dawn(),
-  },
-  headland: {
-    filename: "aurora-coast-headland.jpg",
-    alt: "Illustration of a headland at low tide under a pale sky, light catching the wet sand",
-    svg: ILLUSTRATIONS.headland(),
-  },
-  calendar: {
-    filename: "aurora-coast-calendar.jpg",
-    alt: "Illustration of a wall calendar open on a dawn coastal scene above a grid of days",
-    svg: ILLUSTRATIONS.calendar(),
-  },
-  giftCard: {
-    filename: "aurora-coast-gift-card.jpg",
-    alt: "Illustration of an Aurora Coast gift card with a dusk seascape, lying on linen",
-    svg: ILLUSTRATIONS.giftCard(),
-  },
-};
 
 /**
  * The site's menu. It lives in the Navigation chrome section - the platform's
@@ -203,7 +127,7 @@ export const IMAGES: Record<ImageSlot, { filename: string; alt: string; svg?: st
  */
 export const NAV_LINKS = [
   { label: "Services", href: "/services" },
-  { label: "Shop", href: "/products" },
+  { label: "Shop", href: "/shop" },
   { label: "Book", href: "/book" },
   { label: "Events", href: "/events" },
   { label: "Journal", href: "/blog" },
@@ -265,6 +189,7 @@ export function footer(): BlockNode[] {
             // Every page is reachable from the chrome, which is what keeps the
             // site inside §5's three-hops rule without anyone checking by hand.
             links: [
+              { label: "Arts District studio", href: STUDIO_URL },
               { label: "Weddings", href: "/services/weddings" },
               { label: "Portraits", href: "/services/portraits" },
               { label: "Planning", href: "/planning" },
@@ -307,8 +232,8 @@ export const FORMS: Array<{
 }> = [
   {
     slug: "contact",
-    name: "Enquiry",
-    submitLabel: "Send enquiry",
+    name: "New Vibe City Photo & Video Commission Brief",
+    submitLabel: "Request a commission",
     successMessage:
       "Thank you - I read everything myself and will reply within a day.",
     fields: [
@@ -316,20 +241,24 @@ export const FORMS: Array<{
       { key: "email", label: "Email", kind: "email", required: true },
       {
         key: "occasion",
-        label: "What is it for?",
+        label: "What would you like to commission?",
         kind: "select",
         required: true,
-        options: ["A wedding", "A portrait session", "Something else"],
+        options: ["Pictures", "Video", "Photo + Video"],
       },
       {
+        key: "neighborhood", label: "New Vibe City neighborhood", kind: "select", options: NEIGHBORHOODS,
+      },
+      { key: "delivery", label: "Delivery format", kind: "text", placeholder: "Prints, digital gallery, vertical reel or widescreen film" },
+      {
         key: "when",
-        label: "Roughly when?",
+        label: "Preferred shoot window",
         kind: "text",
         placeholder: "September, or a date if you have one",
       },
       {
         key: "message",
-        label: "Tell me about it",
+        label: "Describe your New Vibe City commission",
         kind: "multiline",
         required: true,
         help: "Where, how many people, and anything you already know you want.",
@@ -407,7 +336,7 @@ export const CALCULATORS: Array<{
     slug: "wedding-day-cost",
     name: "What will a wedding day cost?",
     intro:
-      "The published day rate plus the published hourly rate for every hour past eight. Worked from figures Aurora Coast has stood behind, with the dates those figures were true.",
+      "The published day rate plus the published hourly rate for every hour past eight. Worked from figures New Vibe City Photography has stood behind, with the dates those figures were true.",
     inputs: [
       {
         key: "hours",
@@ -458,7 +387,7 @@ export const CALCULATORS: Array<{
     resultLabel: "Estimated wedding coverage",
     resultUnit: "$",
     assumptions:
-      "The published base day plus the published hourly rate for each hour past eight, worked in cents and shown in dollars. A planning number for sizing a budget - not a quote; ferry travel and mainland venues are talked through before you book.",
+      "The published base day plus the published hourly rate for each hour past eight, worked in cents and shown in dollars. A planning number for sizing a budget - not a quote; travel and out-of-town venues are talked through before you book.",
   },
   {
     slug: "print-credit",
@@ -505,7 +434,7 @@ export const CALCULATORS: Array<{
   },
 ];
 
-function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[] {
+function studioHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[] {
   const copy = (en: string, fr: string) => french ? fr : en;
   const title = (id: string, text: string, level = 2): BlockNode =>
     ({ id, type: "heading", props: { text, level, align: "start" } });
@@ -518,42 +447,40 @@ function coastalHome(a: Record<ImageSlot, string>, french: boolean): BlockNode[]
   const pair = (id: string, ...children: BlockNode[]): BlockNode =>
     ({ id, type: "columns", props: { count: 2, gap: "tight" }, children });
 
+  const trio = (id: string, ...children: BlockNode[]): BlockNode =>
+    ({ id, type: "columns", props: { count: 3, gap: "tight" }, children });
   return [
-    title("home-h1", copy("Coastal light, honestly made", "La lumière de la côte, sans artifice"), 1),
-    text("home-intro", copy("Portraits from $420 · Weddings from $3,200 · Archival prints from $140\n\n4.9 / 5 from 184 Vancouver Island clients", "Portraits dès 420 $ · Mariages dès 3 200 $ · Tirages dès 140 $\n\n4,9 / 5 selon 184 clients de l’île de Vancouver")),
-    photo("home-hero", a.coastline),
+    title("home-h1", copy("Commission pictures & videos from New Vibe City", "Commandez des photos et vidéos de New Vibe City"), 1),
+    text("home-intro", copy(
+      "Commission custom photography, short-form and brand videos, event & wedding photo+video coverage, neighborhood editorial portraits, and fine-art prints directly from our Arts District studio in New Vibe City.\n\nPhoto & video commissions from $420 · Brand & wedding films from $3,200 · Fine-art NVC prints from $140 · 4.9 / 5 from 184 New Vibe City clients",
+      "Quartier des Arts · New Vibe City\n\nCommandez des photos sur mesure, des vidéos courtes ou de marque, des reportages photo et vidéo de mariage ou d’événement, des portraits de quartier et des tirages d’art directement à notre studio.\n\nPhoto et vidéo dès 420 $ · Films de marque et de mariage dès 3 200 $ · Tirages dès 140 $ · 4,9 / 5 selon 184 clients de New Vibe City")),
+    photo("home-hero", a.hero),
     pair("home-actions",
-      link("home-cta", copy("Book a session", "Réserver une séance"), "/book", "solid"),
-      link("home-shop", copy("Explore fine-art prints", "Voir la boutique"), "/c/prints")),
-    title("home-stories",copy("People of the coast","Visages du littoral")),
-    pair("home-stories-grid",photo("home-elopement",a.weddingArch),photo("home-family",a.portrait)),
-    { id: "home-rule", type: "divider", props: {} },
-    { id: "home-prints", type: "productRow", props: {
-      heading: copy("The print room", "Les tirages"), width: "contained", showPrices: true,
-      products: ["driftwood-dawn-print", "strait-in-fog-print", "headland-low-tide-print"].map((slug) => ({ slug })),
-    } },
-    title("home-work", copy("Island studies", "Études insulaires")),
-    pair("home-portfolio", photo("home-people", a.framingTable), photo("home-fog", a.coastline)),
-    text("home-quote", copy("“Our favourite frame is the walk back to the car. We’d forgotten you were there.”  /  Jo & Sam, Comox · Verified session", "« Notre photo préférée, c’est le retour à la voiture. On avait oublié que tu étais là. »  /  Jo et Sam, Comox · Séance vérifiée")),
-    text("home-story", copy("“We hung our print by the kitchen table. At breakfast the tide comes in all over again.”  /  Maya, Courtenay · Verified print order", "« Notre tirage est près de la table. Au déjeuner, on revoit la marée monter. »  /  Maya, Courtenay · Achat vérifié")),
+      link("home-cta", copy("Commission a shoot", "Commander une séance"), "/book", "solid"),
+      link("home-shop", copy("Explore NVC prints", "Voir les tirages de NVC"), "/shop")),
+    title("home-stories", copy("People of New Vibe City", "Visages de New Vibe City")),
+    text("home-gallery", copy("At the gallery with Teresa Fuentes, then lunch with chef Omar Nasser. Two commissions about the places we gather.", "À la galerie avec Teresa Fuentes, puis à table avec le chef Omar Nasser. Deux reportages sur nos lieux de rencontre.")),
+    pair("home-neighbors", photo("home-teresa", a.teresa), photo("home-omar", a.omar)),
+    text("home-street", copy("Main Street portraits · Valerie Osei, Layla Ahmad and Leon Okonkwo", "Portraits de Main Street · Valerie Osei, Layla Ahmad et Leon Okonkwo")),
+    trio("home-artists", photo("home-valerie", a.portrait), photo("home-layla", a.layla), photo("home-leon", a.leon)),
+    text("home-walk", copy("From the market to the oaks · Mei Nguyen, Marco Williams and Marcus Hollis", "Du marché aux chênes · Mei Nguyen, Marco Williams et Marcus Hollis")),
+    trio("home-market", photo("home-mei", a.mei), photo("home-marco", a.marco), photo("home-marcus", a.marcus)),
+    pair("home-kitchen", photo("home-ruth", a.ruth), photo("home-nina", a.nina)),
+    pair("home-bloom", photo("home-lily", a.lily), text("home-detail", copy("Ruth Kaminski at her usual table, Nina Chow in her kitchen and Lily Chen at the flower counter. For a short film, we follow the hands as closely as the faces.", "Ruth Kaminski à sa table, Nina Chow dans sa cuisine et Lily Chen chez le fleuriste. Pour un court métrage, on suit autant les mains que les visages."))),
+    title("home-work", copy("Commission Photo & Video Services", "Services photo et vidéo sur commande")),
+    pair("home-portfolio", photo("home-room", a.studio), photo("home-venue", a.weddingArch)),
     pair("home-cols",
-      link("home-portraits", copy("View portrait sessions", "Voir les portraits"), "/services/portraits"),
-      link("home-weddings", copy("Explore weddings", "Voir les mariages"), "/services/weddings")),
-    title("home-diary", copy("On the calendar", "Au calendrier")),
-    photo("home-class", a.beachWorkshop),
-    pair("home-dates",
-      text("home-session", copy("Studio portraits  /  90 min\n\nBring the whole family, or come solo. For ten frames in half an hour, choose a mini session.", "Portraits en studio  /  90 min\n\nEn famille ou en solo. Pour dix images en trente minutes, choisissez une mini-séance.")),
-      text("home-event", copy("Golden hour on Goose Spit  /  2 hrs\n\nEight places on the beach. Learn to read the last light of the day with the camera in your pocket.", "Heure dorée à Goose Spit  /  2 h\n\nHuit places sur la plage. Apprenez à lire la lumière du soir avec votre téléphone."))),
-    pair("home-reserve",
-      link("home-book", copy("Find a studio time", "Choisir une heure"), "/book", "solid"),
-      link("home-events", copy("Workshop dates & seats", "Dates et places disponibles"), "/events")),
-    title("home-visit", copy("At the studio", "À l’atelier")),
-    pair("home-hire",photo("home-room",a.studio),photo("home-kit",a.gearKit)),
-    link("home-rent",copy("Hire studio equipment","Louer du matériel"),"/products/gear-1"),
-    pair("home-note",photo("home-claire",a.founder),text("home-letter",copy("A note from Claire Vance\n\nI opened the studio above the boatyard in 2014. On a portrait day, we start with a walk. By the time we turn back, the camera feels like an old friend.","Un mot de Claire Vance\n\nJ’ai ouvert mon atelier en 2014. Chaque séance commence par une promenade."))),
-    pair("home-studio", link("home-enquire",copy("Plan your session","Préparer votre séance"),"/contact","solid"),
+      link("home-portraits", copy("Portraits, reels & brand films", "Portraits et films de marque"), "/services"),
+      link("home-weddings", copy("Wedding photography & cinema", "Photos et films de mariage"), "/services/weddings")),
+    { id: "home-prints", type: "productRow", props: {
+      heading: copy("Fine-Art NVC Prints", "Tirages d’art de NVC"), width: "contained", showPrices: true,
+      products: ["main-street-print", "arts-courtyard-print", "waterfront-print"].map((slug) => ({ slug })),
+    } },
+    title("home-visit", copy("Founder Note", "Le mot de Jess Rivera")),
+    pair("home-note", photo("home-jess", a.founder), text("home-letter", copy("I founded New Vibe City Photography in the Arts District. Tell us which corner of the city matters to you. Jordan Gibson, Ravi Bhatia and I will meet you there with cameras ready. · Jess Rivera", "J’ai fondé New Vibe City Photography dans le Quartier des Arts. Dites-nous quel coin de la ville vous tient à cœur. Jordan Gibson, Ravi Bhatia et moi vous y retrouverons. · Jess Rivera"))),
+    pair("home-studio", link("home-enquire",copy("Send a commission brief","Envoyer une demande"),"/contact","solid"),
       { id: "home-address", type: "nap", props: { showAddress: true, showPhone: true, showEmail: true } }),
-    link("home-directions", copy("Visit us in Courtenay", "Nous trouver à Courtenay"), "/locations/courtenay"),
+    link("home-directions", copy("Visit us in New Vibe City", "Nous trouver à New Vibe City"), "/locations/arts-district"),
   ];
 }
 
@@ -567,13 +494,13 @@ export const TRANSLATIONS: Array<{
   {
     slug: "",
     locale: "fr-CA",
-    title: "Aurora Coast Photographie",
+    title: "New Vibe City Photographie",
     seo: {
-      title: "Aurora Coast Photographie",
+      title: "New Vibe City Photographie",
       description:
-        "Photographie de mariage et de portrait sur la côte est de l'île de Vancouver, en lumière naturelle.",
+        "Quartier des Arts · New Vibe City. Commandez des portraits, des films de mariage et des tirages d’art.",
     },
-    blocks: (assets) => coastalHome(assets, true),
+    blocks: (assets) => studioHome(assets, true),
   },
 ];
 
@@ -583,21 +510,21 @@ export const TRANSLATIONS: Array<{
  * journey has nothing to send without a template.
  */
 export const NEWSLETTER = {
-  name: "The Aurora Coast Letter",
-  slug: "aurora-coast-letter",
+  name: "The New Vibe City Letter",
+  slug: "nvc-letter",
   description:
     "Occasional notes from the studio: the light, what is on the wall, and when the next sitting is.",
   consentStatement:
-    "Send me the Aurora Coast Letter. I can unsubscribe from any issue.",
+    "Send me the New Vibe City Letter. I can unsubscribe from any issue.",
   issue: {
     slug: "first-light",
-    title: "First light on the coast",
-    excerpt: "What the morning looked like from the strait, and when the next sitting is.",
-    body: "The strait was silver before the ferry. This letter is how the studio says what is coming up, and nothing else.\n\nThe next open sitting is on the booking page.",
+    title: "First light on Main Street",
+    excerpt: "What the morning looked like from the studio, and when the next sitting is.",
+    body: "The oaks cast long shadows over Main Street. This letter is how the studio says what is coming up, and nothing else.\n\nThe next open sitting is on the booking page.",
   },
   template: {
-    name: "Aurora Coast Letter",
-    subject: "The Aurora Coast Letter",
+    name: "New Vibe City Letter",
+    subject: "The New Vibe City Letter",
     body: "Hello {{contact.first_name}}.\n\nA short note from the studio.",
   },
 };
@@ -610,18 +537,18 @@ export const NEWSLETTER = {
  */
 export const LINK_IN_BIO = {
   slug: "links",
-  bio: "Wedding, portrait and coastal photography from a small studio on the island. Prints, sessions and the occasional workshop.",
+  bio: "Commission custom pictures and videos from New Vibe City. Prints, sessions and the occasional workshop.",
   links: [
-    { label: "Book a portrait session", kind: "booking", service: "Portrait session" },
-    { label: "Golden-hour beach workshop", kind: "event", target: "golden-hour-workshop" },
-    { label: "Driftwood at dawn, fine-art print", kind: "product", target: "driftwood-dawn-print" },
-    { label: "Wedding photography", kind: "page", target: "services/weddings" },
-    { label: "Get the Aurora Coast Letter", kind: "newsletter", target: "" },
+    { label: "Book a portrait session", kind: "booking", service: "Custom NVC Photo Commission" },
+    { label: "Golden-hour Waterfront workshop", kind: "event", target: "golden-hour-workshop" },
+    { label: "Main Street at golden hour, fine-art print", kind: "product", target: "main-street-print" },
+    { label: "Wedding photography and cinema", kind: "page", target: "services/weddings" },
+    { label: "Get the New Vibe City Letter", kind: "newsletter", target: "" },
     { label: "Plan your wedding day", kind: "page", target: "planning" },
   ],
   socials: [
-    { network: "email", url: "hello@auroracoast.example" },
-    { network: "website", url: "https://auroracoast.example/" },
+    { network: "email", url: "hello@newvibecityphotography.example" },
+    { network: "website", url: STUDIO_URL },
   ],
 } as const;
 
@@ -629,7 +556,7 @@ export const PAGES: SeedPage[] = [
   {
     slug: "blog",
     title: "Studio journal",
-    seo: { description: "Notes from the studio, coastal photography stories and recent work from Aurora Coast Photography." },
+    seo: { description: "Notes from the studio, street photography stories and recent work from New Vibe City Photography." },
     blocks: () => [
       { id: "blog-title", type: "heading", props: { text: "Studio journal", level: 1 } },
       { id: "blog-index", type: "blogIndex", props: { limit: 18 } },
@@ -638,7 +565,7 @@ export const PAGES: SeedPage[] = [
   {
     slug: "newsletters",
     title: "Studio newsletters",
-    seo: { description: "Read the studio newsletter archive and subscribe to occasional news from Aurora Coast Photography." },
+    seo: { description: "Read the studio newsletter archive and subscribe to occasional news from New Vibe City Photography." },
     blocks: () => [
       { id: "newsletters-title", type: "heading", props: { text: "Studio newsletters", level: 1 } },
       { id: "newsletters-archive", type: "newsletterArchive", props: {} },
@@ -651,29 +578,45 @@ export const PAGES: SeedPage[] = [
   },
   {
     slug: "",
-    title: "Aurora Coast Photography",
+    title: "New Vibe City Photography",
     seo: {
-      title: "Aurora Coast Photography",
+      title: "New Vibe City Photography",
       description:
-        "Wedding and portrait photography on Vancouver Island's east coast, made in available light.",
+        "Commission custom pictures and videos from New Vibe City. Book the Arts District studio for portraits, brand films and weddings.",
     },
-    blocks: (assets) => coastalHome(assets, false),
+    blocks: (assets) => studioHome(assets, false),
+  },
+  {
+    slug: "shop",
+    title: "New Vibe City print shop",
+    seo: { description: "Shop framed and archival New Vibe City prints, a 2027 photo calendar and vouchers for custom pictures and videos." },
+    blocks: () => [
+      { id: "shop-title", type: "heading", props: { text: "Fine-Art NVC Prints", level: 1 } },
+      { id: "shop-intro", type: "text", props: { body: "Choose a signed archival print or an oak-framed city scene. Give someone a voucher to commission custom pictures and videos from New Vibe City." } },
+      ...COLLECTIONS.map(({ slug, title }) => ({
+        id: `shop-${slug}`, type: "productRow", props: {
+          heading: title, width: "contained", showPrices: true,
+          products: CATALOG.filter(item => item.collections.includes(slug) && (slug === "gifts" || !item.collections.includes("gifts"))).map(({ slug }) => ({ slug })),
+        },
+      })),
+      { id: "shop-all", type: "button", props: { label: "All products and rentals", href: "/products", variant: "quiet" } },
+    ],
   },
   {
     slug: "services",
     title: "Services",
     seo: {
-      title: "Photography services and pricing",
+      title: "Photo and video services and pricing",
       description:
-        "Wedding coverage, portrait sessions and commercial work on Vancouver Island - what each includes and what it costs.",
+        "Wedding coverage, portrait sessions and commercial work in New Vibe City - what each includes and what it costs.",
     },
     blocks: (a) => [
-      { id: "svc-h1", type: "heading", props: { text: "What I photograph", level: 1, align: "start" } },
+      { id: "svc-h1", type: "heading", props: { text: "Commission Photo & Video Services", level: 1, align: "start" } },
       {
         id: "svc-intro",
         type: "text",
         props: {
-          body: "Two things, done properly, rather than everything done adequately, and prints from the studio wall for anyone who would rather take the coast home.",
+          body: "Commission custom pictures and videos from New Vibe City. Book an editorial portrait, a 60-second to three-minute film, a storefront campaign or event coverage. Brand and wedding films start at $3,200.",
           align: "start",
           measure: true,
         },
@@ -696,7 +639,7 @@ export const PAGES: SeedPage[] = [
             id: "svc-wed-t",
             type: "text",
             props: {
-              body: "Full-day coverage from getting ready to the last dance. From $3,200.",
+              body: "Full-day photography and cinema coverage from getting ready to the last dance. From $3,200.",
               align: "start",
               measure: true,
             },
@@ -705,7 +648,7 @@ export const PAGES: SeedPage[] = [
             id: "svc-por-t",
             type: "text",
             props: {
-              body: "Ninety minutes on a beach or in the studio, for families, couples and one person who hates having their photograph taken. From $420.",
+              body: "Ninety minutes on Main Street or in the studio, for families, couples and one person who hates having their photograph taken. From $420.",
               align: "start",
               measure: true,
             },
@@ -721,26 +664,26 @@ export const PAGES: SeedPage[] = [
           { id: "svc-por-b", type: "button", props: { label: "Portrait sessions", href: "/services/portraits", variant: "quiet" } },
         ],
       },
-      { id: "svc-img", type: "image", props: { assetId: a.beachWorkshop, width: "wide", rounded: true } },
+      { id: "svc-img", type: "image", props: { assetId: a.waterfront, width: "wide", rounded: true } },
       { id: "svc-shop", type: "button", props: { label: "Prints and gift cards", href: "/c/prints", variant: "quiet" } },
-      { id: "svc-book", type: "button", props: { label: "Book a session online", href: "/book", variant: "solid" } },
+      { id: "svc-book", type: "button", props: { label: "Commission a shoot", href: "/book", variant: "solid" } },
     ],
   },
   {
     slug: "services/weddings",
-    title: "Wedding photography",
+    title: "Wedding photography and cinema",
     seo: {
-      title: "Wedding photography, Vancouver Island",
+      title: "Wedding photography and cinema, New Vibe City",
       description:
-        "Full-day wedding coverage in the Comox Valley and across Vancouver Island. What is included, what it costs, and how booking works.",
+        "Full-day wedding coverage across New Vibe City. What is included, what it costs, and how booking works.",
     },
     blocks: (a) => [
-      { id: "wed-h1", type: "heading", props: { text: "Wedding photography", level: 1, align: "start" } },
+      { id: "wed-h1", type: "heading", props: { text: "Wedding photography and cinema", level: 1, align: "start" } },
       {
         id: "wed-intro",
         type: "text",
         props: {
-          body: "One photographer, the whole day, and no package that ends at 6pm when the good part starts at 9.\n\nCoverage runs from getting ready to whenever the dancing gives out. You get every frame worth keeping, edited, in a gallery you can hand to your family without asking me for permission.",
+          body: "A photographer and cinematographer cover the day from preparations through the first dance. Take home an edited gallery and a cinema film with your vows and the voices of your guests.",
           align: "start",
           measure: true,
         },
@@ -754,12 +697,12 @@ export const PAGES: SeedPage[] = [
             {
               question: "How far ahead should we book?",
               answer:
-                "Most couples book nine to fourteen months out. Summer Saturdays on the Island go first; a Friday in September is usually still open in June.",
+                "Most couples book nine to fourteen months out. Summer Saturdays in the city go first; a Friday in September is usually still open in June.",
             },
             {
               question: "Do you travel?",
               answer:
-                "Anywhere on Vancouver Island at no extra cost. Mainland and Gulf Islands add ferry and a night's accommodation, quoted before you book.",
+                "Travel within New Vibe City is included. Ask for a quote for shoots outside the city.",
             },
             {
               question: "What if it rains?",
@@ -781,9 +724,9 @@ export const PAGES: SeedPage[] = [
     slug: "services/portraits",
     title: "Portrait sessions",
     seo: {
-      title: "Portrait sessions on the coast",
+      title: "Portrait sessions in New Vibe City",
       description:
-        "Ninety-minute portrait sessions for families, couples and individuals, on the beach or in the Comox Valley studio.",
+        "Ninety-minute portrait sessions for families, couples and individuals, on Main Street or in the Arts District studio.",
     },
     blocks: (a) => [
       { id: "por-h1", type: "heading", props: { text: "Portrait sessions", level: 1, align: "start" } },
@@ -791,7 +734,7 @@ export const PAGES: SeedPage[] = [
         id: "por-intro",
         type: "text",
         props: {
-          body: "Ninety minutes, on a beach or in the studio, for families, couples, and the one person in every family who hates having their photograph taken.\n\nWe start with a walk and a conversation. By the time the camera matters, nobody is thinking about it.",
+          body: "Ninety minutes, on Main Street or in the studio, for families, couples, and the one person in every family who hates having their photograph taken.\n\nWe start with a walk and a conversation. By the time the camera matters, nobody is thinking about it.",
           align: "start",
           measure: true,
         },
@@ -823,7 +766,7 @@ export const PAGES: SeedPage[] = [
     seo: {
       title: "Plan a photography budget",
       description:
-        "Work out a rough wedding coverage figure and an off-season print credit from the figures Aurora Coast has published, dates included.",
+        "Work out a rough wedding coverage figure and an off-season print credit from the figures New Vibe City Photography has published, dates included.",
     },
     blocks: () => [
       { id: "plan-h1", type: "heading", props: { text: "Planning tools", level: 1, align: "start" } },
@@ -852,9 +795,9 @@ export const PAGES: SeedPage[] = [
     slug: "about",
     title: "About",
     seo: {
-      title: "About Aurora Coast Photography",
+      title: "About New Vibe City Photography",
       description:
-        "A one-person photography studio in the Comox Valley, working in available light since 2014.",
+        "Meet founder Jess Rivera and the Arts District team behind New Vibe City Photography.",
     },
     blocks: (a) => [
       { id: "abt-h1", type: "heading", props: { text: "About the studio", level: 1, align: "start" } },
@@ -862,30 +805,31 @@ export const PAGES: SeedPage[] = [
         id: "abt-body",
         type: "text",
         props: {
-          body: "Aurora Coast is one person, a bag of prime lenses, and a small studio above a boatyard in the Comox Valley.\n\nI have photographed on this coast since 2014 - long enough to know which beaches work at which tide, and which venues have a window that does something extraordinary for eleven minutes in August.\n\nEverything is edited by me. Nothing is outsourced, and there is no second photographer unless you asked for one.",
+          body: "Jess Rivera founded New Vibe City Photography in the Arts District. Together with photographers and cinematographers Jordan Gibson and Ravi Bhatia, Jess makes pictures and films across New Vibe City. Send a brief for an editorial portrait, a storefront film or a full wedding story.",
           align: "start",
           measure: true,
         },
       },
       { id: "abt-img", type: "image", props: { assetId: a.founder, width: "wide", rounded: true } },
-      { id: "abt-cta", type: "button", props: { label: "Get in touch", href: "/contact", variant: "quiet" } },
+      { id: "abt-directory", type: "button", props: { label: "Find our Arts District studio in New Vibe City", href: STUDIO_URL, variant: "quiet" } },
+      { id: "abt-cta", type: "button", props: { label: "Request a commission", href: "/contact", variant: "quiet" } },
     ],
   },
   {
     slug: "contact",
     title: "Contact",
     seo: {
-      title: "Contact Aurora Coast Photography",
+      title: "Contact New Vibe City Photography",
       description:
-        "Check a date, ask a question, or book a portrait session in the Comox Valley.",
+        "Check a date, ask a question, or book a portrait session in New Vibe City.",
     },
     blocks: () => [
-      { id: "con-h1", type: "heading", props: { text: "Get in touch", level: 1, align: "start" } },
+      { id: "con-h1", type: "heading", props: { text: "Request a commission", level: 1, align: "start" } },
       {
         id: "con-body",
         type: "text",
         props: {
-          body: "Tell me the date, roughly where, and what you have in mind. I answer everything within a day, usually sooner.\n\nhello@auroracoast.example\n+1 250 555 0142\n\nStudio visits by appointment - the boatyard gate is locked outside working hours.",
+          body: "Commission custom pictures and videos from New Vibe City. Tell us where to meet and how you plan to use the work. We reply within a day.\n\nhello@newvibecityphotography.example\n+1 250-555-0142",
           align: "start",
           measure: true,
         },
@@ -940,91 +884,108 @@ export const PRINT_SIZES = [
 
 export const CATALOG: SeedProduct[] = [
   {
-    slug: "driftwood-dawn-print",
-    name: "Driftwood Dawn",
+    slug: "main-street-print",
+    name: "Main Street at Golden Hour",
     kind: "physical",
-    subtitle: "Archival print, signed on the back",
-    description:
-      "Twenty minutes before sunrise at Kye Bay, when the strait turns the colour of the inside of a shell.\n\nPrinted on 310 gsm cotton rag with pigment inks, rated for a hundred years out of direct sun. Shipped flat in a rigid mailer, or collected from the studio.",
-    image: "framingTable",
+    subtitle: "Fine-art archival print, signed on the back",
+    description: "The last light of the day runs through the oaks to the lake. Printed on cotton rag with pigment inks in New Vibe City. Collect at our Arts District studio or choose Canadian delivery.",
+    image: "mainStreet",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
   {
-    slug: "strait-in-fog-print",
-    name: "Strait in Fog",
+    slug: "arts-courtyard-print",
+    name: "Arts District Courtyard",
     kind: "physical",
-    subtitle: "Archival print, signed on the back",
-    description:
-      "A November morning when the far shore simply was not there. The quietest picture on the studio wall, and the one people ask about most.\n\nCotton rag, pigment inks, shipped flat.",
-    image: "coastline",
+    subtitle: "Oak-framed archival print, signed on the back",
+    description: "The mural colours deepen as the sky turns blue. Includes an oak frame. Printed on cotton rag with pigment inks in New Vibe City. Collect at our Arts District studio or choose Canadian delivery.",
+    image: "courtyard",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
   {
-    slug: "headland-low-tide-print",
-    name: "Headland at Low Tide",
+    slug: "waterfront-print",
+    name: "Waterfront Promenade",
     kind: "physical",
-    subtitle: "Archival print, signed on the back",
-    description:
-      "Goose Spit at the bottom of a spring tide, the sand still holding the sky.\n\nCotton rag, pigment inks, shipped flat.",
-    image: "framingTable",
+    subtitle: "Fine-art archival print, signed on the back",
+    description: "A curve of brick meets the edge of the lake. Printed on cotton rag with pigment inks in New Vibe City. Collect at our Arts District studio or choose Canadian delivery.",
+    image: "waterfront",
     sizes: PRINT_SIZES,
     collections: ["prints"],
   },
   {
-    slug: "coastal-calendar-2027",
-    name: "Coastal Calendar 2027",
+    slug: "arts-district-print",
+    name: "Arts District at Sunset",
     kind: "physical",
-    subtitle: "Twelve months of the east coast",
+    subtitle: "Oak-framed archival print, signed on the back",
+    description: "Musicians play under strings of lights in the alley. Includes an oak frame. Printed on cotton rag with pigment inks in New Vibe City. Collect at our Arts District studio or choose Canadian delivery.",
+    image: "hero",
+    sizes: PRINT_SIZES,
+    collections: ["prints"],
+  },
+  {
+    slug: "wedding-venue-print",
+    name: "New Vibe City Wedding Venue",
+    kind: "physical",
+    subtitle: "Fine-art archival print, signed on the back",
+    description: "The mansion windows glow behind a couple on the steps. Printed on cotton rag with pigment inks in New Vibe City. Collect at our Arts District studio or choose Canadian delivery.",
+    image: "weddingArch",
+    sizes: PRINT_SIZES,
+    collections: ["prints"],
+  },
+  {
+    slug: "nvc-calendar-2027",
+    name: "New Vibe City 2027 Photo Calendar",
+    kind: "physical",
+    subtitle: "Twelve months in New Vibe City",
     description:
-      "A wall calendar of twelve pictures from the year's walks, with the spring tides marked. Printed in Courtenay on recycled stock.",
-    image: "calendar",
+      "Twelve New Vibe City scenes, printed on recycled stock in the Arts District.",
+    image: "mainStreet",
     price: "28.00",
     stock: 60,
     collections: ["prints", "gifts"],
   },
   {
-    slug: "aurora-coast-gift-card",
+    slug: "nvc-gift-card",
     name: "Gift card",
     kind: "digital",
     subtitle: "Spend it on prints or a session",
     description:
       "A gift card delivered by email, good for prints, calendars or towards any session. It never expires.",
-    image: "giftCard",
+    image: "studio",
     price: "100.00",
     collections: ["gifts"],
   },
   {
     slug: "portrait-session-voucher",
-    name: "Portrait session voucher",
+    name: "Custom Photo & Video Commission Voucher",
     kind: "digital",
-    subtitle: "Ninety minutes on the coast, as a gift",
+    subtitle: "A New Vibe City commission, as a gift",
     description:
-      "One ninety-minute portrait session for a family, a couple or one brave person, with the edited gallery and print rights. The recipient books the date themselves.",
+      "Apply $420 toward custom pictures, a video or a combined commission from our New Vibe City studio. The recipient chooses the date.",
     image: "portrait",
     price: "420.00",
     collections: ["gifts"],
   },
   {
     slug: "gear-1", name: "Profoto Strobe Kit", kind: "rental",
-    subtitle: "Battery head, radio trigger and octagonal softbox", description: "Battery head, radio trigger and octagonal softbox. Day hire from the Comox studio, including a fitting check at pickup.",
-    image: "gearKit", price: "95.00", collections: [],
+    subtitle: "Battery head, radio trigger and octagonal softbox", description: "Battery head, radio trigger and octagonal softbox. Day hire from the Arts District studio, including a fitting check at pickup.",
+    image: "studio", price: "95.00", collections: [],
   },
   {
     slug: "gear-2", name: "Medium-Format Portrait Lens", kind: "rental",
-    subtitle: "A 110 mm portrait prime with a hood and padded case", description: "A 110 mm portrait prime with a hood and padded case. Day hire from the Comox studio, including a fitting check at pickup.",
-    image: "gearKit", price: "65.00", collections: [],
+    subtitle: "A 110 mm portrait prime with a hood and padded case", description: "A 110 mm portrait prime with a hood and padded case. Day hire from the Arts District studio, including a fitting check at pickup.",
+    image: "studio", price: "65.00", collections: [],
   },
   {
     slug: "gear-3", name: "Seamless Linen Backdrop Rig", kind: "rental",
-    subtitle: "Oat linen sweep with telescoping crossbar and clamps", description: "Oat linen sweep with telescoping crossbar and clamps. Day hire from the Comox studio, including a fitting check at pickup.",
-    image: "gearKit", price: "50.00", collections: [],
+    subtitle: "Oat linen sweep with telescoping crossbar and clamps", description: "Oat linen sweep with telescoping crossbar and clamps. Day hire from the Arts District studio, including a fitting check at pickup.",
+    image: "studio", price: "50.00", collections: [],
   },
   {
     slug: "gear-4", name: "Reflector & C-Stand Pack", kind: "rental",
-    subtitle: "Silver and white bounce discs, grip arm and sandbag", description: "Silver and white bounce discs, grip arm and sandbag. Day hire from the Comox studio, including a fitting check at pickup.",
-    image: "gearKit", price: "35.00", collections: [],
+    subtitle: "Silver and white bounce discs, grip arm and sandbag", description: "Silver and white bounce discs, grip arm and sandbag. Day hire from the Arts District studio, including a fitting check at pickup.",
+    image: "studio", price: "35.00", collections: [],
   },
 ];
 
@@ -1033,19 +994,19 @@ export const SHIPPING = {
   zone: "Canada",
   parcel: "Canada Post parcel",
   parcelPrice: "12.00",
-  pickup: "Pick up at the Courtenay studio",
+  pickup: "Pick up at the New Vibe City studio",
 };
 
 export const COLLECTIONS = [
   {
     slug: "prints",
     title: "Prints from the studio wall",
-    description: "Archival prints and the 2027 calendar, printed and signed in the Comox Valley.",
+    description: "Archival prints and the 2027 calendar, printed and signed in New Vibe City.",
   },
   {
     slug: "gifts",
     title: "Gifts",
-    description: "Gift cards, session vouchers and the coastal calendar.",
+    description: "Gift cards, session vouchers and the New Vibe City calendar.",
   },
 ];
 
@@ -1056,23 +1017,41 @@ export const COLLECTIONS = [
  */
 export const SERVICES = [
   {
-    slug: "portrait-session",
-    name: "Portrait session",
-    subtitle: "Ninety minutes on the beach or in the studio",
+    slug: "portrait-session", image: "portrait",
+    name: "Custom NVC Photo Commission",
+    subtitle: "Custom pictures on location in New Vibe City or in the studio",
     price: "420.00",
     durationMin: 90,
     bufferAfterMin: 30,
   },
   {
-    slug: "mini-session",
-    name: "Mini session",
-    subtitle: "Thirty minutes, one location, ten edited pictures",
-    price: "175.00",
+    slug: "mini-session", image: "marco",
+    name: "Arts District Portrait & Reel Mini Session",
+    subtitle: "Thirty minutes, ten edited pictures and a short vertical video",
+    price: "420.00",
     durationMin: 30,
     bufferAfterMin: 15,
   },
   {
-    slug: "headshot-session",
+    slug: "custom-video", image: "nina",
+    name: "Custom NVC Video Commission",
+    subtitle: "A 60-second to three-minute film shot in New Vibe City",
+    price: "950.00", durationMin: 120, bufferAfterMin: 30,
+  },
+  {
+    slug: "brand-storefront", image: "lily",
+    name: "Brand & Storefront Photo + Video Package",
+    subtitle: "A New Vibe City brand film and a gallery of product and team pictures",
+    price: "3200.00", durationMin: 180, bufferAfterMin: 30,
+  },
+  {
+    slug: "wedding-cinema", image: "weddingArch",
+    name: "Wedding Photography & Cinema Film",
+    subtitle: "Eight hours of New Vibe City wedding coverage, edited pictures and a film",
+    price: "3200.00", durationMin: 480, bufferAfterMin: 0,
+  },
+  {
+    slug: "headshot-session", image: "leon",
     name: "Headshot session",
     subtitle: "Forty-five minutes in the studio for profiles and press",
     price: "225.00",
@@ -1100,7 +1079,7 @@ export const EVENTS = [
     slug: "open-studio-print-sale",
     name: "Open studio and print sale",
     summary:
-      "Drop in, see the prints on the wall, and take home last season's test prints at cost. Free; coffee from the boatyard café.",
+      "Drop in, see the prints on the wall, and take home last season's test prints at cost. Free; coffee from the corner café.",
     daysAhead: 9,
     startHour: 11,
     hours: 4,
@@ -1109,9 +1088,9 @@ export const EVENTS = [
   },
   {
     slug: "golden-hour-workshop",
-    name: "Golden-hour beach workshop",
+    name: "Golden-hour Waterfront workshop",
     summary:
-      "Two hours on Goose Spit learning to read evening light with whatever camera you own - a phone is fine. Eight places.",
+      "Two hours on the Waterfront learning to read evening light with whatever camera you own - a phone is fine. Eight places.",
     daysAhead: 16,
     startHour: 17,
     hours: 2,
@@ -1148,7 +1127,8 @@ export const SHARE_OFF = [
   "blog",
   "newsletters",
   "locations",
-  "locations/courtenay",
+  "locations/arts-district",
+  "shop",
   "products",
   "events",
   "c/prints",

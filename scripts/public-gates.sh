@@ -115,11 +115,11 @@ fi
 node -e '
   const html = require("fs").readFileSync("/tmp/freeholder-home.html", "utf8");
   const required = [
-    ["business identity", "Aurora Coast Photography"],
-    ["authored home heading", "Coastal light, honestly made"],
+    ["business identity", "New Vibe City Photography"],
+    ["authored home heading", "Commission pictures &amp; videos from New Vibe City"],
     ["site header", "<header"],
     ["site footer", "<footer"],
-    ["demo hero photograph", "Mist catches the golden light above a basalt shore lined with island pines."],
+    ["demo hero photograph", "String lights glow above murals, painters and musicians in a New Vibe City Arts District alley."],
   ];
   const missing = required.filter(([, text]) => !html.includes(text));
   if (missing.length > 0) {

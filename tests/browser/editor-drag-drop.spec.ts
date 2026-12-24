@@ -3,8 +3,8 @@
 // The flagship C2.25 slice B proof: drag a block from the top of the canvas
 // to the bottom, and the published page agrees.
 //
-// The demo's home page starts as heading / text / image / button / divider /
-// columns. The journey drags the heading below the intro paragraph on the
+// The home page starts with a heading, intro, hero and actions.
+// The journey drags the heading below the intro paragraph on the
 // rendered canvas, watches the same order appear in the form panel, lets the
 // debounced autosave persist it, pushes it live with the one-step "Publish
 // changes" action (audit gap 8 — no unpublish-first dance), and reads the new
@@ -115,9 +115,9 @@ test.describe("canvas drag-and-drop reordering", () => {
     await test.step("open the editor on the live home page", async () => {
       await page.goto(`/admin/pages/${homePageId}`);
       await expect(canvas.locator(".fh-canvas h1")).toHaveText(
-        "Coastal light, honestly made",
+        "Commission pictures & videos from New Vibe City",
       );
-      await expect(canvasBlocks).toHaveCount(23);
+      await expect(canvasBlocks).toHaveCount(21);
       // The gap-8 chrome: the page is live, and pushing edits live is one action.
       await expect(page.getByText("Live", { exact: true })).toBeVisible();
       await expect(
@@ -192,11 +192,11 @@ test.describe("canvas drag-and-drop reordering", () => {
 
       await page.goto("/");
       const intro = page.locator("p", {
-        hasText: "Portraits from $420",
+        hasText: "Commission custom photography",
       });
       const headline = page.getByRole("heading", {
         level: 1,
-        name: "Coastal light, honestly made",
+        name: "Commission pictures & videos from New Vibe City",
       });
       await expect(intro).toBeVisible();
       await expect(headline).toBeVisible();

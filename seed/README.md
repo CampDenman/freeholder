@@ -1,7 +1,6 @@
 # seed/ — the demo business
 
-**Aurora Coast Photography**: a fictional one-person photography studio in the
-Comox Valley, and the site a fresh Freeholder can fill itself with.
+**New Vibe City Photography** takes commissions for pictures and videos from its Arts District studio.
 
 It exists for three reasons, and all three want it to be *good* rather than
 merely present:
@@ -18,7 +17,7 @@ merely present:
 ```
 seed/
 ├── demo/
-│   └── content.ts            # Aurora Coast Photography — first-run / SEO gate
+│   └── content.ts            # New Vibe City Photography · first-run / SEO gate
 └── README.md
 ```
 
@@ -65,16 +64,11 @@ where a failure names the page, rather than in a crawler where it names a URL.
 
 ## The images
 
-Generated at install time from SVG gradients, not committed as photographs.
-Real images would be somebody's copyright, tens of megabytes in a repository
-that has to stay cloneable, and a licence question on every fork. The generated
-ones still exercise everything that matters: sharp reads them, renditions are
-built at every width, `<picture>` gets real AVIF and WebP sources, and pages
-reserve intrinsic dimensions so nothing reflows when they land.
+The 18 photographs in `demo/photos/` come from New Vibe City. The installer uploads the original JPEGs through the media service, which builds AVIF and WebP renditions.
 
 ## Scenario contributions
 
-The complete Aurora Coast site above remains the pristine-development and
+The complete New Vibe City Photography site above remains the pristine-development and
 public-gate fixture. Separately, modules and plugins now contribute versioned,
 localized, purgeable scenario fixtures through their `onboarding` manifest
 loader. **Admin -> Demo scenarios** assembles those contributions through the

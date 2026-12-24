@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
-// The busy demo: Aurora Coast after six months on Freeholder (C1.38).
+// The busy demo: New Vibe City Photography after six months on Freeholder (C1.38).
 //
 // The public playground is what evaluators see, and it used to be empty
 // exactly where they looked: no products, no contacts, no bookings, a menu
 // that said "Locations". These tests hold the opposite: the plain demo is a
 // shop you can buy from, a calendar you can book and events you can attend,
 // and the busy layer is a business whose books balance. The invariants are
-// the ones the services enforce, checked on the bulk-inserted result —
+// the ones the services enforce, checked on the bulk-inserted result ·
 // a sample business that breaks them would teach evaluators the wrong
 // product, and would break the first screen that relies on them.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -624,13 +624,13 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const before = await cover();
     expect(before).toHaveLength(1);
     const draft = await updateEvent.call({
-      id: event!.id, expectedVersion: event!.version, slug: "golden-hour-workshop", name: "Golden hour on the beach",
+      id: event!.id, expectedVersion: event!.version, slug: "golden-hour-workshop", name: "Golden hour on Main Street",
     }, OWNER);
     expect(await cover()).toEqual(before);
     await publishEvent.call({ id: draft.id, expectedVersion: draft.version }, OWNER);
     expect(await cover()).toEqual(before);
     expect(await rows(sql`select title from pages where slug='events/golden-hour-workshop'`))
-      .toEqual([{ title: "Golden hour on the beach" }]);
+      .toEqual([{ title: "Golden hour on Main Street" }]);
   });
 
   it("merges a seeded look-alike pair through the real merge service", async () => {
@@ -678,10 +678,10 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     // calendar stopped at "No delivery method reaches that address", and the
     // voucher's variant asked for a country it would never be posted to.
     const options = await purchaseOptions.call(
-      { slugs: ["coastal-calendar-2027", "portrait-session-voucher"] },
+      { slugs: ["nvc-calendar-2027", "portrait-session-voucher"] },
       ANONYMOUS,
     );
-    const calendar = options.find((entry) => entry.slug === "coastal-calendar-2027")!.variants[0]!;
+    const calendar = options.find((entry) => entry.slug === "nvc-calendar-2027")!.variants[0]!;
     const voucher = options.find((entry) => entry.slug === "portrait-session-voucher")!
       .variants[0]!;
     expect(calendar.requiresShipping).toBe(true);
@@ -699,8 +699,6 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     );
     // Cheapest first: pickup, then the parcel rate.
     expect(quoted.quotes.map((quote) => quote.name)).toEqual([SHIPPING.pickup, SHIPPING.parcel]);
-    // Pickup is at the studio's real address (2026-10-23 pre-launch check:
-    // it said Comox while the studio's address is in Courtenay).
     expect(SHIPPING.pickup).toContain(LOCATION.city);
     const parcel = quoted.quotes.find((quote) => quote.name === SHIPPING.parcel)!;
 
@@ -733,7 +731,7 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
       };
       const posted = await buy(calendar.variantId, "demo-calendar-1", {
         street1: "210 Example Street",
-        city: "Courtenay",
+        city: "New Vibe City",
         region: "BC",
         postalCode: "V9N 1A1",
         country: "CA",

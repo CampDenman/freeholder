@@ -374,7 +374,7 @@ jobs:
           for attempt in $(seq 1 120); do
             if curl -fsS --max-time 2 "$APP_URL/api/health" 2>/dev/null | jq -e '.ok and .jobs.ready' >/dev/null &&
                curl -fsS --max-time 10 "$APP_URL/" > "$RUNNER_TEMP/ownership-home.html" 2>/dev/null &&
-               grep -Fq 'Coastal light, honestly made' "$RUNNER_TEMP/ownership-home.html"; then
+               grep -Fq 'Commission pictures &amp; videos from New Vibe City' "$RUNNER_TEMP/ownership-home.html"; then
               exit 0
             fi
             kill -0 "$app" 2>/dev/null || break
@@ -651,10 +651,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upgrade from the previous stable release (1.1.1)
+      - name: Upgrade from the previous stable release (1.2.0)
         run: bash scripts/upgrade-gate.sh
         env:
-          PREVIOUS_IMAGE: ghcr.io/${{ github.repository }}:1.1.1
+          PREVIOUS_IMAGE: ghcr.io/campdenman/freeholder:1.2.0
           CURRENT_IMAGE: freeholder:ci
           UPGRADE_DB: freeholder_upgrade_stable
       - name: Upgrade from current edge

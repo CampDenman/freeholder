@@ -54,12 +54,13 @@ const PATHS: Array<[string, number]> = [
   ["/blog", 6],
   ["/newsletters", 2],
   ["/book", 4],
+  ["/shop", 4],
   ["/events", 3],
-  ["/products/driftwood-dawn-print", 3],
-  ["/products/strait-in-fog-print", 2],
-  ["/products/headland-low-tide-print", 2],
-  ["/products/aurora-coast-gift-card", 1],
-  ["/locations/courtenay", 1],
+  ["/products/main-street-print", 3],
+  ["/products/arts-courtyard-print", 2],
+  ["/products/waterfront-print", 2],
+  ["/products/nvc-gift-card", 1],
+  ["/locations/arts-district", 1],
 ];
 const PATH_TOTAL = PATHS.reduce((sum, [, weight]) => sum + weight, 0);
 
@@ -77,10 +78,10 @@ const SOURCES: Array<{ weight: number; referrer: string | null; touch: Touch | n
   { weight: 22, referrer: null, touch: null },
   { weight: 14, referrer: "instagram.com", touch: { source: "instagram", medium: "social", campaign: "summer-weddings-2026", term: null, content: "reel" } },
   { weight: 6, referrer: "l.instagram.com", touch: { source: "instagram", medium: "social", campaign: "portrait-minis-fall", term: null, content: "story" } },
-  { weight: 8, referrer: null, touch: { source: "newsletter", medium: "email", campaign: "aurora-coast-letter", term: null, content: null }, landing: "/blog" },
+  { weight: 8, referrer: null, touch: { source: "newsletter", medium: "email", campaign: "nvc-letter", term: null, content: null }, landing: "/blog" },
   { weight: 7, referrer: "glacierview.example.com", touch: { source: "glacierview", medium: "referral", campaign: "preferred-vendors", term: null, content: null }, landing: "/services/weddings" },
   { weight: 5, referrer: "bing.com", touch: null },
-  { weight: 4, referrer: "google.com", touch: { source: "google", medium: "cpc", campaign: "wedding-photographer-comox", term: "comox wedding photographer", content: null }, landing: "/services/weddings" },
+  { weight: 4, referrer: "google.com", touch: { source: "google", medium: "cpc", campaign: "wedding-photographer-nvc", term: "nvc wedding photographer", content: null }, landing: "/services/weddings" },
 ];
 const SOURCE_TOTAL = SOURCES.reduce((sum, s) => sum + s.weight, 0);
 
@@ -246,15 +247,15 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     subject: "Family portraits with a very energetic dog",
     channel: "email",
     lines: [
-      ["them", "Can we bring our dog to a beach session? She is friendly but does not sit still."],
-      ["us", "Please do. Dogs that don't sit still make the best pictures. Goose Spit at low tide works well for that."],
+      ["them", "Can we bring our dog to a Waterfront session? She is friendly but does not sit still."],
+      ["us", "Please do. Dogs that don't sit still make the best pictures. Main Street at sunset works well for that."],
     ],
   },
   {
     subject: "Running ten minutes late",
     channel: "sms",
     lines: [
-      ["them", "So sorry, ferry was late, we'll be there about 10 min after 5."],
+      ["them", "So sorry, train was late, we'll be there about 10 min after 5."],
       ["us", "No problem at all, the light gets better anyway. See you soon."],
     ],
   },
@@ -262,8 +263,8 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     subject: "Print sizes for the hallway",
     channel: "chat",
     lines: [
-      ["them", "Hello, does the 24x36 print of the driftwood photo come framed?"],
-      ["us", "It ships unframed on archival paper, rolled in a tube. Happy to recommend a framer in Courtenay."],
+      ["them", "Hello, does the 24x36 print of the Main Street photo come framed?"],
+      ["us", "It ships unframed on archival paper, rolled in a tube. Happy to recommend a framer in New Vibe City."],
       ["them", "Great, thanks. I'll order it tonight."],
     ],
   },
@@ -272,7 +273,7 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     channel: "email",
     lines: [
       ["them", "The gallery link says it expires next month. Can we download everything before then?"],
-      ["us", "Yes — the Download all button gives you full-resolution files. I can also extend the link if you need more time."],
+      ["us", "Yes · the Download all button gives you full-resolution files. I can also extend the link if you need more time."],
       ["them", "Downloaded, thank you! The ones by the water are our favourites."],
     ],
   },
@@ -283,7 +284,7 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
       ["them", "We need consistent headshots for six people at the realty office. Do you come on site?"],
       ["us", "I do. Six people is about two hours with a simple backdrop. I'll put a quote together."],
       ["them", "Perfect. Any morning next week works."],
-      ["us", "Quote sent — it holds Tuesday morning for seven days."],
+      ["us", "Quote sent · it holds Tuesday morning for seven days."],
     ],
   },
   {
@@ -307,7 +308,7 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     subject: "Invoice question",
     channel: "email",
     lines: [
-      ["them", "Our invoice shows GST and PST — is the deposit included in that total?"],
+      ["them", "Our invoice shows GST and PST · is the deposit included in that total?"],
       ["us", "The total is before the deposit. The balance due line underneath takes the deposit off."],
     ],
   },
@@ -316,7 +317,7 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     channel: "email",
     lines: [
       ["them", "We have about 160 guests. Would we need a second photographer?"],
-      ["us", "For 160 I'd suggest one for the ceremony and speeches. It's an add-on on the quote — happy to include it."],
+      ["us", "For 160 I'd suggest one for the ceremony and speeches. It's an add-on on the quote · happy to include it."],
       ["them", "Let's add it, thank you."],
     ],
   },
@@ -330,7 +331,7 @@ const THREADS: Array<{ subject: string; channel: "email" | "sms" | "chat"; lines
     channel: "chat",
     lines: [
       ["them", "Can a gift card be used for a portrait session, or only prints?"],
-      ["us", "Either — it works across the shop and sessions."],
+      ["us", "Either · it works across the shop and sessions."],
     ],
   },
 ];
@@ -370,7 +371,7 @@ async function seedInbox(tx: Tx, w: World) {
       assigneeUserId: i % 3 === 0 ? w.staffUserId : (w.ownerUserId ?? w.staffUserId),
       lastInboundAt: lastInbound,
       lastOutboundAt: lastOutbound,
-      // Unread only when they spoke last and recently — the honest inbox.
+      // Unread only when they spoke last and recently · the honest inbox.
       unread: waiting && ageDays <= 14,
       messageCount: lines.length,
       createdAt: start,
@@ -417,38 +418,38 @@ async function seedInbox(tx: Tx, w: World) {
 /* --------------------------------------------------------------- members */
 
 const MEMBERS = [
-  { handle: "tidepool_tessa", name: "Tessa Larsen", bio: "Sea-glass jewellery from Comox beaches." },
-  { handle: "callum_frames", name: "Callum Reid", bio: "Picture framer in Cumberland. I frame Aurora prints." },
-  { handle: "mila_ceramics", name: "Mila Poirier", bio: "Wheel-thrown stoneware, glazed the colour of the strait." },
+  { handle: "tidepool_tessa", name: "Tessa Larsen", bio: "Sea-glass jewellery from the Waterfront." },
+  { handle: "callum_frames", name: "Callum Reid", bio: "Picture framer in Midtown. I frame NVC prints." },
+  { handle: "mila_ceramics", name: "Mila Poirier", bio: "Wheel-thrown stoneware, glazed the colour of the lake." },
   { handle: "owen_trails", name: "Owen Fraser", bio: "Trail runner and occasional landscape shooter." },
   { handle: "priya_florals", name: "Priya Singh", bio: "Wedding florist. Mostly native greens and dahlias." },
   { handle: "kenji_cycles", name: "Kenji Sato", bio: "Bike mechanic. Rides the Puntledge loop before work." },
-  { handle: "amelie_bakes", name: "Amélie Gagnon", bio: "Pâtisserie et gâteaux de mariage, Courtenay." },
+  { handle: "amelie_bakes", name: "Amélie Gagnon", bio: "Pâtisserie et gâteaux de mariage, New Vibe City." },
   { handle: "jonah_woodwork", name: "Jonah Hughes", bio: "Driftwood frames and small furniture." },
   { handle: "nora_letterpress", name: "Nora Campbell", bio: "Letterpress invitations and stationery." },
-  { handle: "rowan_kayaks", name: "Rowan Walsh", bio: "Sea-kayak guide. Knows every cove on Denman." },
-  { handle: "elena_studio", name: "Elena Morin", bio: "Hair and makeup for weddings on the Island." },
+  { handle: "rowan_kayaks", name: "Rowan Walsh", bio: "Kayak guide on the lake in New Vibe City." },
+  { handle: "elena_studio", name: "Elena Morin", bio: "Hair and makeup for weddings on the city." },
   { handle: "marco_coffee", name: "Marco Tanaka", bio: "Roaster. Tiny cart at the Saturday market." },
 ] as const;
 
 const POSTS = [
-  "Low tide this morning at Goose Spit — the whole bay turned to glass. #comoxvalley",
+  "Sunrise on the Waterfront · the whole lake turned to glass. #NewVibeCity",
   "New batch of mugs out of the kiln. The blue-grey glaze finally behaves.",
-  "Framed three of the Aurora Coast prints for a client's hallway today. They look ace together.",
+  "Framed three of the New Vibe City Photography prints for a client's hallway today. They look ace together.",
   "Wedding season is wrapping up. Thank you to every couple who trusted us with flowers this year.",
   "Puntledge loop in the fog. Saw two herons and no people.",
   "Testing a new croissant lamination for the market on Saturday. Results: promising.",
   "Shop is open late on Thursday for the print sale at the studio next door.",
-  "Paddled out to Sandy Island at sunrise. Highly recommend, bring a thermos.",
+  "Paddled out to the Waterfront at sunrise. Highly recommend, bring a thermos.",
   "Finished a set of letterpress invitations in a deep sea green. Very happy with the ink.",
-  "Market this weekend: we'll have the new Strait blend and cardamom buns.",
+  "Market this weekend: we'll have the new Midtown blend and cardamom buns.",
   "Anyone have a recommendation for a portrait photographer? (Asking for my parents' 40th.)",
-  "Driftwood frame commission done — six weeks of drying for a two-day build.",
+  "Driftwood frame commission done · six weeks of drying for a two-day build.",
 ];
 
 const COMMENTS = [
   "Gorgeous.", "Need one of these.", "That light!", "See you Saturday.", "Beautiful work.",
-  "Aurora Coast did ours — highly recommend.", "Saving this.", "Can't wait.",
+  "New Vibe City Photography did ours · highly recommend.", "Saving this.", "Can't wait.",
 ];
 
 async function seedMembers(tx: Tx, w: World) {
@@ -591,7 +592,7 @@ const AUTOMATIONS = [
       maxSteps: 5,
       nodes: [
         { kind: "wait", id: "wait", minutes: 525600, next: "note" },
-        { kind: "call", id: "note", verb: "contacts.note", params: { body: "Anniversary coming up — suggest a print." }, next: null },
+        { kind: "call", id: "note", verb: "contacts.note", params: { body: "Anniversary coming up · suggest a print." }, next: null },
       ],
     },
   },
@@ -748,7 +749,7 @@ async function seedAutomations(tx: Tx, w: World) {
       summary: invoice
         ? `Send a payment reminder for invoice ${invoice.number} (${due} due)`
         : "Send a payment reminder for an overdue invoice",
-      preview: { channel: "email", body: "Hello — a gentle reminder that this invoice is now past due. Thank you!" },
+      preview: { channel: "email", body: "Hello · a gentle reminder that this invoice is now past due. Thank you!" },
       serviceName: "invoicing.scheduleReminders",
       input: invoice ? { contactId: invoice.contactId, invoiceId: invoice.id } : { contactId: row.contactId },
       proposedAutonomy: "approve" as const,
@@ -778,7 +779,7 @@ const eqRun = (id: string) => eq(runs.id, id);
 
 /**
  * What the owner's "What changed" reads after a reset: the business the demo
- * depicts — enquiries, orders, bookings, messages, payments — said by whoever
+ * depicts · enquiries, orders, bookings, messages, payments · said by whoever
  * would really have done it (a visitor, the platform recording a payment, the
  * owner or Sam at the studio). Real service names, so every row reads through
  * `ownerActivityLine` exactly as a live site's would (2026-10-23: the seeded
