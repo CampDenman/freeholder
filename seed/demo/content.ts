@@ -494,9 +494,9 @@ export const TRANSLATIONS: Array<{
   {
     slug: "",
     locale: "fr-CA",
-    title: "New Vibe City Photography",
+    title: "New Vibe City Photographie",
     seo: {
-      title: "New Vibe City Photography",
+      title: "New Vibe City Photographie",
       description:
         "Quartier des Arts · New Vibe City. Commandez des portraits, des films de mariage et des tirages d’art.",
     },
