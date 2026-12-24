@@ -6,25 +6,30 @@ import { CSP_NONCE_HEADER } from "@/core/http/csp";
 import { serializeJsonLd } from "@/core/seo/jsonld";
 import { siteOrigin } from "@/core/seo/origin";
 import { getBySlug, list } from "@/modules/showcase/service";
+import { resolveImage } from "@/core/media/service";
 import { getT } from "../../../i18n";
-import { Cards, Chips, Visit, Picture } from "../../../showcase-ui";
+import { Cards, Chips, Visit, Picture, viewer } from "../../../showcase-ui";
 type Props = { params: Promise<{ slug: string }> };
 const actor = { kind: "anonymous" } as const;
-async function load({ params }: Props) {
+async function load({ params }: Props, allowViewer = false) {
   const { slug } = await params;
   if (slug.length > 120) notFound();
-  const site = await getBySlug.call({ slug }, actor);
+  const site = await getBySlug.call({ slug }, allowViewer ? await viewer() : actor);
   if (!site) notFound();
   return site;
 }
 export async function generateMetadata(props: Props) {
-  const site = await load(props);
+  const site = await load(props, true);
   const canonical = siteOrigin() + "/showcase/" + site.slug;
   const description = [
     site.title.slice(0, 60),
     new URL(site.url).hostname,
     site.summary || site.tagline || site.category,
   ].join(" · ").slice(0, 155);
+  const image = site.thumbnailMediaId
+    ? await resolveImage.call({ id: site.thumbnailMediaId }, actor).catch(() => null)
+    : null;
+  const ogSrc = image?.src ?? site.thumbnailUrl ?? "/og";
   return {
     title: site.title,
     description,
@@ -33,12 +38,12 @@ export async function generateMetadata(props: Props) {
       title: site.title,
       description,
       url: canonical,
-      images: [siteOrigin() + (site.thumbnailUrl ?? "/og")],
+      images: [ogSrc.startsWith("http") ? ogSrc : siteOrigin() + ogSrc],
     },
   };
 }
 export default async function Study(props: Props) {
-  const site = await load(props);
+  const site = await load(props, true);
   const t = await getT();
   const base = siteOrigin() + "/showcase";
   const more = (await list.call({}, actor)).filter((s) => s.id !== site.id).slice(0, 3);

@@ -8,7 +8,7 @@ export const showcaseSites = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull().unique(),
-    ownerUserId: uuid("owner_user_id").references(() => users.id, { onDelete: "set null" }),
+    ownerUserId: uuid("owner_user_id").references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     tagline: text("tagline").notNull().default(""),
     url: text("url").notNull(),

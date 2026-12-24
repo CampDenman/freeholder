@@ -3,7 +3,7 @@
 CREATE TABLE showcase_sites (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   slug text NOT NULL UNIQUE,
-  owner_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  owner_user_id uuid REFERENCES users(id) ON DELETE CASCADE,
   title text NOT NULL,
   tagline text NOT NULL DEFAULT '',
   url text NOT NULL,

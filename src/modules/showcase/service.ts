@@ -193,6 +193,12 @@ export const create = defineService({
   ...mutation,
   name: "showcase.create",
   summary: "Add a site to the directory.",
+  rateLimit: {
+    limit: 30,
+    windowSeconds: 3600,
+    message: "Too many directory submissions. Please wait a little before trying again.",
+    subject: (_i, actor) => (actor.kind === "user" ? actor.userId : undefined),
+  },
   input: fields,
   output: row,
   handler: async (input, ctx) => {
@@ -228,6 +234,12 @@ export const update = defineService({
   ...mutation,
   name: "showcase.update",
   summary: "Edit a case study.",
+  rateLimit: {
+    limit: 60,
+    windowSeconds: 3600,
+    message: "Too many directory updates. Please wait a little before trying again.",
+    subject: (_i, actor) => (actor.kind === "user" ? actor.userId : undefined),
+  },
   input: changes.partial().extend({ id }),
   output: row,
   handler: async ({ id, ...patch }, ctx) => {
@@ -250,7 +262,8 @@ export const remove = defineService({
   input: z.object({ id }),
   output: z.object({ id }),
   handler: async ({ id }, ctx) => {
-    await owned(ctx, id);
+    const site = await owned(ctx, id);
+    if (site.status === "hidden" && !staff(ctx)) throw new ServiceError("permission", "Moderation required.");
     await ctx.tx.delete(sites).where(eq(sites.id, id));
     return { id };
   },
@@ -326,6 +339,7 @@ const owner = (tx: Tx, contactId: string) =>
 registerContactPrivacySource({
   scope: "contact.showcase",
   tables: ["showcase_sites"],
+  eraseOrder: 50,
   exportData: async (tx, id) => ({ sites: await tx.select().from(sites).where(owner(tx, id)) }),
   erase: async (tx, id) => ({
     affected: (await tx.delete(sites).where(owner(tx, id)).returning({ id: sites.id })).length,

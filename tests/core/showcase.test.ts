@@ -4,9 +4,12 @@ import { beforeEach, afterAll, it, describe, expect } from "vitest";
 import { ANONYMOUS, CUSTOMER, OWNER, STAFF, truncateSpine, hasDatabase, closeDb } from "../helpers/spine";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
+import { contacts } from "@/core/contacts/schema";
 import { moduleSettings } from "@/core/settings/schema";
 import { auditLog } from "@/core/events/schema";
 import { enterPlayground } from "@/core/demo/playground";
+import { createDataRequest, verifyDataRequest, fulfillDataRequest } from "@/core/privacy/service";
+import { eq } from "drizzle-orm";
 import * as sites from "@/modules/showcase/service";
 const sample = { title: "Island Studio", url: "https://studio.example.org", category: "Art" };
 describe.runIf(hasDatabase)("Showcase", () => {
@@ -38,10 +41,33 @@ describe.runIf(hasDatabase)("Showcase", () => {
     expect(await sites.publishedPaths.call({}, ANONYMOUS)).toHaveLength(3);
     await sites.adminModerate.call({ id: site.id, status: "hidden" }, OWNER);
     await expect(sites.update.call({ id: site.id, status: "published" }, CUSTOMER)).rejects.toThrow();
+    await expect(sites.remove.call({ id: site.id }, CUSTOMER)).rejects.toThrow();
     expect(await sites.listMine.call({}, CUSTOMER)).toHaveLength(2);
-    await sites.remove.call({ id: site.id }, CUSTOMER);
-    await sites.remove.call({ id: second.id }, OWNER);
+    await sites.remove.call({ id: second.id }, CUSTOMER);
+    await sites.remove.call({ id: site.id }, OWNER);
     expect((await db().select().from(auditLog)).some((row) => row.action === "showcase.remove")).toBe(true);
+  });
+  it("erases published showcase rows during contact privacy erasure and direct user deletion", async () => {
+    const [contact] = await db()
+      .insert(contacts)
+      .values({ email: "artist@example.org", name: "Artist", userId: CUSTOMER.userId })
+      .returning();
+    const published = await sites.create.call({ ...sample, status: "published" }, CUSTOMER);
+    const req = await createDataRequest.call({ contactId: contact!.id, request: { kind: "erasure" } }, OWNER);
+    await verifyDataRequest.call({ id: req.id, method: "Showcase erasure test" }, OWNER);
+    await fulfillDataRequest.call({ id: req.id, confirmation: "ERASE" }, OWNER);
+    expect(await sites.getBySlug.call({ slug: published.slug }, OWNER)).toBeNull();
+    expect(await sites.list.call({}, ANONYMOUS)).toHaveLength(0);
+
+    // Direct user deletion outside privacy erasure must also cascade cleanly.
+    const directUserId = crypto.randomUUID();
+    await db().insert(users).values({ id: directUserId, email: "direct@example.org", role: "customer" });
+    const directSite = await sites.create.call(
+      { ...sample, title: "Direct Delete Site", status: "published" },
+      { ...CUSTOMER, userId: directUserId },
+    );
+    await db().delete(users).where(eq(users.id, directUserId));
+    expect(await sites.getBySlug.call({ slug: directSite.slug }, OWNER)).toBeNull();
   });
   it("rejects private addresses, unsafe thumbnails, disabled writes and production preview access", async () => {
     for (const url of [

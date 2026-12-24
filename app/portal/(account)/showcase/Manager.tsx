@@ -123,16 +123,18 @@ export async function Manager({
               </button>
             </form>
           )}
-          <form action={saveSite}>
-            <input type="hidden" name="admin" value={Number(admin)} />
-            <input type="hidden" name="id" value={site.id} />
-            <label>
-              <input type="checkbox" required /> {t("studio.confirm")}
-            </label>{" "}
-            <button className="underline" name="intent" value="delete">
-              {t("studio.delete")}
-            </button>
-          </form>
+          {(admin || site.status !== "hidden") && (
+            <form action={saveSite}>
+              <input type="hidden" name="admin" value={Number(admin)} />
+              <input type="hidden" name="id" value={site.id} />
+              <label>
+                <input type="checkbox" required /> {t("studio.confirm")}
+              </label>{" "}
+              <button className="underline" name="intent" value="delete">
+                {t("studio.delete")}
+              </button>
+            </form>
+          )}
         </article>
       ))}
     </section>
