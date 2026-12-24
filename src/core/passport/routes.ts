@@ -9,7 +9,14 @@ import { issueCsrfToken, csrfCookie, clearedCsrfCookie, requireCsrf } from "@/co
 import { decryptSecret } from "@/core/connections/crypto";
 import { revokeSessionByToken, validateSession } from "@/core/auth/sessions";
 import { passportConfig, localOrigin, protocol } from "./config";
-import { derivePkceChallenge, randomToken, passportMac, verifyPassportWebhook, equal } from "./crypto";
+import {
+  derivePkceChallenge,
+  randomToken,
+  sha256,
+  passportMac,
+  verifyPassportWebhook,
+  equal,
+} from "./crypto";
 import { safePassportReturnPath } from "./probe";
 import {
   client,
@@ -48,6 +55,19 @@ function go(url: string, ...cookies: string[]) {
 }
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: defaults });
 const field = z.string().regex(/^[\w~-]{16,128}$/);
+// A 2048-byte relative URL takes at most 2731 base64url characters.
+const probeState = z.string().regex(/^[\w-]{43}\.[\w-]{2,2731}\.[a-f0-9]{64}$/);
+function signProbeState(secret: string, path: string) {
+  const body = randomToken() + "." + Buffer.from(path).toString("base64url");
+  return body + "." + passportMac(secret, "probe-state", body);
+}
+function recoverProbePath(secret: string | undefined, state: string | null) {
+  if (!secret || !state || !probeState.safeParse(state).success) return "/";
+  const [random, path, signature] = state.split(".");
+  if (!equal(signature!, passportMac(secret, "probe-state", random + "." + path))) return "/";
+  return safePassportReturnPath(Buffer.from(path!, "base64url").toString());
+}
+
 const transaction = z.object({
   state: field,
   nonce: field,
@@ -59,22 +79,23 @@ const transaction = z.object({
 export function route(endpoint: string) {
   return async (request: Request) => {
     let verified: z.infer<typeof transaction> | undefined;
+    let recoverySecret: string | undefined;
     const isCallback = endpoint === "callback";
     let authorizationError: string | undefined;
     const q = new URL(request.url).searchParams;
     try {
       const token = readSessionToken(request) ?? "";
       if (endpoint === "authorize") {
-        const s = await client(q.get("client_id") ?? "", undefined, true);
+        const s = await client(q.get("client_id") ?? "", undefined, "authorize");
         const redirectUri = s.origin + base + "callback";
         requireValid(q.get("redirect_uri") === redirectUri);
         const callback = new URL(redirectUri);
-        callback.searchParams.set("state", q.get("state") ?? "");
+        callback.searchParams.set("state", (q.get("state") ?? "").slice(0, 2840));
         if (q.get("mode") === "probe") callback.searchParams.set("mode", "probe");
         callback.searchParams.set("status", "error");
         authorizationError = callback.href;
         requireValid((await passportConfig()).mode === "hub" && s.status === "active");
-        const state = field.parse(q.get("state")),
+        const state = (q.get("mode") === "probe" ? probeState.or(field) : field).parse(q.get("state")),
           nonce = field.parse(q.get("nonce"));
         const codeChallenge = field.length(43).parse(q.get("code_challenge"));
         const mode = z.enum(["probe", "interactive"]).parse(q.get("mode"));
@@ -134,7 +155,7 @@ export function route(endpoint: string) {
         let target = "/portal/login";
         const current = token ? await db().transaction((tx) => validateSession(tx, token)) : undefined;
         if (c.mode === "hub" && q.has("client_id")) {
-          const s = await client(q.get("client_id")!);
+          const s = await client(q.get("client_id")!, undefined, "logout");
           target = s.origin + "/portal/login";
           const time = Number(q.get("time"));
           const sid = z.string().uuid().parse(q.get("sid"));
@@ -170,7 +191,11 @@ export function route(endpoint: string) {
       }
       if (c.mode === "hub") {
         requireValid(auth && auth.includes(":"));
-        const s = await client(auth.slice(0, auth.indexOf(":")), auth.slice(auth.indexOf(":") + 1));
+        const s = await client(
+          auth.slice(0, auth.indexOf(":")),
+          auth.slice(auth.indexOf(":") + 1),
+          endpoint === "logout" ? "logout" : "active",
+        );
         if (endpoint === "ping")
           return json({
             ok: true,
@@ -189,19 +214,23 @@ export function route(endpoint: string) {
             return go(safePassportReturnPath(q.get("returnTo")));
           if (token && (await db().transaction((tx) => validateSession(tx, token))))
             return go(safePassportReturnPath(q.get("returnTo")));
+          // URL normalization can expand non-ASCII input into percent escapes.
+          const path = safePassportReturnPath(q.get("returnTo"));
+          const returnTo = path.length <= 2048 ? path : "/";
+          const state = endpoint === "probe" ? signProbeState(c.secret, returnTo) : randomToken();
           const tx = {
-            state: randomToken(),
+            state: endpoint === "probe" ? sha256(state) : state,
             nonce: randomToken(),
             codeVerifier: randomToken(),
             mode: endpoint === "probe" ? "probe" : "interactive",
-            returnTo: safePassportReturnPath(q.get("returnTo")),
+            returnTo,
             expires: Date.now() + 900000,
           };
           const payload = Buffer.from(JSON.stringify(tx)).toString("base64url");
           const query = new URLSearchParams({
             client_id: c.clientId,
             redirect_uri,
-            state: tx.state,
+            state,
             nonce: tx.nonce,
             mode: tx.mode,
             code_challenge_method: "S256",
@@ -214,12 +243,14 @@ export function route(endpoint: string) {
           );
         }
         if (isCallback) {
+          recoverySecret = c.secret;
           const parts = (readCookie(request, txCookie) ?? "").split(".");
           requireValid(parts.length === 2);
           const [payload, sig] = parts;
           requireValid(payload && sig && equal(sig, passportMac(c.secret, "tx-cookie", payload)));
           const tx = transaction.parse(JSON.parse(Buffer.from(payload, "base64url").toString()));
-          requireValid(tx.expires > Date.now() && tx.state === q.get("state"));
+          const state = q.get("state") ?? "";
+          requireValid(tx.expires > Date.now() && tx.state === (tx.mode === "probe" ? sha256(state) : state));
           verified = tx;
           if (tx.mode === "probe" && q.get("status") === "anonymous")
             return go(tx.returnTo, cookie(txCookie), mark());
@@ -269,7 +300,7 @@ export function route(endpoint: string) {
       if (isCallback) {
         // A racing tab may own the current transaction. Never consume it on a state mismatch.
         if (q.get("mode") === "probe") {
-          const back = new URL(safePassportReturnPath(q.get("returnTo")), "https://local.invalid");
+          const back = new URL(recoverProbePath(recoverySecret, q.get("state")), "https://local.invalid");
           // A visitor who blocks all cookies needs a loop breaker on the recovery navigation itself.
           if (!readCookie(request, probed)) back.searchParams.set("fh_passport_skip", "1");
           return go(back.pathname + back.search + back.hash, mark());

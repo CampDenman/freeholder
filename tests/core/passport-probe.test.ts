@@ -44,12 +44,12 @@ describe("Passport boundaries", () => {
       resetEnvForTests();
     }
   });
-  it("separates cookie, browser logout and delivery keys", () => {
+  it("separates probe state, cookie, browser logout and delivery keys", () => {
     const secret = generatePkceVerifier();
-    const tags = (["tx-cookie", "logout-redirect", "backchannel-logout"] as const).map((p) =>
+    const tags = (["tx-cookie", "probe-state", "logout-redirect", "backchannel-logout"] as const).map((p) =>
       passportMac(secret, p, "123.data"),
     );
-    expect(new Set(tags).size).toBe(3);
+    expect(new Set(tags).size).toBe(4);
     expect(verifyPassportWebhook(secret, 123, "data", tags[0]!, 123)).toBe(false);
   });
   it("probes only fresh document navigations", () => {

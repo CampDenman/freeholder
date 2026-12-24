@@ -38,11 +38,15 @@ import {
 export function requireValid(ok: unknown): asserts ok {
   if (!ok) throw new Error("Passport refused");
 }
-export async function client(id: string, secret?: string, allowInactive = false) {
+export async function client(
+  id: string,
+  secret?: string,
+  purpose: "authorize" | "logout" | "active" = "active",
+) {
   const [s] = await db().select().from(spokes).where(eq(spokes.clientId, id));
   requireValid(
     s &&
-      (allowInactive || s.status === "active") &&
+      (purpose === "authorize" || s.status === "active" || (purpose === "logout" && s.status === "paused")) &&
       (secret === undefined || verifySpokeSecret(secret, s.secretHash)),
   );
   return s;
@@ -123,7 +127,7 @@ async function revoke(tx: Tx, id: string, by: "hub" | "spoke" | "replay_defense"
       .insert(deliveries)
       .values({ logoutEventId: event!.id, spokeId: site.id, status: skip ? "skipped" : "pending" })
       .returning();
-    if (!skip && site.status === "active") jobs.push({ site, id: delivery!.id });
+    if (!skip) jobs.push({ site, id: delivery!.id });
   }
   return { event: event!, jobs };
 }
@@ -200,7 +204,7 @@ export async function retryDelivery(id: string, actor?: Actor) {
     .from(deliveries)
     .innerJoin(events, eq(deliveries.logoutEventId, events.id))
     .innerJoin(spokes, eq(deliveries.spokeId, spokes.id))
-    .where(and(eq(deliveries.id, id), eq(spokes.status, "active")));
+    .where(and(eq(deliveries.id, id), inArray(spokes.status, ["active", "paused"])));
   if (!row) return false;
   const [ok] = await deliver({ event: row.event, jobs: [{ site: row.site, id }] }, actor);
   return !!ok;
@@ -226,7 +230,7 @@ export async function maintainPassport() {
     .innerJoin(spokes, eq(spokes.id, deliveries.spokeId))
     .where(
       and(
-        eq(spokes.status, "active"),
+        inArray(spokes.status, ["active", "paused"]),
         lt(deliveries.attempts, 4),
         or(eq(deliveries.attempts, 0), lt(deliveries.updatedAt, new Date(Date.now() - 300000))),
         or(eq(deliveries.status, "failed"), eq(deliveries.status, "pending")),

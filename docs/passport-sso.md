@@ -69,11 +69,12 @@ Allow HTTPS between sites. Exclude Passport routes from caching and query
 logs. Local HTTP is limited to development loopback.
 
 Global logout revokes hub sessions and advances a customer revocation epoch.
-Active sites receive signed notifications with a five-minute clock window.
+Active and paused sites receive signed notifications with a five-minute clock window.
 Keep clocks synchronized. The initiating site clears its linked sessions
 and contacts the hub directly before sending the browser to clear its hub
-cookie. This works even if the hub session has expired. Paused sites keep
-pending deliveries until the next maintenance run after reactivation.
+cookie. This works even if the hub session has expired. Pausing blocks new
+sign-ins. A paused site can still initiate logout and receive retries.
+Revoked sites cannot participate in logout.
 Receivers deduplicate notifications and reject stale exchanges. Code reuse
 also triggers revocation. The five-minute maintenance job retries failed
 deliveries up to three times, clears expired codes and removes logout records
@@ -84,5 +85,7 @@ Use eager sign-in only for a trusted network where the hub can see first
 visits. Disable the first-visit check on each spoke that requires explicit
 sign-in consent. The ten-minute check cookie is set before leaving the
 site, so a return visit can proceed even if the hub is unavailable.
+Probe state includes the signed relative path and query so a lost cookie
+does not lose the destination. The hub can read this information.
 
 Local fallback logins create independent sessions.
