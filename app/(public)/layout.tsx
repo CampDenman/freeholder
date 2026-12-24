@@ -13,7 +13,7 @@
 // nobody has to touch this file to do it.
 import { maybePassportProbe } from "../passport-probe";
 import type { ReactNode } from "react";
-import { available as showcaseAvailable } from "@/modules/showcase/service";
+import { list as showcaseList } from "@/modules/showcase/service";
 import { myProfile } from "@/core/portal/service";
 import { portalSignOutAction } from "../portal/actions";
 import { demoCustomerSignInAction } from "../playground/actions";
@@ -95,7 +95,7 @@ export default async function PublicLayout({
   // (never the analytics visitor session cookie) for owner controls, popups,
   // and §44.7 incoming member calls.
   const publicActor = await actorFromToken(cookieJar.get(SESSION_COOKIE)?.value);
-  const directory = await showcaseAvailable.call({}, publicActor);
+  const directory = (await showcaseList.call({}, publicActor)).length > 0;
   const customer = publicActor.kind==="user" ? await myProfile.call({},publicActor).catch(()=>null) : null;
   const accountHref = (path:string) => business ? localizeCustomerHref(path,locale,business) : path;
   const showBuilder = publicActor.kind === "user" && publicActor.role === "owner";
