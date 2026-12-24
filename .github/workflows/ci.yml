@@ -651,10 +651,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upgrade from the previous stable release (1.1.0)
+      - name: Upgrade from the previous stable release (1.1.1)
         run: bash scripts/upgrade-gate.sh
         env:
-          PREVIOUS_IMAGE: ghcr.io/${{ github.repository }}:1.1.0
+          PREVIOUS_IMAGE: ghcr.io/${{ github.repository }}:1.1.1
           CURRENT_IMAGE: freeholder:ci
           UPGRADE_DB: freeholder_upgrade_stable
       - name: Upgrade from current edge

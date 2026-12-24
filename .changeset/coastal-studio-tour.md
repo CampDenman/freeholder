@@ -1,6 +1,14 @@
 ---
-"freeholder": patch
+"freeholder": minor
+"create-freeholder": minor
+"@freeholder/sdk": minor
+"@freeholder/cli": minor
+"@freeholder/plugin-kit": minor
+"@freeholder/templates": minor
+"freeholder-app": minor
+"@freeholder/mobile-app": minor
 ---
+
 
 C1.38. Explore Aurora Coast Photography in a new coastal theme, then follow six guided stops through the shared Freeholder admin. Tour progress stays in the current tab.
 
