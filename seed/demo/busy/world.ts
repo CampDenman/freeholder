@@ -129,7 +129,7 @@ export function people(r: Random, count = 220): Person[] {
     while (used.has(local)) local = `${slugPart(first)}.${slugPart(last)}${n++}`;
     used.add(local);
     const french = FRENCH_FIRST.has(first) && r.chance(0.7);
-    const town = { city: "New Vibe City", region: "BC" };
+    const town = { city: "New Vibe City", region: "NVC" };
     const firstSeenDaysAgo = Math.floor(Math.pow(r.next(), 0.8) * 180);
     const roll = r.next();
     const lifecycle = roll < 0.35 ? "lead" : roll < 0.55 ? "prospect" : roll < 0.85 ? "customer" : "repeat";
@@ -147,7 +147,7 @@ export function people(r: Random, count = 220): Person[] {
       email: `${local}@example.com`,
       // Only 100 fictional numbers exist (555-0100…0199), so roughly a third
       // of people have one; the rest are email-only, as most enquiries are.
-      phone: phone <= 199 && r.chance(0.45) ? `+1 250-555-0${phone++}` : null,
+      phone: phone <= 199 && r.chance(0.45) ? `+1 555-555-0${phone++}` : null,
       locale: french ? "fr-CA" : "en",
       city: town.city,
       region: town.region,

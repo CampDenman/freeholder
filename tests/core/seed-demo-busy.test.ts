@@ -93,7 +93,7 @@ describe("the busy world, before anything installs it", () => {
       expect(email.endsWith("@example.com")).toBe(true);
     }
     for (const person of a.people) {
-      if (person.phone) expect(person.phone).toMatch(/^\+1 250-555-01\d\d$/);
+      if (person.phone) expect(person.phone).toMatch(/^\+1 555-555-01\d\d$/);
     }
     expect(a.people.some((person) => person.locale === "fr-CA")).toBe(true);
     // Relative to the clock: a later clock moves every date with it.
@@ -690,8 +690,8 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
     const quoted = await quoteShipping.call(
       {
         country: "CA",
-        region: "BC",
-        postal: "V9N1A1",
+        region: "NVC",
+        postal: "00000",
         currency: "CAD",
         items: [{ quantity: 1, weightG: 0, priceMinor: 2_800 }],
       },
@@ -730,10 +730,10 @@ describe.runIf(hasDatabase)("the installed busy demo", { timeout: 240_000 }, () 
         );
       };
       const posted = await buy(calendar.variantId, "demo-calendar-1", {
-        street1: "210 Example Street",
+        street1: "555 Vibe Alley",
         city: "New Vibe City",
-        region: "BC",
-        postalCode: "V9N 1A1",
+        region: "NVC",
+        postalCode: "00000",
         country: "CA",
       });
       expect(posted.status).toBe("placed");

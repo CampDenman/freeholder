@@ -9,4 +9,4 @@
 "@freeholder/mobile-app": patch
 ---
 
-C1.38. Commission custom pictures and videos from New Vibe City in the Freeholder demo. Meet Jess Rivera and the Arts District team, browse resident portraits and fine-art prints, and explore six months of studio work.
+C1.38. Replace the demo studio phone number, street, region, and postal code with fully fictional New Vibe City values (555 Vibe Alley, Studio 0, New Vibe City, NVC 00000, +1 555-555-0142).

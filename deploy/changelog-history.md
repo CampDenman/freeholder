@@ -1,3 +1,11 @@
+## 1.2.1
+
+See the [v1.2.1 release record](https://github.com/CampDenman/freeholder/releases/tag/v1.2.1) for published builds, container digests, and Linux tarballs.
+
+### Patch Changes
+
+- C1.38. Commission custom pictures and videos from New Vibe City in the Freeholder demo. Meet Jess Rivera and the Arts District team, browse resident portraits and fine-art prints, and explore six months of studio work.
+
 ## 1.2.0
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
