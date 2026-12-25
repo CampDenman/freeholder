@@ -85,13 +85,13 @@ export const BUSINESS = {
 export const LOCATION = {
   name: "New Vibe City Photography",
   slug: "arts-district",
-  street: "214 Arts District Way",
-  unit: "Suite 2",
+  street: "555 Vibe Alley",
+  unit: "Studio 0",
   city: "New Vibe City",
-  region: "BC",
-  postalCode: "V9N 1A1",
+  region: "NVC",
+  postalCode: "00000",
   country: "CA",
-  phone: "+1 250-555-0142",
+  phone: "+1 555-555-0142",
   email: "hello@newvibecityphotography.example",
   priceRange: "$$",
 };
@@ -829,7 +829,7 @@ export const PAGES: SeedPage[] = [
         id: "con-body",
         type: "text",
         props: {
-          body: "Commission custom pictures and videos from New Vibe City. Tell us where to meet and how you plan to use the work. We reply within a day.\n\nhello@newvibecityphotography.example\n+1 250-555-0142",
+          body: "Commission custom pictures and videos from New Vibe City. Tell us where to meet and how you plan to use the work. We reply within a day.\n\nhello@newvibecityphotography.example\n+1 555-555-0142",
           align: "start",
           measure: true,
         },

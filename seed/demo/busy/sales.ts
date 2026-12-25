@@ -317,7 +317,7 @@ export const seedSales: AreaSeeder = async (tx, w) => {
       shippingMinor: shipping,
       couponId: coupon?.id ?? null,
       shippingAddress: physical
-        ? { name: person.name, line1: `${r.int(10, 990)} Sample Road`, city: person.city, region: person.region, postalCode: "V9N 0A0", country: "CA" }
+        ? { name: person.name, line1: `${r.int(10, 990)} Vibe Lane`, city: person.city, region: person.region, postalCode: "00000", country: "CA" }
         : null,
       createdAt: placedAt,
       updatedAt: placedAt,

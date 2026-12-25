@@ -4,9 +4,17 @@ All notable changes to Freeholder are recorded as changesets and summarized
 here. The heading version is the same string `package.json`, health, OpenAPI
 and the SDK publish.
 
-## 1.2.1
+## 1.2.2
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
+
+### Patch Changes
+
+- C1.38. Replace the demo studio phone number, street, region, and postal code with fully fictional New Vibe City values (555 Vibe Alley, Studio 0, New Vibe City, NVC 00000, +1 555-555-0142).
+
+## 1.2.1
+
+See the [v1.2.1 release record](https://github.com/CampDenman/freeholder/releases/tag/v1.2.1) for published builds, container digests, and Linux tarballs.
 
 ### Patch Changes
 
