@@ -13,7 +13,7 @@ import blogCommentServices from "./blog-comments";
 import { z } from "zod";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { listed, row, timestamp, uuid } from "@/core/contract";
-import { actorString, defineService, ServiceError } from "@/core/service";
+import { actorString, defineService, permits, ServiceError } from "@/core/service";
 import { makeTrashServices } from "@/core/trash";
 import { withoutHoldCascade } from "@/core/retention/holds";
 import { lockContactIdentityForRead } from "@/core/contacts/identity-lock";
@@ -1083,6 +1083,17 @@ export const updatePage = defineService({
       throw new ServiceError(
         "conflict",
         "This page changed after you opened it. Reload before saving again.",
+      );
+    }
+    if (
+      before.status === "published" &&
+      changes.slug !== undefined &&
+      changes.slug !== before.slug &&
+      !permits(ctx.actor, "scoped", "cms.publishPage", "mutation")
+    ) {
+      throw new ServiceError(
+        "permission",
+        "Renaming a published page's address requires permission to publish pages.",
       );
     }
 

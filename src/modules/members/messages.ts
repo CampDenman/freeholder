@@ -224,6 +224,7 @@ export const listConversations = defineService({
   summary: "Your conversations, newest first: the inbox, or message requests waiting for you.",
   kind: "query",
   permission: "authenticated",
+  outputTrust: "untrusted",
   input: z.object({ box: z.enum(["inbox", "requests"]).default("inbox") }),
   output: listed(conversationSummary),
   handler: async (input, ctx) => {
@@ -267,6 +268,7 @@ export const viewConversation = defineService({
   summary: "Read a conversation you are in, newest messages last, and mark it read.",
   kind: "query",
   permission: "authenticated",
+  outputTrust: "untrusted",
   input: z.object({ id: uuid, before: z.coerce.date().optional() }),
   output: z.object({
     conversation: conversationDetail,

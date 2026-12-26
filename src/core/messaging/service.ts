@@ -567,6 +567,7 @@ export const listConversations = defineService({
   summary: "Threads, most recently active first.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   // C8.11: the customer this asks about may ask it themselves. The
   // contract layer verifies the field is present and is their own contact
   // before the handler runs, so this widens what a customer can *see*
@@ -612,6 +613,7 @@ export const getConversation = defineService({
   summary: "One thread and everything said in it.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   // C10.28: the customer this thread is with may read it themselves. The
   // contact field is required for that audience so an absent filter cannot
   // become "any conversation id I can guess".

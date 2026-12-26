@@ -482,6 +482,7 @@ export const searchInbox = defineService({
   summary: "The inbox: filter by state, whose it is, and what was said.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   input: z.object({
     status: z.enum(CONVERSATION_STATUSES).optional(),
     /** Everything not finished, which is what an inbox means. */

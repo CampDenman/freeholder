@@ -11,6 +11,7 @@ See the [release record](https://github.com/CampDenman/freeholder/releases) for 
 ### Patch Changes
 
 - C1.38. Replace the demo studio phone number, street, region, and postal code with fully fictional New Vibe City values (555 Vibe Alley, Studio 0, New Vibe City, NVC 00000, +1 555-555-0142).
+- Taint autonomous managed agent runs when reading visitor-authored comments, form submissions, reviews, or messages so injected text cannot edit pages, block top-level agent tasks from self-claiming owner trust, require publish scope before renaming a published page slug, and add direct HTTP/MCP scope and prompt-injection regression tests.
 
 ## 1.2.1
 
