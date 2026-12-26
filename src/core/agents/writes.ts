@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // Managed writes honour the autonomy ladder (C4.03, MASTER.md §40).
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { listed, row, timestamp, uuid } from "@/core/contract";
 import {
@@ -9,13 +9,14 @@ import {
   defineService,
   getService,
   getExternalService,
+  listServices,
   permits,
   redact,
   ServiceError,
   type ServiceContext,
 } from "@/core/service";
 import { agentTasks } from "@/core/agents/schema";
-import { runApprovals, runs } from "@/core/runs/schema";
+import { runApprovals, runSteps, runs } from "@/core/runs/schema";
 import { effectiveAutonomy } from "@/core/agents/service";
 import { agentForActor } from "@/core/agents/execution";
 import {
@@ -173,10 +174,26 @@ const proposeWriteGate = defineService({
     });
     const summary = input.summary ?? previewSummary(kind, input.serviceName);
 
+    const priorSteps = await ctx.tx
+      .select({ serviceName: runSteps.serviceName })
+      .from(runSteps)
+      .where(and(eq(runSteps.runId, run.id), isNotNull(runSteps.serviceName)));
+    const services = listServices();
+    const readUntrustedData = priorSteps.some((step) => {
+      if (!step.serviceName) return false;
+      const direct = services.get(step.serviceName);
+      const dotted = direct ?? services.get(step.serviceName.replace(/_/g, "."));
+      return dotted?.def.outputTrust === "untrusted";
+    });
+    const effectiveTrust =
+      task.inputTrust === "untrusted" || readUntrustedData
+        ? "untrusted"
+        : task.inputTrust;
+
     const autonomy = effectiveAutonomy(
       agent.autonomy,
       task.autonomyCeiling,
-      task.inputTrust,
+      effectiveTrust,
     );
     const mustApprove =
       autonomy !== "autonomous" ||

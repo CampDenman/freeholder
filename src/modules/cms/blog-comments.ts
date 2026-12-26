@@ -148,6 +148,7 @@ export const listReaderComments = defineService({
     "Approved public reader comments on a published blog post; private contact details are never returned.",
   kind: "query",
   permission: "public",
+  outputTrust: "untrusted",
   input: z.object({
     pageId: uuid,
     limit: z.number().int().min(1).max(100).default(100),
@@ -317,6 +318,7 @@ export const listReaderCommentsForOwner = defineService({
   summary: "Moderation queue for public blog comments, including held, spam and trashed records.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   input: z.object({
     status: state.optional(),
     limit: z.number().int().min(1).max(200).default(100),
