@@ -388,6 +388,14 @@ export interface ServiceDef<In extends z.ZodType, Out> {
    */
   writeClass?: WriteClass;
   /**
+   * Mark query services whose returned records include visitor-authored or
+   * external free-form text (blog comments, form submissions, reviews, chat
+   * transcripts, inbox messages). Reading one during an agent run downgrades
+   * that run and task to `untrusted` so indirect prompt injection cannot drive
+   * autonomous writes.
+   */
+  outputTrust?: "untrusted";
+  /**
    * Required public return shape (C3.01). Validated after the handler in
    * development and tests so a service cannot quietly return something the
    * contract does not describe. Optional only while the remaining services

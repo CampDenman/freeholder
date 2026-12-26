@@ -21,7 +21,7 @@ import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/core/db";
 import { redact, ServiceError, type Actor } from "@/core/service";
 import { apiKeys } from "@/core/apikeys/schema";
-import { agentConnections, agents } from "@/core/agents/schema";
+import { agentConnections, agentTasks, agents } from "@/core/agents/schema";
 import { runs } from "@/core/runs/schema";
 import { claimTask, completeTask, reportStep } from "@/core/agents/execution";
 import { proposeWrite } from "@/core/agents/writes";
@@ -229,6 +229,7 @@ function clip(value: unknown): string {
 async function performToolCall(
   worker: ManagedWorker,
   runId: string,
+  taskId: string,
   call: WorkforceToolCall,
 ): Promise<{ content: string; parked: boolean }> {
   const service = serviceForTool(worker.actor, call.name);
@@ -243,6 +244,14 @@ async function performToolCall(
   try {
     if (service.def.kind === "query") {
       const result = await service.call(call.arguments ?? {}, worker.actor);
+      if (service.def.outputTrust === "untrusted") {
+        // Persist untrusted taint on the task so retries, later turns, and
+        // child tasks inherit suggest-only autonomy after reading visitor text.
+        await db()
+          .update(agentTasks)
+          .set({ inputTrust: "untrusted" })
+          .where(eq(agentTasks.id, taskId));
+      }
       return { content: clip(result), parked: false };
     }
     const decision = await proposeWrite.call(
@@ -492,7 +501,7 @@ export async function executeManagedRun(
           serviceName: call.name,
           input: (call.arguments ?? {}) as Record<string, unknown>,
         });
-        const result = await performToolCall(worker, claim.runId, call);
+        const result = await performToolCall(worker, claim.runId, claim.task.id, call);
         parked = parked || result.parked;
         await record(worker, claim.runId, {
           kind: "tool_result",

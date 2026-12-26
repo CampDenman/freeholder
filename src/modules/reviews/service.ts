@@ -443,6 +443,7 @@ export const listReviews = defineService({
   summary: "Every review, for moderation.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   input: z.object({
     status: z.enum(REVIEW_STATES).optional(),
     limit: z.number().int().min(1).max(200).default(100),
@@ -465,6 +466,7 @@ export const publishedReviews = defineService({
   summary: "Approved reviews for one subject.",
   kind: "query",
   permission: "public",
+  outputTrust: "untrusted",
   input: z.object({
     subjectType: z.enum(REVIEW_SUBJECTS).default("business"),
     subjectId: id.nullish(),

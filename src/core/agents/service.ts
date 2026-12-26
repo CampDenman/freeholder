@@ -775,6 +775,11 @@ export const createTask = defineService({
         ceiling =
           ceiling && RANK[ceiling] < RANK[parentCeiling] ? ceiling : parentCeiling;
       }
+    } else if (ctx.actor.kind === "agent") {
+      // An agent creating a top-level task with no trusted parent cannot
+      // self-certify owner trust; otherwise prompt injection could launder
+      // untrusted text into a fresh autonomous task.
+      inputTrust = "untrusted";
     }
 
     const [row] = await ctx.tx

@@ -262,6 +262,7 @@ export const getSiteChat = defineService({
   summary: "Read only the messages belonging to one site-chat bearer.",
   kind: "query",
   permission: "public",
+  outputTrust: "untrusted",
   input: z.object({ token }),
   output: transcript,
   handler: async (input, ctx) =>

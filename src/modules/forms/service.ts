@@ -1119,6 +1119,7 @@ export const listSubmissions = defineService({
   summary: "Submissions for one form, newest first.",
   kind: "query",
   permission: "scoped",
+  outputTrust: "untrusted",
   input: z.object({
     formId: z.string().uuid(),
     status: z.enum(["received", "spam", "all"]).default("received"),
