@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
+import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { formatDateTime } from "@/core/i18n";
 import { currentBusiness } from "@/core/settings/read";
 import { hasModuleAccess } from "@/core/service";
@@ -15,9 +15,9 @@ import {
   ConnectRuntimeForm,
   CreateTaskForm,
   HireAgentForm,
-  UpdateAgentForm,
+  UntrustedWritePolicyFields,
 } from "./WorkForms";
-import { pauseAgentAction } from "../../work-actions";
+import { pauseAgentAction, updateAgentAction } from "../../work-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -148,18 +148,28 @@ export default async function WorkBoardPage({
                     </Button>
                   </form>
                   {canManage ? (
-                    <UpdateAgentForm
-                      agent={agent}
-                      labels={{
-                        ...untrustedPolicyLabels,
-                        role: t("work.workers.role"),
-                        autonomy: t("work.workers.autonomy"),
-                        suggest: t("work.workers.suggest"),
-                        approve: t("work.workers.approve"),
-                        autonomous: t("work.workers.autonomous"),
-                        save: t("work.workers.save"),
-                      }}
-                    />
+                    <form action={updateAgentAction} className="grid w-full gap-3 border-t border-rule pt-3">
+                      <input type="hidden" name="id" value={agent.id} />
+                      <div className="flex flex-wrap items-end gap-2">
+                        <Field htmlFor={`role-${agent.id}`} label={t("work.workers.role")}>
+                          <Input id={`role-${agent.id}`} name="role" defaultValue={agent.role} maxLength={200} />
+                        </Field>
+                        <Field htmlFor={`autonomy-${agent.id}`} label={t("work.workers.autonomy")}>
+                          <Select id={`autonomy-${agent.id}`} name="autonomy" defaultValue={agent.autonomy}>
+                            <option value="suggest">{t("work.workers.suggest")}</option>
+                            <option value="approve">{t("work.workers.approve")}</option>
+                            <option value="autonomous">{t("work.workers.autonomous")}</option>
+                          </Select>
+                        </Field>
+                        <Button type="submit" variant="quiet">{t("work.workers.save")}</Button>
+                      </div>
+                      <UntrustedWritePolicyFields
+                        idPrefix={`worker-${agent.id}`}
+                        defaultScopes={agent.untrustedWriteScopes}
+                        defaultMax={agent.maxUntrustedWritesPerRun}
+                        labels={untrustedPolicyLabels}
+                      />
+                    </form>
                   ) : null}
                 </li>
               ))}

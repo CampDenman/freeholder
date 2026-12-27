@@ -9,13 +9,12 @@ import {
   MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT,
   UNTRUSTED_WRITE_PRESETS,
   type UntrustedWritePresetKey,
-} from "@/core/agents/untrusted-policy";
+} from "@/core/agents/untrusted-presets";
 import {
   connectRuntimeAction,
   createTaskAction,
   flagTaskAction,
   hireAgentAction,
-  updateAgentAction,
   updateTaskAction,
   type WorkActionState,
 } from "../../work-actions";
@@ -262,7 +261,7 @@ function presetLabel(key: UntrustedWritePresetKey, labels: UntrustedWritePolicyL
   return labels.presetStrict;
 }
 
-function UntrustedWritePolicyFields({
+export function UntrustedWritePolicyFields({
   idPrefix,
   defaultScopes = [],
   defaultMax = DEFAULT_MAX_UNTRUSTED_WRITES_PER_RUN,
@@ -316,54 +315,6 @@ function UntrustedWritePolicyFields({
         </Field>
       </div>
     </div>
-  );
-}
-
-export function UpdateAgentForm({
-  agent,
-  labels,
-}: {
-  agent: {
-    id: string;
-    role: string;
-    autonomy: "suggest" | "approve" | "autonomous";
-    untrustedWriteScopes: readonly string[];
-    maxUntrustedWritesPerRun: number;
-  };
-  labels: UntrustedWritePolicyLabels & {
-    role: string;
-    autonomy: string;
-    suggest: string;
-    approve: string;
-    autonomous: string;
-    save: string;
-  };
-}) {
-  return (
-    <form action={updateAgentAction} className="grid w-full gap-3 border-t border-rule pt-3">
-      <input type="hidden" name="id" value={agent.id} />
-      <div className="flex flex-wrap items-end gap-2">
-        <Field htmlFor={`role-${agent.id}`} label={labels.role}>
-          <Input id={`role-${agent.id}`} name="role" defaultValue={agent.role} maxLength={200} />
-        </Field>
-        <Field htmlFor={`autonomy-${agent.id}`} label={labels.autonomy}>
-          <Select id={`autonomy-${agent.id}`} name="autonomy" defaultValue={agent.autonomy}>
-            <option value="suggest">{labels.suggest}</option>
-            <option value="approve">{labels.approve}</option>
-            <option value="autonomous">{labels.autonomous}</option>
-          </Select>
-        </Field>
-        <Button type="submit" variant="quiet">
-          {labels.save}
-        </Button>
-      </div>
-      <UntrustedWritePolicyFields
-        idPrefix={`worker-${agent.id}`}
-        defaultScopes={agent.untrustedWriteScopes}
-        defaultMax={agent.maxUntrustedWritesPerRun}
-        labels={labels}
-      />
-    </form>
   );
 }
 
