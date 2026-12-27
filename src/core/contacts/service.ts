@@ -319,6 +319,7 @@ export const resolveContact = defineService({
   summary: "Find the contact for an email address, creating it only if new.",
   kind: "mutation",
   permission: "scoped",
+  writeClass: "write",
   input: contactFields.partial().extend({
     email: z.string().trim().email().toLowerCase(),
   }),

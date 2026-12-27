@@ -11,7 +11,12 @@ import { requireStaffActor } from "../guard";
 import { BOARD_COLUMNS, listAgents, listBoard, listConnections } from "@/core/agents/service";
 import { WORKFORCE_ADAPTER_IDS } from "@/adapters/agent/workforce-types";
 import { listApprovals } from "@/core/agents/writes";
-import { ConnectRuntimeForm, CreateTaskForm, HireAgentForm } from "./WorkForms";
+import {
+  ConnectRuntimeForm,
+  CreateTaskForm,
+  HireAgentForm,
+  UntrustedWritePolicyFields,
+} from "./WorkForms";
 import { pauseAgentAction, updateAgentAction } from "../../work-actions";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +54,17 @@ export default async function WorkBoardPage({
   ]);
   const timezone = business?.timezone ?? "UTC";
   const locale = business?.defaultLocale ?? "en";
+  const untrustedPolicyLabels = {
+    untrustedScopes: t("work.workers.untrustedScopes"),
+    untrustedScopesHint: t("work.workers.untrustedScopesHint"),
+    untrustedScopesPlaceholder: t("work.workers.untrustedScopesPlaceholder"),
+    untrustedMax: t("work.workers.untrustedMax"),
+    untrustedPresets: t("work.workers.untrustedPresets"),
+    presetStrict: t("work.workers.preset.strict"),
+    presetLeadSpamTriage: t("work.workers.preset.lead_spam_triage"),
+    presetInboxReplies: t("work.workers.preset.inbox_replies"),
+    presetBookingDesk: t("work.workers.preset.booking_desk"),
+  };
 
   return (
     <div className="grid gap-6">
@@ -132,19 +148,27 @@ export default async function WorkBoardPage({
                     </Button>
                   </form>
                   {canManage ? (
-                    <form action={updateAgentAction} className="flex flex-wrap items-end gap-2">
+                    <form action={updateAgentAction} className="grid w-full gap-3 border-t border-rule pt-3">
                       <input type="hidden" name="id" value={agent.id} />
-                      <Field htmlFor={`role-${agent.id}`} label={t("work.workers.role")}>
-                        <Input id={`role-${agent.id}`} name="role" defaultValue={agent.role} maxLength={200} />
-                      </Field>
-                      <Field htmlFor={`autonomy-${agent.id}`} label={t("work.workers.autonomy")}>
-                        <Select id={`autonomy-${agent.id}`} name="autonomy" defaultValue={agent.autonomy}>
-                          <option value="suggest">{t("work.workers.suggest")}</option>
-                          <option value="approve">{t("work.workers.approve")}</option>
-                          <option value="autonomous">{t("work.workers.autonomous")}</option>
-                        </Select>
-                      </Field>
-                      <Button type="submit" variant="quiet">{t("work.workers.save")}</Button>
+                      <div className="flex flex-wrap items-end gap-2">
+                        <Field htmlFor={`role-${agent.id}`} label={t("work.workers.role")}>
+                          <Input id={`role-${agent.id}`} name="role" defaultValue={agent.role} maxLength={200} />
+                        </Field>
+                        <Field htmlFor={`autonomy-${agent.id}`} label={t("work.workers.autonomy")}>
+                          <Select id={`autonomy-${agent.id}`} name="autonomy" defaultValue={agent.autonomy}>
+                            <option value="suggest">{t("work.workers.suggest")}</option>
+                            <option value="approve">{t("work.workers.approve")}</option>
+                            <option value="autonomous">{t("work.workers.autonomous")}</option>
+                          </Select>
+                        </Field>
+                        <Button type="submit" variant="quiet">{t("work.workers.save")}</Button>
+                      </div>
+                      <UntrustedWritePolicyFields
+                        idPrefix={`worker-${agent.id}`}
+                        defaultScopes={agent.untrustedWriteScopes}
+                        defaultMax={agent.maxUntrustedWritesPerRun}
+                        labels={untrustedPolicyLabels}
+                      />
                     </form>
                   ) : null}
                 </li>
@@ -212,6 +236,7 @@ export default async function WorkBoardPage({
               <HireAgentForm
                 connections={connections.map((connection) => ({ id: connection.id, name: connection.name }))}
                 labels={{
+                  ...untrustedPolicyLabels,
                   name: t("work.hire.name"),
                   role: t("work.hire.role"),
                   connection: t("work.hire.connection"),

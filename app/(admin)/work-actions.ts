@@ -104,6 +104,13 @@ export async function hireAgentAction(
     .split(/[\s,]+/)
     .map((scope) => scope.trim())
     .filter(Boolean);
+  const untrustedWriteScopes = text(form, "untrustedWriteScopes")
+    .split(/[\s,]+/)
+    .map((scope) => scope.trim())
+    .filter(Boolean);
+  const maxUntrustedRaw = text(form, "maxUntrustedWritesPerRun");
+  const maxUntrustedWritesPerRun =
+    maxUntrustedRaw === "" ? undefined : Number(maxUntrustedRaw);
   const autonomy = text(form, "autonomy");
   try {
     const hired = await hireAgent.call(
@@ -114,6 +121,10 @@ export async function hireAgentAction(
         instructions: text(form, "instructions") || undefined,
         toolScopes: scopes,
         autonomy: autonomy === "approve" || autonomy === "autonomous" ? autonomy : "suggest",
+        untrustedWriteScopes,
+        ...(maxUntrustedWritesPerRun !== undefined && Number.isFinite(maxUntrustedWritesPerRun)
+          ? { maxUntrustedWritesPerRun }
+          : {}),
       },
       await actor(),
     );
@@ -126,6 +137,18 @@ export async function hireAgentAction(
 
 export async function updateAgentAction(form: FormData): Promise<void> {
   const autonomy = text(form, "autonomy");
+  const hasUntrustedScopes = form.has("untrustedWriteScopes");
+  const untrustedWriteScopes = hasUntrustedScopes
+    ? text(form, "untrustedWriteScopes")
+        .split(/[\s,]+/)
+        .map((scope) => scope.trim())
+        .filter(Boolean)
+    : undefined;
+  const maxUntrustedRaw = text(form, "maxUntrustedWritesPerRun");
+  const maxUntrustedWritesPerRun =
+    form.has("maxUntrustedWritesPerRun") && maxUntrustedRaw !== ""
+      ? Number(maxUntrustedRaw)
+      : undefined;
   try {
     await updateAgent.call(
       {
@@ -135,6 +158,10 @@ export async function updateAgentAction(form: FormData): Promise<void> {
           autonomy === "approve" || autonomy === "autonomous" || autonomy === "suggest"
             ? autonomy
             : undefined,
+        ...(untrustedWriteScopes !== undefined ? { untrustedWriteScopes } : {}),
+        ...(maxUntrustedWritesPerRun !== undefined && Number.isFinite(maxUntrustedWritesPerRun)
+          ? { maxUntrustedWritesPerRun }
+          : {}),
       },
       await actor(),
     );

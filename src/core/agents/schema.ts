@@ -122,6 +122,20 @@ export const agents = pgTable(
     autonomy: text("autonomy", { enum: ["suggest", "approve", "autonomous"] })
       .notNull()
       .default("suggest"),
+    /**
+     * Routine mutation service names the owner explicitly allows this agent to
+     * execute autonomously after reading visitor-authored content. Empty by
+     * default (fail closed). High-risk site, money, destructive, and config
+     * writes are always refused regardless of this list.
+     */
+    untrustedWriteScopes: text("untrusted_write_scopes")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    /** Maximum autonomous writes permitted in one run after reading visitor text. */
+    maxUntrustedWritesPerRun: integer("max_untrusted_writes_per_run")
+      .notNull()
+      .default(10),
     maxConcurrency: integer("max_concurrency").notNull().default(1),
     /** Cap per period, in cents. Zero means no spending is permitted at all. */
     budgetCents: integer("budget_cents").notNull().default(0),

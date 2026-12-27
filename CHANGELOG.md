@@ -4,14 +4,21 @@ All notable changes to Freeholder are recorded as changesets and summarized
 here. The heading version is the same string `package.json`, health, OpenAPI
 and the SDK publish.
 
-## 1.2.2
+## 1.2.3
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
 
 ### Patch Changes
 
+- Let owners pre-authorize specific routine autonomous actions (`untrustedWriteScopes` with one-click Admin UI presets and a per-run volume cap `maxUntrustedWritesPerRun`) that built-in agents may execute after reading visitor forms, comments, reviews, or inbox messages without poisoning empty checks, while keeping a hard approval floor on page/site edits, money movement, destructive actions, and platform configuration, blocking agent trust laundering, requiring publish scope before renaming a published page slug, and adding direct HTTP/MCP scope and prompt-injection regression tests.
+
+## 1.2.2
+
+See the [v1.2.2 release record](https://github.com/CampDenman/freeholder/releases/tag/v1.2.2) for published builds, container digests, and Linux tarballs.
+
+### Patch Changes
+
 - C1.38. Replace the demo studio phone number, street, region, and postal code with fully fictional New Vibe City values (555 Vibe Alley, Studio 0, New Vibe City, NVC 00000, +1 555-555-0142).
-- Taint autonomous managed agent runs when reading visitor-authored comments, form submissions, reviews, or messages so injected text cannot edit pages, block top-level agent tasks from self-claiming owner trust, require publish scope before renaming a published page slug, and add direct HTTP/MCP scope and prompt-injection regression tests.
 
 ## 1.2.1
 

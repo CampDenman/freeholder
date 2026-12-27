@@ -23,8 +23,14 @@ import { sharesInstanceGateway } from "@/adapters/agent/workforce";
 import { assertSafeModelBaseUrl, assertSafeModelCredentialRef, sharesOfficialProviderOrigin } from "@/core/security/credential-ref";
 import { modelPrice } from "@/core/agents/pricing";
 import {
+  DEFAULT_MAX_UNTRUSTED_WRITES_PER_RUN,
+  MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT,
+  validateUntrustedWriteScopes,
+} from "@/core/agents/untrusted-policy";
+import {
   actorString,
   defineService,
+  listServices,
   redact,
   ServiceError,
   type Actor,
@@ -63,6 +69,8 @@ const agentRow = row({
   apiKeyId: uuid.nullable(),
   toolScopes: z.array(z.string()),
   autonomy: z.enum(AUTONOMY),
+  untrustedWriteScopes: z.array(z.string()),
+  maxUntrustedWritesPerRun: z.number().int(),
   maxConcurrency: z.number().int(),
   budgetCents: z.number().int(),
   budgetPeriod: z.enum(["day", "week", "month"]),
@@ -412,6 +420,8 @@ export const listAgents = defineService({
       connectionId: uuid,
       toolScopes: z.array(z.string()),
       autonomy: z.enum(AUTONOMY),
+      untrustedWriteScopes: z.array(z.string()),
+      maxUntrustedWritesPerRun: z.number().int(),
       maxConcurrency: z.number().int(),
       budgetCents: z.number().int(),
       budgetPeriod: z.enum(["day", "week", "month"]),
@@ -427,6 +437,8 @@ export const listAgents = defineService({
         connectionId: agents.connectionId,
         toolScopes: agents.toolScopes,
         autonomy: agents.autonomy,
+        untrustedWriteScopes: agents.untrustedWriteScopes,
+        maxUntrustedWritesPerRun: agents.maxUntrustedWritesPerRun,
         maxConcurrency: agents.maxConcurrency,
         budgetCents: agents.budgetCents,
         budgetPeriod: agents.budgetPeriod,
@@ -461,6 +473,13 @@ export const hireAgent = defineService({
     instructions: z.string().max(20_000).default(""),
     toolScopes: z.array(z.string().min(1).max(120)).max(200).default([]),
     autonomy: z.enum(AUTONOMY).default("suggest"),
+    untrustedWriteScopes: z.array(z.string().min(1).max(120)).max(200).default([]),
+    maxUntrustedWritesPerRun: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT)
+      .default(DEFAULT_MAX_UNTRUSTED_WRITES_PER_RUN),
     maxConcurrency: z.number().int().min(1).max(20).default(1),
     budgetCents: z.number().int().min(0).max(10_000_000).default(0),
     budgetPeriod: z.enum(["day", "week", "month"]).default("month"),
@@ -486,6 +505,11 @@ export const hireAgent = defineService({
       );
     }
 
+    const untrustedWriteScopes = validateUntrustedWriteScopes(
+      input.untrustedWriteScopes,
+      listServices(),
+    );
+
     // Through the service, in this transaction, so the key's own audit row
     // exists and its scopes are validated against the registry once (§11).
     const key = await ctx.call(createApiKey, {
@@ -503,6 +527,8 @@ export const hireAgent = defineService({
         apiKeyId: key.id,
         toolScopes: input.toolScopes,
         autonomy: input.autonomy,
+        untrustedWriteScopes,
+        maxUntrustedWritesPerRun: input.maxUntrustedWritesPerRun,
         maxConcurrency: input.maxConcurrency,
         budgetCents: input.budgetCents,
         budgetPeriod: input.budgetPeriod,
@@ -535,6 +561,13 @@ export const updateAgent = defineService({
     role: z.string().min(1).max(200).optional(),
     instructions: z.string().max(20_000).optional(),
     autonomy: z.enum(AUTONOMY).optional(),
+    untrustedWriteScopes: z.array(z.string().min(1).max(120)).max(200).optional(),
+    maxUntrustedWritesPerRun: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT)
+      .optional(),
     maxConcurrency: z.number().int().min(1).max(20).optional(),
     budgetCents: z.number().int().min(0).max(10_000_000).optional(),
     budgetPeriod: z.enum(["day", "week", "month"]).optional(),
@@ -546,6 +579,12 @@ export const updateAgent = defineService({
     const { id, ...changes } = input;
     if (Object.keys(changes).length === 0) {
       throw new ServiceError("validation", "agents.update: nothing to change");
+    }
+    if (changes.untrustedWriteScopes !== undefined) {
+      changes.untrustedWriteScopes = validateUntrustedWriteScopes(
+        changes.untrustedWriteScopes,
+        listServices(),
+      );
     }
     const [row] = await ctx.tx
       .update(agents)
@@ -767,7 +806,20 @@ export const createTask = defineService({
       // Trust flows down and never up. An agent handed a customer's message
       // cannot launder it by writing a child task and calling the input its
       // own — which is exactly what a prompt injection would try.
-      if (parent.inputTrust === "untrusted") inputTrust = "untrusted";
+      const [parentUntrustedRun] = await ctx.tx
+        .select({ id: runs.id })
+        .from(runs)
+        .where(
+          and(
+            eq(runs.subjectKind, "agent_task"),
+            eq(runs.subjectId, parent.id),
+            eq(runs.untrustedDataSeen, true),
+          ),
+        )
+        .limit(1);
+      if (parent.inputTrust === "untrusted" || parentUntrustedRun) {
+        inputTrust = "untrusted";
+      }
 
       // Nor can a child be more autonomous than the task that spawned it.
       const parentCeiling = parent.autonomyCeiling;

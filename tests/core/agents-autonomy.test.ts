@@ -5,7 +5,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/core/db";
 import { users } from "@/core/auth/schema";
-import { contacts } from "@/core/contacts/schema";
 import { runApprovals } from "@/core/runs/schema";
 import { createContact, getContact } from "@/core/contacts/service";
 import {
@@ -127,7 +126,13 @@ describe.runIf(hasDatabase)("managed writes", { timeout: 30_000 }, () => {
     expect(classifyManagedWrite(getService("invoicing.createRefund").def).kind).toBe("money");
     expect(classifyManagedWrite(getService("catalog.payOrder").def).kind).toBe("money");
     expect(classifyManagedWrite(getService("catalog.checkoutCart").def).kind).toBe("money");
-    expect(classifyManagedWrite(getService("contacts.resolve").def).declared).toBe(false);
+    expect(classifyManagedWrite(getService("contacts.resolve").def)).toEqual({
+      kind: "write",
+      declared: true,
+    });
+    expect(classifyManagedWrite(getService("contacts.createOrganization").def).declared).toBe(
+      false,
+    );
   });
 
   it("suggest produces a proposal and does not write", async () => {
@@ -243,23 +248,19 @@ describe.runIf(hasDatabase)("managed writes", { timeout: 30_000 }, () => {
   });
 
   it("fails closed: an undeclared mutation queues even at autonomous", async () => {
-    await hire("Doer5", "autonomous", ["contacts.resolve"]);
-    await createTask.call({ title: "Register an enquiry" }, OWNER);
-    const claim = await claimTask.call({}, asAgent("Doer5", ["contacts.resolve"]));
+    await hire("Doer5", "autonomous", ["contacts.createOrganization"]);
+    await createTask.call({ title: "Register an organization" }, OWNER);
+    const claim = await claimTask.call({}, asAgent("Doer5", ["contacts.createOrganization"]));
     const result = await proposeWrite.call(
       {
         runId: claim!.runId,
-        serviceName: "contacts.resolve",
-        input: { email: "new@example.test", name: "New Person" },
+        serviceName: "contacts.createOrganization",
+        input: { name: "Acme Studio" },
       },
-      asAgent("Doer5", ["contacts.resolve"]),
+      asAgent("Doer5", ["contacts.createOrganization"]),
     );
     expect(result.outcome).toBe("awaiting_approval");
-    const created = await db()
-      .select()
-      .from(contacts)
-      .where(eq(contacts.email, "new@example.test"));
-    expect(created).toHaveLength(0);
+    expect(result.approval?.serviceName).toBe("contacts.createOrganization");
   });
 
   it("the kill switch also stops the write gate", async () => {
