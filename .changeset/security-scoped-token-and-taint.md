@@ -9,4 +9,4 @@
 "@freeholder/mobile-app": patch
 ---
 
-Taint autonomous managed agent runs when reading visitor-authored comments, form submissions, reviews, or messages so injected text cannot edit pages, block top-level agent tasks from self-claiming owner trust, require publish scope before renaming a published page slug, and add direct HTTP/MCP scope and prompt-injection regression tests.
+Let owners pre-authorize specific routine autonomous actions (`untrustedWriteScopes` with one-click Admin UI presets and a per-run volume cap `maxUntrustedWritesPerRun`) that built-in agents may execute after reading visitor forms, comments, reviews, or inbox messages without poisoning empty checks, while keeping a hard approval floor on page/site edits, money movement, destructive actions, and platform configuration, blocking agent trust laundering, requiring publish scope before renaming a published page slug, and adding direct HTTP/MCP scope and prompt-injection regression tests.

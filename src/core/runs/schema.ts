@@ -25,6 +25,7 @@
 // against a runtime that genuinely belongs to nobody.
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -156,6 +157,10 @@ export const runs = pgTable(
      * and the work becomes claimable again — which is the only way to tell
      * "still working" from "gone" across a network.
      */
+    /** True once this run has read non-empty visitor-authored content. */
+    untrustedDataSeen: boolean("untrusted_data_seen").notNull().default(false),
+    /** Autonomous writes executed by this run under untrusted visitor data. */
+    untrustedWriteCount: integer("untrusted_write_count").notNull().default(0),
     leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn(),

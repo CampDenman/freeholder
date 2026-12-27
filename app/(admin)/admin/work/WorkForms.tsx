@@ -2,13 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button, Field, Input, Select } from "@/ui/primitives";
+import {
+  DEFAULT_MAX_UNTRUSTED_WRITES_PER_RUN,
+  MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT,
+  UNTRUSTED_WRITE_PRESETS,
+  type UntrustedWritePresetKey,
+} from "@/core/agents/untrusted-policy";
 import {
   connectRuntimeAction,
   createTaskAction,
   flagTaskAction,
   hireAgentAction,
+  updateAgentAction,
   updateTaskAction,
   type WorkActionState,
 } from "../../work-actions";
@@ -229,12 +236,143 @@ export function ConnectRuntimeForm({
   );
 }
 
+export interface UntrustedWritePolicyLabels {
+  untrustedScopes: string;
+  untrustedScopesHint: string;
+  untrustedScopesPlaceholder: string;
+  untrustedMax: string;
+  untrustedPresets: string;
+  presetStrict: string;
+  presetLeadSpamTriage: string;
+  presetInboxReplies: string;
+  presetBookingDesk: string;
+}
+
+const PRESET_ORDER: readonly UntrustedWritePresetKey[] = [
+  "strict",
+  "lead_spam_triage",
+  "inbox_replies",
+  "booking_desk",
+];
+
+function presetLabel(key: UntrustedWritePresetKey, labels: UntrustedWritePolicyLabels): string {
+  if (key === "lead_spam_triage") return labels.presetLeadSpamTriage;
+  if (key === "inbox_replies") return labels.presetInboxReplies;
+  if (key === "booking_desk") return labels.presetBookingDesk;
+  return labels.presetStrict;
+}
+
+function UntrustedWritePolicyFields({
+  idPrefix,
+  defaultScopes = [],
+  defaultMax = DEFAULT_MAX_UNTRUSTED_WRITES_PER_RUN,
+  labels,
+}: {
+  idPrefix: string;
+  defaultScopes?: readonly string[];
+  defaultMax?: number;
+  labels: UntrustedWritePolicyLabels;
+}) {
+  const [scopesText, setScopesText] = useState(defaultScopes.join(", "));
+  return (
+    <div className="grid gap-3 rounded-md border border-rule p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-ink-muted">{labels.untrustedPresets}:</span>
+        {PRESET_ORDER.map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setScopesText(UNTRUSTED_WRITE_PRESETS[key].join(", "))}
+            className="rounded border border-rule px-2 py-1 text-xs font-medium text-ink hover:bg-surface-muted"
+          >
+            {presetLabel(key, labels)}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
+        <Field
+          htmlFor={`${idPrefix}-untrusted-scopes`}
+          label={labels.untrustedScopes}
+          hint={labels.untrustedScopesHint}
+        >
+          <Input
+            id={`${idPrefix}-untrusted-scopes`}
+            name="untrustedWriteScopes"
+            value={scopesText}
+            onChange={(event) => setScopesText(event.target.value)}
+            placeholder={labels.untrustedScopesPlaceholder}
+            className="font-mono text-xs"
+          />
+        </Field>
+        <Field htmlFor={`${idPrefix}-untrusted-max`} label={labels.untrustedMax}>
+          <Input
+            id={`${idPrefix}-untrusted-max`}
+            name="maxUntrustedWritesPerRun"
+            type="number"
+            min={0}
+            max={MAX_UNTRUSTED_WRITES_PER_RUN_LIMIT}
+            defaultValue={String(defaultMax)}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+export function UpdateAgentForm({
+  agent,
+  labels,
+}: {
+  agent: {
+    id: string;
+    role: string;
+    autonomy: "suggest" | "approve" | "autonomous";
+    untrustedWriteScopes: readonly string[];
+    maxUntrustedWritesPerRun: number;
+  };
+  labels: UntrustedWritePolicyLabels & {
+    role: string;
+    autonomy: string;
+    suggest: string;
+    approve: string;
+    autonomous: string;
+    save: string;
+  };
+}) {
+  return (
+    <form action={updateAgentAction} className="grid w-full gap-3 border-t border-rule pt-3">
+      <input type="hidden" name="id" value={agent.id} />
+      <div className="flex flex-wrap items-end gap-2">
+        <Field htmlFor={`role-${agent.id}`} label={labels.role}>
+          <Input id={`role-${agent.id}`} name="role" defaultValue={agent.role} maxLength={200} />
+        </Field>
+        <Field htmlFor={`autonomy-${agent.id}`} label={labels.autonomy}>
+          <Select id={`autonomy-${agent.id}`} name="autonomy" defaultValue={agent.autonomy}>
+            <option value="suggest">{labels.suggest}</option>
+            <option value="approve">{labels.approve}</option>
+            <option value="autonomous">{labels.autonomous}</option>
+          </Select>
+        </Field>
+        <Button type="submit" variant="quiet">
+          {labels.save}
+        </Button>
+      </div>
+      <UntrustedWritePolicyFields
+        idPrefix={`worker-${agent.id}`}
+        defaultScopes={agent.untrustedWriteScopes}
+        defaultMax={agent.maxUntrustedWritesPerRun}
+        labels={labels}
+      />
+    </form>
+  );
+}
+
 export function HireAgentForm({
   connections,
   labels,
 }: {
   connections: Array<{ id: string; name: string }>;
-  labels: {
+  labels: UntrustedWritePolicyLabels & {
     name: string;
     role: string;
     connection: string;
@@ -304,6 +442,7 @@ export function HireAgentForm({
           <option value="autonomous">{labels.autonomous}</option>
         </Select>
       </Field>
+      <UntrustedWritePolicyFields idPrefix="hire" labels={labels} />
       <Button type="submit">{labels.submit}</Button>
     </form>
   );

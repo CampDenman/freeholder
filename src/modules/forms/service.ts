@@ -1154,6 +1154,7 @@ export const reviewSubmission = defineService({
   summary: "Mark a submission as spam, or rescue one that is not.",
   kind: "mutation",
   permission: "scoped",
+  writeClass: "write",
   input: z.object({
     id: z.string().uuid(),
     status: z.enum(["received", "spam"]),

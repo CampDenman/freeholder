@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // Managed writes honour the autonomy ladder (C4.03, MASTER.md §40).
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { listed, row, timestamp, uuid } from "@/core/contract";
 import {
@@ -9,16 +9,16 @@ import {
   defineService,
   getService,
   getExternalService,
-  listServices,
   permits,
   redact,
   ServiceError,
   type ServiceContext,
 } from "@/core/service";
 import { agentTasks } from "@/core/agents/schema";
-import { runApprovals, runSteps, runs } from "@/core/runs/schema";
+import { runApprovals, runs } from "@/core/runs/schema";
 import { effectiveAutonomy } from "@/core/agents/service";
 import { agentForActor } from "@/core/agents/execution";
+import { allowsAutonomousUntrustedWrite } from "@/core/agents/untrusted-policy";
 import {
   alwaysRequiresApproval,
   buildWritePreview,
@@ -130,10 +130,13 @@ const proposeWriteGate = defineService({
         taskId: runs.subjectId,
         agentId: runs.agentId,
         status: runs.status,
+        untrustedDataSeen: runs.untrustedDataSeen,
+        untrustedWriteCount: runs.untrustedWriteCount,
       })
       .from(runs)
       .where(eq(runs.id, input.runId))
-      .limit(1);
+      .limit(1)
+      .for("update");
     if (!run || run.status !== "running" || run.agentId !== agent.id) {
       throw new ServiceError("not_found", "No such active run.");
     }
@@ -174,33 +177,41 @@ const proposeWriteGate = defineService({
     });
     const summary = input.summary ?? previewSummary(kind, input.serviceName);
 
-    const priorSteps = await ctx.tx
-      .select({ serviceName: runSteps.serviceName })
-      .from(runSteps)
-      .where(and(eq(runSteps.runId, run.id), isNotNull(runSteps.serviceName)));
-    const services = listServices();
-    const readUntrustedData = priorSteps.some((step) => {
-      if (!step.serviceName) return false;
-      const direct = services.get(step.serviceName);
-      const dotted = direct ?? services.get(step.serviceName.replace(/_/g, "."));
-      return dotted?.def.outputTrust === "untrusted";
-    });
-    const effectiveTrust =
-      task.inputTrust === "untrusted" || readUntrustedData
-        ? "untrusted"
-        : task.inputTrust;
+    const untrustedContext = task.inputTrust === "untrusted" || run.untrustedDataSeen;
+    const baseAutonomy = effectiveAutonomy(agent.autonomy, task.autonomyCeiling, "owner");
 
-    const autonomy = effectiveAutonomy(
-      agent.autonomy,
-      task.autonomyCeiling,
-      effectiveTrust,
-    );
+    // When a run has read visitor content (or started with untrusted input),
+    // high-risk site, money, destructive, and config actions always drop to
+    // owner proposals. Routine actions the owner explicitly pre-authorized on
+    // this agent may execute autonomously up to the agent's per-run cap.
+    const permittedUntrustedWrite =
+      untrustedContext &&
+      baseAutonomy === "autonomous" &&
+      !alwaysRequiresApproval(classification) &&
+      !service.def.stepUp &&
+      allowsAutonomousUntrustedWrite(agent.untrustedWriteScopes, service.def) &&
+      run.untrustedWriteCount < agent.maxUntrustedWritesPerRun;
+
+    const autonomy = untrustedContext
+      ? permittedUntrustedWrite
+        ? "autonomous"
+        : effectiveAutonomy(agent.autonomy, task.autonomyCeiling, "untrusted")
+      : baseAutonomy;
+
     const mustApprove =
       autonomy !== "autonomous" ||
       alwaysRequiresApproval(classification) ||
       Boolean(service.def.stepUp);
 
-    if (!mustApprove) return executeOrDefer(ctx, service, input.input);
+    if (!mustApprove) {
+      if (permittedUntrustedWrite) {
+        await ctx.tx
+          .update(runs)
+          .set({ untrustedWriteCount: sql`${runs.untrustedWriteCount} + 1` })
+          .where(eq(runs.id, run.id));
+      }
+      return executeOrDefer(ctx, service, input.input);
+    }
 
     // Suggest is the lowest rung: it only ever records a proposal. Approval
     // requests come from the approve rung, or from autonomous work that hit
