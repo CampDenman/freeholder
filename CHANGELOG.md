@@ -8,6 +8,10 @@ and the SDK publish.
 
 See the [release record](https://github.com/CampDenman/freeholder/releases) for published builds.
 
+### Minor Changes
+
+- Added end-to-end encrypted FindMeStill guest-to-desk private messaging so visitors can message a verified business desk directly in their browser without an account or phone number, and granted staff can decrypt and reply from their authorized desk device.
+
 ### Patch Changes
 
 - Let owners pre-authorize specific routine autonomous actions (`untrustedWriteScopes` with one-click Admin UI presets and a per-run volume cap `maxUntrustedWritesPerRun`) that built-in agents may execute after reading visitor forms, comments, reviews, or inbox messages without poisoning empty checks, while keeping a hard approval floor on page/site edits, money movement, destructive actions, and platform configuration, blocking agent trust laundering, requiring publish scope before renaming a published page slug, and adding direct HTTP/MCP scope and prompt-injection regression tests.
