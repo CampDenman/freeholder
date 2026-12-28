@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   base64ToBase64Url,
   decodeBase64Url,
@@ -10,10 +10,22 @@ import {
   padEnvelopePayload,
   unpadEnvelopePayload,
 } from "@/core/findmestill/desk-authority";
+import {
+  decodeStructuredCard,
+  encodeStructuredCard,
+} from "@/core/findmestill/message-payload";
 import { browserCsrfHeaders } from "@/core/http/csrf-client";
 import { openMls } from "@/modules/members/e2ee/crypto";
-import { b64, openPayload, sealPayload, unb64 } from "@/modules/members/e2ee/wire";
-import { Button, Card, CardBody, CardHeader, Field, Input } from "@/ui/primitives";
+import {
+  b64,
+  openFile,
+  openPayload,
+  sealFile,
+  sealPayload,
+  unb64,
+  type SealedFile,
+} from "@/modules/members/e2ee/wire";
+import { Button, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
 
 export interface StaffPrivateInboxLabels {
   title: string;
@@ -40,6 +52,16 @@ export interface StaffPrivateInboxLabels {
   blockThread: string;
   blockedBadge: string;
   actionFailed: string;
+  assignedLabel: string;
+  unassignedOption: string;
+  attachFile: string;
+  loadAttachment: string;
+  downloadAttachment: string;
+  bookingCardsToggle: string;
+  bookingCardsEnabled: string;
+  bookingCardsDisabled: string;
+  sendBookingOffer: string;
+  bookingOfferHeading: string;
 }
 
 interface StoredKeyPackage {
@@ -67,6 +89,9 @@ interface ThreadSummary {
   threadId: string;
   mlsEpoch: number;
   status: "open" | "blocked" | "closed";
+  assignedUserId: string | null;
+  deskRepliedAt: string | null;
+  nudgeEnabled: boolean;
   lastSeq: number;
   unackedCount: number;
   updatedAt: string;
@@ -76,6 +101,7 @@ interface DecryptedMessage {
   seq: number;
   sender: "guest" | "staff";
   body: string;
+  files?: SealedFile[];
   createdAt: string;
 }
 
@@ -103,6 +129,15 @@ interface ThreadCryptoState {
   messages: DecryptedMessage[];
 }
 
+interface BookingOfferOption {
+  title: string;
+  durationMin: number;
+  calendarName: string;
+  bookingUrl: string;
+}
+
+const MAX_RAW_ATTACHMENT_BYTES = 6 * 1024 * 1024;
+
 function deviceStorageKey(identity: string, userId: string): string {
   return `findmestill:staff-device:v1:${identity}:${userId}`;
 }
@@ -111,13 +146,24 @@ function threadStorageKey(identity: string, userId: string, threadId: string): s
   return `findmestill:staff-thread:v1:${identity}:${userId}:${threadId}`;
 }
 
+async function sha256HexBytes(bytes: Uint8Array): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
+  return [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export function StaffPrivateInbox({
   identity,
   userId,
+  canManage,
+  initialBookingCardsEnabled,
+  grantedTeammates,
   labels,
 }: {
   identity: string;
   userId: string;
+  canManage: boolean;
+  initialBookingCardsEnabled: boolean;
+  grantedTeammates: { userId: string; email: string }[];
   labels: StaffPrivateInboxLabels;
 }) {
   const [device, setDevice] = useState<StoredStaffDevice | null>(null);
@@ -127,22 +173,32 @@ export function StaffPrivateInbox({
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [activeState, setActiveState] = useState<ThreadCryptoState | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [pendingFile, setPendingFile] = useState<{ name: string; type: string; bytes: Uint8Array } | null>(null);
+  const [decryptedUrls, setDecryptedUrls] = useState<Record<string, { url: string; type: string; name: string }>>({});
+  const [bookingCardsOn, setBookingCardsOn] = useState(initialBookingCardsEnabled);
+  const [bookingOffers, setBookingOffers] = useState<BookingOfferOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const urlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(deviceStorageKey(identity, userId));
       if (raw) {
-        const parsed = JSON.parse(raw) as StoredStaffDevice;
-        if (parsed?.version === 1 && parsed.identity === identity && parsed.userId === userId) {
-          setDevice(parsed);
-          setDeviceLabel(parsed.label);
+        const parsed: unknown = JSON.parse(raw);
+        const candidate = parsed as Partial<StoredStaffDevice>;
+        if (candidate?.version === 1 && candidate.identity === identity && candidate.userId === userId) {
+          const full = candidate as StoredStaffDevice;
+          setDevice(full);
+          setDeviceLabel(full.label);
         }
       }
     } catch {
       // Ignore corrupt browser storage.
     }
+    return () => {
+      for (const u of urlsRef.current) URL.revokeObjectURL(u);
+    };
   }, [identity, userId]);
 
   const refreshThreads = useCallback(async () => {
@@ -158,9 +214,24 @@ export function StaffPrivateInbox({
     }
   }, [identity]);
 
+  const refreshBookingOffers = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/findmestill/desk/${encodeURIComponent(identity)}/booking-offers`, {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { enabled: boolean; offers: BookingOfferOption[] };
+      setBookingCardsOn(data.enabled);
+      setBookingOffers(data.offers);
+    } catch {
+      // Ignore transient errors.
+    }
+  }, [identity]);
+
   useEffect(() => {
     void refreshThreads();
-  }, [refreshThreads]);
+    void refreshBookingOffers();
+  }, [refreshThreads, refreshBookingOffers]);
 
   async function handleGenerateDevice() {
     setBusy(true);
@@ -394,6 +465,7 @@ export function StaffPrivateInbox({
                   seq: env.seq,
                   sender: senderDev?.deviceId === device.deviceId ? "staff" : "guest",
                   body: opened.body,
+                  files: opened.files,
                   createdAt: env.createdAt,
                 });
               }
@@ -436,40 +508,13 @@ export function StaffPrivateInbox({
     }
   }, [device, identity, labels.actionFailed, refreshThreads, userId]);
 
-  async function handleSendReply(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = replyText.trim();
-    if (!device || !activeState || !text) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const sealed = await sealPayload(activeState.threadId, text, {
-        deviceId: device.deviceId,
-        signKey: unb64(device.privateKeyB64),
-      });
-      const encrypted = await openMls<NativeGroup>({
-        op: "encrypt",
-        context: {
-          groupId: activeState.threadId,
-          identity: {
-            userId: device.userId,
-            deviceId: device.deviceId,
-            privateKey: device.privateKeyB64,
-            publicKey: device.publicKeyB64,
-          },
-          directory: activeState.devices,
-          entitled: activeState.devices.map((d) => d.deviceId),
-          serverEpoch: activeState.mlsEpoch,
-        },
-        state: activeState.mlsState,
-        message: b64(sealed.bytes),
-      });
-      if (!encrypted.message) {
-        setError(labels.actionFailed);
-        return;
-      }
-      const paddedCiphertext = encodeBase64Url(padEnvelopePayload(unb64(encrypted.message)));
-      const res = await fetch("/api/findmestill/mailbox/envelopes", {
+  async function sendEncryptedStaffBody(bodyText: string, fileToSend: { name: string; type: string; bytes: Uint8Array } | null) {
+    if (!device || !activeState) return;
+    const files: SealedFile[] = [];
+    if (fileToSend) {
+      const enc = await sealFile(fileToSend.bytes);
+      const digest = await sha256HexBytes(enc.ciphertext);
+      const upRes = await fetch("/api/findmestill/mailbox/attachments", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -477,44 +522,218 @@ export function StaffPrivateInbox({
         },
         body: JSON.stringify({
           threadId: activeState.threadId,
-          clientMessageId: crypto.randomUUID(),
-          kind: "application",
-          mlsEpoch: encrypted.epoch,
-          paddedCiphertext,
+          ciphertextB64: b64(enc.ciphertext),
+          sha256: digest,
         }),
+      });
+      if (!upRes.ok) {
+        setError(labels.actionFailed);
+        return;
+      }
+      const uploaded = (await upRes.json()) as { attachmentId: string };
+      files.push({
+        blob: uploaded.attachmentId,
+        key: enc.key,
+        iv: enc.iv,
+        name: fileToSend.name,
+        type: fileToSend.type,
+        size: fileToSend.bytes.length,
+        alt: fileToSend.name,
+      });
+    }
+
+    const sealed = await sealPayload(
+      activeState.threadId,
+      bodyText,
+      { deviceId: device.deviceId, signKey: unb64(device.privateKeyB64) },
+      files,
+    );
+    const encrypted = await openMls<NativeGroup>({
+      op: "encrypt",
+      context: {
+        groupId: activeState.threadId,
+        identity: {
+          userId: device.userId,
+          deviceId: device.deviceId,
+          privateKey: device.privateKeyB64,
+          publicKey: device.publicKeyB64,
+        },
+        directory: activeState.devices,
+        entitled: activeState.devices.map((d) => d.deviceId),
+        serverEpoch: activeState.mlsEpoch,
+      },
+      state: activeState.mlsState,
+      message: b64(sealed.bytes),
+    });
+    if (!encrypted.message) {
+      setError(labels.actionFailed);
+      return;
+    }
+    const paddedCiphertext = encodeBase64Url(padEnvelopePayload(unb64(encrypted.message)));
+    const res = await fetch("/api/findmestill/mailbox/envelopes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...browserCsrfHeaders(),
+      },
+      body: JSON.stringify({
+        threadId: activeState.threadId,
+        clientMessageId: crypto.randomUUID(),
+        kind: "application",
+        mlsEpoch: encrypted.epoch,
+        paddedCiphertext,
+      }),
+    });
+    if (!res.ok) {
+      setError(labels.actionFailed);
+      return;
+    }
+    const receipt = (await res.json()) as { seq: number };
+    const nextState: ThreadCryptoState = {
+      ...activeState,
+      mlsState: encrypted.state,
+      mlsEpoch: encrypted.epoch,
+      cursor: Math.max(activeState.cursor, receipt.seq),
+      messages: [
+        ...activeState.messages,
+        {
+          seq: receipt.seq,
+          sender: "staff",
+          body: bodyText,
+          files: files.length > 0 ? files : undefined,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+    window.localStorage.setItem(
+      threadStorageKey(identity, userId, activeState.threadId),
+      JSON.stringify(nextState),
+    );
+    setActiveState(nextState);
+    await refreshThreads();
+  }
+
+  async function handleSendReply(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = replyText.trim();
+    if (!device || !activeState || (!text && !pendingFile)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await sendEncryptedStaffBody(text, pendingFile);
+      setReplyText("");
+      setPendingFile(null);
+    } catch {
+      setError(labels.actionFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSendBookingOffer(offer: BookingOfferOption) {
+    if (!device || !activeState) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const encoded = encodeStructuredCard({
+        kind: "booking-offer",
+        title: offer.title,
+        durationMin: offer.durationMin,
+        calendarName: offer.calendarName,
+        bookingUrl: offer.bookingUrl,
+      });
+      await sendEncryptedStaffBody(encoded, null);
+    } catch {
+      setError(labels.actionFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleBookingCards() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/findmestill/desk/${encodeURIComponent(identity)}/booking-offers`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...browserCsrfHeaders(),
+        },
+        body: JSON.stringify({ enabled: !bookingCardsOn }),
       });
       if (!res.ok) {
         setError(labels.actionFailed);
         return;
       }
-      const receipt = (await res.json()) as { seq: number };
-      const nextState: ThreadCryptoState = {
-        ...activeState,
-        mlsState: encrypted.state,
-        mlsEpoch: encrypted.epoch,
-        cursor: Math.max(activeState.cursor, receipt.seq),
-        messages: [
-          ...activeState.messages,
-          {
-            seq: receipt.seq,
-            sender: "staff",
-            body: text,
-            createdAt: new Date().toISOString(),
-          },
-        ],
-      };
-      window.localStorage.setItem(
-        threadStorageKey(identity, userId, activeState.threadId),
-        JSON.stringify(nextState),
-      );
-      setActiveState(nextState);
-      setReplyText("");
+      await refreshBookingOffers();
+    } catch {
+      setError(labels.actionFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAssignThread(threadId: string, assignedUserId: string | null) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/findmestill/desk/${encodeURIComponent(identity)}/threads`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...browserCsrfHeaders(),
+        },
+        body: JSON.stringify({ threadId, assignedUserId }),
+      });
+      if (!res.ok) {
+        setError(labels.actionFailed);
+        return;
+      }
       await refreshThreads();
     } catch {
       setError(labels.actionFailed);
     } finally {
       setBusy(false);
     }
+  }
+
+  async function handleDecryptAttachment(file: SealedFile) {
+    if (!activeState || decryptedUrls[file.blob]) return;
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/findmestill/mailbox/attachments/${encodeURIComponent(file.blob)}?threadId=${encodeURIComponent(activeState.threadId)}`,
+        { cache: "no-store" },
+      );
+      if (!res.ok) {
+        setError(labels.actionFailed);
+        return;
+      }
+      const data = (await res.json()) as { ciphertextB64: string };
+      const plain = await openFile(unb64(data.ciphertextB64), file);
+      const blob = new Blob([plain as BlobPart], { type: file.type || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      urlsRef.current.push(url);
+      setDecryptedUrls((prev) => ({
+        ...prev,
+        [file.blob]: { url, type: file.type, name: file.name },
+      }));
+    } catch {
+      setError(labels.actionFailed);
+    }
+  }
+
+  async function handleStaffFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || file.size === 0 || file.size > MAX_RAW_ATTACHMENT_BYTES) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    setPendingFile({
+      name: file.name.slice(0, 120),
+      type: file.type || "application/octet-stream",
+      bytes,
+    });
   }
 
   async function handleBlockThread(threadId: string) {
@@ -541,6 +760,8 @@ export function StaffPrivateInbox({
     }
   }
 
+  const activeSummary = threads.find((t) => t.threadId === activeThreadId) ?? null;
+
   return (
     <Card>
       <CardHeader title={labels.title} />
@@ -548,6 +769,22 @@ export function StaffPrivateInbox({
         <div className="grid gap-5">
           <p className="text-sm text-ink-muted">{labels.subtitle}</p>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+
+          {canManage && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rule px-3 py-2 text-xs">
+              <span className="text-ink-muted">
+                {bookingCardsOn ? labels.bookingCardsEnabled : labels.bookingCardsDisabled}
+              </span>
+              <Button
+                type="button"
+                variant="quiet"
+                disabled={busy}
+                onClick={() => { void handleToggleBookingCards(); }}
+              >
+                {labels.bookingCardsToggle}
+              </Button>
+            </div>
+          )}
 
           {!device ? (
             <div>
@@ -635,23 +872,101 @@ export function StaffPrivateInbox({
 
                   {activeThreadId && activeState && (
                     <div className="grid gap-3 rounded-lg border border-rule p-4">
-                      <ul className="grid gap-2">
-                        {activeState.messages.map((msg) => (
-                          <li
-                            key={msg.seq}
-                            className={
-                              msg.sender === "staff"
-                                ? "ms-auto max-w-[85%] rounded-xl bg-accent px-3 py-2 text-sm text-on-accent"
-                                : "me-auto max-w-[85%] rounded-xl border border-rule bg-surface-muted px-3 py-2 text-sm text-ink"
-                            }
+                      {grantedTeammates.length > 0 && activeSummary && (
+                        <div className="flex flex-wrap items-center gap-2 border-b border-rule pb-2 text-xs">
+                          <label htmlFor="fms-assign-select" className="font-medium text-ink">
+                            {labels.assignedLabel}
+                          </label>
+                          <Select
+                            id="fms-assign-select"
+                            value={activeSummary.assignedUserId ?? ""}
+                            onChange={(e) => {
+                              const nextVal = e.target.value || null;
+                              void handleAssignThread(activeState.threadId, nextVal);
+                            }}
                           >
-                            <p className="text-xs opacity-75">
-                              {msg.sender === "staff" ? labels.staffSender : labels.guestSender}
-                            </p>
-                            <p className="mt-0.5 whitespace-pre-wrap break-words">{msg.body}</p>
-                          </li>
-                        ))}
+                            <option value="">{labels.unassignedOption}</option>
+                            {grantedTeammates.map((tm) => (
+                              <option key={tm.userId} value={tm.userId}>
+                                {tm.email}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+                      )}
+
+                      <ul className="grid gap-2">
+                        {activeState.messages.map((msg) => {
+                          const card = decodeStructuredCard(msg.body);
+                          return (
+                            <li
+                              key={msg.seq}
+                              className={
+                                msg.sender === "staff"
+                                  ? "ms-auto max-w-[85%] rounded-xl bg-accent px-3 py-2 text-sm text-on-accent"
+                                  : "me-auto max-w-[85%] rounded-xl border border-rule bg-surface-muted px-3 py-2 text-sm text-ink"
+                              }
+                            >
+                              <p className="text-xs opacity-75">
+                                {msg.sender === "staff" ? labels.staffSender : labels.guestSender}
+                              </p>
+                              {card?.kind === "booking-offer" ? (
+                                <div className="mt-1 rounded border border-rule bg-surface p-2 text-xs text-ink">
+                                  <p className="font-semibold">{labels.bookingOfferHeading}: {card.title}</p>
+                                  <p className="text-ink-muted">{card.calendarName} · {card.durationMin}</p>
+                                </div>
+                              ) : (
+                                msg.body && <p className="mt-0.5 whitespace-pre-wrap break-words">{msg.body}</p>
+                              )}
+                              {msg.files && msg.files.length > 0 && (
+                                <div className="mt-2 grid gap-1.5">
+                                  {msg.files.map((file) => {
+                                    const unlocked = decryptedUrls[file.blob];
+                                    return (
+                                      <div key={file.blob} className="rounded border border-rule bg-surface p-2 text-ink">
+                                        {!unlocked ? (
+                                          <Button
+                                            type="button"
+                                            variant="quiet"
+                                            onClick={() => { void handleDecryptAttachment(file); }}
+                                          >
+                                            {labels.loadAttachment}: {file.name}
+                                          </Button>
+                                        ) : unlocked.type.startsWith("audio/") ? (
+                                          <audio controls src={unlocked.url} className="w-full" />
+                                        ) : unlocked.type.startsWith("image/") ? (
+                                          <img src={unlocked.url} alt={unlocked.name} className="max-h-64 rounded" />
+                                        ) : (
+                                          <a href={unlocked.url} download={unlocked.name} className="text-xs underline">
+                                            {labels.downloadAttachment}: {unlocked.name}
+                                          </a>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
+
+                      {bookingCardsOn && bookingOffers.length > 0 && (
+                        <div className="flex flex-wrap gap-2 border-t border-rule pt-2">
+                          {bookingOffers.map((offer) => (
+                            <Button
+                              key={`${offer.title}-${offer.bookingUrl}`}
+                              type="button"
+                              variant="quiet"
+                              disabled={busy}
+                              onClick={() => { void handleSendBookingOffer(offer); }}
+                            >
+                              {labels.sendBookingOffer}: {offer.title}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+
                       <form onSubmit={(e) => { void handleSendReply(e); }} className="grid gap-2 pt-2">
                         <textarea
                           aria-label={labels.replyPlaceholder}
@@ -660,13 +975,24 @@ export function StaffPrivateInbox({
                           onChange={(e) => setReplyText(e.target.value)}
                           rows={2}
                           maxLength={4000}
-                          required
+                          required={!pendingFile}
                           className="w-full rounded-md border border-rule-strong bg-field px-3 py-2 text-sm text-ink"
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Button type="submit" disabled={busy || replyText.trim().length === 0}>
-                            {labels.sendReply}
-                          </Button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button type="submit" disabled={busy || (replyText.trim().length === 0 && !pendingFile)}>
+                              {labels.sendReply}
+                            </Button>
+                            <label className="cursor-pointer rounded-md border border-rule px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted">
+                              {pendingFile ? pendingFile.name : labels.attachFile}
+                              <input
+                                type="file"
+                                accept="image/*,audio/*,application/pdf"
+                                className="sr-only"
+                                onChange={(e) => { void handleStaffFileSelect(e); }}
+                              />
+                            </label>
+                          </div>
                           <Button
                             type="button"
                             variant="quiet"

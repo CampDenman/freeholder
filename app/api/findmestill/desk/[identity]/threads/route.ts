@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { findMeStillContactId } from "@/core/findmestill/discovery";
 import { listFindMeStillDeskThreads, setFindMeStillGuestThreadStatus } from "@/core/findmestill/messaging";
+import { assignFindMeStillDeskThread } from "@/core/findmestill/phase2";
 import { actorFromRequest } from "@/core/http/actor";
 import { readBoundedText } from "@/core/http/body";
 import { requireCsrf } from "@/core/http/csrf";
@@ -61,6 +62,10 @@ export async function PATCH(
       } catch {
         body = {};
       }
+    }
+    if ("assignedUserId" in body && !("status" in body)) {
+      const result = await assignFindMeStillDeskThread.call(body, actor);
+      return json(result, 200, { headers: HEADERS });
     }
     const result = await setFindMeStillGuestThreadStatus.call(body, actor);
     return json(result, 200, { headers: HEADERS });

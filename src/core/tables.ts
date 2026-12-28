@@ -22,9 +22,12 @@ export {
   findMeStillDeskDevices,
   findMeStillDeskGrants,
   findMeStillDeskKeyPackages,
+  findMeStillDeskV11Publications,
   findMeStillDesks,
+  findMeStillEncryptedAttachments,
   findMeStillGuestThreads,
   findMeStillMailboxEnvelopes,
+  findMeStillRecoveryVaults,
 } from "@/core/findmestill/schema";
 export { attestations } from "@/core/attestations/schema";
 export {
