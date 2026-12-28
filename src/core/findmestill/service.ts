@@ -12,6 +12,7 @@ import { getBooking } from "@/core/scheduling/bookings";
 import { defineService, hasModuleAccess, ServiceError, type ServiceContext } from "@/core/service";
 import { checkFindMeStillDiscovery, findMeStillContactId, inspectFindMeStillPin, verifyFindMeStillDocument } from "./discovery";
 import { findMeStillCustomerLinks, findMeStillDeskGrants, findMeStillDesks } from "./schema";
+import { findMeStillMessagingServices } from "./messaging";
 import "./customer-links";
 
 const identityInput = z.object({ identity: findMeStillContactId });
@@ -352,4 +353,5 @@ export const checkFindMeStillBookingLink = defineService({
 
 export default [pinFindMeStillDesk, publishFindMeStillDesk, unpublishFindMeStillDesk, readPublishedFindMeStillDesk,
   listFindMeStillDesks, listFindMeStillDeskGrants, setFindMeStillDeskGrant, getFindMeStillDesk,
-  checkFindMeStillBookingLink, linkFindMeStillCustomer, readFindMeStillCustomerLink];
+  checkFindMeStillBookingLink, linkFindMeStillCustomer, readFindMeStillCustomerLink,
+  ...findMeStillMessagingServices];

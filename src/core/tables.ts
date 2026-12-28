@@ -17,7 +17,15 @@ export {
   webauthnCredentials,
 } from "@/core/auth/schema";
 export { apiKeys } from "@/core/apikeys/schema";
-export { findMeStillCustomerLinks, findMeStillDesks, findMeStillDeskGrants } from "@/core/findmestill/schema";
+export {
+  findMeStillCustomerLinks,
+  findMeStillDeskDevices,
+  findMeStillDeskGrants,
+  findMeStillDeskKeyPackages,
+  findMeStillDesks,
+  findMeStillGuestThreads,
+  findMeStillMailboxEnvelopes,
+} from "@/core/findmestill/schema";
 export { attestations } from "@/core/attestations/schema";
 export {
   updateSettings,

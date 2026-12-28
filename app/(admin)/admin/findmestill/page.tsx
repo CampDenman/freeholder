@@ -115,7 +115,9 @@ export default async function FindMeStillPage({ searchParams }: {
               </dl>
               <DeskPublication status={selected.publication}
                 shareUrl={`${findMeStillPublicationUrl(selected.identity)}#${selected.identity}`}
-                label={t("findMeStill.share")} staleText={t("findMeStill.stalePublication")} />
+                label={t("findMeStill.share")} staleText={t("findMeStill.stalePublication")}
+                messageUrl={new URL(`/message/${selected.identity}`, env().APP_URL).href}
+                messageLabel={t("findMeStill.privateChat.adminLink")} />
               {canManage && selected.publication !== "unpublished" && (
                 <form action={unpublishCardAction} className="mt-3">
                   <input type="hidden" name="identity" value={selected.identity} />
