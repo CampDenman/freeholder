@@ -549,8 +549,8 @@ export function GuestPrivateChat({
                 key={msg.id}
                 className={
                   msg.sender === "guest"
-                    ? "ml-auto max-w-[85%] rounded-xl bg-accent px-4 py-2.5 text-sm text-on-accent"
-                    : "mr-auto max-w-[85%] rounded-xl border border-rule bg-surface-muted px-4 py-2.5 text-sm text-ink"
+                    ? "ms-auto max-w-[85%] rounded-xl bg-accent px-4 py-2.5 text-sm text-on-accent"
+                    : "me-auto max-w-[85%] rounded-xl border border-rule bg-surface-muted px-4 py-2.5 text-sm text-ink"
                 }
               >
                 <p className="text-xs opacity-75">
@@ -558,7 +558,7 @@ export function GuestPrivateChat({
                 </p>
                 <p className="mt-0.5 whitespace-pre-wrap break-words">{msg.body}</p>
                 {msg.sender === "guest" && (
-                  <p className="mt-1 text-right text-[11px] opacity-80">{stateLabel(msg.state)}</p>
+                  <p className="mt-1 text-end text-[11px] opacity-80">{stateLabel(msg.state)}</p>
                 )}
               </li>
             ))}

@@ -296,6 +296,8 @@ export const OWNER_ACTIVITY_LABELS: Readonly<Record<string, string>> = {
   "subscriptions.chargePlatformDue": "admin.activity.paymentStarted",
   "invoicing.cancelPayment": "admin.activity.paymentCancelled",
   "invoicing.recordProviderBalanceTransaction": "admin.activity.paymentUpdated",
+  "findMeStill.registerDeskDevice": "admin.activity.securityChanged",
+  "findMeStill.revokeDeskDevice": "admin.activity.securityChanged",
   "invoicing.revokeSavedPaymentMethod": "admin.activity.savedMethodRemoved",
   "invoicing.applySavedPaymentMethodRevocation": "admin.activity.savedMethodRemoved",
   "catalog.payOrder": "admin.activity.orderPaid",

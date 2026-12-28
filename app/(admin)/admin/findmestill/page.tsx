@@ -15,6 +15,7 @@ import { getLocale, getT } from "../../../i18n";
 import { requireStaffActor } from "../guard";
 import { linkCustomerAction, openBookingAction, saveCardAction, setGrantAction, unpublishCardAction } from "./actions";
 import { DeskPublication } from "./DeskPublication";
+import { StaffPrivateInbox } from "./StaffPrivateInbox";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -190,6 +191,38 @@ export default async function FindMeStillPage({ searchParams }: {
             </form>
           </CardBody>
         </Card>
+      )}
+      {selected?.granted && actor.kind === "user" && (
+        <StaffPrivateInbox
+          identity={selected.identity}
+          userId={actor.userId}
+          labels={{
+            title: t("findMeStill.staffInbox.title"),
+            subtitle: t("findMeStill.staffInbox.subtitle"),
+            generateDevice: t("findMeStill.staffInbox.generateDevice"),
+            deviceReady: t("findMeStill.staffInbox.deviceReady"),
+            deviceNotRegistered: t("findMeStill.staffInbox.deviceNotRegistered"),
+            deviceIdLabel: t("findMeStill.staffInbox.deviceIdLabel"),
+            memberIdLabel: t("findMeStill.staffInbox.memberIdLabel"),
+            publicKeyLabel: t("findMeStill.staffInbox.publicKeyLabel"),
+            deviceLabelField: t("findMeStill.staffInbox.deviceLabelField"),
+            authorizationLabel: t("findMeStill.staffInbox.authorizationLabel"),
+            authorizationHint: t("findMeStill.staffInbox.authorizationHint"),
+            activateDevice: t("findMeStill.staffInbox.activateDevice"),
+            revokeDevice: t("findMeStill.staffInbox.revokeDevice"),
+            refreshThreads: t("findMeStill.staffInbox.refreshThreads"),
+            noThreads: t("findMeStill.staffInbox.noThreads"),
+            threadPrefix: t("findMeStill.staffInbox.threadPrefix"),
+            unreadLabel: t("findMeStill.staffInbox.unreadLabel"),
+            guestSender: t("findMeStill.staffInbox.guestSender"),
+            staffSender: t("findMeStill.staffInbox.staffSender"),
+            replyPlaceholder: t("findMeStill.staffInbox.replyPlaceholder"),
+            sendReply: t("findMeStill.staffInbox.sendReply"),
+            blockThread: t("findMeStill.staffInbox.blockThread"),
+            blockedBadge: t("findMeStill.staffInbox.blockedBadge"),
+            actionFailed: t("findMeStill.staffInbox.actionFailed"),
+          }}
+        />
       )}
       {selected?.granted && canSeeContact && (
         <Card>

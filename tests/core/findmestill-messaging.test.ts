@@ -4,10 +4,10 @@
 // (`fms-delivery-v0.1` + `findmestill-desk-device-v0.1`) using real PostgreSQL + real OpenMLS WASM.
 import { createHash, randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { users } from "@/core/auth/schema";
 import { closeDb, db } from "@/core/db";
-import { env } from "@/core/env";
+import { env, resetEnvForTests } from "@/core/env";
 import {
   base64ToBase64Url,
   base64UrlToBase64,
@@ -157,10 +157,16 @@ async function seedUsers() {
 
 describe.runIf(hasDatabase)("FindMeStill Phase 1 guest-to-desk private messaging", () => {
   beforeEach(async () => {
+    vi.stubEnv("APP_URL", "https://app.example.test");
+    resetEnvForTests();
     await ready();
     await truncateSpine();
     await seedUsers();
   }, 60_000);
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetEnvForTests();
+  });
   afterAll(closeDb);
 
   it("enforces root-signed desk device authorization and proves full guest <-> desk E2EE loop, idempotency, revocation, blocking, domain move, and retention purge", async () => {
