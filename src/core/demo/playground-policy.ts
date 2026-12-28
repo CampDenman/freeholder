@@ -176,6 +176,10 @@ export const PLAYGROUND_PUBLIC_REFUSED: Readonly<Record<string, string>> = {
   "assistant.answer": "Calls a model provider at the operator's expense.",
   "ads.recordClick": "Ad measurement joins visitor analytics, which the shared demo does not collect.",
   "ads.recordBeacon": "Ad measurement joins visitor analytics, which the shared demo does not collect.",
+  "findMeStill.claimDeskBundle": "FindMeStill private desks require a persistent production site, not the resettable playground.",
+  "findMeStill.openGuestThread": "FindMeStill private desks require a persistent production site, not the resettable playground.",
+  "findMeStill.submitMailboxEnvelope": "FindMeStill private desks require a persistent production site, not the resettable playground.",
+  "findMeStill.ackMailboxEnvelopes": "FindMeStill private desks require a persistent production site, not the resettable playground.",
 };
 
 const PUBLIC = new Set<string>(PLAYGROUND_PUBLIC);
