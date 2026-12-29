@@ -815,27 +815,72 @@ export const issueFindMeStillPrivateCallSeat = defineService({
       throw new ServiceError("permission", "Private voice and video calls unlock once the desk replies.");
     }
     const adapter = sfu();
-    if (!adapter) {
-      throw new ServiceError("conflict", "Private calls require a configured LiveKit media relay on this site.");
-    }
     const room = input.room ?? `fms-call-${randomOpaqueToken().slice(0, 32)}`;
     const seatIdentity = `seat-${randomOpaqueToken().slice(0, 24)}`;
-    const token = adapter.issue({
-      room,
-      identity: seatIdentity,
-      name: "",
-      ttlSeconds: CALL_SEAT_TTL_SECONDS,
-    });
-    ctx.setSubject("findmestill_guest_thread", thread.id);
-    return {
-      url: adapter.url,
-      token,
-      room,
-      seatIdentity,
-      ttlSeconds: CALL_SEAT_TTL_SECONDS,
-      relayOnly: true as const,
-      e2eeRequired: true as const,
-    };
+
+    if (adapter) {
+      const token = adapter.issue({
+        room,
+        identity: seatIdentity,
+        name: "",
+        ttlSeconds: CALL_SEAT_TTL_SECONDS,
+      });
+      ctx.setSubject("findmestill_guest_thread", thread.id);
+      return {
+        url: adapter.url,
+        token,
+        room,
+        seatIdentity,
+        ttlSeconds: CALL_SEAT_TTL_SECONDS,
+        relayOnly: true as const,
+        e2eeRequired: true as const,
+      };
+    }
+
+    const relayUrl = env().FINDMESTILL_CALL_RELAY_URL;
+    const relayKey = env().FINDMESTILL_CALL_RELAY_KEY;
+    if (relayUrl && relayKey) {
+      let response: Response;
+      try {
+        response = await fetch(relayUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": relayKey,
+          },
+          body: JSON.stringify({
+            room,
+            seatIdentity,
+            ttlSeconds: CALL_SEAT_TTL_SECONDS,
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch {
+        throw new ServiceError("conflict", "Configured FindMeStill call relay is unreachable.");
+      }
+      if (!response.ok) {
+        throw new ServiceError("conflict", "Configured FindMeStill call relay refused the seat request.");
+      }
+      const data: unknown = await response.json();
+      const parsed = data && typeof data === "object"
+        ? (data as { url?: unknown; token?: unknown })
+        : {};
+      if (typeof parsed.url !== "string" || typeof parsed.token !== "string" || !parsed.url || !parsed.token) {
+        throw new ServiceError("conflict", "Configured FindMeStill call relay returned an invalid seat response.");
+      }
+      ctx.setSubject("findmestill_guest_thread", thread.id);
+      return {
+        url: parsed.url,
+        token: parsed.token,
+        room,
+        seatIdentity,
+        ttlSeconds: CALL_SEAT_TTL_SECONDS,
+        relayOnly: true as const,
+        e2eeRequired: true as const,
+      };
+    }
+
+    throw new ServiceError("conflict", "Private calls require a configured LiveKit media relay on this site.");
   },
 });
 

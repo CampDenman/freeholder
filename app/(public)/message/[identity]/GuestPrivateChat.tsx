@@ -23,13 +23,26 @@ import {
   unpadEnvelopePayload,
   verifyDeskDeviceAuthorization,
 } from "@/core/findmestill/desk-authority";
-import { decodeStructuredCard } from "@/core/findmestill/message-payload";
+import {
+  decodeStructuredCard,
+  encodeStructuredCard,
+  type PrivateCallInviteCard,
+} from "@/core/findmestill/message-payload";
+import {
+  fetchViaOhttpRelay,
+  type OhttpKeyConfig,
+} from "@/core/findmestill/ohttp";
 import {
   exportRecoveryVault,
   importRecoveryVault,
   type VaultHistoryPolicy,
 } from "@/core/findmestill/recovery-vault";
 import { Button, Input, Select } from "@/ui/primitives";
+import {
+  PrivateCallPanel,
+  type ActivePrivateCall,
+  type PrivateCallLabels,
+} from "./PrivateCallPanel";
 
 export interface GuestPrivateChatLabels {
   title: string;
@@ -76,6 +89,13 @@ export interface GuestPrivateChatLabels {
   vaultRestoreLabel: string;
   vaultRestoreButton: string;
   vaultRestored: string;
+  startVoiceCall: string;
+  startVideoCall: string;
+  callInviteHeading: string;
+  joinCall: string;
+  ohttpToggle: string;
+  ohttpActive: string;
+  call: PrivateCallLabels;
 }
 
 interface StoredMessage {
@@ -206,6 +226,9 @@ export function GuestPrivateChat({
   const [vaultPolicy, setVaultPolicy] = useState<VaultHistoryPolicy>("30d");
   const [vaultBundleOut, setVaultBundleOut] = useState<string | null>(null);
   const [vaultRestoreInput, setVaultRestoreInput] = useState("");
+  const [activeCall, setActiveCall] = useState<ActivePrivateCall | null>(null);
+  const [ohttpConfig, setOhttpConfig] = useState<{ keyConfig: OhttpKeyConfig; gatewayUrl: string; relayUrl: string } | null>(null);
+  const [useOhttp, setUseOhttp] = useState(false);
   const pollingRef = useRef(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -214,10 +237,49 @@ export function GuestPrivateChat({
   useEffect(() => {
     const existing = loadPersistedThread(identity);
     if (existing) setThread(existing);
+    void fetch("/api/findmestill/ohttp/config", { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<{ keyConfig?: OhttpKeyConfig; gatewayUrl?: string; relayUrl?: string | null }>) : null))
+      .then((cfg) => {
+        if (cfg?.keyConfig && cfg.gatewayUrl && cfg.relayUrl) {
+          setOhttpConfig({ keyConfig: cfg.keyConfig, gatewayUrl: cfg.gatewayUrl, relayUrl: cfg.relayUrl });
+        }
+      })
+      .catch(() => undefined);
     return () => {
       for (const u of urlsRef.current) URL.revokeObjectURL(u);
     };
   }, [identity]);
+
+  const transportFetch = useCallback(async (
+    path: string,
+    init: { method: "GET" | "POST" | "PUT" | "DELETE"; headers?: Record<string, string>; body?: string },
+  ): Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> => {
+    if (useOhttp && ohttpConfig) {
+      const res = await fetchViaOhttpRelay(ohttpConfig.relayUrl, ohttpConfig.gatewayUrl, ohttpConfig.keyConfig, {
+        method: init.method,
+        path,
+        headers: init.headers,
+        body: init.body,
+      });
+      const text = new TextDecoder().decode(res.body);
+      return {
+        ok: res.status >= 200 && res.status < 300,
+        status: res.status,
+        json: () => Promise.resolve(text ? (JSON.parse(text) as unknown) : {}),
+      };
+    }
+    const res = await fetch(path, {
+      method: init.method,
+      headers: init.headers,
+      body: init.body,
+      cache: "no-store",
+    });
+    return {
+      ok: res.ok,
+      status: res.status,
+      json: () => res.json() as Promise<unknown>,
+    };
+  }, [ohttpConfig, useOhttp]);
 
   const deskHasReplied = Boolean(thread?.messages.some((m) => m.sender === "desk"));
 
@@ -225,12 +287,11 @@ export function GuestPrivateChat({
     if (pollingRef.current) return;
     pollingRef.current = true;
     try {
-      const response = await fetch(
+      const response = await transportFetch(
         `/api/findmestill/mailbox/envelopes?threadId=${encodeURIComponent(current.threadId)}&after=${current.cursor}`,
         {
           method: "GET",
           headers: { Authorization: `Bearer ${current.guestReadCapability}` },
-          cache: "no-store",
         },
       );
       if (!response.ok) return;
@@ -333,7 +394,7 @@ export function GuestPrivateChat({
     } finally {
       pollingRef.current = false;
     }
-  }, []);
+  }, [transportFetch]);
 
   useEffect(() => {
     if (!thread) return;
@@ -871,6 +932,136 @@ export function GuestPrivateChat({
     }
   }
 
+  async function handleStartCall(media: "voice" | "video") {
+    if (!thread || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const seatRes = await transportFetch("/api/findmestill/mailbox/call-seat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${thread.guestWriteCapability}`,
+        },
+        body: JSON.stringify({ threadId: thread.threadId }),
+      });
+      if (!seatRes.ok) {
+        setError(labels.call.failed);
+        return;
+      }
+      const seat = (await seatRes.json()) as { url: string; token: string; room: string };
+      const mediaKey = b64(crypto.getRandomValues(new Uint8Array(32)));
+      const inviteBody = encodeStructuredCard({
+        kind: "call-invite",
+        room: seat.room,
+        mediaKey,
+        generation: 1,
+        media,
+      });
+
+      const sealed = await sealPayload(thread.threadId, inviteBody, {
+        deviceId: thread.guestDeviceId,
+        signKey: unb64(thread.guestPrivateKeyB64),
+      });
+      const encrypted = await openMls<NativeGroupResult>({
+        op: "encrypt",
+        context: {
+          groupId: thread.threadId,
+          identity: {
+            userId: thread.guestUserId,
+            deviceId: thread.guestDeviceId,
+            privateKey: thread.guestPrivateKeyB64,
+            publicKey: thread.guestPublicKeyB64,
+          },
+          directory: thread.directory,
+          entitled: thread.directory.map((d) => d.deviceId),
+          serverEpoch: thread.mlsEpoch,
+        },
+        state: thread.mlsState,
+        message: b64(sealed.bytes),
+      });
+      if (!encrypted.message) {
+        setError(labels.call.failed);
+        return;
+      }
+      const clientMessageId = crypto.randomUUID();
+      const sendRes = await transportFetch("/api/findmestill/mailbox/envelopes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${thread.guestWriteCapability}`,
+        },
+        body: JSON.stringify({
+          threadId: thread.threadId,
+          clientMessageId,
+          kind: "application",
+          mlsEpoch: encrypted.epoch,
+          paddedCiphertext: encodeBase64Url(padEnvelopePayload(unb64(encrypted.message))),
+        }),
+      });
+      if (!sendRes.ok) {
+        setError(labels.call.failed);
+        return;
+      }
+      const receipt = (await sendRes.json()) as { seq: number; state: "sent" | "delivered" };
+      const next: PersistedThread = {
+        ...thread,
+        mlsState: encrypted.state,
+        mlsEpoch: encrypted.epoch,
+        messages: [
+          ...thread.messages,
+          {
+            id: clientMessageId,
+            seq: receipt.seq,
+            sender: "guest",
+            body: inviteBody,
+            state: receipt.state,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      };
+      savePersistedThread(next);
+      setThread(next);
+      setActiveCall({ url: seat.url, token: seat.token, room: seat.room, mediaKey, media });
+    } catch {
+      setError(labels.call.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinCallInvite(card: PrivateCallInviteCard) {
+    if (!thread || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const seatRes = await transportFetch("/api/findmestill/mailbox/call-seat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${thread.guestWriteCapability}`,
+        },
+        body: JSON.stringify({ threadId: thread.threadId, room: card.room }),
+      });
+      if (!seatRes.ok) {
+        setError(labels.call.failed);
+        return;
+      }
+      const seat = (await seatRes.json()) as { url: string; token: string; room: string };
+      setActiveCall({
+        url: seat.url,
+        token: seat.token,
+        room: seat.room,
+        mediaKey: card.mediaKey,
+        media: card.media,
+      });
+    } catch {
+      setError(labels.call.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleCopyReturnLink() {
     if (!thread || typeof window === "undefined") return;
     const payload = encodeBase64Url(new TextEncoder().encode(JSON.stringify(thread)));
@@ -899,9 +1090,32 @@ export function GuestPrivateChat({
           <span className="rounded-full border border-rule bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink">
             {labels.verifiedBadge}
           </span>
+          {useOhttp && ohttpConfig && (
+            <span className="rounded-full border border-accent bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">
+              {labels.ohttpActive}
+            </span>
+          )}
         </div>
         <p className="text-sm text-ink-muted">{labels.subtitle}</p>
+        {ohttpConfig && (
+          <label className="mt-1 inline-flex items-center gap-2 text-xs text-ink-muted">
+            <input
+              type="checkbox"
+              checked={useOhttp}
+              onChange={(e) => setUseOhttp(e.target.checked)}
+            />
+            <span>{labels.ohttpToggle}</span>
+          </label>
+        )}
       </header>
+
+      {activeCall && (
+        <PrivateCallPanel
+          call={activeCall}
+          labels={labels.call}
+          onLeave={() => setActiveCall(null)}
+        />
+      )}
 
       <div className="grid gap-3 rounded-xl border border-rule bg-surface p-5">
         {!thread || thread.messages.length === 0 ? (
@@ -940,6 +1154,22 @@ export function GuestPrivateChat({
                       >
                         {labels.bookingOfferOpen}
                       </a>
+                    </div>
+                  ) : card?.kind === "call-invite" ? (
+                    <div className="mt-1 grid gap-1.5 rounded-lg border border-rule bg-surface p-3 text-ink">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                        {labels.callInviteHeading}
+                      </p>
+                      <div>
+                        <Button
+                          type="button"
+                          variant="quiet"
+                          disabled={busy}
+                          onClick={() => { void handleJoinCallInvite(card); }}
+                        >
+                          {labels.joinCall}
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     msg.body && <p className="mt-0.5 whitespace-pre-wrap break-words">{msg.body}</p>
@@ -1036,6 +1266,22 @@ export function GuestPrivateChat({
                       onChange={(e) => { void handleFileSelect(e); }}
                     />
                   </label>
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    disabled={busy}
+                    onClick={() => { void handleStartCall("voice"); }}
+                  >
+                    {labels.startVoiceCall}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    disabled={busy}
+                    onClick={() => { void handleStartCall("video"); }}
+                  >
+                    {labels.startVideoCall}
+                  </Button>
                 </>
               ) : (
                 <p className="text-xs text-ink-muted">{labels.attachmentsLocked}</p>

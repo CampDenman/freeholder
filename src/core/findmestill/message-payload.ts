@@ -19,6 +19,7 @@ export interface PrivateCallInviteCard {
   room: string;
   mediaKey: string;
   generation: number;
+  media: "voice" | "video";
 }
 
 export type StructuredPrivateCard = BookingOfferCard | PrivateCallInviteCard;
@@ -61,6 +62,7 @@ export function decodeStructuredCard(body: string): StructuredPrivateCard | null
         room: obj.room,
         mediaKey: obj.mediaKey,
         generation: obj.generation,
+        media: obj.media === "video" ? "video" : "voice",
       };
     }
     return null;

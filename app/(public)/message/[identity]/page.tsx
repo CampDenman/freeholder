@@ -75,6 +75,23 @@ export default async function PublicPrivateMessagePage({
         vaultRestoreLabel: t("findMeStill.privateChat.vaultRestoreLabel"),
         vaultRestoreButton: t("findMeStill.privateChat.vaultRestoreButton"),
         vaultRestored: t("findMeStill.privateChat.vaultRestored"),
+        startVoiceCall: t("findMeStill.calls.startVoice"),
+        startVideoCall: t("findMeStill.calls.startVideo"),
+        callInviteHeading: t("findMeStill.calls.inviteHeading"),
+        joinCall: t("findMeStill.calls.joinCall"),
+        ohttpToggle: t("findMeStill.ohttp.toggle"),
+        ohttpActive: t("findMeStill.ohttp.active"),
+        call: {
+          connecting: t("findMeStill.calls.connecting"),
+          liveEncrypted: t("findMeStill.calls.liveEncrypted"),
+          failed: t("findMeStill.calls.failed"),
+          mute: t("findMeStill.calls.mute"),
+          unmute: t("findMeStill.calls.unmute"),
+          cameraOff: t("findMeStill.calls.cameraOff"),
+          cameraOn: t("findMeStill.calls.cameraOn"),
+          leave: t("findMeStill.calls.leave"),
+          relayBadge: t("findMeStill.calls.relayBadge"),
+        },
       }}
     />
   );
