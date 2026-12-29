@@ -6,6 +6,8 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
+import { env } from "@/core/env";
+import { sendMail } from "@/core/mail/service";
 import { defineService, hasModuleAccess, ServiceError, type ServiceContext } from "@/core/service";
 import "@/modules/members/e2ee/server-init";
 import { readKeyPackage } from "@/modules/members/e2ee/wire";
@@ -58,7 +60,7 @@ function signedInUser(ctx: ServiceContext): string {
   return ctx.actor.userId;
 }
 
-async function requireActiveDeskGrant(ctx: ServiceContext, identity: string) {
+export async function requireActiveDeskGrant(ctx: ServiceContext, identity: string) {
   const userId = signedInUser(ctx);
   const [desk] = await ctx.tx
     .select({
@@ -79,7 +81,7 @@ async function requireActiveDeskGrant(ctx: ServiceContext, identity: string) {
   return { userId, desk };
 }
 
-async function resolveThreadAccess(
+export async function resolveThreadAccess(
   ctx: ServiceContext,
   input: { threadId?: string; capability?: string; mode: "write" | "read" },
 ) {
@@ -629,7 +631,11 @@ export const submitFindMeStillMailboxEnvelope = defineService({
       };
     }
 
+    const now = new Date();
     let storedEpoch = input.mlsEpoch;
+    const staffReplied = access.role === "staff" && input.kind === "application";
+    const deskRepliedAt = staffReplied ? (thread.deskRepliedAt ?? now) : thread.deskRepliedAt;
+
     if (input.kind === "commit") {
       if (input.expectedEpoch === undefined || input.expectedEpoch !== thread.mlsEpoch) {
         throw new ServiceError("conflict", "Stale MLS epoch for commit; synchronize before advancing the group.");
@@ -637,12 +643,12 @@ export const submitFindMeStillMailboxEnvelope = defineService({
       storedEpoch = thread.mlsEpoch + 1;
       await ctx.tx
         .update(findMeStillGuestThreads)
-        .set({ mlsEpoch: storedEpoch, updatedAt: new Date() })
+        .set({ mlsEpoch: storedEpoch, deskRepliedAt, updatedAt: now })
         .where(eq(findMeStillGuestThreads.id, thread.id));
     } else {
       await ctx.tx
         .update(findMeStillGuestThreads)
-        .set({ updatedAt: new Date() })
+        .set({ deskRepliedAt, updatedAt: now })
         .where(eq(findMeStillGuestThreads.id, thread.id));
     }
 
@@ -651,7 +657,6 @@ export const submitFindMeStillMailboxEnvelope = defineService({
       .from(findMeStillMailboxEnvelopes)
       .where(eq(findMeStillMailboxEnvelopes.threadId, thread.id));
     const nextSeq = Number(maxRow?.maxSeq ?? 0) + 1;
-    const now = new Date();
     const expiresAt = new Date(now.getTime() + thread.retentionDays * 86_400_000);
 
     await ctx.tx.insert(findMeStillMailboxEnvelopes).values({
@@ -667,6 +672,36 @@ export const submitFindMeStillMailboxEnvelope = defineService({
       expiresAt,
       createdAt: now,
     });
+
+    // Opt-in content-free email nudge for guests when staff replies (never includes message body).
+    if (staffReplied && thread.nudgeEnabled && thread.nudgeEmail) {
+      const replyUrl = new URL(`/message/${thread.identity}`, env().APP_URL).href;
+      await ctx.tx
+        .transaction(async (subTx) => {
+          await sendMail(
+            subTx,
+            {
+              to: thread.nudgeEmail!,
+              subject: "New private reply waiting",
+              text: [
+                "You have a new private reply waiting on your device.",
+                "",
+                "Open your private conversation link to decrypt and read it locally:",
+                replyUrl,
+                "",
+                "No message content is included in this email. You can turn off reply alerts anytime inside the conversation.",
+              ].join("\n"),
+            },
+            {
+              purpose: "transactional",
+              requestedBy: "findmestill-nudge",
+              idempotencyKey: `fms-nudge:${thread.id}:${nextSeq}`,
+              transactionalReason: "requested_reply",
+            },
+          );
+        })
+        .catch(() => undefined);
+    }
 
     ctx.setSubject("findmestill_guest_thread", thread.id);
     return {
@@ -838,6 +873,9 @@ export const listFindMeStillDeskThreads = defineService({
     mlsEpoch: z.int().min(0),
     status: threadStatusSchema,
     retentionDays: z.int().positive(),
+    assignedUserId: z.uuid().nullable(),
+    deskRepliedAt: z.iso.datetime().nullable(),
+    nudgeEnabled: z.boolean(),
     lastSeq: z.int().min(0),
     unackedCount: z.int().min(0),
     updatedAt: z.iso.datetime(),
@@ -867,6 +905,9 @@ export const listFindMeStillDeskThreads = defineService({
         mlsEpoch: thread.mlsEpoch,
         status: thread.status as "open" | "blocked" | "closed",
         retentionDays: thread.retentionDays,
+        assignedUserId: thread.assignedUserId ?? null,
+        deskRepliedAt: thread.deskRepliedAt ? thread.deskRepliedAt.toISOString() : null,
+        nudgeEnabled: thread.nudgeEnabled,
         lastSeq: Number(stats?.lastSeq ?? 0),
         unackedCount: Number(stats?.unackedCount ?? 0),
         updatedAt: thread.updatedAt.toISOString(),

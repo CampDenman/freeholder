@@ -13,6 +13,7 @@ import { defineService, hasModuleAccess, ServiceError, type ServiceContext } fro
 import { checkFindMeStillDiscovery, findMeStillContactId, inspectFindMeStillPin, verifyFindMeStillDocument } from "./discovery";
 import { findMeStillCustomerLinks, findMeStillDeskGrants, findMeStillDesks } from "./schema";
 import { findMeStillMessagingServices } from "./messaging";
+import { findMeStillPhase2Services } from "./phase2";
 import "./customer-links";
 
 const identityInput = z.object({ identity: findMeStillContactId });
@@ -191,7 +192,7 @@ export type FindMeStillPublicationStatus = z.infer<typeof publicationStatus>;
 
 const deskOverview = deskOutput.extend({
   primaryCardUrl: z.string(), backupCardUrls: z.array(z.string()), expiresAt: z.int(),
-  publication: publicationStatus, granted: z.boolean(),
+  publication: publicationStatus, granted: z.boolean(), bookingCardsEnabled: z.boolean(),
 });
 
 export const listFindMeStillDesks = defineService({
@@ -208,6 +209,7 @@ export const listFindMeStillDesks = defineService({
     const currentGrant = and(eq(findMeStillDesks.identity, findMeStillDeskGrants.identity),
       eq(findMeStillDeskGrants.userId, userId), or(isNull(findMeStillDeskGrants.expiresAt), gt(findMeStillDeskGrants.expiresAt, sql`now()`)));
     const rows = await ctx.tx.select({ identity: findMeStillDesks.identity, compactJws: findMeStillDesks.compactJws,
+      bookingCardsEnabled: findMeStillDesks.bookingCardsEnabled,
       // publishDesk validates the stored JSON array. Compare its exact final JWS without reading the document into the desk list.
       publishedPin: sql<boolean | null>`(${findMeStillDesks.publishedDocument}::jsonb ->> -1) = ${findMeStillDesks.compactJws}`,
       granted: sql<boolean>`${findMeStillDeskGrants.userId} is not null`,
@@ -215,13 +217,13 @@ export const listFindMeStillDesks = defineService({
       .where(hasModuleAccess(ctx.actor, "findMeStill", "manage") ? undefined : isNotNull(findMeStillDeskGrants.userId))
       .orderBy(asc(findMeStillDesks.identity));
     const now = currentTime();
-    return rows.flatMap(({ identity, compactJws, publishedPin, granted }) => {
+    return rows.flatMap(({ identity, compactJws, bookingCardsEnabled, publishedPin, granted }) => {
       try {
         const card = inspectFindMeStillPin(compactJws, identity, now);
         const current = publishedPin === true && card.expiresAt > now && card.primaryCardUrl === findMeStillPublicationUrl(identity);
         const publication: FindMeStillPublicationStatus = publishedPin === null ? "unpublished" : current ? "current" : "stale";
         return [{ identity, revision: card.revision, primaryCardUrl: card.primaryCardUrl,
-          backupCardUrls: [...card.backupCardUrls], expiresAt: card.expiresAt, publication, granted }];
+          backupCardUrls: [...card.backupCardUrls], expiresAt: card.expiresAt, publication, granted, bookingCardsEnabled }];
       } catch {
         // One damaged stored pin must not prevent staff from opening other desks.
         return [];
@@ -354,4 +356,5 @@ export const checkFindMeStillBookingLink = defineService({
 export default [pinFindMeStillDesk, publishFindMeStillDesk, unpublishFindMeStillDesk, readPublishedFindMeStillDesk,
   listFindMeStillDesks, listFindMeStillDeskGrants, setFindMeStillDeskGrant, getFindMeStillDesk,
   checkFindMeStillBookingLink, linkFindMeStillCustomer, readFindMeStillCustomerLink,
-  ...findMeStillMessagingServices];
+  ...findMeStillMessagingServices,
+  ...findMeStillPhase2Services];

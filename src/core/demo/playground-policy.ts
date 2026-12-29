@@ -180,6 +180,11 @@ export const PLAYGROUND_PUBLIC_REFUSED: Readonly<Record<string, string>> = {
   "findMeStill.openGuestThread": "FindMeStill private desks require a persistent production site, not the resettable playground.",
   "findMeStill.submitMailboxEnvelope": "FindMeStill private desks require a persistent production site, not the resettable playground.",
   "findMeStill.ackMailboxEnvelopes": "FindMeStill private desks require a persistent production site, not the resettable playground.",
+  "findMeStill.uploadAttachment": "Encrypted uploads are refused on the bounded resettable playground.",
+  "findMeStill.putRecoveryVault": "Encrypted recovery vaults require a persistent production site, not the resettable playground.",
+  "findMeStill.deleteRecoveryVault": "Encrypted recovery vaults require a persistent production site, not the resettable playground.",
+  "findMeStill.setGuestNudge": "Reply email alerts require a persistent production site, not the resettable playground.",
+  "findMeStill.issuePrivateCallSeat": "Private media calls are unavailable in the resettable playground.",
 };
 
 const PUBLIC = new Set<string>(PLAYGROUND_PUBLIC);

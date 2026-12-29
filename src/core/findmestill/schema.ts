@@ -10,6 +10,7 @@ export const findMeStillDesks = pgTable("findmestill_desks", {
   identity: text("identity").primaryKey(),
   compactJws: text("compact_jws").notNull(),
   publishedDocument: text("published_document"),
+  bookingCardsEnabled: boolean("booking_cards_enabled").notNull().default(false),
 });
 
 /** A local grant covers one desk's metadata. Private conversations have their own authority. */
@@ -59,7 +60,7 @@ export const findMeStillDeskKeyPackages = pgTable("findmestill_desk_key_packages
 
 /**
  * Pairwise random store-and-forward queue pair for one guest-to-desk private conversation.
- * Carries zero customer PII, zero email, zero phone number, and zero global sender IDs.
+ * Carries zero customer PII by default; email nudge is strictly opt-in and content-free.
  */
 export const findMeStillGuestThreads = pgTable("findmestill_guest_threads", {
   id: uuid("id").primaryKey(),
@@ -71,10 +72,17 @@ export const findMeStillGuestThreads = pgTable("findmestill_guest_threads", {
   mlsEpoch: integer("mls_epoch").notNull().default(0),
   status: text("status").notNull().default("open"),
   retentionDays: integer("retention_days").notNull().default(30),
+  assignedUserId: uuid("assigned_user_id").references(() => users.id, { onDelete: "set null" }),
+  nudgeEmail: text("nudge_email"),
+  nudgeEnabled: boolean("nudge_enabled").notNull().default(false),
+  deskRepliedAt: timestamp("desk_replied_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
   index("findmestill_guest_threads_identity_idx").on(table.identity, table.updatedAt),
+  index("findmestill_guest_threads_assigned_idx")
+    .on(table.identity, table.assignedUserId)
+    .where(sql`${table.assignedUserId} IS NOT NULL`),
 ]);
 
 /** Fixed-bucket padded MLS ciphertext envelopes held under an explicit retention window. */
@@ -97,3 +105,53 @@ export const findMeStillMailboxEnvelopes = pgTable("findmestill_mailbox_envelope
   index("findmestill_mailbox_envelopes_queue_seq_idx").on(table.queueId, table.seq),
   index("findmestill_mailbox_envelopes_expires_idx").on(table.expiresAt),
 ]);
+
+/**
+ * Bounded client-encrypted attachment ciphertext (voice notes, images, files).
+ * Server never sees filename, MIME type, or AES-256-GCM key; those stay inside MLS.
+ */
+export const findMeStillEncryptedAttachments = pgTable("findmestill_encrypted_attachments", {
+  id: uuid("id").primaryKey(),
+  threadId: uuid("thread_id").notNull().references(() => findMeStillGuestThreads.id, { onDelete: "cascade" }),
+  uploaderRole: text("uploader_role").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  sha256: text("sha256").notNull(),
+  ciphertextB64: text("ciphertext_b64").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("findmestill_encrypted_attachments_thread_idx")
+    .on(table.threadId, table.createdAt)
+    .where(sql`${table.deletedAt} IS NULL`),
+  index("findmestill_encrypted_attachments_expires_idx")
+    .on(table.expiresAt)
+    .where(sql`${table.deletedAt} IS NULL`),
+]);
+
+/**
+ * Zero-knowledge FindMeStill Encrypted Recovery Vault blobs (`findmestill.recovery-vault.v1`),
+ * keyed only by SHA-256 of an opaque Bearer token.
+ */
+export const findMeStillRecoveryVaults = pgTable("findmestill_recovery_vaults", {
+  id: text("id").primaryKey(),
+  authTokenHash: text("auth_token_hash").notNull().unique(),
+  ciphertextB64: text("ciphertext_b64").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  version: integer("version").notNull().default(1),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("findmestill_recovery_vaults_expires_idx").on(table.expiresAt),
+]);
+
+/** Published FindMeStill Discovery v1.1 state (`findmestill-id-v1` + `findmestill-loc-v1`). */
+export const findMeStillDeskV11Publications = pgTable("findmestill_desk_v11_publications", {
+  identity: text("identity").primaryKey().references(() => findMeStillDesks.identity, { onDelete: "cascade" }),
+  idChainJson: text("id_chain_json").notNull(),
+  locatorJws: text("locator_jws").notNull(),
+  locSequence: integer("loc_sequence").notNull(),
+  locExpiresAt: timestamp("loc_expires_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

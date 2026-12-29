@@ -196,6 +196,9 @@ export default async function FindMeStillPage({ searchParams }: {
         <StaffPrivateInbox
           identity={selected.identity}
           userId={actor.userId}
+          canManage={canManage}
+          initialBookingCardsEnabled={selected.bookingCardsEnabled}
+          grantedTeammates={activeGrants.map((g) => ({ userId: g.userId, email: g.email }))}
           labels={{
             title: t("findMeStill.staffInbox.title"),
             subtitle: t("findMeStill.staffInbox.subtitle"),
@@ -221,6 +224,16 @@ export default async function FindMeStillPage({ searchParams }: {
             blockThread: t("findMeStill.staffInbox.blockThread"),
             blockedBadge: t("findMeStill.staffInbox.blockedBadge"),
             actionFailed: t("findMeStill.staffInbox.actionFailed"),
+            assignedLabel: t("findMeStill.staffInbox.assignedLabel"),
+            unassignedOption: t("findMeStill.staffInbox.unassignedOption"),
+            attachFile: t("findMeStill.staffInbox.attachFile"),
+            loadAttachment: t("findMeStill.staffInbox.loadAttachment"),
+            downloadAttachment: t("findMeStill.staffInbox.downloadAttachment"),
+            bookingCardsToggle: t("findMeStill.staffInbox.bookingCardsToggle"),
+            bookingCardsEnabled: t("findMeStill.staffInbox.bookingCardsEnabled"),
+            bookingCardsDisabled: t("findMeStill.staffInbox.bookingCardsDisabled"),
+            sendBookingOffer: t("findMeStill.staffInbox.sendBookingOffer"),
+            bookingOfferHeading: t("findMeStill.staffInbox.bookingOfferHeading"),
           }}
         />
       )}
