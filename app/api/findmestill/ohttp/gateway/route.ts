@@ -6,6 +6,7 @@ import {
   OhttpError,
 } from "@/core/findmestill/ohttp";
 import { handleOhttpGatewayPacket } from "@/core/findmestill/ohttp-server";
+import { readBoundedBytes, RequestBodyError } from "@/core/http/body";
 import { json } from "@/core/http/respond";
 import { GET as getBundle } from "../../desk/[identity]/bundle/route";
 import { POST as postIntake } from "../../desk/[identity]/intake/route";
@@ -88,8 +89,8 @@ async function dispatchAllowedFindMeStillRoute(request: Request, pathname: strin
 
 export async function POST(request: Request) {
   try {
-    const buf = new Uint8Array(await request.arrayBuffer());
-    if (buf.length === 0 || buf.length > MAX_OHTTP_BYTES) {
+    const buf = await readBoundedBytes(request, MAX_OHTTP_BYTES);
+    if (buf.length === 0) {
       return json({ error: "Invalid OHTTP request size." }, 400, { headers: HEADERS });
     }
     const encapsulatedResponse = await handleOhttpGatewayPacket(buf, dispatchAllowedFindMeStillRoute);
@@ -101,6 +102,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    if (error instanceof RequestBodyError) {
+      return json({ error: error.message }, error.status, { headers: HEADERS });
+    }
     if (error instanceof OhttpError) {
       return json({ error: error.code }, 400, { headers: HEADERS });
     }
