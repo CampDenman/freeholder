@@ -13,6 +13,7 @@ import {
 import {
   decodeStructuredCard,
   encodeStructuredCard,
+  type PrivateCallInviteCard,
 } from "@/core/findmestill/message-payload";
 import { browserCsrfHeaders } from "@/core/http/csrf-client";
 import { openMls } from "@/modules/members/e2ee/crypto";
@@ -26,6 +27,11 @@ import {
   type SealedFile,
 } from "@/modules/members/e2ee/wire";
 import { Button, Card, CardBody, CardHeader, Field, Input, Select } from "@/ui/primitives";
+import {
+  PrivateCallPanel,
+  type ActivePrivateCall,
+  type PrivateCallLabels,
+} from "../../../(public)/message/[identity]/PrivateCallPanel";
 
 export interface StaffPrivateInboxLabels {
   title: string;
@@ -62,6 +68,11 @@ export interface StaffPrivateInboxLabels {
   bookingCardsDisabled: string;
   sendBookingOffer: string;
   bookingOfferHeading: string;
+  startVoiceCall: string;
+  startVideoCall: string;
+  callInviteHeading: string;
+  joinCall: string;
+  call: PrivateCallLabels;
 }
 
 interface StoredKeyPackage {
@@ -177,6 +188,7 @@ export function StaffPrivateInbox({
   const [decryptedUrls, setDecryptedUrls] = useState<Record<string, { url: string; type: string; name: string }>>({});
   const [bookingCardsOn, setBookingCardsOn] = useState(initialBookingCardsEnabled);
   const [bookingOffers, setBookingOffers] = useState<BookingOfferOption[]>([]);
+  const [activeCall, setActiveCall] = useState<ActivePrivateCall | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const urlsRef = useRef<string[]>([]);
@@ -736,6 +748,67 @@ export function StaffPrivateInbox({
     });
   }
 
+  async function handleStartStaffCall(media: "voice" | "video") {
+    if (!device || !activeState) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const seatRes = await fetch("/api/findmestill/mailbox/call-seat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...browserCsrfHeaders() },
+        body: JSON.stringify({ threadId: activeState.threadId }),
+      });
+      if (!seatRes.ok) {
+        setError(labels.call.failed);
+        return;
+      }
+      const seat = (await seatRes.json()) as { url: string; token: string; room: string };
+      const mediaKey = b64(crypto.getRandomValues(new Uint8Array(32)));
+      const encoded = encodeStructuredCard({
+        kind: "call-invite",
+        room: seat.room,
+        mediaKey,
+        generation: 1,
+        media,
+      });
+      await sendEncryptedStaffBody(encoded, null);
+      setActiveCall({ url: seat.url, token: seat.token, room: seat.room, mediaKey, media });
+    } catch {
+      setError(labels.call.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinStaffCall(card: PrivateCallInviteCard) {
+    if (!activeState) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const seatRes = await fetch("/api/findmestill/mailbox/call-seat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...browserCsrfHeaders() },
+        body: JSON.stringify({ threadId: activeState.threadId, room: card.room }),
+      });
+      if (!seatRes.ok) {
+        setError(labels.call.failed);
+        return;
+      }
+      const seat = (await seatRes.json()) as { url: string; token: string; room: string };
+      setActiveCall({
+        url: seat.url,
+        token: seat.token,
+        room: seat.room,
+        mediaKey: card.mediaKey,
+        media: card.media,
+      });
+    } catch {
+      setError(labels.call.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleBlockThread(threadId: string) {
     setBusy(true);
     setError(null);
@@ -915,6 +988,20 @@ export function StaffPrivateInbox({
                                   <p className="font-semibold">{labels.bookingOfferHeading}: {card.title}</p>
                                   <p className="text-ink-muted">{card.calendarName} · {card.durationMin}</p>
                                 </div>
+                              ) : card?.kind === "call-invite" ? (
+                                <div className="mt-1 grid gap-1 rounded border border-rule bg-surface p-2 text-xs text-ink">
+                                  <p className="font-semibold">{labels.callInviteHeading}</p>
+                                  <div>
+                                    <Button
+                                      type="button"
+                                      variant="quiet"
+                                      disabled={busy}
+                                      onClick={() => { void handleJoinStaffCall(card); }}
+                                    >
+                                      {labels.joinCall}
+                                    </Button>
+                                  </div>
+                                </div>
                               ) : (
                                 msg.body && <p className="mt-0.5 whitespace-pre-wrap break-words">{msg.body}</p>
                               )}
@@ -950,6 +1037,14 @@ export function StaffPrivateInbox({
                           );
                         })}
                       </ul>
+
+                      {activeCall && (
+                        <PrivateCallPanel
+                          call={activeCall}
+                          labels={labels.call}
+                          onLeave={() => setActiveCall(null)}
+                        />
+                      )}
 
                       {bookingCardsOn && bookingOffers.length > 0 && (
                         <div className="flex flex-wrap gap-2 border-t border-rule pt-2">
@@ -992,6 +1087,22 @@ export function StaffPrivateInbox({
                                 onChange={(e) => { void handleStaffFileSelect(e); }}
                               />
                             </label>
+                            <Button
+                              type="button"
+                              variant="quiet"
+                              disabled={busy}
+                              onClick={() => { void handleStartStaffCall("voice"); }}
+                            >
+                              {labels.startVoiceCall}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="quiet"
+                              disabled={busy}
+                              onClick={() => { void handleStartStaffCall("video"); }}
+                            >
+                              {labels.startVideoCall}
+                            </Button>
                           </div>
                           <Button
                             type="button"

@@ -144,6 +144,10 @@ const envSchema = z.object({
   LIVEKIT_URL: z.string().url().optional(),
   LIVEKIT_API_KEY: z.string().min(1).optional(),
   LIVEKIT_API_SECRET: z.string().min(1).optional(),
+  /** Optional external FindMeStill service-provider relay (e.g., Paradise Modern). */
+  FINDMESTILL_CALL_RELAY_URL: z.string().url().optional(),
+  FINDMESTILL_CALL_RELAY_KEY: z.string().min(1).optional(),
+  FINDMESTILL_OHTTP_RELAY_URL: z.string().url().optional(),
 
   /**
    * S3-compatible object storage (§12). One set of names for DigitalOcean
