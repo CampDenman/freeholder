@@ -8,7 +8,6 @@
 // has a worse problem than an owner with none, so status is a pill on every
 // row rather than something to go and check.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { currentBusiness } from "@/core/settings/read";
 import { listAutomations, triggers } from "@/modules/automations/service";
@@ -72,9 +71,9 @@ export default async function AutomationsPage({
               {rules.map((rule) => (
                 <li key={rule.id} className="grid gap-1 rounded-md border border-rule p-3">
                   <div className="flex flex-wrap items-center gap-3 text-sm">
-                    <Link href={`/admin/automations/${rule.id}`} className="font-medium underline">
+                    <a href={`/admin/automations/${rule.id}`} className="font-medium underline">
                       {rule.name}
-                    </Link>
+                    </a>
                     <Pill tone={STATUS_TONE[rule.status]}>
                       {t(`automations.status.${rule.status}`)}
                     </Pill>

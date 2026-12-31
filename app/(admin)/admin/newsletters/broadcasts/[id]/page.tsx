@@ -9,7 +9,6 @@
 // reach Nils" is a question an owner genuinely asks, and only a row can
 // answer it.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill } from "@/ui/primitives";
 import { mailReadiness } from "@/core/mail/service";
@@ -103,9 +102,9 @@ export default async function BroadcastPage({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/newsletters/broadcasts" className="text-sm underline">
+        <a href="/admin/newsletters/broadcasts" className="text-sm underline">
           {t("broadcasts.backToList")}
-        </Link>
+        </a>
         <h1 className="text-xl font-bold tracking-tight">{broadcast.name}</h1>
         <Pill tone={TONE[broadcast.status]}>{t(`broadcasts.status.${broadcast.status}`)}</Pill>
       </div>
@@ -168,16 +167,16 @@ export default async function BroadcastPage({
       {!readiness?.bulk ? (
         <p role="status" className="rounded-md border border-warning bg-warning-soft p-4">
           {t("broadcasts.senderNeeded")}{" "}
-          <Link href="/admin/settings#mail-verification" className="underline">
+          <a href="/admin/settings#mail-verification" className="underline">
             {t("broadcasts.verificationGuide")}
-          </Link>
+          </a>
         </p>
       ) : (
         <p role="status" className="text-sm text-ink-muted">
           {t("broadcasts.ready")}{" "}
-          <Link href="/admin/settings#mail-verification" className="underline">
+          <a href="/admin/settings#mail-verification" className="underline">
             {t("broadcasts.verificationGuide")}
-          </Link>
+          </a>
         </p>
       )}
 

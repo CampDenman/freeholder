@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { formatDateTime } from "@/core/i18n";
@@ -52,9 +51,9 @@ export default async function WorkTaskPage({
   return (
     <div className="grid gap-6">
       <div>
-        <Link href="/admin/work" className="text-sm text-ink-muted">
+        <a href="/admin/work" className="text-sm text-ink-muted">
           {t("work.back")}
-        </Link>
+        </a>
         <h1 className="mt-2 text-xl font-bold tracking-tight">{task.title}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
           <Pill tone={parked ? "warning" : task.status === "done" ? "success" : "neutral"}>
@@ -73,7 +72,7 @@ export default async function WorkTaskPage({
           <ul className="grid list-none gap-2 p-0">
             {tree.map((item) => (
               <li key={item.id} className={item.parentId ? "ms-6" : ""}>
-                <Link href={`/admin/work/${item.id}`} className="flex flex-wrap items-center gap-2 text-sm">
+                <a href={`/admin/work/${item.id}`} className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium">{item.title}</span>
                   <Pill tone="neutral">{t(`work.status.${item.status}`)}</Pill>
                   {item.dependsOn.length > 0 ? (
@@ -81,7 +80,7 @@ export default async function WorkTaskPage({
                       {t("work.dependsCount", { count: item.dependsOn.length })}
                     </span>
                   ) : null}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -95,9 +94,9 @@ export default async function WorkTaskPage({
             <ul className="grid list-none gap-2 p-0">
               {dependsOn.map((item) => (
                 <li key={item.id}>
-                  <Link href={`/admin/work/${item.id}`} className="text-sm">
+                  <a href={`/admin/work/${item.id}`} className="text-sm">
                     {item.title} — {t(`work.status.${item.status}`)}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

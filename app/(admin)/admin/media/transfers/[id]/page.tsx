@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { storageTransferStatus } from "@/core/media/transfer/transfer-service";
 import { listStorageTransferRecovery } from "@/core/media/transfer/transfer-recovery";
 import { Card, Callout } from "@/ui/primitives";
@@ -24,9 +23,9 @@ export default async function StorageTransferPage({ params }: { params: Promise<
   return (
     <div className="grid min-w-0 gap-6">
       <h1 className="text-xl font-bold">{labels.title}</h1>
-      <Link href="/admin/media/transfers" className="font-semibold text-accent underline">
+      <a href="/admin/media/transfers" className="font-semibold text-accent underline">
         {labels.back}
-      </Link>
+      </a>
       <Card className="grid gap-4">
         <p>{t(`media.transfer.state.${status.state}`)}</p>
         <p className="text-sm">

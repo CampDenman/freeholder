@@ -241,7 +241,17 @@ export default tseslint.config(
       // paths, so they may not import contacts.create either.
       "no-restricted-imports": [
         "error",
-        { paths: [CONTACT_CREATE_IMPORT], patterns: [APP_DATABASE_IMPORTS] },
+        {
+          paths: [
+            CONTACT_CREATE_IMPORT,
+            {
+              name: "next/link",
+              message:
+                "Use standard HTML <a href> instead of next/link <Link> so navigation always starts at the top of the target page.",
+            },
+          ],
+          patterns: [APP_DATABASE_IMPORTS],
+        },
       ],
     },
   },

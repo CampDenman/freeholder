@@ -16,7 +16,6 @@
 // refusal *before* they press the button, attached to the step that caused it
 // rather than as one sentence at the top.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Button,
@@ -130,9 +129,9 @@ export default async function AutomationEditor({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/automations" className="text-sm underline">
+        <a href="/admin/automations" className="text-sm underline">
           {t("automations.back")}
-        </Link>
+        </a>
         <h1 className="text-xl font-bold tracking-tight">{rule.name}</h1>
         <Pill tone={rule.status === "active" ? "success" : "neutral"}>
           {t(`automations.status.${rule.status}`)}

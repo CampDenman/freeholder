@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Complete media library: upload, trust state, provenance, crop anchor and
 // recoverable lifecycle (MASTER.md C1.12).
-import Link from "next/link";
 import {
   FileText,
   FilmSlate,
@@ -139,8 +138,8 @@ export default async function MediaPage({
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t("media.title")}</h1>
           <p className="mt-1 text-sm text-ink-muted">{t("media.intro")}</p>
-          {canManage ? <Link href="/admin/media/transfers" className="mt-2 inline-block text-sm font-semibold text-accent underline">{t("media.transfer.title")}</Link> : null}
-          {canManage ? <Link href="/admin/media/recovery" className="mt-2 inline-block text-sm font-semibold text-accent underline">{t("media.recovery.title")}</Link> : null}
+          {canManage ? <a href="/admin/media/transfers" className="mt-2 inline-block text-sm font-semibold text-accent underline">{t("media.transfer.title")}</a> : null}
+          {canManage ? <a href="/admin/media/recovery" className="mt-2 inline-block text-sm font-semibold text-accent underline">{t("media.recovery.title")}</a> : null}
           {canManage && !trashed ? (
             <a href="/admin/media/record" className="mt-2 inline-block text-sm font-semibold text-accent">
               {t("media.capture.title")}
@@ -148,7 +147,7 @@ export default async function MediaPage({
           ) : null}
         </div>
         <nav aria-label={t("media.views")} className="flex rounded-md border border-rule p-1">
-          <Link
+          <a
             href="/admin/media"
             className={cx(
               "rounded px-3 py-1.5 text-xs font-semibold",
@@ -156,8 +155,8 @@ export default async function MediaPage({
             )}
           >
             {t("media.library")}
-          </Link>
-          <Link
+          </a>
+          <a
             href="/admin/media?view=trash"
             className={cx(
               "rounded px-3 py-1.5 text-xs font-semibold",
@@ -165,7 +164,7 @@ export default async function MediaPage({
             )}
           >
             {t("media.trash")}
-          </Link>
+          </a>
         </nav>
       </div>
 
@@ -186,17 +185,17 @@ export default async function MediaPage({
 
       {!trashed ? (
         <nav aria-label={t("media.filter")} className="flex flex-wrap gap-2">
-          <Link href="/admin/media" className={cx("rounded-full border px-3 py-1 text-xs", !kind ? "border-accent text-accent" : "border-rule text-ink-muted")}>
+          <a href="/admin/media" className={cx("rounded-full border px-3 py-1 text-xs", !kind ? "border-accent text-accent" : "border-rule text-ink-muted")}>
             {t("media.kind.all")}
-          </Link>
+          </a>
           {KINDS.map((value) => (
-            <Link
+            <a
               key={value}
               href={`/admin/media?kind=${value}`}
               className={cx("rounded-full border px-3 py-1 text-xs", kind === value ? "border-accent text-accent" : "border-rule text-ink-muted")}
             >
               {t(`media.kind.${value}`)}
-            </Link>
+            </a>
           ))}
         </nav>
       ) : null}

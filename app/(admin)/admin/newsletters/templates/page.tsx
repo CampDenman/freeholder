@@ -12,7 +12,6 @@
 // thing — the receipt, this month's newsletter — and a flat list of every
 // template the platform ships buries it.
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   Button,
   Callout,
@@ -79,9 +78,9 @@ export default async function MessageTemplatesPage({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/newsletters" className="text-sm underline">
+        <a href="/admin/newsletters" className="text-sm underline">
           {t("templates.back")}
-        </Link>
+        </a>
         <h1 className="text-xl font-bold tracking-tight">{t("templates.title")}</h1>
       </div>
       <p className="max-w-prose text-sm text-ink-muted">{t("templates.intro")}</p>

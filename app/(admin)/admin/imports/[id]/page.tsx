@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from "zod";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill } from "@/ui/primitives";
 import { getT } from "../../../../i18n";
@@ -157,9 +156,9 @@ export default async function ImportRunPage({
   return (
     <div className="grid min-w-0 gap-6">
       <div>
-        <Link href="/admin/imports" className="text-sm text-ink-muted">
+        <a href="/admin/imports" className="text-sm text-ink-muted">
           {t("imports.back")}
-        </Link>
+        </a>
         <h1 className="mt-2 break-all text-xl font-bold tracking-tight">{run.source}</h1>
         <Pill tone="neutral">{t(`imports.status.${run.status}`)}</Pill>
       </div>
@@ -189,9 +188,9 @@ export default async function ImportRunPage({
                   </Field>
                 </div>
                 <Button type="submit">{t("imports.readers.find")}</Button>
-                <Link href="/admin/contacts/new" className="text-sm text-accent underline">
+                <a href="/admin/contacts/new" className="text-sm text-accent underline">
                   {t("imports.readers.create")}
-                </Link>
+                </a>
               </form>
               {readers.rows.length > 1 ? (
                 <ReaderOwnershipBatchForm
@@ -248,12 +247,12 @@ export default async function ImportRunPage({
                 </ol>
               )}
               {readers.next ? (
-                <Link
+                <a
                   href={`/admin/imports/${id}?readersAfter=${encodeURIComponent(readers.next)}`}
                   className="text-sm text-accent underline"
                 >
                   {t("imports.readers.next")}
-                </Link>
+                </a>
               ) : null}
             </div>
           </CardBody>
@@ -418,11 +417,11 @@ export default async function ImportRunPage({
                 ))}
               </ol>
               <div className="flex flex-wrap gap-4 text-sm">
-                <Link href={`/admin/imports/${id}`}>{t("imports.resume.first")}</Link>
+                <a href={`/admin/imports/${id}`}>{t("imports.resume.first")}</a>
                 {graph.nextOrdinal !== null ? (
-                  <Link href={`/admin/imports/${id}?after=${graph.nextOrdinal}`}>
+                  <a href={`/admin/imports/${id}?after=${graph.nextOrdinal}`}>
                     {t("imports.resume.next")}
-                  </Link>
+                  </a>
                 ) : null}
               </div>
               {graph.media.length ? (
@@ -444,12 +443,12 @@ export default async function ImportRunPage({
                     ))}
                   </ul>
                   {graph.nextMediaKey !== null ? (
-                    <Link
+                    <a
                       href={`/admin/imports/${id}?mediaAfter=${encodeURIComponent(graph.nextMediaKey)}`}
                       className="text-sm"
                     >
                       {t("imports.resume.nextMedia")}
-                    </Link>
+                    </a>
                   ) : null}
                 </div>
               ) : null}

@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 "use client";
-import Link from "next/link";
 import { useActionState, useId } from "react";
 import { Button, Callout, Field, Input } from "@/ui/primitives";
 import {
@@ -27,9 +26,9 @@ export function PlanTransferForm({
   if (state.saved && state.id)
     return (
       <Callout tone="success">
-        <Link href={`/admin/media/transfers/${state.id}`} className="underline">
+        <a href={`/admin/media/transfers/${state.id}`} className="underline">
           {labels.open}
-        </Link>
+        </a>
       </Callout>
     );
   return (

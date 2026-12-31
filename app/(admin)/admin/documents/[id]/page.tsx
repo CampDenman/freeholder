@@ -8,7 +8,6 @@
 // behind an export, it shows denials as well as opens, and it says which of
 // the four refusals it was.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Button,
@@ -78,9 +77,9 @@ export default async function DocumentPage({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/documents" className="text-sm underline">
+        <a href="/admin/documents" className="text-sm underline">
           {t("documents.back")}
-        </Link>
+        </a>
         <h1 className="text-xl font-bold tracking-tight">{document.title}</h1>
         <Pill tone={document.status === "shared" ? "success" : "neutral"}>
           {t(`documents.status.${document.status}`)}

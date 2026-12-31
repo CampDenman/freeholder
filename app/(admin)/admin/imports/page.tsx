@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { getT } from "../../../i18n";
 import { requireStaffActor } from "../guard";
@@ -56,10 +55,10 @@ export default async function ImportsPage() {
             <ul className="grid list-none gap-3 p-0">
               {runs.map((run) => (
                 <li key={run.id}>
-                  <Link href={`/admin/imports/${run.id}`} className="flex flex-wrap items-center gap-2 text-sm">
+                  <a href={`/admin/imports/${run.id}`} className="flex flex-wrap items-center gap-2 text-sm">
                     <Pill tone="neutral">{t(`imports.status.${run.status}`)}</Pill>
                     <span>{run.source}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

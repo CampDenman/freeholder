@@ -5,7 +5,6 @@
 // Six numbers and two lists, because that is what is true. A dashboard that
 // invents precision an owner cannot act on teaches them to stop opening it —
 // the same argument the overview screen makes about fake figures.
-import Link from "next/link";
 import { ChartLine } from "@phosphor-icons/react/dist/ssr";
 import {
   dailyViews,
@@ -77,9 +76,9 @@ export default async function TrafficPage() {
         {/* The other half of the same subject: this page counts visits, that
             one follows them through to money (§4.7, C9.07). */}
         <p className="mt-2 text-sm">
-          <Link href="/admin/traffic/funnel" className="underline">
+          <a href="/admin/traffic/funnel" className="underline">
             {t("funnel.title")}
-          </Link>
+          </a>
         </p>
         {recognised ? null : (
           <div className="mt-3">
