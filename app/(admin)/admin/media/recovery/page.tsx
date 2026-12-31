@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 // C1.12/C11.08: human recovery uses the same service as HTTP and MCP refusals.
-import Link from "next/link";
 import { listStorageOperations } from "@/core/media/writes/write-recovery";
 import { listMultipartOperations } from "@/core/media/multipart/multipart-recovery";
 import { Card, Callout } from "@/ui/primitives";
@@ -56,9 +55,9 @@ export default async function StorageRecoveryPage() {
       {multipart.rows.some((row) => row.resource.state === "open") ? (
         <Callout>{t("media.recovery.partsUnavailable")}</Callout>
       ) : null}
-      <Link href="/admin/media" className="text-sm font-semibold text-accent underline">
+      <a href="/admin/media" className="text-sm font-semibold text-accent underline">
         {t("media.title")}
-      </Link>
+      </a>
       {needsStepUp ? (
         <Callout>
           <a href="/security/verify?returnTo=%2Fadmin%2Fmedia%2Frecovery" className="underline">

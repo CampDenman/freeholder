@@ -10,7 +10,6 @@
 // Bars are a list of rows, like the traffic chart next door: readable by a
 // screen reader, printable, and no client JavaScript.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ChartLineDown } from "@phosphor-icons/react/dist/ssr";
 import { Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { currentBusiness } from "@/core/settings/read";
@@ -50,9 +49,9 @@ export default async function FunnelPage({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/traffic" className="text-sm underline">
+        <a href="/admin/traffic" className="text-sm underline">
           {t("funnel.back")}
-        </Link>
+        </a>
         <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
           <ChartLineDown size={22} weight="duotone" className="text-accent" />
           {t("funnel.title")}

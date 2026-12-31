@@ -7,7 +7,6 @@
 // list and a short form rather than an editor. The wording is edited where
 // wording lives, and the audience where audiences live.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Megaphone } from "@phosphor-icons/react/dist/ssr";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { mailReadiness } from "@/core/mail/service";
@@ -81,9 +80,9 @@ export default async function BroadcastsPage({
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/newsletters" className="text-sm underline">
+        <a href="/admin/newsletters" className="text-sm underline">
           {t("broadcasts.back")}
-        </Link>
+        </a>
         <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
           <Megaphone size={22} weight="duotone" className="text-accent" />
           {t("broadcasts.title")}
@@ -91,7 +90,7 @@ export default async function BroadcastsPage({
       </div>
       <p className="max-w-prose text-sm text-ink-muted">{t("broadcasts.intro")}</p>
 
-      {!readiness?.bulk ? <p role="status" className="rounded-md border border-warning bg-warning-soft p-4">{t("broadcasts.senderNeeded")} <Link href="/admin/settings#mail" className="underline">{t("broadcasts.configureSender")}</Link></p> : null}
+      {!readiness?.bulk ? <p role="status" className="rounded-md border border-warning bg-warning-soft p-4">{t("broadcasts.senderNeeded")} <a href="/admin/settings#mail" className="underline">{t("broadcasts.configureSender")}</a></p> : null}
 
       {query.error ? (
         <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -107,12 +106,12 @@ export default async function BroadcastsPage({
             // as a broken page instead of as a step not done yet.
             <p className="text-sm text-ink-muted">
               {t("broadcasts.needsParts")}{" "}
-              <Link href="/admin/newsletters/templates" className="underline">
+              <a href="/admin/newsletters/templates" className="underline">
                 {t("broadcasts.needsTemplate")}
-              </Link>{" "}
-              <Link href="/admin/segments" className="underline">
+              </a>{" "}
+              <a href="/admin/segments" className="underline">
                 {t("broadcasts.needsSegment")}
-              </Link>
+              </a>
             </p>
           ) : (
             <form action={saveBroadcastAction} className="grid gap-3">
@@ -196,12 +195,12 @@ export default async function BroadcastsPage({
                   key={broadcast.id}
                   className="flex flex-wrap items-center gap-3 rounded-md border border-rule p-3 text-sm"
                 >
-                  <Link
+                  <a
                     href={`/admin/newsletters/broadcasts/${broadcast.id}`}
                     className="font-semibold text-ink underline"
                   >
                     {broadcast.name}
-                  </Link>
+                  </a>
                   <Pill tone={TONE[broadcast.status]}>
                     {t(`broadcasts.status.${broadcast.status}`)}
                   </Pill>

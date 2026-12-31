@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { listStorageTransfers, storageTransferConfiguration } from "@/core/media/transfer/transfer-service";
 import { Card, Callout } from "@/ui/primitives";
 import { getT } from "../../../../i18n";
@@ -27,9 +26,9 @@ export default async function StorageTransfersPage() {
         <h1 className="text-xl font-bold">{labels.title}</h1>
         <p className="mt-2 text-sm text-ink-muted">{labels.intro}</p>
       </div>
-      <Link href="/admin/media" className="font-semibold text-accent underline">
+      <a href="/admin/media" className="font-semibold text-accent underline">
         {labels.back}
-      </Link>
+      </a>
       {configured ? (
         <Card className="grid min-w-0 gap-4">
           <dl className="grid gap-2 text-sm">
@@ -63,12 +62,12 @@ export default async function StorageTransfersPage() {
       ) : (
         rows.map((row) => (
           <Card key={row.id} className="grid gap-2">
-            <Link
+            <a
               href={`/admin/media/transfers/${row.id}`}
               className="font-semibold text-accent underline"
             >
               {labels.open}
-            </Link>
+            </a>
             <p>{t(`media.transfer.state.${row.state}`)}</p>
             <p className="text-sm text-ink-muted">
               {labels.files}: {row.objects} · {labels.verified}: {row.verified} · {labels.retired}:{" "}

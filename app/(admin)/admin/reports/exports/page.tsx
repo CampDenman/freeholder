@@ -12,7 +12,6 @@
 // delivery keeps its download link: a report that did not send is a delayed
 // report, and the owner can still hand the file over themselves.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowSquareOut, FileArrowDown, Warning } from "@phosphor-icons/react/dist/ssr";
 import {
   Button,
@@ -104,10 +103,10 @@ export default async function ReportExportsPage({
           {t("exports.title")}
         </h1>
         <p className="mt-1 max-w-prose text-sm text-ink-muted">{t("exports.intro")}</p>
-        <Link href="/admin/reports" className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline">
+        <a href="/admin/reports" className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline">
           <ArrowSquareOut size={14} weight="bold" />
           {t("exports.backToReports")}
-        </Link>
+        </a>
       </div>
 
       {query.error ? (
@@ -199,12 +198,12 @@ export default async function ReportExportsPage({
                       <Button type="submit">{t("exports.runNow")}</Button>
                     </form>
                     {lastRun?.filename ? (
-                      <Link
+                      <a
                         href={`/admin/reports/exports/${lastRun.id}/download`}
                         className="text-sm text-accent underline"
                       >
                         {t("exports.download")}
-                      </Link>
+                      </a>
                     ) : null}
                     {/* A failed delivery keeps its file and its retry: the
                         report is late, not lost. */}
@@ -223,12 +222,12 @@ export default async function ReportExportsPage({
                         {t("exports.history")}
                       </Button>
                     </form>
-                    <Link
+                    <a
                       href={`/admin/reports/exports?id=${definition.id}&edit=1`}
                       className="text-sm text-accent underline"
                     >
                       {t("exports.edit")}
-                    </Link>
+                    </a>
                     <form action={deleteExportAction} className="ms-auto flex items-center gap-2">
                       <input type="hidden" name="id" value={definition.id} />
                       <label className="flex items-center gap-1.5 text-xs text-ink-muted">
@@ -292,12 +291,12 @@ export default async function ReportExportsPage({
                         </td>
                         <td className="p-2">
                           {run.filename ? (
-                            <Link
+                            <a
                               href={`/admin/reports/exports/${run.id}/download`}
                               className="text-accent underline"
                             >
                               {t("exports.download")}
-                            </Link>
+                            </a>
                           ) : (
                             <span className="text-ink-muted">—</span>
                           )}
@@ -491,9 +490,9 @@ export default async function ReportExportsPage({
                 {editing ? t("exports.update") : t("exports.save")}
               </Button>{" "}
               {editing ? (
-                <Link href="/admin/reports/exports" className="text-sm text-accent underline">
+                <a href="/admin/reports/exports" className="text-sm text-accent underline">
                   {t("exports.new")}
-                </Link>
+                </a>
               ) : null}
             </div>
           </form>

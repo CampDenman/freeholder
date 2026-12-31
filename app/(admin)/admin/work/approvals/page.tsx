@@ -4,7 +4,6 @@
 // place, exactly once. Approving runs the stored input verbatim under the
 // approver's own permissions; rejecting requires a note the record keeps.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button, Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { formatDateTime } from "@/core/i18n";
 import { currentBusiness } from "@/core/settings/read";
@@ -73,9 +72,9 @@ export default async function ApprovalInboxPage({
                     {JSON.stringify(item.preview, null, 2)}
                   </pre>
                   <p className="text-xs text-ink-muted">
-                    <Link href={`/admin/work/${item.taskId}`} className="underline">
+                    <a href={`/admin/work/${item.taskId}`} className="underline">
                       {t("work.approvals.task")}
-                    </Link>
+                    </a>
                     {item.expiresAt ? <> · {t("work.approvals.expires", { date: when(item.expiresAt) })}</> : null}
                   </p>
                   <div className="flex flex-wrap items-end gap-4">

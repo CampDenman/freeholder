@@ -3,6 +3,7 @@
 // §13 step 1: the owner account. Public by necessity — nobody can be signed in
 // on a fresh install — and once-only by database constraint, not by obscurity.
 import { redirect } from "next/navigation";
+import { env } from "@/core/env";
 import { setupState } from "@/core/settings/service";
 import { getT } from "../i18n";
 import { Steps } from "./Steps";
@@ -22,6 +23,20 @@ export default async function SetupOwnerPage() {
   }
 
   const t = await getT();
+  const config = env();
+  if (config.NODE_ENV === "production" && !config.BOOTSTRAP_SECRET) {
+    return (
+      <>
+        <Steps current={0} />
+        <h1 className="text-2xl font-bold tracking-tight">
+          {t("setup.owner.title")}
+        </h1>
+        <p role="alert" className="mt-4 max-w-prose text-ink-muted">
+          {t("setup.owner.bootstrapSecretHint")}
+        </p>
+      </>
+    );
+  }
 
   return (
     <>

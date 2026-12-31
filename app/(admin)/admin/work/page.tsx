@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Tony Aly
 // SPDX-License-Identifier: Apache-2.0
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { formatDateTime } from "@/core/i18n";
 import { currentBusiness } from "@/core/settings/read";
@@ -71,7 +70,7 @@ export default async function WorkBoardPage({
       <div>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-bold tracking-tight">{t("work.title")}</h1>
-          <Link
+          <a
             href="/admin/work/approvals"
             className="inline-flex items-center gap-2 rounded-md border border-rule px-3 py-1.5 text-sm font-semibold text-ink"
           >
@@ -79,19 +78,19 @@ export default async function WorkBoardPage({
             {pendingApprovals.length > 0 ? (
               <Pill tone="warning">{pendingApprovals.length}</Pill>
             ) : null}
-          </Link>
-          <Link
+          </a>
+          <a
             href="/admin/work/playbooks"
             className="inline-flex items-center gap-2 rounded-md border border-rule px-3 py-1.5 text-sm font-semibold text-ink"
           >
             {t("work.playbooks.link")}
-          </Link>
-          <Link
+          </a>
+          <a
             href="/admin/work/spend"
             className="inline-flex items-center gap-2 rounded-md border border-rule px-3 py-1.5 text-sm font-semibold text-ink"
           >
             {t("work.spend.link")}
-          </Link>
+          </a>
         </div>
         <p className="mt-1 max-w-prose text-sm text-ink-muted">{t("work.intro")}</p>
       </div>
@@ -342,7 +341,7 @@ export default async function WorkBoardPage({
                 ) : (
                   group!.tasks.map((task) => (
                     <li key={task.id}>
-                      <Link
+                      <a
                         href={`/admin/work/${task.id}`}
                         className="grid gap-1 rounded-md border border-rule bg-surface px-3 py-2 text-sm text-ink"
                       >
@@ -360,7 +359,7 @@ export default async function WorkBoardPage({
                             })}
                           </span>
                         ) : null}
-                      </Link>
+                      </a>
                     </li>
                   ))
                 )}

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Owner compose + history, and hub inbox (C1.31).
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card, CardBody, CardHeader, Pill } from "@/ui/primitives";
 import { getT } from "../../../i18n";
 import { requireStaffActor } from "../guard";
@@ -72,14 +71,14 @@ export default async function ContributePage() {
             <ul className="grid list-none gap-3 p-0">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link
+                  <a
                     href={`/admin/contribute/${item.id}`}
                     className="flex flex-wrap items-center gap-2 text-sm text-ink"
                   >
                     <Pill tone="neutral">{t(`contribute.kind.${item.kind}`)}</Pill>
                     <span className="font-medium">{item.title}</span>
                     <span className="text-ink-muted">{t(`contribute.status.${item.status}`)}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Documents: what has been sent to whom (C8.13, MASTER.md §4.5).
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button, Card, CardBody, CardHeader, Field, Input, Pill, Select } from "@/ui/primitives";
 import { currentBusiness } from "@/core/settings/read";
 import { listDocuments } from "@/modules/documents/service";
@@ -61,9 +60,9 @@ export default async function DocumentsPage({
               {docs.map((document) => (
                 <li key={document.id} className="grid gap-1 rounded-md border border-rule p-3">
                   <div className="flex flex-wrap items-center gap-3 text-sm">
-                    <Link href={`/admin/documents/${document.id}`} className="font-medium underline">
+                    <a href={`/admin/documents/${document.id}`} className="font-medium underline">
                       {document.title}
-                    </Link>
+                    </a>
                     <Pill tone={TONE[document.status]}>
                       {t(`documents.status.${document.status}`)}
                     </Pill>
